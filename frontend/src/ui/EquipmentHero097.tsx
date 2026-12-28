@@ -1,6 +1,7 @@
 import {lazy,Suspense,useState,useLayoutEffect,useRef} from "react";
 import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {wardrobeModel179e} from "./wardrobe179e";
+import {useForeground136} from "../lifecycle/foreground136";
 import type {Hero179dKit} from "../combat061/hero179d";
 import "./wardrobe179e.css";
 
@@ -33,6 +34,7 @@ function Portrait({preset,gender,silhouette}:Props){
 }
 export function EquipmentHero097(props:Props){
  const model=wardrobeModel179e(props.gender,props.preset);
+ const foreground=useForeground136();
  const [expanded,setExpanded]=useState(false),[size,setSize]=useState({width:0,height:0});
  const dialog=useRef<HTMLDialogElement>(null),stage=useRef<HTMLDivElement>(null),enlarge=useRef<HTMLButtonElement>(null),closeButton=useRef<HTMLButtonElement>(null);
  useLayoutEffect(()=>{
@@ -50,15 +52,16 @@ export function EquipmentHero097(props:Props){
   const d=dialog.current;if(!d)return;
   d.close();d.show();setExpanded(false);enlarge.current?.focus({preventScroll:true});
  }
- // Same DOM, same atlas lease in top layer: resize the existing canvas
- // rather than mounting a second hero alongside the thumbnail.
+ // Same DOM/atlas lease while foreground, including the top-layer zoom.
+ // A real app minimize drops the rig and every equipped overlay lease; the
+ // portrait, expansion state and actual inventory stay intact on return.
  const height=Math.max(1,Math.min(size.height*.87,size.width*1.44,expanded?470:245));
  return <div className="kit-figure kit-live179e" data-wardrobe179e data-wardrobe-expanded={expanded||undefined}>
   <dialog ref={dialog} open role={expanded?"dialog":"group"} aria-label={expanded?"Увеличенный вид героя":"Внешний вид героя"} className="wardrobe-view179e"
     onCancel={e=>{e.preventDefault();e.stopPropagation();unzoom();}}>
    <div className="wardrobe-stage179e" ref={stage} data-wardrobe-view={expanded?"large":"small"}>
     <div className="wardrobe-floor179e" aria-hidden="true"/>
-    {size.width>0&&size.height>0?<Suspense fallback={fallback}><LiveHero model={model} preset={props.preset} name="Герой" kit={props.kit}
+    {foreground&&size.width>0&&size.height>0?<Suspense fallback={fallback}><LiveHero model={model} preset={props.preset} name="Герой" kit={props.kit}
       left={size.width*.5} ground={size.height*.94} height={height} wardrobe wardrobeWidth={size.width} fallback={fallback}/></Suspense>:fallback}
     {props.preview&&<span className="wardrobe-label179e">Примерка</span>}
     <button ref={enlarge} type="button" aria-label="Рассмотреть героя" data-wardrobe-zoom onClick={zoom} hidden={expanded}><span aria-hidden="true">⌕</span></button>

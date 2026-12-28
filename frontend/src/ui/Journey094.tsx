@@ -5,7 +5,7 @@ import type {Trait169} from "../types/game";
 import {TraitCard169} from "./Trait169";
 import {contentAsset147} from "../art/contentAssets147";
 import {DecisionEffectIcon,DecisionResult163,type DecisionDelta163,type DecisionResult163Data} from "./DecisionResult163";
-import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
+import {AdventureArt165,validAdventureArt165,roadScene165,type AdventureArt165Data} from "./AdventureArt165";
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
 import {Art220} from "./Art220";
@@ -154,7 +154,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    step!==undefined?<span><TravelIcon name="road"/> Этап {step+1}/3</span>:
    <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>;
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
-    data-travel094-mode={mode} data-art165={activeArt165?"scene":outcomeArt165?"outcome":undefined} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label="Путешествие">
+    data-travel094-mode={mode} data-road233={roadScene165(activeArt165)||undefined} data-art165={activeArt165?"scene":outcomeArt165?"outcome":undefined} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label="Путешествие">
    <div className="travel094-hud">
      <div>{conditions?<WorldBadge130 conditions={conditions} location="route"/>:e.phase?.toLowerCase()==="night"&&<small>НОЧНАЯ ТРОПА</small>}<h2>{e.title||"Заросшая опушка"}</h2></div>
      <nav className="travel095-tools" aria-label="Путевые инструменты">
@@ -175,7 +175,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        <p className="travel217-local" aria-label="Текущая цель маршрута">{goal.action}</p>}
      {!adventure&&goal&&mode!=="road"&&mode!=="return"&&<p className="travel217-local" aria-label="Текущая цель маршрута">{goal.action}</p>}
    </div>
-   <div className="travel094-view" key={sceneKey}>
+   <div className="travel094-view" key={roadScene165(activeArt165)?adventure?.storyId:sceneKey}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
        portrait={<FelixRoad214 portrait={e.event.portrait} eventId={e.event.id}/>} storyInDeck art165={activeArt165} title={e.event.title!==e.title?e.event.title:undefined} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}

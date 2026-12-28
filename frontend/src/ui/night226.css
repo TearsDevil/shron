@@ -58,3 +58,9 @@
 .tma-shell .community097 .night230-board-head .ui096-heading{margin:0;padding-right:0;min-height:42px}
 .tma-shell .community097 .night230-board-head .wax-close{position:absolute;top:1px;right:1px;z-index:1}
 .night226-morning,.night230-events{scroll-margin-top:66px}
+.night234s-reward{display:flex!important;align-items:center;gap:5px;max-width:100%;min-width:0;margin:2px 0;color:#f5d9a5}
+.night234s-reward .goods{display:flex;align-items:center;flex:1;min-width:0;gap:5px}
+.night234s-reward .goods-label{white-space:normal;min-width:0;overflow-wrap:anywhere}
+.night234s-reward .socket{width:26px;height:26px;flex:none}
+.night234s-reward .socket>img{width:22px;height:22px;object-fit:contain}
+.night234s-reward>b{flex:none;white-space:nowrap;margin-left:auto}

@@ -8,11 +8,28 @@ import "./adventure165.css";
 
 // Only the authoritative, current scene or already-committed receipt provides art.
 // This client never knows the future illustration catalogue or choice->asset mapping.
-export type AdventureArt165Data={src:string;effects:string[]};
+export type AdventureArt165Data={src:string;effects:string[];roadScene?:boolean};
+// Exact existing neutral/locale illustrations usable in the authored-road
+// layout. A flag alone never authorizes arbitrary URL or future art.
+const roadBackdrops=new Set([
+ "069-adventures/069_01_01_FOREST_HUT.webp",
+ "195-adventures/195_10_01_REEDS.webp",
+ "195-adventures/195_11_01_WOODCUTTER.webp",
+ "fate201-private/205_BG_01_PIER.webp",
+ "fate201-private/205_BG_02_RIVER_R2.webp",
+ "fate201-private/205_BG_03_FARMSTEAD.webp",
+ "fate201-private/205_BG_08_HOUSE.webp",
+ "shron217-private/backgrounds/edge.webp",
+ "shron221-private/backgrounds/blackwoods.webp",
+ "shron221-private/backgrounds/dead_village.webp",
+ "shron221-private/backgrounds/rotten_mire.webp",
+ "travel081-private/event_broken_cart.webp",
+]);
+export const roadScene165=(art?:AdventureArt165Data)=>!!art&&(art.roadScene===true||art.src.startsWith("/assets/road233/"));
 const aliases={candle:"candle",flame:"candle",stove:"stove",warmth:"stove",warm:"stove",fire:"stove",fog:"fog",mist:"fog",dust:"dust",water:"water",ripple:"water",apparition:"apparition",ghost:"apparition",snow:"snow"} as const;
 type Effect=typeof aliases[keyof typeof aliases];
 export function validAdventureArt165(art?:AdventureArt165Data):art is AdventureArt165Data{
- return !!art&&typeof art.src==="string"&&/^\/assets\/(069-adventures\/069_\d{2}_\d{2}|070-adventures\/070_0[3-8]_0[123]|195-adventures\/195_(09|10|11|12|13)_(0[12]|END))_[a-z0-9_]+\.webp$/i.test(art.src);
+ return !!art&&typeof art.src==="string"&&(art.roadScene===true&&art.src.startsWith("/assets/")&&roadBackdrops.has(art.src.slice(8))||/^\/assets\/road233\/[a-z]+_\d{2}\.webp$/.test(art.src)||/^\/assets\/(069-adventures\/069_\d{2}_\d{2}|070-adventures\/070_0[3-8]_0[123]|195-adventures\/195_(09|10|11|12|13)_(0[12]|END))_[a-z0-9_]+\.webp$/i.test(art.src));
 }
 function permittedEffects(art:AdventureArt165Data):Effect[]{
  return [...new Set((Array.isArray(art.effects)?art.effects:[]).filter((effect):effect is keyof typeof aliases=>typeof effect==="string"&&Object.hasOwn(aliases,effect)).map(effect=>aliases[effect]))].slice(0,3);
@@ -22,19 +39,38 @@ function Layers({effects}:{effects:Effect[]}){
  return <span className="art165-layers" aria-hidden="true">{effects.map(effect=><i key={effect} data-art165-effect={effect}/>)}</span>;
 }
 
+// One brief glint travelling upwards along the painted stream. The SVG
+// has the same 16:9 coordinates as the illustration, never over the text.
+function RisingLiquid234({kind}:{kind:"roof"|"milk"}){
+ const roof=kind==="roof";
+ const path=roof?"M373 244 C372 230 369 219 375 203 S373 171 364 154 L355 127":
+  "M481 322 C482 307 477 292 480 274 S480 247 479 229 L480 217";
+ return <svg className="road234-liquid" viewBox="0 0 672 378" aria-hidden="true" focusable="false">
+   <path d={path} pathLength="100" fill="none" stroke={roof?"#def5ff":"#fff4dc"} strokeWidth={roof?1.6:2.3} strokeLinecap="round"/>
+ </svg>;
+}
+
 /** A single cached WebP with separate compositor-only overlays; no prefetch or JS ticker. */
 export function AdventureArt165({art,fallback,secondary,title,compact=false,deferred=false}:{art:AdventureArt165Data;fallback?:string;secondary?:string;title:string;compact?:boolean;deferred?:boolean}){
  const opener=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLDialogElement>(null);
  const foreground=useForeground136(),light=useLightCombat138();
  const [failed,fail]=useState<string[]>([]),[loaded,setLoaded]=useState<string>();
  const [expanded,setExpanded]=useState(false);
+ const road233=roadScene165(art);
  const primary=contentAsset147(art.src);
  const newer=!art.src.startsWith("/assets/069-adventures/"),width=newer?1344:1440,height=newer?756:810;
  const src=[primary,fallback,secondary].find((path):path is string=>!!path&&!failed.includes(path));
  const display=!!src;
  const ready=display&&loaded===src;
+ const portrait=road233&&!!src&&/\/backgrounds\/[^/]+\.webp$/.test(src);
+ // During a new image download, use a current-scene fallback (not the prior
+ // painting). Identical scene art stays mounted and is not downloaded again.
+ const placeholder=road233&&!ready?[fallback,secondary].find(p=>p&&p!==src&&!failed.includes(p)):undefined;
  const animate=ready&&src===primary&&foreground&&!light;
  const effects=animate?permittedEffects(art):[];
+ const liquid=art.effects?.includes("rise234")?(art.src.endsWith("/roof_01.webp")?"roof":art.src.endsWith("/milk_01.webp")?"milk":null):null;
+ const [liquidStarted,setLiquidStarted]=useState(false);
+ useLayoutEffect(()=>{if(liquid&&animate&&!compact&&!deferred)setLiquidStarted(true)},[liquid,animate,compact,deferred]);
  useLayoutEffect(()=>{if(ready&&foreground&&!compact&&!deferred)markTravel137("background")},[ready,foreground,compact,deferred]);
  const mode=!foreground?"paused":light?"light":"full";
  const caption="Иллюстрация: "+title;
@@ -46,11 +82,13 @@ export function AdventureArt165({art,fallback,secondary,title,compact=false,defe
   return()=>{if(node.open)node.close()};
  },[expanded]);
  return <div className="art165" data-art165-src={art.src} data-art165-motion={mode} data-art165-ready={ready||undefined}
-  data-art165-fallback={failed.includes(primary)||undefined} data-art165-compact={compact||undefined}>
+  data-art165-fallback={failed.includes(primary)||undefined} data-art165-compact={compact||undefined} data-road233={road233||undefined} data-road-portrait={portrait||undefined}>
   <button type="button" className="art165-open" ref={opener} aria-label="Увеличить иллюстрацию" disabled={!display} onClick={()=>setExpanded(true)}>
-   <span className="art165-frame"><span className="art165-picture">
+   <span className="art165-frame"><span className="art165-picture" style={placeholder?{backgroundImage:`url("${placeholder}")`}:undefined}>
+    {road233&&!ready&&<span className="road233-loading" role="status">{display?"Иллюстрация загружается…":"Иллюстрация недоступна"}</span>}
     {display&&<img key={src} src={src} alt={caption} width={width} height={height} loading={compact||deferred?"lazy":"eager"} decoding="async" onLoad={()=>setLoaded(src)} onError={error}/>}
     {!expanded&&!compact&&effects.length>0&&<Layers effects={effects}/>}
+    {liquid&&liquidStarted&&ready&&src===primary&&!compact&&!deferred&&<RisingLiquid234 kind={liquid}/>}
    </span></span>
    <span aria-hidden="true" className="art165-enlarge"><TravelIcon name="eye"/>{!compact&&<span>Рассмотреть</span>}</span>
   </button>

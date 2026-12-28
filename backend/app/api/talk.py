@@ -19,10 +19,25 @@ class Letter(BaseModel):
     kind: Literal["send", "report"] = "send"
     id: uuid.UUID
     text: str = Field(default="", max_length=280)
+    replyTo: uuid.UUID | None = None
 
 
 def history(house):
-    return (house.world_flags or {}).get("_talk", {}).get("lines", [])
+    """The retained, visible message history; reply targets are never snapshots.
+
+    Keep the original message UUID only. Quotes cannot resurrect an expired,
+    deleted or hidden message and do not bypass room membership.
+    """
+    room = (house.world_flags or {}).get("_talk", {})
+    return [line for line in room.get("lines", [])
+            if not (line.get("hidden") or line.get("deleted") or line.get("deleted_at"))]
+
+
+def history_payload(house):
+    room = (house.world_flags or {}).get("_talk", {})
+    lines = history(house)
+    return dict(lines=lines, through=max(room.get("seq", 0),
+                                       max((m["seq"] for m in lines), default=0)))
 
 
 def clean(value):
@@ -41,10 +56,14 @@ async def talk(hut_id: uuid.UUID, body: Letter, user_id: uuid.UUID = UserId, db=
     flags = dict(house.world_flags or {})
     room = dict(flags.get("_talk", {}))
     lines = history(house)
+    retained = room.get("lines", [])
     key, sender = str(body.id), str(char.id)
     found = next((m for m in lines if m["id"] == key), None)
+    reply = str(body.replyTo) if body.replyTo else None
     now = int(time.time() * 1000)
     if body.kind == "report":
+        if reply is not None:
+            raise HTTPException(422, "Жалоба не является ответом")
         if not found or found["sender"] == sender:
             raise HTTPException(409, "Запись недоступна")
         reports = room.get("reports", [])
@@ -58,18 +77,24 @@ async def talk(hut_id: uuid.UUID, body: Letter, user_id: uuid.UUID = UserId, db=
         if not value:
             raise HTTPException(422, "Пустая строка")
         if found:
-            if found["sender"] == sender and found["text"] == value:
+            if found["sender"] == sender and found["text"] == value and found.get("replyTo") == reply:
                 return found
             raise HTTPException(409, "Повтор номера")
+        if any(m["id"] == key for m in retained):
+            raise HTTPException(409, "Повтор номера")
+        if reply is not None and not any(m["id"] == reply for m in lines):
+            raise HTTPException(409, "Исходная запись недоступна")
         if sender in room.get("muted", []):
             raise HTTPException(403, "Отправка приостановлена")
-        recent = [m for m in lines if m["sender"] == sender and now-m["at"] < 15000]
+        recent = [m for m in retained if m["sender"] == sender and now-m["at"] < 15000]
         if len(recent) >= 5 or any(now-m["at"] < 1200 or m["text"] == value for m in recent):
             raise HTTPException(429, "Подожди немного или измени сообщение")
         seq = room.get("seq", 0) + 1
         name = clean(char.name)[:32] if char.customization_completed else "Житель " + sender[:4]
         line = dict(id=key, sender=sender, name=name, text=value, at=now, seq=seq)
-        room.update(lines=[*lines[-49:], line], seq=seq)
+        if reply is not None:
+            line["replyTo"] = reply
+        room.update(lines=[*retained[-49:], line], seq=seq)
     house.world_flags = {**flags, "_talk": room}
     await db.commit()
     if body.kind == "report":

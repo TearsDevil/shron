@@ -185,3 +185,38 @@
 .world230-fixed-landmark{position:absolute;pointer-events:none;object-fit:contain;
  filter:drop-shadow(0 3px 4px #081517ad);}
 .world079__map[data-world-part=night] .world230-fixed-landmark{filter:brightness(.78) saturate(.84) drop-shadow(0 3px 4px #081517ad)}
+
+/* QA065: a territory card, not a catalogue of expeditions.
+   Fixed heading/close occupy their own row, never overlap scrolled copy.
+   The scene remains visible above; only the notes themselves may scroll. */
+.world079 .world093__sheet{max-height:min(52dvh,450px);padding-top:6px}
+.world079 .world093__sheet:has(.world065__durations){max-height:min(60dvh,480px)}
+.world093__sheet-header{display:flex;min-width:0;gap:8px;align-items:flex-start;flex-shrink:0;padding-bottom:6px;border-bottom:1px solid #b39c654d}
+.world093__sheet .world093__card-head{margin:0;min-width:0;flex:1;grid-template-columns:clamp(54px,18vw,76px) minmax(0,1fr);align-items:center;gap:8px;touch-action:none;cursor:grab;user-select:none}
+.world093__sheet .world093__card-head:has(>div:only-child),
+.world093__sheet .world093__card-head:has(>img[hidden]){grid-template-columns:minmax(0,1fr)}
+.world093__sheet .world093__card-head .world079__sheet-art{width:100%;height:55px;border-radius:4px;object-position:50% 44%;pointer-events:none}
+.world093__sheet .world093__sheet-header .world079__sheet-close{position:static;flex:0 0 44px;align-self:center;min-height:44px;min-width:44px;padding:2px;background:#25291ee0;border-radius:50%}
+.world093__sheet .world093__brief{padding:5px 2px 5px 0;min-height:36px;scrollbar-width:thin;scrollbar-color:#ab8e61 #242016}
+.world079 .world093__sheet p.world093__intro{margin-bottom:5px;overflow-wrap:break-word}
+.world093__sheet .world093__sheet-actions:empty{display:none}
+.world093__sheet .world093__sheet-actions .world079__action:not(.world173__story-action){flex-basis:120px;min-width:0;white-space:normal;overflow-wrap:break-word}
+.world079 .world093__sheet-actions .world065__gather{color:#e7ecd2}
+.world065__settings{display:flex;align-items:center;gap:8px;flex-shrink:0;justify-content:flex-end}
+.world079 .world065__settings :is(.world065__duration-toggle,.world093__details-toggle){
+ min-height:44px;min-width:44px;border:0;border-bottom:1px solid #94845b66;border-image:none;
+ border-radius:0;background:none;color:#e4c89d;font:600 .75rem/1.25 Georgia,serif;text-shadow:0 1px 2px #0a0806;
+ padding:4px 3px;white-space:normal
+}
+.world065__duration-toggle{flex:1 1 auto;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.world065__duration-toggle span{flex:none;font-size:1rem}
+.world065__durations{min-width:0;margin:0 0 8px;padding:4px 0 0;border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.world065__durations legend{font:600 .8rem/1.2 Georgia,serif;color:#e8d4af;padding:0}
+.world065__durations label{display:flex;min-width:0;min-height:44px;align-items:center;gap:6px;padding:5px 6px;border:1px solid #9a815266;border-radius:4px;color:#fdebc9;background:#28251a;font:600 .76rem/1.15 Georgia,serif;cursor:pointer;overflow-wrap:break-word}
+.world065__durations label:has(input:checked){background:#473b24;border-color:#dbb677}
+.world065__durations input{width:14px;height:14px;flex:none;margin:0;accent-color:#dab16e}
+.world065__durations label:focus-within,.world065__settings button:focus-visible{outline:2px solid #ffdeb1;outline-offset:-2px}
+@media(max-width:350px){.world093__sheet-header{gap:5px}.world093__sheet .world093__card-head{gap:5px}
+ .world093__sheet .world093__sheet-actions .world079__action:not(.world173__story-action){flex-basis:106px;padding-inline:3px}
+ .world065__settings{gap:4px}.world065__durations label{padding:4px;gap:4px}}
+.world079 .world093__sheet p.world065__notice{flex-shrink:0;max-height:68px;overflow:auto;margin:4px 0 1px;padding:4px 6px;border-left:2px solid #d0ab70;background:#51382466;color:#ffdfae;line-height:1.24}

@@ -4,7 +4,7 @@ import {createPortal} from "react-dom";
 import {request} from "../api/client";
 import {useGameStore,useLetters,receive,type Letter} from "../store/useGameStore";
 import {isForeground136,useForeground136} from "../lifecycle/foreground136";
-import {countUnread,decodeRead,decodeReadPair,readWrites,markViewed,mergeRead,sameRead,type ReadState} from "../community220/readCursor";
+import {countUnread,decodeRead,decodeReadPair,readWrites,markViewed,mergeRead,sameRead,visibleReply,type ReadState} from "../community220/readCursor";
 
 function read(key:string){
   try{return localStorage.getItem(key)||""}catch{return ""}
@@ -30,15 +30,21 @@ function HutTalk({hut,me}:{hut:string;me:string}){
   const seenRef=useRef(seen);
   const [ignored,mute]=useState(()=>read(key+".hide").split(",").filter(Boolean));
   const [draft,write]=useState("");
+  const [replyTo,chooseReply]=useState<string>();
+  const [focusedLetter,highlight]=useState<string>();
+  const swipe=useRef<{id:string;pointer:number;x:number;y:number}>();
+  const input=useRef<HTMLInputElement>(null);
   const [busy,wait]=useState(false);
   const [status,say]=useState("");
-  const retry=useRef<{id:string;text:string}>();
+  const retry=useRef<{id:string;text:string;replyTo?:string}>();
   const log=useRef<HTMLDivElement>(null);
   const box=useRef<HTMLDivElement>(null);
   const opened=useRef(false);
   const following=useRef(true);
   const foreground=useForeground136();
   const visible=lines.filter(m=>!ignored.includes(m.sender));
+  const target=visibleReply(lines,replyTo,ignored);
+  const unavailable=!!replyTo&&!target;
   const unreadLines=countUnread(lines,seen,me,ignored);
   const unread=unreadLines.length;
   const unreadRef=useRef(unreadLines);
@@ -62,6 +68,7 @@ function HutTalk({hut,me}:{hut:string;me:string}){
     if(legacy.startsWith("{"))persist(seenRef.current);
     function sync(event:StorageEvent){
       if((event.key===key||event.key===sparseKey)&&event.newValue)persist(decodeRead(event.newValue));
+      if(event.key===key+".hide")mute((event.newValue||"").split(",").filter(Boolean));
     }
     window.addEventListener("storage",sync);
     return ()=>window.removeEventListener("storage",sync);
@@ -147,18 +154,41 @@ function HutTalk({hut,me}:{hut:string;me:string}){
       el.removeEventListener("scroll",schedule);window.removeEventListener("focus",schedule);
     };
   },[open,lines,ignored,foreground,me,persist,updateTail]);
+  function reply(id:string){
+    if(busy||!visibleReply(lines,id,ignored))return;
+    chooseReply(id);
+    input.current?.focus({preventScroll:true});
+  }
+  function pointerStart(e:React.PointerEvent,m:Letter){
+    if(e.pointerType==="mouse"||(e.target as HTMLElement).closest("button,details"))return;
+    swipe.current={id:m.id,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+  }
+  function pointerEnd(e:React.PointerEvent,m:Letter){
+    const start=swipe.current;swipe.current=undefined;
+    if(!start||start.id!==m.id||start.pointer!==e.pointerId)return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.6)reply(m.id);
+  }
+  function jumpToLetter(id:string){
+    const el=log.current;
+    if(!el||!visibleReply(lines,id,ignored))return;
+    const row=Array.from(el.querySelectorAll<HTMLElement>("[data-letter-id]")).find(node=>node.dataset.letterId===id);
+    if(!row)return;
+    el.scrollTop+=row.getBoundingClientRect().top-el.getBoundingClientRect().top-6;
+    highlight(id);updateTail();
+  }
   async function send(report?:string){
-    if(!token||busy||(!report&&!draft.trim()))return;
+    if(!token||busy||(!report&&(!draft.trim()||unavailable)))return;
     wait(true);say("Отправка…");
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),10000);
     try{
-      if(!report&&retry.current?.text!==draft)retry.current={id:crypto.randomUUID(),text:draft};
+      if(!report&&(retry.current?.text!==draft||retry.current?.replyTo!==replyTo))retry.current={id:crypto.randomUUID(),text:draft,...(replyTo?{replyTo}:{})};
       const line=await request<Letter>("/hut/"+hut+"/talk",token,report?{kind:"report",id:report}:retry.current,controller.signal);
       if(!report){
         const current=useGameStore.getState().snapshot;
         if(current?.hut.id===hut&&current.me.id===me)receive([line]);
-        write("");retry.current=undefined;
+        write("");chooseReply(undefined);retry.current=undefined;
       }
       say(report?"Жалоба принята":"Доставлено в избу");
     }catch(e){say(e instanceof Error?e.message:"Повторите отправку")}
@@ -174,16 +204,23 @@ function HutTalk({hut,me}:{hut:string;me:string}){
       </details>
       <div className="talk-log" ref={log} role="log">
         {!visible.length&&<p>Здесь слышат только свои. Договоритесь, кто принесёт дрова.</p>}
-        {visible.map(m=><article key={m.id} data-letter-seq={m.seq}><strong>{m.sender===me?"Вы":m.name}</strong> · {new Date(m.at).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}
-          <p>{m.text}</p>{m.sender!==me&&<details><summary>Действия</summary>
+        {visible.map(m=>{
+          const quoted=visibleReply(lines,m.replyTo,ignored);
+          return <article key={m.id} data-letter-seq={m.seq} data-letter-id={m.id} data-highlight={focusedLetter===m.id||undefined} onPointerDown={e=>pointerStart(e,m)} onPointerUp={e=>pointerEnd(e,m)} onPointerCancel={()=>{swipe.current=undefined}}><strong>{m.sender===me?"Вы":m.name}</strong> · {new Date(m.at).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}
+          {m.replyTo&&(quoted?<button type="button" className="talk-quote234s" onClick={()=>jumpToLetter(quoted.id)} aria-label={"Перейти к сообщению "+quoted.name}><strong>{quoted.sender===me?"Вы":quoted.name}</strong><span>{quoted.text}</span></button>:<small className="talk-quote234s talk-quote-unavailable234s">Исходная запись недоступна</small>)}
+          <p>{m.text}</p><div className="talk-letter-actions234s"><button type="button" className="talk-reply234s" disabled={busy} onClick={()=>reply(m.id)}>Ответить</button>{m.sender!==me&&<details><summary>Действия</summary>
             <button onClick={()=>hide([...ignored,m.sender])}>Скрыть автора</button>
-            <button disabled={busy} onClick={()=>void send(m.id)}>Пожаловаться</button></details>}</article>)}
+            <button disabled={busy} onClick={()=>void send(m.id)}>Пожаловаться</button></details>}</div></article>})}
       </div>
       {unread>0&&<button type="button" className="talk-jump220" onClick={jumpToUnread}>К непрочитанным · {unread}</button>}
       {!!ignored.length&&<button onClick={()=>hide([])}>Вернуть скрытых · {ignored.length}</button>}
+      {replyTo&&<div className="talk-composer-reply234s" aria-live="polite"><div>
+        <strong>{target?"Ответ · "+(target.sender===me?"Вы":target.name):"Исходная запись недоступна"}</strong>
+        {target&&<span>{target.text}</span>}
+      </div><button type="button" disabled={busy} aria-label="Отменить ответ" onClick={()=>chooseReply(undefined)}>×</button></div>}
       <form className="talk-row" onSubmit={e=>{e.preventDefault();void send()}}>
-        <input aria-label="Сообщение" maxLength={280} placeholder="Сказать своим…" value={draft} disabled={busy} onChange={e=>write(e.target.value)}/>
-        <button disabled={!wsConnected||!draft.trim()||busy}><Art220 name="write" size={20}/>Послать</button>
+        <input ref={input} aria-label="Сообщение" maxLength={280} placeholder="Сказать своим…" value={draft} disabled={busy} onChange={e=>write(e.target.value)}/>
+        <button disabled={!wsConnected||!draft.trim()||busy||unavailable}><Art220 name="write" size={20}/>Послать</button>
       </form></section></div>,document.body)}
   </>;
 }

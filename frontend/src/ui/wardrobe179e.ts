@@ -26,9 +26,17 @@ export function wardrobeCode187(item:InventoryItem){
    item.genetics.custom_name===garmentNames[id]&&item.name===garmentNames[id])return id;
  return item.template_code;
 }
-function canonical(item:InventoryItem){return !(item.equipment160?.id||item.genetics.equipment160)&&
- (!item.genetics.custom_name||item.genetics.custom_name===garmentNames[item.template_code])&&
- (item.name===item.template_code||item.name===garmentNames[item.template_code]);}
+const craftTierLabels179d={TRASH:"Хлам",COMMON:"Обычное",FINE:"Добротное",ENCHANTED:"Заговорённое",MYTHIC:"Мифическое"} as const;
+function canonical(item:InventoryItem){
+ if(item.equipment160?.id||item.genetics.equipment160)return false;
+ const name=garmentNames[item.template_code],custom=item.genetics.custom_name;
+ if(!name)return false;
+ if(!custom||custom===name)return item.name===item.template_code||item.name===name;
+ // Craft labels describe quality, not an alternate physical garment.
+ // The same exact tier, template, slot and category must all match.
+ const prefix=craftTierLabels179d[item.rarity];
+ return Boolean(prefix&&custom===prefix+": "+name&&item.name===custom);
+}
 export function wardrobeSupported179e(item:InventoryItem,slot:string|null|undefined){
  const code=wardrobeCode187(item);
  if(!slot||!sound(item)||slots[code]!==visualSlot(slot))return false;

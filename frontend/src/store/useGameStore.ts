@@ -1,6 +1,6 @@
 import {admitsClock223,advanceClock223,beginRequest223,currentRequest223,newestSparks223,projectionClock223,requestStamp223,resetGeneration223,stampResponse223,validVitals223,type ProjectionClock223,type SelfVitals223} from "./snapshot223";
 import type {SparksState153} from "../sparks153/model";
-import {mergeLetters,type Letter} from "../community220/readCursor";
+import {mergeLetters,admitLetterDelta,reconcileLetterHistory,historyThrough,type LetterHistory,type Letter} from "../community220/readCursor";
 export type {Letter} from "../community220/readCursor";
 import {clearCoop157,refreshCoop157} from "../coop157/session";
 import {clearCoop156,markCoopOffline156,refreshCoop156} from "../coop156/session";
@@ -72,11 +72,17 @@ let toastTimer: number | null = null;
 let releaseSocket: (()=>void) | undefined;
 let releaseNetwork: (()=>void) | undefined;
 let lifecycle = 0;
-export const useLetters=create<{lines:Letter[]}>(()=>({lines:[]}));
+export const useLetters=create<{lines:Letter[];through:number}>(()=>({lines:[],through:0}));
 export function receive(lines:Letter[]){
-  const previous=useLetters.getState().lines;
-  const next=mergeLetters(previous,lines);
+  const {lines:previous,through}=useLetters.getState();
+  const next=admitLetterDelta(previous,lines,through);
   if(next!==previous)useLetters.setState({lines:next});
+}
+function receiveHistory(history:LetterHistory){
+  const {lines,through}=useLetters.getState();
+  const watermark=historyThrough(history);
+  if(history.through!==undefined&&watermark<through)return;
+  useLetters.setState({lines:reconcileLetterHistory(lines,history),through:Math.max(through,watermark)});
 }
 function buildWsUrl(hutId: string): string {
   const apiEnv = import.meta.env.VITE_API_URL as string | undefined;
@@ -137,6 +143,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     let heartbeat:number|undefined, pongDeadline:number|undefined;
     let read:AbortController|undefined;
     let queuedLetters:Letter[]=[];
+    let queuedHistory:LetterHistory|undefined;
     const effects=new Map<string,number>();
     const walked=new Map<string,number>();
     const beforeInitial=new Set<string>();
@@ -231,6 +238,7 @@ export const useGameStore = create<GameStore>((set, get) => {
           if(row.walk)finish(row.id,row.walk.rev,row.walk.ms-elapsedWalk(row.walk,performance.now()));
           if(row.activity)patch(row.id,r=>r.activity?{...r,activity:undefined}:r);
         }
+        if(queuedHistory){receiveHistory(queuedHistory);queuedHistory=undefined;}
         if(queuedLetters.length){receive(queuedLetters);queuedLetters=[];}
         if(missed){missed=false;void refresh();}
       }
@@ -252,7 +260,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         }
         if(!isForeground136()){
           // Preserve letters during a short minimize, but do not render or animate.
-          if(msg.type==="LETTERS")queuedLetters=mergeLetters(queuedLetters,(msg.payload as {lines:Letter[]}).lines);
+          if(msg.type==="LETTERS")queuedHistory=msg.payload as LetterHistory;
           else if(msg.type==="LETTER")queuedLetters=mergeLetters(queuedLetters,[msg.payload as Letter]);
           else missed=true;
           return;
@@ -262,7 +270,7 @@ export const useGameStore = create<GameStore>((set, get) => {
           const liveResidents=syncRows(snapshot.residents,id=>beforeInitial.has(id));
           stampResponse223(snapshot,openingRequest);publishSnapshot(snapshot);set({liveResidents});
           initial=true;beforeInitial.clear();
-        } else if(msg.type==="LETTERS")receive((msg.payload as {lines:Letter[]}).lines);
+        } else if(msg.type==="LETTERS")receiveHistory(msg.payload as LetterHistory);
         else if(msg.type==="LETTER")receive([msg.payload as Letter]);
         else if(msg.type==="PLAYER_JOINED"||msg.type==="PLAYER_UPDATED")upsert(msg.payload as ResidentPublic);
         else if(msg.type==="PLAYER_OFFLINE"){
@@ -364,7 +372,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       return promise;
     },
     initGame: async () => {
-      useLetters.setState({lines:[]});
+      useLetters.setState({lines:[],through:0});
       clearCoop156(); clearCoop157();
       get().clearToast();
       const current = ++lifecycle;

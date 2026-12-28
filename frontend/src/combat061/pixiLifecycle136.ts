@@ -12,16 +12,21 @@ export function acquirePixiLifecycle136(clocks:Shared){
     const saved=[...new Set([clocks.system,clocks.shared])].map(clock=>({
       clock,autoStart:clock.autoStart,explicitlyStarted:clock.started&&!clock.autoStart,
     }));
-    const update=(active=isForeground136())=>{
+    const update=(active=isForeground136(),restore=false)=>{
       for(const {clock,autoStart,explicitlyStarted} of saved){
-        clock.autoStart=active&&autoStart;
+        clock.autoStart=(active||restore)&&autoStart;
         if(!active)clock.stop();
         else if(clock.count>0&&(autoStart||explicitlyStarted))clock.start();
       }
     };
     const unsubscribe=subscribeForeground136(()=>update());
     update();
-    lease={refs:0,dispose:()=>{unsubscribe();update(true);}};
+    lease={refs:0,dispose:()=>{
+      // A scene may release ownership before its deferred renderer teardown.
+      // Restore the global default policy but do not restart the pending
+      // clock just because the last lease ended while Telegram is hidden.
+      const active=isForeground136();unsubscribe();update(active,true);
+    }};
     owners.set(clocks,lease);
   }
   lease.refs++;

@@ -40,9 +40,9 @@ function terrain(){
   const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
   const lightweight=(navigator.hardwareConcurrency||4)<4||!!connection?.saveData||/2g/.test(connection?.effectiveType??"");
   const limited=motion.matches||lightweight;
+  const mark=(name:string)=>{performance.clearMarks(name);performance.mark(name);};
   const app=new Application();
-  const owned=sceneTextures136({ImageSource,Texture});
-  const texture=(id:string)=>owned.load(artRoot+id+".webp").then(t=>t??undefined);
+  let owned=sceneTextures136({ImageSource,Texture});
   let effectsTimer:number|undefined;
   let dead=false, ready=false,disposed=false,resize:ResizeObserver|undefined;
   let unsubscribe=()=>{};
@@ -73,12 +73,12 @@ function terrain(){
    // This map only uses 2D sprites and paths. Keep Pixi animation, but do
    // not synchronously probe/create a WebGL context on the navigation path.
    // Torches, fog and the painted ground do not need a shader.
-   performance.mark("shron-map:pixi-start");
+   mark("shron-map:pixi-start");
    await app.init({backgroundAlpha:0,antialias:!limited,autoStart:false,resolution:Math.min(devicePixelRatio||1,limited?1:1.25),
     autoDensity:true,preference:["canvas"]});
    ready=true;
    if(dead){destroyPixiScene139(app);return;}
-   performance.mark("shron-map:renderer");
+   mark("shron-map:renderer");
    // Pixi is decorative here; HTML overlays own every gesture. Do not keep
    // Pixi's global pointer listeners/ticker alive behind a hidden map.
    const events=app.renderer.events;
@@ -117,7 +117,8 @@ function terrain(){
    function place(layer:Container,t:Texture|undefined,x:number,y:number,width:number,ay=.5){
     if(!t)return;const s=new Sprite(t);s.anchor.set(.5,ay);s.position.set(x,y);s.width=width;s.height=width*t.height/t.width;layer.addChild(s);return s;
    }
-   let effectsStarted=false;
+   let effectsStarted=false,shelved=false;
+   const artSprites:Sprite[]=[];
    const prepareArt=()=>{
     if(!privateAssets||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
     const refresh=()=>{if(!dead&&!disposed&&isForeground136()&&!lost&&!busyRef.current&&visibleRef.current){draw(0);app.render();}};
@@ -129,18 +130,20 @@ function terrain(){
      effectsTimer=undefined;
      if(dead||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
      effectsStarted=true;
+     const lease=owned;
+     const texture=(id:string)=>lease.load(artRoot+id+".webp").then(t=>t??undefined);
      void Promise.all(["fog_low","fog_dense","smoke"].map(texture)).then(([low,dense,wisp])=>{
-     if(dead)return;
-     for(let i=0;i<3;i++){const veil=place(fog[i],i%2?dense:low,W/2,330+i*365,W*1.30);if(veil)veil.alpha=[.21,.17,.27][i];}
-     place(smoke,wisp,0,0,124,.86);
+     if(dead||disposed||shelved||lease!==owned)return;
+     for(let i=0;i<3;i++){const veil=place(fog[i],i%2?dense:low,W/2,330+i*365,W*1.30);if(veil){veil.alpha=[.21,.17,.27][i];artSprites.push(veil);}}
+     const wisps=place(smoke,wisp,0,0,124,.86);if(wisps)artSprites.push(wisps);
      refresh();
-     performance.mark("shron-map:effects");
+     mark("shron-map:effects");
     });},170);
    }
    let time=0;
    const syncView=()=>{const v=viewRef.current;world.scale.set(v.scale);world.position.set(v.x,v.y);placeholder.visible=!basePainted.current;};
    renderFrame.current=()=>{if(!dead&&!disposed&&isForeground136()&&!lost&&!busyRef.current&&visibleRef.current&&!app.ticker.started){draw(0);app.render();}};
-   const fit=()=>{if(dead||disposed)return;const {width,height}=host!.getBoundingClientRect();if(!visibleRef.current||!width||!height)return;app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(isForeground136()&&!lost&&!busyRef.current&&visibleRef.current)app.render();};
+   const fit=()=>{if(dead||disposed||shelved||!isForeground136())return;const {width,height}=host!.getBoundingClientRect();if(!visibleRef.current||!width||!height)return;app.renderer.resize(Math.max(1,width),Math.max(1,height));syncView();if(isForeground136()&&!lost&&!busyRef.current&&visibleRef.current)app.render();};
    resize=new ResizeObserver(fit);resize.observe(host!);fit();
    const draw=(dt:number)=>{
     if(dead||disposed||!isForeground136()||lost||busyRef.current||!visibleRef.current)return;
@@ -180,15 +183,30 @@ function terrain(){
     }
    };
    app.ticker.maxFPS=limited?16:24;app.ticker.add(tick=>draw(tick.deltaMS/1000));
+   function shelve(){
+    if(shelved)return;
+    shelved=true;app.stop();
+    window.clearTimeout(effectsTimer);effectsTimer=undefined;
+    // A real minimize is stronger than warm foreground parking. Dispose
+    // owned image sources/sprites and free the large backing surface, while
+    // retaining ONE renderer shell and its scene graph. Avoid rebuilding
+    // the application and its lifecycle listeners at every hide.
+    for(const sprite of artSprites.splice(0)){sprite.removeFromParent();sprite.destroy();}
+    owned.close();owned=sceneTextures136({ImageSource,Texture});
+    effectsStarted=false;
+    app.renderer.resize(1,1);canvas.remove();setRender("static");
+   }
    changed=()=>{
     if(dead||disposed)return;
-    if(!isForeground136()||lost||busyRef.current||!visibleRef.current){app.stop();return;}
+    if(!isForeground136()){shelve();return;}
+    if(lost||busyRef.current||!visibleRef.current){app.stop();return;}
+    if(shelved){shelved=false;host.appendChild(canvas);fit();setRender("pixi");}
     prepareArt();
     if(motion.matches){app.stop();draw(0);app.render();}
     else app.start();
    };
    rendererState.current=changed;setRender("pixi");draw(0);changed();
-   performance.mark("shron-map:first-canvas");
+   mark("shron-map:first-canvas");
    unsubscribe=subscribeForeground136(changed);motion.addEventListener("change",changed);
   }
   const start=()=>{

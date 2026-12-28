@@ -1,3 +1,4 @@
+import {releaseImage136} from "./releaseImage136";
 import {contentAsset147} from "../art/contentAssets147";
 import {awaitCombatForeground138} from "./combatBudget138";
 import {leshyArt179,leshyDir179,normalizeLeshy179,type LeshyManifest179} from "./leshy179";
@@ -22,7 +23,7 @@ async function readPage(entry:Entry,m:LeshyManifest179,index:number):Promise<Les
   const bitmap=await createImageBitmap(blob);image={source:bitmap,width:bitmap.width,height:bitmap.height,close:()=>bitmap.close()};
  }catch{
   const element=new Image(),url=URL.createObjectURL(blob);
-  try{element.src=url;await element.decode();image={source:element,width:element.naturalWidth,height:element.naturalHeight,close:()=>element.removeAttribute("src")};}
+  try{element.src=url;await element.decode();image={source:element,width:element.naturalWidth,height:element.naturalHeight,close:()=>releaseImage136(element)};}
   finally{URL.revokeObjectURL(url);}
  }
  if(signal.aborted||image.width!==def.width||image.height!==def.height){image.close();throw Error("Atlas bounds");}

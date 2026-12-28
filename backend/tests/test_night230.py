@@ -58,7 +58,7 @@ def test_role_conditions_and_materials(monkeypatch):
     assert power('HEARTH_MEDIC',meds=[medicine])>medic0
     mastery.train(a,'herbalist',36);assert power('HEARTH_MEDIC')>medic0
     assert power('SLEEP')==0
-    assert len(night230.MATERIALS)==9 and len(night230.BONUSES)==6 and len(night230.EVENTS)==12
+    assert len(night230.MATERIALS)==9 and len(night230.BONUSES)==6 and len(night230.EVENTS)==15
     alternatives=list(workshop125.NIGHT230_RECIPES.values())
     assert len(alternatives)==9 and {r['out'] for r in alternatives}==night230.MATERIALS
     for r in alternatives:
@@ -182,7 +182,7 @@ async def test_all_personal_scenes_explicit_disjoint_and_state_based(test_client
     monkeypatch.setattr(settings,'enable_fate201',True)
     for choice in ('0','1'):
         cid,headers=await make_hero(client,sessions)
-        for idx,scene in enumerate(night230.EVENTS):
+        for idx,scene in enumerate(x for x in night230.EVENTS if x[0] not in night230.EVENT_FACTS234):
             eventid=f'200:{idx}:{scene[0]}'
             async with sessions() as db:
                 char=await db.get(Character,cid)

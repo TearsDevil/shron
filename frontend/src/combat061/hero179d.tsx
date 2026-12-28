@@ -1,3 +1,4 @@
+import {releaseImage136} from "./releaseImage136";
 import {roadBones232,pace232,routeWalk232,type RoadWalk232} from "./roadGait232";
 import {routes} from "../game/Stride";
 import {supportOar209,oarFallAngle209} from "./relic209Grip";
@@ -32,7 +33,7 @@ function measure230(name:string,start:number){
 async function decode(blob:Blob):Promise<ImagePage>{
  try{const b=await createImageBitmap(blob);return {image:b,width:b.width,height:b.height,dispose:()=>b.close()};}
  catch{const image=new Image(),url=URL.createObjectURL(blob);
-  try{image.src=url;await image.decode();return {image,width:image.naturalWidth,height:image.naturalHeight,dispose:()=>image.removeAttribute("src")};}
+  try{image.src=url;await image.decode();return {image,width:image.naturalWidth,height:image.naturalHeight,dispose:()=>releaseImage136(image)};}
   finally{URL.revokeObjectURL(url);}
  }
 }

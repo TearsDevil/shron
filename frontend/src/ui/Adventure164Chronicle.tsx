@@ -9,8 +9,12 @@ export type Adventure164Record={
  decisions:{stage:string;choice:string;result:string}[];
  ending?:{id:string;title:string;text:string}|null;endings?:{id:string;title:string;text:string}[];
  returnPossible227?:boolean;attempts227?:{ending:string;decisions:{stage:string;choice:string;result:string}[]}[];
+ motifs233?:{src:string;label:string}[];
  openedEndings:number;resume?:{place:string;stage:string}|null;
 };
+function Motifs233({motifs}:{motifs:NonNullable<Adventure164Record["motifs233"]>}){
+ return <div className="chron233-motifs" aria-label="Иллюстрации летописи">{motifs.filter(m=>/^\/assets\/road233\/motif_[a-z]+\.webp$/.test(m.src)).map(m=><figure key={m.src}><img src={m.src} alt="" decoding="async" loading="lazy"/><figcaption>{m.label}</figcaption></figure>)}</div>;
+}
 function seenDate(value?:string|number){
  if(value===undefined||value===null||value==="")return undefined;
  const numeric=typeof value==="number"||/^\d{10,13}$/.test(value);
@@ -20,6 +24,7 @@ function seenDate(value?:string|number){
 
 export function Adventure164Chronicle({records,finished=false}:{records:Adventure164Record[];finished?:boolean}){
  const [page,setPage]=useState(0);
+ const [open,setOpen]=useState<Record<string,boolean>>({});
  const known=(finished?records.filter(row=>row.openedEndings>0):records);
  const size=4,maxPage=Math.max(0,Math.ceil(known.length/size)-1),index=Math.min(page,maxPage);
  if(!known.length)return null;
@@ -27,10 +32,11 @@ export function Adventure164Chronicle({records,finished=false}:{records:Adventur
   <h3 className="chron097-section-title">Цена пути · {finished?"Завершённые приключения":"Открытые приключения"}</h3>
   {known.slice(index*size,(index+1)*size).map(row=>{
    const date=seenDate(row.firstSeenAt);
-   return <details className="chron164-entry" key={row.id} data-adventure164-record={row.id}>
+   return <details className="chron164-entry" key={row.id} data-adventure164-record={row.id} onToggle={e=>{const opened=e.currentTarget.open;setOpen(o=>o[row.id]===opened?o:{...o,[row.id]:opened})}}>
     <summary><span><strong>{readable(row.title)}</strong><small>{date&&<>Встречено <time dateTime={date.iso}>{date.text}</time> · </>}{row.resume?"Есть продолжение":row.returnPossible227?"След ещё может встретиться":row.ending?"Есть развязка":"История продолжается"}</small></span>
       </summary>
     <p>{readable(row.description)}</p>
+    {open[row.id]&&!!row.motifs233?.length&&<Motifs233 motifs={row.motifs233}/>}
     {row.resume&&<p><b>Где продолжить:</b> {row.resume.place} · {row.resume.stage}</p>}
     {row.ending&&<div className="chron164-end"><h4>Последняя развязка · {readable(row.ending.title)}</h4><p>{readable(row.ending.text)}</p></div>}
     {!!row.endings?.some(ending=>ending.id!==row.ending?.id)&&<details className="chron164-endings"><summary><span><strong>Другие открытые развязки</strong></span></summary>{row.endings.filter(ending=>ending.id!==row.ending?.id).map(ending=><div key={ending.id} className="chron164-end"><h4>{readable(ending.title)}</h4><p>{readable(ending.text)}</p></div>)}</details>}
@@ -41,6 +47,6 @@ export function Adventure164Chronicle({records,finished=false}:{records:Adventur
 
    </details>;
   })}
-  {!!maxPage&&<nav className="chron097-pager" aria-label="Страницы приключений"><GameMedallion aria-label="Предыдущая страница приключений" disabled={index===0} icon={<TravelIcon name="back"/>} onClick={()=>setPage(index-1)}/><span aria-live="polite">{index+1} / {maxPage+1}</span><GameMedallion aria-label="Следующая страница приключений" disabled={index===maxPage} icon={<TravelIcon name="road"/>} onClick={()=>setPage(index+1)}/></nav>}
+  {!!maxPage&&<nav className="chron097-pager" aria-label="Страницы приключений"><GameMedallion aria-label="Предыдущая страница приключений" disabled={index===0} icon={<TravelIcon name="back"/>} onClick={()=>{setOpen({});setPage(index-1)}}/><span aria-live="polite">{index+1} / {maxPage+1}</span><GameMedallion aria-label="Следующая страница приключений" disabled={index===maxPage} icon={<TravelIcon name="road"/>} onClick={()=>{setOpen({});setPage(index+1)}}/></nav>}
  </section>;
 }

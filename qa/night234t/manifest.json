@@ -1,0 +1,106 @@
+{
+  "version": 234,
+  "scope": "private-candidate-only",
+  "approvedForPublic": false,
+  "count": 16,
+  "bytes": 272808,
+  "filesFingerprint": "b29b811cbcbdcf0e4df89ae022dc25f9b24e7346b5bf79b4ec59801637925843",
+  "files": [
+    {
+      "id": "160_night_cord_belt",
+      "file": "night234t/160_night_cord_belt.webp",
+      "bytes": 16248,
+      "sha256": "2fdc5a08e2fe6ce2876962d5fe0d3424fcb604225e2b3d4b8caeb018f40945a2"
+    },
+    {
+      "id": "160_night_hort_club",
+      "file": "night234t/160_night_hort_club.webp",
+      "bytes": 9882,
+      "sha256": "0c23dbaa912b0f95132f8b6ee9bd765ee8fe17b201f16dc03808cadfad637790"
+    },
+    {
+      "id": "160_night_moon_coat",
+      "file": "night234t/160_night_moon_coat.webp",
+      "bytes": 17674,
+      "sha256": "0a21717ffe7ac2ed6bf470ada27ef4670e2599204b66fd79f2fe0671e1374467"
+    },
+    {
+      "id": "160_night_moss_boots",
+      "file": "night234t/160_night_moss_boots.webp",
+      "bytes": 17944,
+      "sha256": "463507cfbabaab220adc6a0f22d48168af1d7eb8b84a0653e30237d1ed7cc8d9"
+    },
+    {
+      "id": "160_night_pin_shield",
+      "file": "night234t/160_night_pin_shield.webp",
+      "bytes": 15534,
+      "sha256": "22d1a632cd06c5c4e90fed74d2a2e49009045af3f09cea94ff5f1189287c69ce"
+    },
+    {
+      "id": "160_night_resin_ward",
+      "file": "night234t/160_night_resin_ward.webp",
+      "bytes": 19532,
+      "sha256": "d58225e58e1d9d6bedc43ae129f01c15700678686aa0e03a243177e996414a5f"
+    },
+    {
+      "id": "hunt_trophy_marsh_light",
+      "file": "night234t/hunt_trophy_marsh_light.webp",
+      "bytes": 17268,
+      "sha256": "d0c36627400101fa047b7773b4ac68ef3bfaf0e7b55a6e4f5053baea4097078c"
+    },
+    {
+      "id": "watch_bitter_root",
+      "file": "night234t/watch_bitter_root.webp",
+      "bytes": 28312,
+      "sha256": "2a6ba34dd344130d6ada82a6fd779838fb1b0fb50f46830a338258d89d4307db"
+    },
+    {
+      "id": "watch_black_fang",
+      "file": "night234t/watch_black_fang.webp",
+      "bytes": 10020,
+      "sha256": "abe95e9b5a364b38be6e5bcefbf064616791b4ca2be1c04c01d96ec60589495e"
+    },
+    {
+      "id": "watch_black_pin",
+      "file": "night234t/watch_black_pin.webp",
+      "bytes": 8556,
+      "sha256": "29fba16665412b9523cb6669fa2c9fe111a4d6090e9d25efac937060ddc4ed11"
+    },
+    {
+      "id": "watch_burnt_cord",
+      "file": "night234t/watch_burnt_cord.webp",
+      "bytes": 19156,
+      "sha256": "01a77ddc73911a800bf0caf9cd6b1a2e7dfa970c63062858b9a6de165b141b20"
+    },
+    {
+      "id": "watch_field_resin",
+      "file": "night234t/watch_field_resin.webp",
+      "bytes": 16640,
+      "sha256": "4610c1c0042fd9195944f01d95232ffa51bfb6f0b66e3f923499fdfabcfdb76f"
+    },
+    {
+      "id": "watch_hort_tendon",
+      "file": "night234t/watch_hort_tendon.webp",
+      "bytes": 14418,
+      "sha256": "4fecafe011935c1e1c0094b222b44fd8e57dd634287398ad98ea770e76c968d2"
+    },
+    {
+      "id": "watch_moon_hide",
+      "file": "night234t/watch_moon_hide.webp",
+      "bytes": 15034,
+      "sha256": "12283f66a56f25231cfbede49ec82abd5ee94b03569c24041980439cf652b12a"
+    },
+    {
+      "id": "watch_silver_moss",
+      "file": "night234t/watch_silver_moss.webp",
+      "bytes": 28088,
+      "sha256": "93ca7b54ffa97a029341b247c050c3b16722ca394f358eeb3190ba5e729db7c0"
+    },
+    {
+      "id": "watch_spring",
+      "file": "night234t/watch_spring.webp",
+      "bytes": 18502,
+      "sha256": "e88699a035f56b37a12bfb32dedb91140343003731012980a24f47ea2f3d7df5"
+    }
+  ]
+}

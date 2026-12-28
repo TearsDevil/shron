@@ -1,7 +1,7 @@
 {
-  "version": "0.9.1",
-  "name": "Ночная стража · Дороги помнят",
-  "status": "production_live",
+  "version": "0.9.2",
+  "name": "Чужие годы · Стабильность и выпуск",
+  "status": "prepared_not_deployed",
   "revision": "0005_fate201",
   "requires": "0.9.0",
   "baseline_candidate": "8d50e29b9152139af2ddba2ded3b255c3d70a924",
@@ -824,5 +824,16 @@
       "readyHttp": 200,
       "liveAt": "2026-12-27T00:01:39.758038Z"
     }
+  },
+  "release092": {
+    "installed": false,
+    "productionMutations": false,
+    "campaignReset": false,
+    "schema": "0005_fate201",
+    "newArtDerivatives": 61,
+    "newArtBytes": 5212056,
+    "ownerRuntimeUseAtRelease": true,
+    "publicationPerformed": false,
+    "sourceManifest": "RELEASE_092_MANIFEST.json"
   }
 }

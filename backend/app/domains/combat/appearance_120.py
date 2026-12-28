@@ -90,6 +90,29 @@ WARD_VARIANTS188 = {
     "160_frost_ward": ("amber_ward_talisman", "Оберег последней оттепели", "RELIC"),
 }
 
+# The crafting service deliberately prefixes the recipe name with a quality
+# tier. This changes the inventory label, not the physical template. Accept
+# only the exact persisted rarity/name pair (no arbitrary suffix/variant).
+_CRAFT_TIER_LABELS179D = {
+    "TRASH": "Хлам", "COMMON": "Обычное", "FINE": "Добротное",
+    "ENCHANTED": "Заговорённое", "MYTHIC": "Мифическое",
+}
+
+
+def standard_visual_name179d(item, name):
+    genetics = item.genetics
+    if not isinstance(genetics, dict) or genetics.get("equipment160"):
+        return False
+    custom = genetics.get("custom_name")
+    if not custom:
+        return (genetics.get("name") or item.template_code) in (name, item.template_code)
+    if custom == name:
+        return True
+    rarity = getattr(item, "rarity", None)
+    prefix = _CRAFT_TIER_LABELS179D.get(getattr(rarity, "value", rarity))
+    return bool(prefix and custom == f"{prefix}: {name}")
+
+
 def visual_accessories179d(items):
     from app.domains.combat import gear_062
     from app.models.game import ItemCategory
@@ -124,9 +147,9 @@ def visual_accessories179d(items):
                     or genetics.get("custom_name") != fitted[1]):
                 continue
             code, name = variant, fitted[1]
-        elif (genetics.get("custom_name") or name) != name:
+        elif not standard_visual_name179d(item, name):
             continue
-        pct = gear_062.condition(item)
+        pct = max(1, gear_062.condition(item))  # a sound item below 1% still exists
         if pct > 0:
             result.append({"code": code, "name": name, "slot": slot, "condition": pct})
     return result

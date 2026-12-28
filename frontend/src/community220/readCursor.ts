@@ -1,7 +1,8 @@
 // The room retains a bounded server history. Track a contiguous read cursor
 // plus individually observed messages above gaps, rather than acknowledging
 // unseen messages just because a later message is on the screen.
-export type Letter={id:string;seq:number;at:number;sender:string;name:string;text:string};
+export type Letter={id:string;seq:number;at:number;sender:string;name:string;text:string;replyTo?:string};
+export type LetterHistory={lines:Letter[];through?:number};
 export type ReadState={through:number;later:number[]};
 const valid=(n:unknown):n is number=>typeof n==="number"&&Number.isSafeInteger(n)&&n>=0;
 const MAX_SPARSE=100; // twice the authoritative 50-message room history
@@ -51,4 +52,24 @@ export function mergeLetters(previous:Letter[],incoming:Letter[]):Letter[]{
   for(const row of incoming)if(!byId.has(row.id))byId.set(row.id,row);
   const next=[...byId.values()].sort((a,b)=>a.seq-b.seq).slice(-50);
   return next.length===previous.length&&next.every((m,i)=>m===previous[i])?previous:next;
+}
+
+
+// Quotes are looked up from visible live history, never from a copied name or
+// text in the reply itself. A hidden, expired or removed target has no preview.
+export function visibleReply(lines:Letter[],id:string|undefined,ignored:string[]):Letter|undefined{
+  return id?lines.find(m=>m.id===id&&!ignored.includes(m.sender)):undefined;
+}
+export function historyThrough(history:LetterHistory):number{
+  return Math.max(0,history.through??0,...history.lines.map(m=>m.seq));
+}
+export function reconcileLetterHistory(previous:Letter[],history:LetterHistory):Letter[]{
+  // A LETTER broadcast can arrive before the initial LETTERS snapshot. Keep
+  // only events beyond its watermark; every older row is authoritative.
+  return mergeLetters(history.lines,previous.filter(m=>m.seq>historyThrough(history)));
+}
+export function admitLetterDelta(previous:Letter[],incoming:Letter[],through:number):Letter[]{
+  // A delayed HTTP receipt or WS frame may not resurrect a removed target.
+  const present=new Set(previous.map(m=>m.id));
+  return mergeLetters(previous,incoming.filter(m=>m.seq>through||present.has(m.id)));
 }

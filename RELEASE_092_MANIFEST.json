@@ -1,0 +1,773 @@
+{
+  "version": "0.9.2",
+  "status": "prepared_not_deployed",
+  "public_parent": "2716c4c5518a135e53913749d26b3165633438ef",
+  "owner_runtime_art_use_at_release": true,
+  "publication_performed": false,
+  "campaign_reset": false,
+  "schema": "0005_fate201",
+  "optimized_webp": 61,
+  "optimized_webp_bytes": 5212056,
+  "changed_files": [
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 28647,
+      "sha256": "0b5c666364ed450dbd3b5eb7669fdb147c0a944210ce3c853a841801d28ff963"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 4658,
+      "sha256": "72a5af9656b4f2bbb20b6f72957d094da3a6e49e69d4b4bdda20a00ff51d4459"
+    },
+    {
+      "path": "Dockerfile.dockerignore",
+      "bytes": 30500,
+      "sha256": "54c7b97d3cbb80553eac6c62ab804fdd8220efefbb0a15821b7514f79dc58ac4"
+    },
+    {
+      "path": "RELEASE_MANIFEST.json",
+      "bytes": 22391,
+      "sha256": "5fb029c3c8badac8420a1555d224515e996e0458516a39393d319f6f1a467f0e"
+    },
+    {
+      "path": "backend/app/api/talk.py",
+      "bytes": 4557,
+      "sha256": "ac9eb511823b6df1d255e607dcab037b4981ef51c6583d41894cec8f224146b8"
+    },
+    {
+      "path": "backend/app/api/ws_hut.py",
+      "bytes": 6912,
+      "sha256": "dcf8a38abd8b307d1d673bd7303bf1d162a854dd767680e217f1bff3e0b574e2"
+    },
+    {
+      "path": "backend/app/domains/combat/appearance_120.py",
+      "bytes": 8415,
+      "sha256": "ffa3044c6e92a7f39c2429e98c62b209b22b228590341cbeff79ae3cb0520bad"
+    },
+    {
+      "path": "backend/app/domains/hut/night230.py",
+      "bytes": 23017,
+      "sha256": "3467812cbb27eb883632eb6f0399a5a2ea12aeb8a4b74fa0074b233055288e78"
+    },
+    {
+      "path": "backend/app/domains/world/adventure164.py",
+      "bytes": 39067,
+      "sha256": "c0ee85771b8c8a2d1d2ae1736f2784517f0b83725f82acf3c797c9714c276647"
+    },
+    {
+      "path": "backend/app/domains/world/content232.py",
+      "bytes": 18974,
+      "sha256": "e59a9f73e0d4835967b32191d846022bcddd141ad7fb84b7e230c2fd0e7610ad"
+    },
+    {
+      "path": "backend/app/domains/world/visual182.py",
+      "bytes": 7053,
+      "sha256": "a28f46a3638540caa0c90b06f23cf9bab0b05d7a07f9deb398f015dd265ef4f8"
+    },
+    {
+      "path": "backend/app/main.py",
+      "bytes": 22857,
+      "sha256": "e3421e964c1b28459311152abfaaae614d50edb6a434381c75d189af8a11915d"
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "bytes": 743,
+      "sha256": "82f050b9d481fbe5fc3fae28ba8c60b22743190029bb18c24f46986620d42c37"
+    },
+    {
+      "path": "backend/tests/test_content232.py",
+      "bytes": 23867,
+      "sha256": "84af511e34f1c1bc919825177b9dd04a9dca93febaea7c9004a28c9240e54c8d"
+    },
+    {
+      "path": "backend/tests/test_content234.py",
+      "bytes": 12759,
+      "sha256": "8601e6d916933ca7d7dbf0f6f78a48d193e5f362c1e5e69c0c32b64c34b27994"
+    },
+    {
+      "path": "backend/tests/test_gear234s_visual.py",
+      "bytes": 7020,
+      "sha256": "17255a6d3bcd9c438bbad7cce06b95cfb83058af4c7587578e3a63b02d09659c"
+    },
+    {
+      "path": "backend/tests/test_night230.py",
+      "bytes": 15326,
+      "sha256": "0f120397f5f2a317fd6aa44a5ae21c3c244c29cf4d7027f0d9f79b8343fa27ed"
+    },
+    {
+      "path": "backend/tests/test_night234.py",
+      "bytes": 7278,
+      "sha256": "1394e1f28cf42ba1c86397ae518c374cb0f68f09d54acfce0a173ebbab872f15"
+    },
+    {
+      "path": "backend/tests/test_release234r_drain.py",
+      "bytes": 1928,
+      "sha256": "bcabbe240797bd43dcc21c810bbf772f52a959d88c01960308ab46ce749300e4"
+    },
+    {
+      "path": "backend/tests/test_road233_art.py",
+      "bytes": 6419,
+      "sha256": "2c86ba584d5cf155442834c32192acd81f3af2df6a82fe93504662f576ee3e0d"
+    },
+    {
+      "path": "backend/tests/test_talk234s.py",
+      "bytes": 5740,
+      "sha256": "326b3ac28b0a30d36b110fb636e00d03655a29518c32589f5685b8716bf0409e"
+    },
+    {
+      "path": "backend/tests/test_talk234s_browser.py",
+      "bytes": 12431,
+      "sha256": "f6c519b2d879815b21796081f86b5c94bc4d290558fc86b040363c83d7ec6c58"
+    },
+    {
+      "path": "backend/tests/test_watch234r_cycle.py",
+      "bytes": 28929,
+      "sha256": "07791cc30bdb820d89cd70496c5cfafe5e7f12427aa00dd5dfc5af110629717e"
+    },
+    {
+      "path": "frontend/build/release233Guard.mjs",
+      "bytes": 2251,
+      "sha256": "295d45361817240548e08315d5653b2f408ab7997b27cdc83b79ea133fe8005f"
+    },
+    {
+      "path": "frontend/build/release234tGuard.mjs",
+      "bytes": 2690,
+      "sha256": "f92e9482820b9605303bba298ee535ccfdeba126bbe593aebe68bd4570ec6933"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "bytes": 70964,
+      "sha256": "14d113d8722409b3b689a481bd92c42b9b74627deb7e11da6e36a967d814fb0f"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 599,
+      "sha256": "de7fb882ea56e4556fc9f0ed9a450a6c320b566d0d4a7f4e3a160cd16226ad94"
+    },
+    {
+      "path": "frontend/public/assets/night234t/160_night_cord_belt.webp",
+      "bytes": 16248,
+      "sha256": "2fdc5a08e2fe6ce2876962d5fe0d3424fcb604225e2b3d4b8caeb018f40945a2"
+    },
+    {
+      "path": "frontend/public/assets/night234t/160_night_hort_club.webp",
+      "bytes": 9882,
+      "sha256": "0c23dbaa912b0f95132f8b6ee9bd765ee8fe17b201f16dc03808cadfad637790"
+    },
+    {
+      "path": "frontend/public/assets/night234t/160_night_moon_coat.webp",
+      "bytes": 17674,
+      "sha256": "0a21717ffe7ac2ed6bf470ada27ef4670e2599204b66fd79f2fe0671e1374467"
+    },
+    {
+      "path": "frontend/public/assets/night234t/160_night_moss_boots.webp",
+      "bytes": 17944,
+      "sha256": "463507cfbabaab220adc6a0f22d48168af1d7eb8b84a0653e30237d1ed7cc8d9"
+    },
+    {
+      "path": "frontend/public/assets/night234t/160_night_pin_shield.webp",
+      "bytes": 15534,
+      "sha256": "22d1a632cd06c5c4e90fed74d2a2e49009045af3f09cea94ff5f1189287c69ce"
+    },
+    {
+      "path": "frontend/public/assets/night234t/160_night_resin_ward.webp",
+      "bytes": 19532,
+      "sha256": "d58225e58e1d9d6bedc43ae129f01c15700678686aa0e03a243177e996414a5f"
+    },
+    {
+      "path": "frontend/public/assets/night234t/hunt_trophy_marsh_light.webp",
+      "bytes": 17268,
+      "sha256": "d0c36627400101fa047b7773b4ac68ef3bfaf0e7b55a6e4f5053baea4097078c"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_bitter_root.webp",
+      "bytes": 28312,
+      "sha256": "2a6ba34dd344130d6ada82a6fd779838fb1b0fb50f46830a338258d89d4307db"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_black_fang.webp",
+      "bytes": 10020,
+      "sha256": "abe95e9b5a364b38be6e5bcefbf064616791b4ca2be1c04c01d96ec60589495e"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_black_pin.webp",
+      "bytes": 8556,
+      "sha256": "29fba16665412b9523cb6669fa2c9fe111a4d6090e9d25efac937060ddc4ed11"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_burnt_cord.webp",
+      "bytes": 19156,
+      "sha256": "01a77ddc73911a800bf0caf9cd6b1a2e7dfa970c63062858b9a6de165b141b20"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_field_resin.webp",
+      "bytes": 16640,
+      "sha256": "4610c1c0042fd9195944f01d95232ffa51bfb6f0b66e3f923499fdfabcfdb76f"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_hort_tendon.webp",
+      "bytes": 14418,
+      "sha256": "4fecafe011935c1e1c0094b222b44fd8e57dd634287398ad98ea770e76c968d2"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_moon_hide.webp",
+      "bytes": 15034,
+      "sha256": "12283f66a56f25231cfbede49ec82abd5ee94b03569c24041980439cf652b12a"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_silver_moss.webp",
+      "bytes": 28088,
+      "sha256": "93ca7b54ffa97a029341b247c050c3b16722ca394f358eeb3190ba5e729db7c0"
+    },
+    {
+      "path": "frontend/public/assets/night234t/watch_spring.webp",
+      "bytes": 18502,
+      "sha256": "e88699a035f56b37a12bfb32dedb91140343003731012980a24f47ea2f3d7df5"
+    },
+    {
+      "path": "frontend/public/assets/road233/bog_01.webp",
+      "bytes": 173746,
+      "sha256": "1e7ecdbd2c8755aa8825844b1da5e2547cabede2e2ca60bbcf22284f84a81c7a"
+    },
+    {
+      "path": "frontend/public/assets/road233/bog_02.webp",
+      "bytes": 145068,
+      "sha256": "404c78e89526d10dbe397151e03600c6d6a629bb86cdf218401701e38cc877fb"
+    },
+    {
+      "path": "frontend/public/assets/road233/bog_03.webp",
+      "bytes": 162962,
+      "sha256": "6276052472a3bc712871693a8451a46a1239e5a194df8ae7578c06e0e6bb8bf6"
+    },
+    {
+      "path": "frontend/public/assets/road233/bog_06.webp",
+      "bytes": 122220,
+      "sha256": "62276b8314d77d6511e13f0bfb40cd8a1e08052f11c61a61cdba5390a15df3ef"
+    },
+    {
+      "path": "frontend/public/assets/road233/bog_08.webp",
+      "bytes": 127398,
+      "sha256": "7d9f47dad7db620d0aa429290b566c450d057ecf63f7f691c31f7a8466ecead2"
+    },
+    {
+      "path": "frontend/public/assets/road233/bog_09.webp",
+      "bytes": 127300,
+      "sha256": "bea28de7a4ab39674caa073ae1d724286f61daccce0671d8716036c9bb73a761"
+    },
+    {
+      "path": "frontend/public/assets/road233/bog_10.webp",
+      "bytes": 154980,
+      "sha256": "7fa569490192884cc00872d75aae3b666f57b57142a50c2ca7a426dcf7183047"
+    },
+    {
+      "path": "frontend/public/assets/road233/brood_01.webp",
+      "bytes": 166750,
+      "sha256": "f36c77de8c3a2016b9eb0a62d625643bf218e1f7a00ee51fc945c7c0cad8c943"
+    },
+    {
+      "path": "frontend/public/assets/road233/cuckoo_01.webp",
+      "bytes": 173196,
+      "sha256": "bb6ad396c17e912d506652e14ba4b51b1f31013cbdd4d1c583911b15c932e798"
+    },
+    {
+      "path": "frontend/public/assets/road233/egg_01.webp",
+      "bytes": 163368,
+      "sha256": "f9e7f4fc29a5fd83b544e19faf716890a53b67867c06c45b78977992d0722db5"
+    },
+    {
+      "path": "frontend/public/assets/road233/float_01.webp",
+      "bytes": 179234,
+      "sha256": "b2d7c23f8c9941e30d024771acedfe92e88378d4746f88ab5a3cb8bcdc612665"
+    },
+    {
+      "path": "frontend/public/assets/road233/hay_01.webp",
+      "bytes": 142902,
+      "sha256": "6735bf967a3034401c21d459717da95a61764dd4eaa0f044591928380c1d993f"
+    },
+    {
+      "path": "frontend/public/assets/road233/knock_01.webp",
+      "bytes": 117490,
+      "sha256": "4773ca574bf1049ad60133533e5608cc647f135eef5d280de92170b7b1a13c10"
+    },
+    {
+      "path": "frontend/public/assets/road233/lapot_01.webp",
+      "bytes": 156068,
+      "sha256": "15e8712705cc6a94c3acbc166d69caaea9c619ce9a44b04efb5a5efdbbadce8c"
+    },
+    {
+      "path": "frontend/public/assets/road233/lipa_01.webp",
+      "bytes": 159524,
+      "sha256": "62f79a676438e67fef5e2c1919e80d87175e027df36ee1aad3b34761a2df721b"
+    },
+    {
+      "path": "frontend/public/assets/road233/lipa_07.webp",
+      "bytes": 174620,
+      "sha256": "fe160ec01653e93a2ed110380f4b1c1741f95314d82bb281a23af9970cb51047"
+    },
+    {
+      "path": "frontend/public/assets/road233/milk_01.webp",
+      "bytes": 181824,
+      "sha256": "88b682427633ff7963e08f2a7f9b34a2ce1ce5c0813759e5a900521e9ac98552"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_axe.webp",
+      "bytes": 20436,
+      "sha256": "1b027aa9e7dcf8765bba16f4f48b486ef79341a727ca8e55f55eaf787c19ff0f"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_boot.webp",
+      "bytes": 28410,
+      "sha256": "d961aca71e043c8e30e1171f3b0a9923412f3fa3bc51aa017a44648ebe6ca177"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_cap.webp",
+      "bytes": 27960,
+      "sha256": "043c7d05329e34280b1c8d216340b3d66cc54747027cccd40ee6043e4d39e3aa"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_chest.webp",
+      "bytes": 31440,
+      "sha256": "685a598071938d690a7893ac2bfca2c431bc237738391757a8e561649bb8291e"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_cloth.webp",
+      "bytes": 32006,
+      "sha256": "abe57b507ad5f795c898a059b8be6554509d4aef27f1af613c2e1f252e188c3e"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_cup.webp",
+      "bytes": 37260,
+      "sha256": "3c06634b7088c6ab59c7a982016fe24bc79f854056619ab822976b3ee9ba37d0"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_egg.webp",
+      "bytes": 29568,
+      "sha256": "d3c3b090ecfee6d1e7bb3b7b1c290bb48504d71a7680a130dba31a44e9ca89b7"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_hoop.webp",
+      "bytes": 36260,
+      "sha256": "ca519ddf59f8ac94cac3a71be76a39886651180ab4054b13f6395318ab8cb032"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_horn.webp",
+      "bytes": 26094,
+      "sha256": "c9ee2271493a9b67ced5d4c514343dfe8fdb3af53aeadc70c59e23c75a4ca0e7"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_key.webp",
+      "bytes": 22824,
+      "sha256": "a23b0e4fcdc5a6eb016921a05369ef0c45b68dd872a51e6e43e7fe68049b7351"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_lapot.webp",
+      "bytes": 27096,
+      "sha256": "a8727e374ad91ed6dfe350be1078ec4b01315d28ace4f9b5d1b81bb3bb33ce4c"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_ring.webp",
+      "bytes": 50782,
+      "sha256": "aaef48f5bcd261e6d25d0330d003bba383bd5f2b2e75f9d7396fb6a590c3be6f"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_sack.webp",
+      "bytes": 35046,
+      "sha256": "65e55b5105213d7008a586fd3ec67066a064c7cb5fc4000489eff83c679c966d"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_salt.webp",
+      "bytes": 35712,
+      "sha256": "3a510a01c287b679a6de178ef3e39a91c1029e85fd46f97f6b10c1ef7a3d8466"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_shoes.webp",
+      "bytes": 27320,
+      "sha256": "b87ce03fe8e24e128fa0cc36825a8efe94631615b1837e3300015d78ac3f0266"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_spoon.webp",
+      "bytes": 19840,
+      "sha256": "0eef20fbb91544168981e36dedc4cc5e9238836be7e98da169f3dda516259a03"
+    },
+    {
+      "path": "frontend/public/assets/road233/motif_sun.webp",
+      "bytes": 30356,
+      "sha256": "cc94d93b63d7c04b43feafb5ed5dd250721b38779ba052e55d05b6b71a7fe057"
+    },
+    {
+      "path": "frontend/public/assets/road233/mush_01.webp",
+      "bytes": 170538,
+      "sha256": "b98570788338c9d2ae84439d69a59887d5b1bc72159c4d2d6c1b0064f9ab2ea6"
+    },
+    {
+      "path": "frontend/public/assets/road233/pay_01.webp",
+      "bytes": 179542,
+      "sha256": "92baad34941a64f591688ccd742f1b315127eb509108cd5fe0ffa7bdf25abdc0"
+    },
+    {
+      "path": "frontend/public/assets/road233/ring_01.webp",
+      "bytes": 157228,
+      "sha256": "afd0ec75511a76d6359cc14a3e6163ffdf25b3cc3f7faa7f4d5f214161297a82"
+    },
+    {
+      "path": "frontend/public/assets/road233/roof_01.webp",
+      "bytes": 173744,
+      "sha256": "316a57a056ab3ef3eac6d3cc6148856bf7790150a637d4d70b4b61b6e6846aa6"
+    },
+    {
+      "path": "frontend/public/assets/road233/salt_01.webp",
+      "bytes": 181412,
+      "sha256": "f6dbd98f953990b067cfb114b70f52acef8e72b20b95dfae1b38be73bf8a6b68"
+    },
+    {
+      "path": "frontend/public/assets/road233/salt_05.webp",
+      "bytes": 181166,
+      "sha256": "828bab384027c778432687ba0abc3635afaeaf55eb20badb18d95eb5acb3c4f7"
+    },
+    {
+      "path": "frontend/public/assets/road233/shoes_01.webp",
+      "bytes": 109656,
+      "sha256": "f4407fb3ac3e6c0fe9a09a86ccf6b0e077aa60475aaf169e2586336de8263374"
+    },
+    {
+      "path": "frontend/public/assets/road233/stove_01.webp",
+      "bytes": 166012,
+      "sha256": "5cb01ddcd016672615f17f776c37c848691bb37f0ac5fee0e123941291ffe8b6"
+    },
+    {
+      "path": "frontend/public/assets/road233/stove_09.webp",
+      "bytes": 150922,
+      "sha256": "f2548933c49b0a465849707c1261f873d050fa7652cf11a97641d463046b6baf"
+    },
+    {
+      "path": "frontend/public/assets/road233/sun_01.webp",
+      "bytes": 159890,
+      "sha256": "052f9cc2edf625d4459fdb3f7061b92a3fad718dad7e8116a284c3bc5f44fe12"
+    },
+    {
+      "path": "frontend/public/assets/road233/wake_01.webp",
+      "bytes": 162078,
+      "sha256": "2a347dd741f90a8557f08d949bc2798599ae5f23bd94632cc6cbd6b794a16906"
+    },
+    {
+      "path": "frontend/src/combat061/hero179d.tsx",
+      "bytes": 51161,
+      "sha256": "948db133f255ef8ac27967dcb934d27617ba3ed74dcd07fd88693a87edd2d799"
+    },
+    {
+      "path": "frontend/src/combat061/leshyPages179.ts",
+      "bytes": 4668,
+      "sha256": "748912270b46da222b69a34285a359a484c12064d892173cd691dd630f29cd96"
+    },
+    {
+      "path": "frontend/src/combat061/pixiLifecycle136.ts",
+      "bytes": 1619,
+      "sha256": "a7c6261cd32b39291f46ce5d63892639651712177b2a85b8eae0af4e24ffabf0"
+    },
+    {
+      "path": "frontend/src/combat061/releaseImage136.ts",
+      "bytes": 641,
+      "sha256": "9915c5b6230a3c838793f654a1aba42c8c1b42a47b5b6b1a1afef12766e9f4f2"
+    },
+    {
+      "path": "frontend/src/combat061/sceneTextures136.ts",
+      "bytes": 3329,
+      "sha256": "c5fb848a465cfef09fe4b6e1741239ca75031f1c0686ac79d47fb8b9a16c6e4b"
+    },
+    {
+      "path": "frontend/src/community220/readCursor.ts",
+      "bytes": 4356,
+      "sha256": "7e1bc0bc85877b5a5e1d1eaaf70771518b474734b8678fa729d8cab95de4c73c"
+    },
+    {
+      "path": "frontend/src/store/useGameStore.ts",
+      "bytes": 32029,
+      "sha256": "6192036e50ebc10b0c58a4ebbc7c26cda55d71ea505a94cf7c5ce69d378a27b5"
+    },
+    {
+      "path": "frontend/src/styles/hearth.css",
+      "bytes": 20117,
+      "sha256": "0dfec67f526f6cd211f1a93ac339e08efe013c5ae1d71b7e7ec12627a32539b6"
+    },
+    {
+      "path": "frontend/src/ui/Adventure164Chronicle.tsx",
+      "bytes": 4953,
+      "sha256": "27f1888f85ca48966138c981a61ff8858a89a1c6e32da8bd53178f7b313ae903"
+    },
+    {
+      "path": "frontend/src/ui/AdventureArt165.tsx",
+      "bytes": 7519,
+      "sha256": "21459e1f8f08c00236eac3091370a2c2f59f182a0b6ef276427af4302dac2b7c"
+    },
+    {
+      "path": "frontend/src/ui/Artwork.tsx",
+      "bytes": 12391,
+      "sha256": "384de7efad3ab4bac383bfa838f754a8cac6e5c75b1800f49786ec1e6999bf67"
+    },
+    {
+      "path": "frontend/src/ui/BagModal148.tsx",
+      "bytes": 22169,
+      "sha256": "3e764853f92290a2bc310a0303b573b575e8640f4620f0906f5d55bdcd4e1666"
+    },
+    {
+      "path": "frontend/src/ui/DecisionResult163.tsx",
+      "bytes": 10081,
+      "sha256": "ae07c27c82eb67f7a79c9b03daca797aeee502bdd2cf0382fba00019e8635c88"
+    },
+    {
+      "path": "frontend/src/ui/EquipmentHero097.tsx",
+      "bytes": 5161,
+      "sha256": "cfbc92b6fa208055c19cae0adc796af18f7f0e7076ea8e24a45a3c2f49b94418"
+    },
+    {
+      "path": "frontend/src/ui/HeroCreation.tsx",
+      "bytes": 16258,
+      "sha256": "0284947e0e25247d6809ac0e678447d5022d9da9ce9ffeab2fddd7e8c6291144"
+    },
+    {
+      "path": "frontend/src/ui/HuntTrophy088.tsx",
+      "bytes": 2232,
+      "sha256": "ac704adb032a580bfa9249be90a5edd5d695774f880a9ee7d911f65fe423b3f5"
+    },
+    {
+      "path": "frontend/src/ui/HutPhaseActions.tsx",
+      "bytes": 23047,
+      "sha256": "031f000c4a645104b9ae2feed6c413ada8ecc96ac11590de9d102ae730d9d71f"
+    },
+    {
+      "path": "frontend/src/ui/Journey094.tsx",
+      "bytes": 24927,
+      "sha256": "751e1af9c2fcec398e9dc359b4eb098aa878a53b7ab9e971719b1efdd0c25ff4"
+    },
+    {
+      "path": "frontend/src/ui/LivingWorldMap078.tsx",
+      "bytes": 36835,
+      "sha256": "7ddd2c1c9082b9aab3e44af40dfbb96bf106c6c7b7e0dd8749a6caea0106f3ed"
+    },
+    {
+      "path": "frontend/src/ui/MobileShell030.tsx",
+      "bytes": 127593,
+      "sha256": "6f7ac10c1bba9b19c06f22781ba37741cb9950d082d2a57217f3d2b80645c97c"
+    },
+    {
+      "path": "frontend/src/ui/Peddler168.tsx",
+      "bytes": 10575,
+      "sha256": "9354ff06fb6556f71bcdb706cb69bbd78cbb0a896d78fed0651ce9610c89afbe"
+    },
+    {
+      "path": "frontend/src/ui/Talk.tsx",
+      "bytes": 12996,
+      "sha256": "13f0633669f9b0b02e979bc2f138b355ab6c9bddbae65f4aa2be0f8108aac8ae"
+    },
+    {
+      "path": "frontend/src/ui/Travel081.tsx",
+      "bytes": 21998,
+      "sha256": "c4ee2142f97a021c9e791501d5e0512de79ffc2a9acaf35765dc87f0673d45d5"
+    },
+    {
+      "path": "frontend/src/ui/adventure165.css",
+      "bytes": 15208,
+      "sha256": "13fd7499c4239d6bf0eb86fcb9c3a016816e2202be333987f6a54c69dbe3e4f3"
+    },
+    {
+      "path": "frontend/src/ui/artwork217.css",
+      "bytes": 719,
+      "sha256": "567b6c7be94c4e8595cec5594b1b41ce647d396f8d2b155442732f4c3f36893b"
+    },
+    {
+      "path": "frontend/src/ui/huntTrophy088.css",
+      "bytes": 1074,
+      "sha256": "e9f930b25ce0b3389ed23742213ea6989f0bdd1572d4dc0c1a12f2a5b9e6978b"
+    },
+    {
+      "path": "frontend/src/ui/itemArt234s.ts",
+      "bytes": 6006,
+      "sha256": "acde099d09fc1936a0d52ba041ea665e4d36e5c1b7cdcbb8c3df85d7e4bfbd45"
+    },
+    {
+      "path": "frontend/src/ui/night226.css",
+      "bytes": 4445,
+      "sha256": "1405c4a68825c27dea0b32793a92f08292de48b417772adbc00d78ca98515867"
+    },
+    {
+      "path": "frontend/src/ui/roadDurations065.ts",
+      "bytes": 658,
+      "sha256": "e5237c66482c944af14aef88582c3b5e14769c11caa137208968ff40de638c7e"
+    },
+    {
+      "path": "frontend/src/ui/wardrobe179e.ts",
+      "bytes": 6651,
+      "sha256": "7a7306c71ebc308efecfa373d1f51ec4132fac22818f881f47abba62adb62ca1"
+    },
+    {
+      "path": "frontend/src/ui/world078.css",
+      "bytes": 24314,
+      "sha256": "ea357308e8117180bfba134935c428f81a0e56eb80a8a64400d8a36ec56e581a"
+    },
+    {
+      "path": "frontend/src/ui/worldAtmosphere148.ts",
+      "bytes": 12359,
+      "sha256": "a91bc8eeed089aab8242497048043de517da54dbe15d521e04c667d917f5bad1"
+    },
+    {
+      "path": "game_data/road_stories_232_art.json",
+      "bytes": 12508,
+      "sha256": "83cfa6e9281cc76531b4ebaa932c028f1352973e8733fb15dad46fd67f6ce331"
+    },
+    {
+      "path": "game_data/road_stories_233_motifs.json",
+      "bytes": 2443,
+      "sha256": "1dece2120b3b97d7b3b1e023210f175363afcd2651e5864d6f8d68a3984ab963"
+    },
+    {
+      "path": "game_data/road_stories_234_source.json",
+      "bytes": 48000,
+      "sha256": "6d9fed6fdc3ed40c77ebadcb726872042b8b95b58291118c820a613361c25efb"
+    },
+    {
+      "path": "qa/gait232/browser.py",
+      "bytes": 10999,
+      "sha256": "c9f6ee2df4084059b3aa80c9ccef3085352e9cdc6b939d5a5eb1b3ae212a9680"
+    },
+    {
+      "path": "qa/gait232/run.py",
+      "bytes": 6275,
+      "sha256": "04f7e42227bfa86ed8aec9f37f6c7f66107defa05499adb020a643bc7967d6cf"
+    },
+    {
+      "path": "qa/gear234s_browser.py",
+      "bytes": 13098,
+      "sha256": "c34afbe77afcd9f51800cd47a44a1171d27c7cbf72d45b93ccd6131ea065c148"
+    },
+    {
+      "path": "qa/gear234s_projection.mjs",
+      "bytes": 2943,
+      "sha256": "18abaf7afe8ce5e921b6dc7f8c2ae26851096012d0b14bd20924fdb72b50ca3d"
+    },
+    {
+      "path": "qa/icons234s/art.test.mjs",
+      "bytes": 3038,
+      "sha256": "281863e3a4746177115adce03f51a6f2eec9088fe232deec58759e8c2a193279"
+    },
+    {
+      "path": "qa/icons234s/catalog_browser.py",
+      "bytes": 8266,
+      "sha256": "7400d0a1a621a7e01524d87e55ae6b77a6a11729b577e315e52869592a422921"
+    },
+    {
+      "path": "qa/lifecycle136.mjs",
+      "bytes": 10069,
+      "sha256": "2f8c66a0002c19c961038d4faae9136e383ac69ad827a449e9c667c4494f3087"
+    },
+    {
+      "path": "qa/night234t/art.test.mjs",
+      "bytes": 3418,
+      "sha256": "bd3b2945ed07144235d1581140875306fe2b3dc2122eec751fb1d0064cfa4183"
+    },
+    {
+      "path": "qa/night234t/manifest.json",
+      "bytes": 3463,
+      "sha256": "810e3b8d5d14ac79b6dbf4cd1a8f77bcb5918420f25031f4fd75784994f7e3b7"
+    },
+    {
+      "path": "qa/perf234t/battle.py",
+      "bytes": 6916,
+      "sha256": "690c7a21a687620b6aae56a97c229a5e92cf20656d9431794b786a587d3ad905"
+    },
+    {
+      "path": "qa/perf234t/browser.py",
+      "bytes": 18602,
+      "sha256": "f47af8e25db2abd247c0d56a37782a582fcbea226d54049f80fb3bb4bffb7f9b"
+    },
+    {
+      "path": "qa/perf234t/qa068.py",
+      "bytes": 18197,
+      "sha256": "50fdae135fea2522f3703ee75014e185f90895f8916a38e4fac143837cb1db4d"
+    },
+    {
+      "path": "qa/release228/native_suite.py",
+      "bytes": 4513,
+      "sha256": "025e4fe0a247495ce2951ce7aed50d9b40eb01539536d81645b4ef0cd6033e92"
+    },
+    {
+      "path": "qa/release232/browser.py",
+      "bytes": 13708,
+      "sha256": "3bac20446494b4c26b6d4ff20b577898cd22988d8a7bdec977a9c53bed7d59f6"
+    },
+    {
+      "path": "qa/release232/run_browser.py",
+      "bytes": 12581,
+      "sha256": "8679a3201d2bf2022041e6e7fd97c20966b8f5d31cedd28e2457fa85db4c79fb"
+    },
+    {
+      "path": "qa/release234r/container_smoke.py",
+      "bytes": 4742,
+      "sha256": "87eabbaba64b210798fb1000487e739436af399d05bd4b71853fe1fd347856cd"
+    },
+    {
+      "path": "qa/release234t/build_frontend.sh",
+      "bytes": 1260,
+      "sha256": "5b7d27094f637a877c4091ea4e2d8150110c5378347e9e11685b3beb8245a87a"
+    },
+    {
+      "path": "qa/release234t/packing.test.mjs",
+      "bytes": 1608,
+      "sha256": "70eb5cfba04c189fd8f66b2a12d60d3a42b5e7084862deeee88e57cfd4fda36e"
+    },
+    {
+      "path": "qa/release234u/check_qa068.py",
+      "bytes": 1955,
+      "sha256": "35a9e9fbe6591d62a591ca732ba729a03479fe97d72265c057f3aba616b284f8"
+    },
+    {
+      "path": "qa/release234u/verify_clean_release.py",
+      "bytes": 2813,
+      "sha256": "9447a12ee33dee72bf5ba09e58940e54b07fd655151451df9ea92f4aac06bf64"
+    },
+    {
+      "path": "qa/road233/browser233b.py",
+      "bytes": 9474,
+      "sha256": "804fc8f0b0a4178b7710c8c8452873f35c7e8a7825576c79c113b35d26a79abe"
+    },
+    {
+      "path": "qa/road233/browser234.py",
+      "bytes": 9956,
+      "sha256": "79e9238a217784fc555ad4b773aa321484e3f4aa27de6002ab8d4aa5bf225816"
+    },
+    {
+      "path": "qa/road233/browser234r.py",
+      "bytes": 10839,
+      "sha256": "c385e569b8a7919c7abc540268ff01b69a7fb4884d666bd6680c8b08d925f7ad"
+    },
+    {
+      "path": "qa/road233/packaging.json",
+      "bytes": 7326,
+      "sha256": "5cda465a83a0618293eee5983f121d0f7855c76d240d8c9b8c3ceb7f8e6831fb"
+    },
+    {
+      "path": "qa/road233/packaging.test.mjs",
+      "bytes": 2241,
+      "sha256": "c0f9cc53c851fca999977690413246bcd660b8309c6d57251354fcbba1178b77"
+    },
+    {
+      "path": "qa/road233/qa060_browser.py",
+      "bytes": 7766,
+      "sha256": "d4029f7792de19d83ea212f8d501660acc7929f4bbc4039cb2a265dc73192d84"
+    },
+    {
+      "path": "qa/road234s/browser065.py",
+      "bytes": 15639,
+      "sha256": "7bc86fc25e451fcc5ddf9964df0ce0b67c1e5efa9895c1206b190370a57b3141"
+    },
+    {
+      "path": "qa/sceneTextures234t.mjs",
+      "bytes": 2077,
+      "sha256": "f3e4d4f4d091df6e7bd5f3edc8d8eeb94e07dd679b13a9a28cdfe41a7820b62f"
+    },
+    {
+      "path": "qa/talk234s.test.mjs",
+      "bytes": 1604,
+      "sha256": "54a4b24ae11cac8f35c2993b83274ebef370ca2b26d64abf7f07fbaccc75af92"
+    }
+  ]
+}

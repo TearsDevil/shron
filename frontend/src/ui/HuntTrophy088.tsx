@@ -1,5 +1,7 @@
 import {RarityArt160} from "./RarityArt160";
 import {useState} from "react";
+import {fallbackIcon234s,nightIcon234t} from "./itemArt234s";
+import {contentAsset147} from "../art/contentAssets147";
 import type {InventoryItem} from "../types/game";
 import "./huntTrophy088.css";
 
@@ -11,10 +13,14 @@ const verified=new Set([
  "hunt_trophy_mavka_wreath","hunt_trophy_guard_shard","hunt_trophy_frost_heart","hunt_trophy_watch_badge",
 ]);
 export function HuntTrophyMark({code,name}:{code:string;name:string}){
- const [failed,fail]=useState(false);
- const url=optIn&&!failed&&verified.has(code)?"/assets/hunt088-private/"+code+".webp":"/assets/055/crest.png";
+ const [failed,fail]=useState<ReadonlySet<string>>(()=>new Set());
+ const candidate=optIn&&verified.has(code)?"/assets/hunt088-private/"+code+".webp":undefined;
+ const nightExact=code==="hunt_trophy_marsh_light"?nightIcon234t(code,undefined,undefined,import.meta.env.VITE_SHRON234T_PRIVATE_ART==="1"):undefined;
+ const candidates=[nightExact,candidate,code==="hunt_trophy_marsh_light"?"/assets/041/glowing_moss.webp":"/assets/055/crest.png"].filter((x):x is string=>!!x);
+ const asset=candidates.find(path=>!failed.has(path));
+ const url=asset?contentAsset147(asset):fallbackIcon234s(code,"HUNT_TROPHY");
  return <span className="hunt088-trophy-mark"><span className="rarity160-trophy" data-rarity="RARE"><img key={url} alt="" src={url} decoding="async" loading="lazy"
-    onError={e=>{if(url.endsWith(".webp"))fail(true);else e.currentTarget.hidden=true;}}/><RarityArt160 rarity="RARE"/></span><span>{name}</span></span>;
+    onError={asset?()=>fail(prev=>new Set([...prev,asset])):undefined}/><RarityArt160 rarity="RARE"/></span><span>{name}</span></span>;
 }
 
 export function HuntTrophyProgress({progress}:{progress:TrophyProgress}){

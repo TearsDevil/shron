@@ -3,6 +3,7 @@ import {rigModel179d,savedHeroPortrait180} from "../combat061/hero179dModel";
 import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type PointerEvent} from "react";
 import {contentAsset147,warmAsset147} from "../art/contentAssets147";
 import {SoundSettings} from "../audio/Settings";
+import {useForeground136} from "../lifecycle/foreground136";
 import "../styles/hero-creation.css";
 
 export type HeroGender = "M" | "F";
@@ -56,6 +57,7 @@ const femaleOriginNames:Record<string,string>={
 type BrowseLook={index:number;count:number;move:(direction:-1|1)=>void;disabled:boolean};
 function LookPreview({look,name,compact,browse}:{look:HeroPreset;name:string;compact:boolean;browse?:BrowseLook}){
   const stage=useRef<HTMLDivElement>(null);
+  const foreground=useForeground136();
   const [size,setSize]=useState({width:0,height:0});
   const [failed,setFailed]=useState<string>();
   const swipe=useRef<{id:number;x:number;y:number}>();
@@ -77,14 +79,16 @@ function LookPreview({look,name,compact,browse}:{look:HeroPreset;name:string;com
   },[]);
   const portrait=<img key={look.id} className="portrait" src={contentAsset147(savedHeroPortrait180(look.id)??art+look.portrait+".png")} alt={failed===look.id?approvedLooks[look.id].label:""} onError={()=>setFailed(look.id)} fetchPriority="high" decoding="async"/>;
   // One selected body and one leased atlas at a time; the existing renderer
-  // releases its texture and stops RAF on pagehide. Narrow keyboard view does
-  // not mount a live rig which would only be obscured by the keyboard.
+  // must unmount on both Telegram deactivation and pagehide: stopping its RAF
+  // alone kept the decoded atlas/canvas alive. Preserve the selected portrait,
+  // draft and size; reactivation uses the ordinary HTTP cache. Narrow keyboard
+  // view also does not mount a rig obscured by the keyboard.
   const h=Math.min(size.height*.91,size.width*1.28,460);
   return <figure className="hero-preview" data-look={look.id}>
     <div className="hero-preview-stage" ref={stage}
       onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={()=>{swipe.current=undefined;}} data-look-swipe={browse?"true":undefined}>
       <div className="hero-preview-shadow" aria-hidden="true"/>
-      {model&&h>30&&!compact?<Suspense fallback={portrait}>
+      {foreground&&model&&h>30&&!compact?<Suspense fallback={portrait}>
         <LiveHero key={look.id} model={model} preset={look.id} name={name.trim()||"Герой"} left={size.width*.5} ground={size.height*.96} height={h}
           wardrobe wardrobeWidth={size.width} world={{moving:false}} fallback={portrait}/>
       </Suspense>:portrait}

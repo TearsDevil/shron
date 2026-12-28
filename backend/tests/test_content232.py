@@ -42,6 +42,8 @@ CROSS={
     "LAPOT":[("MUSH","E5",["mush_kin"])], "EGG":[("MUSH","E2",["old_cap"])],
     "SALT":[("BOG","E4",["frogs"])], "SUN":[("MUSH","E5",["mush_kin"])],
     "RING":[("SALT","E6",["fishing"])], "WAKE":[("LIPA","E8",["shifts","bells"])],
+    "ROOF":[("CUCKOO","E6",["cu_home","cu_chorus"])],
+    "MILK":[("HAY","E6",["hay_home","hay_seam"])],
 }
 def past(short):
     rows={}
@@ -118,10 +120,10 @@ def catalog():
 
 def test_source_integrity_and_all_reachable():
     rows=catalog()
-    assert len(rows)==16
-    assert sum(len(s["scenes"]) for s in rows.values())==107
-    assert sum(len(s["endings"]) for s in rows.values())==93
-    assert sum(len(n["choices"]) for s in rows.values() for n in s["scenes"])==322
+    assert len(rows)==20
+    assert sum(len(s["scenes"]) for s in rows.values())==126
+    assert sum(len(s["endings"]) for s in rows.values())==112
+    assert sum(len(n["choices"]) for s in rows.values() for n in s["scenes"])==377
     ends_count=choices_count=variants_count=0
     for sid,story in rows.items():
         all_ends=set();all_choices=set();all_variants=set()
@@ -133,7 +135,7 @@ def test_source_integrity_and_all_reachable():
         expected={(choice["id"],v["result_text"]) for s in story["scenes"] for choice in s["choices"] for v in choice.get("variants232",())}
         assert all_variants==expected,(sid,expected-all_variants)
         ends_count+=len(all_ends);choices_count+=len(all_choices);variants_count+=len(all_variants)
-    assert (ends_count,choices_count,variants_count)==(93,322,27)
+    assert (ends_count,choices_count,variants_count)==(112,377,33)
     original=adv._catalogue(True,False)
     expanded=adv._catalogue(True,True)
     for sid,story in original.items():
@@ -248,6 +250,8 @@ async def test_all_endings_native(test_client,fresh_hut_per_test,monkeypatch):
     client,sessions=test_client
     stats=[]
     for sid,story in catalog().items():
+        # New stories have their own comprehensive native route test.
+        if sid.removeprefix(c.PREFIX) in {"CUCKOO","HAY","ROOF","MILK"}:continue
         routes={}
         for profile in PROFILES:
             ends,_,_=trace(story,profile)

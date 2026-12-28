@@ -98,13 +98,13 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
       const known=knownRiddle(code,me);
       const level=row.item?.rarity??row.rarity;
       return <GameButton key={code} data-peddler168-offer={code} className="peddler168-offer" onClick={()=>{select(code);setLastPurchase(null);}}>
-       <Goods code={code} artCode={row.item?.art_code} variant={code} name={row.name} rarity={level} defer/>
+       <Goods code={code} artCode={row.item?.art_code} category={row.item?.category??row.reward_category} variant={code} name={row.name} rarity={level} defer/>
        <span className="peddler168-offer-meta"><GameRarity code={level}/><b>{row.price_qty} × {itemName(row.price_code)}</b><small>{known?"Уже известно":row.locked_reason?"Особое условие":row.stock>0?"Осталось "+row.stock:"Раскупили"}</small></span>
       </GameButton>;
     })}</div>
    </>:<article className="peddler168-detail" aria-label={offer.name} data-peddler168-detail={selected}>
     <GameButton className="peddler168-back" onClick={()=>{select(null);showSource(null);}}>‹ Все предложения</GameButton>
-    <div className="peddler168-detail-head">{actualCategory==="RESOURCE"?<GameButton className="peddler168-item-info" aria-label={"Применение и источники: "+offer.name} onClick={()=>showSource(selected)}><Goods code={selected} artCode={art} variant={selected} name={offer.name} rarity={rarity}/></GameButton>:<Goods code={selected} artCode={art} variant={selected} name={offer.name} rarity={rarity}/>}
+    <div className="peddler168-detail-head">{actualCategory==="RESOURCE"?<GameButton className="peddler168-item-info" aria-label={"Применение и источники: "+offer.name} onClick={()=>showSource(selected)}><Goods code={selected} artCode={art} category={actualCategory} variant={selected} name={offer.name} rarity={rarity}/></GameButton>:<Goods code={selected} artCode={art} category={actualCategory} variant={selected} name={offer.name} rarity={rarity}/>}
      <div><GameRarity code={rarity}/><small>{offer.region?regionNames[offer.region]:"Схрон"} · {groups.find(([id])=>id===fallbackKind(offer))?.[1]}</small><b>Осталось: {offer.stock}</b></div></div>
     {meta?.description||offer.description?<p>{meta?.description??offer.description}</p>:null}
     {(meta?.purpose??offer.purpose??(!meta?.description&&!offer.description?note:undefined))&&<p className="peddler168-purpose">{meta?.purpose??offer.purpose??note}</p>}

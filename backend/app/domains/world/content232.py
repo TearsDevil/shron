@@ -1,4 +1,4 @@
-"""Authorial roads 231/232 adapted to 164's single transactional engine.
+"""Authorial roads 231/232/234 adapted to 164's single transactional engine.
 
 Original manuscripts remain backend-only. All gates read native facts; editorial
 names are not inventory codes. No client RNG, second wallet, API or save model.
@@ -27,6 +27,8 @@ CUES = {
     "BOG": "Послушать, что продают на гати", "MUSH": "Заглянуть под берёзовую ветку",
     "SUN": "Подойти к старухам у пня", "BROOD": "Подойти к знакомой Рябой",
     "FLOAT": "Окликнуть знакомого мальчика", "KNOCK": "Спросить Прошку про стук за стеной",
+    "CUCKOO": "Послушать спор под берёзой", "HAY": "Подойти к косцам в воде",
+    "ROOF": "Заглянуть под знакомую стреху", "MILK": "Подойти к женщине с подойником",
 }
 # Actual material identities. "Береста" has no material template in 0.9.1:
 # preserve it as an observed memento, not a fabricated resource or stack.
@@ -41,7 +43,8 @@ MEMENTOS = {"bark1": "Береста", "resin": "Свёрток болотной
 # candidate without pretending that an unapproved mechanical affliction exists.
 DRAFT_CURSES = {"curse_breath": "Чужой вдох", "curse_braid": "Седая петля", "curse_axe": "Ночная делянка"}
 CROSS_FACTS = {"tiny_pair": "LAPOT", "shift_small": "LAPOT", "old_cap": "MUSH",
-               "mush_kin": "MUSH", "frogs": "BOG", "bells": "LIPA", "fishing": "SALT"}
+               "mush_kin": "MUSH", "frogs": "BOG", "bells": "LIPA", "fishing": "SALT",
+               "cu_chorus": "CUCKOO", "hay_seam": "HAY"}
 STATS = {"strength", "dexterity", "endurance", "intellect", "will", "charisma"}
 NUMERIC = re.compile(r"(strength|dexterity|endurance|intellect|will|charisma|level)>=(\d+)$")
 # Explicit review, not mechanically awarding success for any ending. Short
@@ -53,6 +56,7 @@ ADVERSE = {
     "WAKE": set(), "PAY": set(), "STOVE": {"E1", "E5", "E8", "E9", "E10", "E13"},
     "BOG": {"E1", "E2"}, "MUSH": {"E1", "E3"}, "SUN": {"E2"}, "BROOD": set(),
     "FLOAT": {"E5"}, "KNOCK": set(),
+    "CUCKOO": {"E1", "E4"}, "HAY": {"E1", "E3"}, "ROOF": {"E2"}, "MILK": {"E2"},
 }
 FULL = {"LIPA", "STOVE", "SALT", "BOG"}
 # These authorial outcomes are definitive; no ending-replay that changes a
@@ -72,7 +76,7 @@ def key(short):
 @lru_cache(maxsize=1)
 def manuscripts():
     return tuple(json.loads((settings.game_data_dir / ("road_stories_" + n + "_source.json")).read_text(encoding="utf-8"))
-                 for n in ("231", "232"))
+                 for n in ("231", "232", "234"))
 
 
 def native_effects(codes):
@@ -114,6 +118,39 @@ def _choice(row):
                 **_base_transition(row["to"], row["result"], row.get("effects", [])))
 
 
+def scene_text233(story, node, text):
+    # Match the accepted SUN illustration without rewriting the manuscript.
+    if story == "SUN" and node == "1":
+        return text.replace("Три старухи несут крошечные носилки из двух лучин. На носилках лежит блин.",
+                            "Две старухи несут крошечные носилки из двух лучин. Третья шагает следом, прижав платок к сердцу. На носилках лежит блин.")
+    return text
+
+
+@lru_cache(maxsize=1)
+def motifs233():
+    return json.loads((settings.game_data_dir / "road_stories_233_motifs.json").read_text(encoding="utf-8"))
+
+
+def known_motifs233(story_id, saved):
+    """Read only committed encounter history; no gameplay grants and no future art."""
+    if not story_id.startswith(PREFIX) or not saved.get("firstSeenAt"):
+        return []
+    from itertools import chain
+    decisions = list(chain(saved.get("decisions",()), saved.get("lastDecisions",()),
+                           *(a.get("decisions",()) for a in saved.get("attempts227",()))))
+    stages = {d.get("stageId") for d in decisions} | {saved.get("stage")}
+    choices = {d.get("choiceId") for d in decisions}
+    endings = set(saved.get("endings",()))
+    known = []
+    for motif in motifs233().get(story_id.removeprefix(PREFIX),()):
+        gate=motif["show"]
+        if motif["src"].endswith("/motif_key.webp") and not any(d.get("stageId")=="1" for d in decisions):
+            continue
+        if gate in {"1","motif"} or gate in stages or gate in endings or (gate=="after_cup" and "KNOCK_1_1" in choices):
+            known.append({"src":motif["src"],"label":motif["label"]})
+    return known
+
+
 def extend(stories):
     """Create fresh normalized entries and insertions without touching original IDs."""
     imported = {}
@@ -124,13 +161,14 @@ def extend(stories):
             assert sid not in imported
             region=REGIONS[source["region"]]
             row=dict(id=key(sid), title=source["title"], region=region, start_scene=source["start"],
-                     description=source["nodes"][source["start"]]["text"].split("\n")[0],
+                     description=scene_text233(sid,source["start"],source["nodes"][source["start"]]["text"]).split("\n")[0],
                      art=art[sid]["default"], cue232=CUES[sid], source232=source["source"], requires232=source.get("requires"),
                      scenes=[], endings=[])
             for node_id,node in source["nodes"].items():
                 if node["choices"]:
-                    row["scenes"].append(dict(id=node_id, title=node["title"],text=node["text"],
-                                              choices=[_choice(c) for c in node["choices"]],art232=art[sid]["scenes"][node_id]))
+                    row["scenes"].append(dict(id=node_id, title=node["title"],text=scene_text233(sid,node_id,node["text"]),
+                                              choices=[_choice(c) for c in node["choices"]],art232=art[sid]["scenes"][node_id],
+                                              artFallback233=art[sid].get("fallbacks",{}).get(node_id)))
                 else:
                     outcome = "escape" if node_id in ADVERSE[sid] else ("good" if sid in FULL else "bittersweet")
                     row["endings"].append(dict(id=node_id, title=node["title"], description=node["text"],

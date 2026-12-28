@@ -1,0 +1,119 @@
+{
+  "LIPA": [
+    {
+      "src": "/assets/road233/motif_chest.webp",
+      "show": "1",
+      "label": "Сундук с приданым"
+    }
+  ],
+  "LAPOT": [
+    {
+      "src": "/assets/road233/motif_lapot.webp",
+      "show": "1",
+      "label": "Правый лапоть"
+    }
+  ],
+  "EGG": [
+    {
+      "src": "/assets/road233/motif_egg.webp",
+      "show": "1",
+      "label": "Яйцо в красном платке"
+    }
+  ],
+  "SALT": [
+    {
+      "src": "/assets/road233/motif_salt.webp",
+      "show": "1",
+      "label": "Соль из варницы"
+    }
+  ],
+  "SHOES": [
+    {
+      "src": "/assets/road233/motif_shoes.webp",
+      "show": "1",
+      "label": "Детские башмаки"
+    }
+  ],
+  "RING": [
+    {
+      "src": "/assets/road233/motif_ring.webp",
+      "show": "1",
+      "label": "Кольцо на леске"
+    }
+  ],
+  "DOG": [
+    {
+      "src": "/assets/road233/motif_axe.webp",
+      "show": "1",
+      "label": "Топор лесоруба"
+    }
+  ],
+  "WAKE": [
+    {
+      "src": "/assets/road233/motif_hoop.webp",
+      "show": "motif",
+      "label": "Обруч с липовой веткой"
+    }
+  ],
+  "PAY": [
+    {
+      "src": "/assets/road233/motif_sack.webp",
+      "show": "1",
+      "label": "Мешок одноногого деда"
+    }
+  ],
+  "STOVE": [
+    {
+      "src": "/assets/road233/motif_spoon.webp",
+      "show": "2",
+      "label": "Деревянная ложка"
+    },
+    {
+      "src": "/assets/road233/motif_cloth.webp",
+      "show": "1",
+      "label": "Скатерть Лукерьи"
+    }
+  ],
+  "BOG": [
+    {
+      "src": "/assets/road233/motif_horn.webp",
+      "show": "1",
+      "label": "Рожок с голосом"
+    }
+  ],
+  "MUSH": [
+    {
+      "src": "/assets/road233/motif_cap.webp",
+      "show": "1",
+      "label": "Шапка деда"
+    }
+  ],
+  "SUN": [
+    {
+      "src": "/assets/road233/motif_sun.webp",
+      "show": "1",
+      "label": "Поминальный блин"
+    }
+  ],
+  "BROOD": [
+    {
+      "src": "/assets/road233/motif_key.webp",
+      "show": "1",
+      "label": "Ключ с зубцом"
+    }
+  ],
+  "FLOAT": [
+    {
+      "src": "/assets/road233/motif_boot.webp",
+      "show": "E1",
+      "label": "Сапог с веслом"
+    }
+  ],
+  "KNOCK": [
+    {
+      "src": "/assets/road233/motif_cup.webp",
+      "show": "after_cup",
+      "label": "Кружка с водой"
+    }
+  ]
+}

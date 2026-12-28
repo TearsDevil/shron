@@ -6,7 +6,7 @@ import { useGameStore } from "../store/useGameStore";
 import type { HutSnapshot, NightDuty,Night226,NightEventReceipt230,SiegeWave226 } from "../types/game";
 import { HutFold } from "./HutPanels";
 import { GameButton, GameHeading, GameNotice } from "./GameUi096";
-import {itemName} from "./Artwork";
+import {Goods,itemName} from "./Artwork";
 import "./night226.css";
 
 export const duties: Record<NightDuty, string> = {
@@ -116,6 +116,8 @@ export function HutPhaseActions() {
   const label=(code:string)=>watch?.rewardNames?.[code]??itemName(code);
   const amounts=(rows:Record<string,number>|undefined,signed=false)=>Object.entries(rows??{})
     .filter(([,n])=>n!==0).map(([k,n])=>`${label(k)} ${signed?(n>0?"+":"−")+Math.abs(n):"×"+n}`).join(" · ");
+  const rewardArt=(rows:Record<string,number>|undefined,signed=false)=>Object.entries(rows??{}).filter(([,n])=>n!==0).map(([k,n])=>
+    <span className="night234s-reward" key={k}><Goods code={k} name={label(k)}/> <b>{signed?(n>0?"+":"−")+Math.abs(n):"×"+n}</b></span>);
   const resolvedWave=(w:SiegeWave226)=>{
     const time=waveStamp230(w);
     const quiet=!w.active&&!w.threat&&!w.damage;
@@ -124,7 +126,7 @@ export function HutPhaseActions() {
       <time>{String(w.hour).padStart(2,"0")}:00</time>
       <span><b>{quiet?"У стен тихо":w.enemy}</b><small>{quiet?"Заслон не выставлен. Потерь нет.":w.held?"Заслон выстоял.":w.damage?`Натиск не отбит. Дверь −${w.damage}.`:"Натиск не отбит. В этом столкновении дверь не пострадала."} {!quiet&&participants226(w.active)+ "."}
       {!!w.sabotagePercent&&" Подкоп ослабил натиск."}{time&&` Волна рассчитана позднее: ${time}.`}</small>
-      {mine&&<small className="night230-rewards">Твой пост: {duties[mine.role]}. {amounts(mine.rewards)}{!!mine.equipment&&` · ${label(mine.equipment)}`}{!!mine.xp&&` · опыт +${mine.xp}`}{!!mine.practice&&` · опыт профессии +${mine.practice}`}</small>}</span>
+      {mine&&<small className="night230-rewards">Твой пост: {duties[mine.role]}. {rewardArt(mine.rewards)}{!!mine.equipment&&<span className="night234s-reward"><Goods code={mine.equipment} name={label(mine.equipment)}/></span>}{!!mine.xp&&` · опыт +${mine.xp}`}{!!mine.practice&&` · опыт профессии +${mine.practice}`}</small>}</span>
     </li>;
   };
   const next=nextWave230(watch);
@@ -165,7 +167,7 @@ export function HutPhaseActions() {
       <h3>Истории у ночного очага</h3>
       {lastEvent&&<article className="night230-receipt" aria-live="polite">
         <h4>{lastEvent.title}</h4><p>{lastEvent.text}</p>
-        {!!amounts(lastEvent.changes,true)&&<p>{amounts(lastEvent.changes,true)}</p>}{!!lastEvent.xp&&<p>Опыт +{lastEvent.xp}</p>}{!!lastEvent.hpDelta&&<p>Здоровье {lastEvent.hpDelta>0?"+":"−"}{Math.abs(lastEvent.hpDelta)}</p>}
+        {!!amounts(lastEvent.changes,true)&&<p className="night230-rewards">{rewardArt(lastEvent.changes,true)}</p>}{!!lastEvent.xp&&<p>Опыт +{lastEvent.xp}</p>}{!!lastEvent.hpDelta&&<p>Здоровье {lastEvent.hpDelta>0?"+":"−"}{Math.abs(lastEvent.hpDelta)}</p>}
       </article>}
       {!!pendingEvents.length&&<p>Твой выбор ещё не сделан. Дозор не решает за тебя.</p>}
       {pendingEvents.map(event=><article key={event.id}>
@@ -175,7 +177,7 @@ export function HutPhaseActions() {
       </article>)}
       {!!eventReceipts.filter(r=>r.id!==lastEvent?.id).length&&<HutFold title="Пережитые ночные события" badge={String(eventReceipts.filter(r=>r.id!==lastEvent?.id).length)}>
         {eventReceipts.filter(r=>r.id!==lastEvent?.id).map(r=><article className="night230-receipt" key={r.id}><h4>{r.title}</h4><p>{r.text}</p>
-          {!!amounts(r.changes,true)&&<p>{amounts(r.changes,true)}</p>}{!!r.xp&&<p>Опыт +{r.xp}</p>}{!!r.hpDelta&&<p>Здоровье {r.hpDelta>0?"+":"−"}{Math.abs(r.hpDelta)}</p>}</article>)}
+          {!!amounts(r.changes,true)&&<p className="night230-rewards">{rewardArt(r.changes,true)}</p>}{!!r.xp&&<p>Опыт +{r.xp}</p>}{!!r.hpDelta&&<p>Здоровье {r.hpDelta>0?"+":"−"}{Math.abs(r.hpDelta)}</p>}</article>)}
       </HutFold>}
     </section>;
   const morningCard=watch&&morning&&<article className="night226-morning" aria-label="Утренняя сводка">
@@ -190,10 +192,10 @@ export function HutPhaseActions() {
       {myMorning?<><p>Вклад в оборону: {myMorning.score} · ремонт двери +{myMorning.repair} · древесина {myMorning.given}.
       {!!myMorning.sabotage&&" Подкоп ослабил нападавших."}</p>
       {!!myMorning.roleWaves&&Object.keys(myMorning.roleWaves).length>0&&<p>{Object.entries(myMorning.roleWaves).map(([role,n])=>`${duties[role as NightDuty]} · волн: ${n}`).join("; ")}</p>}
-      {!!amounts(myMorning.rewards)&&<p className="night230-rewards">Получено: {amounts(myMorning.rewards)}</p>}
+      {!!amounts(myMorning.rewards)&&<p className="night230-rewards">Получено: {rewardArt(myMorning.rewards)}</p>}
       {!!myMorning.xp&&<p className="night230-rewards">Опыт +{myMorning.xp}</p>}
       {!!myMorning.practice&&<p className="night230-rewards">Опыт профессий +{myMorning.practice}</p>}
-      {!!myMorning.equipment?.length&&<p className="night230-rewards">Снаряжение: {myMorning.equipment.map(label).join(" · ")}</p>}
+      {!!myMorning.equipment?.length&&<p className="night230-rewards">Снаряжение: {myMorning.equipment.map(k=><span className="night234s-reward" key={k}><Goods code={k} name={label(k)}/></span>)}</p>}
       {!!myMorning.events?.length&&<p>Ночные встречи: {myMorning.events.length}. Решения и записи можно найти в разделе «Истории у ночного очага».</p>}
       {myMorning.rewards!==undefined&&!Object.keys(myMorning.rewards).length&&!myMorning.xp&&!myMorning.practice&&!myMorning.equipment?.length&&<small>Личная награда не начислена.</small>}</>:<p>Личной работы на посту не отмечено. Награды за участие нет.</p>}
     </div>
@@ -221,7 +223,7 @@ export function HutPhaseActions() {
       </div>
       {watch&&selectedDuty&&<p className="night230-duty-explanation">{describeDuty(selectedDuty)}</p>}
       {contributions}
-      {watch&&<HutFold title="Что даёт каждый пост">{dutyCards.map(d=><div key={d.code} className="night230-duty-details"><b>{duties[d.code]}</b><p>{describeDuty(d)}</p></div>)}</HutFold>}
+      {watch&&<HutFold title="Что даёт каждый пост">{dutyCards.map(d=><div key={d.code} className="night230-duty-details"><b>{duties[d.code]}</b><p>{describeDuty(d)}</p></div>)}<p>Редкие материалы дозора можно также изготовить в мастерской из найденных материалов. Ночное дежурство необязательно.</p></HutFold>}
       {eventCards}
       {morningCard}
       {hut.phase==="DAY"&&watch&&<HutFold title="Коробейник"><Peddler168 busy={busy} feedback={feedback} purchase={(code,stock)=>perform(()=>gameApi.trade(token,code,hut.day_number,stock),result=>result.message)}/></HutFold>}

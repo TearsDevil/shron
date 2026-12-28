@@ -109,3 +109,41 @@
 .art165[data-art165-src$="070_05_01_CAMP.webp"]{--art165-stove-x:52%;--art165-stove-y:71%}
 .art165[data-art165-src$="070_05_02_BOOTS.webp"]{--art165-stove-x:28%;--art165-stove-y:75%}
 .art165[data-art165-src$="070_06_02_DIARY.webp"]{--art165-candle-x:53%;--art165-candle-y:52%}
+
+/* 233: the landscape painting is a complete scene, not a cropped backdrop.
+   The heading and reading already live in the deck below. */
+.hearth .journey-scene.travel094[data-road233]{
+ grid-template-rows:auto minmax(120px, min(56.25vw, 27dvh)) minmax(0,1fr);
+}
+.hearth .journey-scene.travel094[data-road233] .travel094-deck{max-height:none;min-height:0;overflow-y:auto}
+.hearth .travel094 .event095[data-road233] .event095-story{display:none}
+.hearth .travel094 .event095[data-road233] figure .art165-picture{width:min(100%,177.777cqh);height:auto;aspect-ratio:16/9}
+.hearth .travel094 .event095[data-road233] figure .art165-frame img{object-fit:contain!important}
+.art165[data-road233] .art165-enlarge{display:none}
+.road233-loading{position:absolute;inset:0;display:grid;place-items:center;color:#e6d3ab;font:14px Georgia,serif;text-align:center;padding:8px;z-index:1}
+.art165[data-road233]:not([data-art165-ready]) .art165-frame img{visibility:hidden}
+.chron233-motifs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+.chron233-motifs figure{margin:0;width:min(110px,43%);text-align:center}
+.chron233-motifs img{width:100%;height:88px;object-fit:contain}
+.chron233-motifs figcaption{font:12px/1.2 Georgia,serif}
+/* 233B: the modal lives inside the event figure. Override the more specific
+   original ordinary-travel crop rule there as well as in the inline frame. */
+.hearth .travel094 .event095[data-road233] figure .art165-reader-art img{
+ object-fit:contain!important;object-position:center!important;width:100%;height:100%;
+}
+
+/* 234: subtle one-shot stream, confined to the current 16:9 painting.
+   Paused when hidden, omitted in light mode, no JS timer or repeated playback. */
+.road234-liquid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;animation:road234-liquid-visibility 1.35s linear 1 both}
+.road234-liquid path{stroke-dasharray:3 11;stroke-dashoffset:0;animation:road234-liquid-rise 1.35s linear 1 both}
+@keyframes road234-liquid-visibility{0%,100%{opacity:0}15%,65%{opacity:.82}}
+@keyframes road234-liquid-rise{from{stroke-dashoffset:0}to{stroke-dashoffset:-52}}
+.art165:not([data-art165-motion="full"]) .road234-liquid,.art165:not([data-art165-motion="full"]) .road234-liquid path{animation-play-state:paused;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.road234-liquid{display:none!important;animation:none!important}.road234-liquid path{animation:none!important}}
+
+
+/* 234R: regional portrait scenery is a safe panoramic excerpt in the inline
+   road frame; the tap-to-open viewer always displays the complete image. */
+.art165[data-road233] .art165-picture{background-size:cover;background-position:center 55%;background-repeat:no-repeat}
+.hearth .travel094 .event095[data-road233] figure .art165[data-road-portrait] .art165-frame img{object-fit:cover!important;object-position:center 55%}
+.art165[data-road233] .road233-loading{background:linear-gradient(0deg,#161810bb,transparent 45%);align-items:end;padding-bottom:8px}

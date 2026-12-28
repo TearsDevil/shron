@@ -70,8 +70,42 @@ EVENTS = (
  ('rescue','Спасённый у стены','На рассвете кто-то зовёт снаружи: нога застряла под поваленным сучком.',
  ('Поднять сук рычагом','Спасённый освободил ногу, оставил корешок из своей сумы и ушёл по сухой тропе.','watch_bitter_root',1),
  ('Подать длинную ветку','Незнакомец выбрался сам. В благодарность сложил у калитки дрова.','dry_branch',2)),
+ # SHR-NIGHT-234: authored continuations, admitted only after committed source endings.
+ ('wood_guest234', 'По крайней мере, родня', 'На засове верхом сидит деревянная баба с руками в муке. На ладони недостаёт мизинца. Ты узнаёшь дочку старика с берёзы.\n— Отец дома, а я, выходит, теперь ничья? Подвинь железяку. Сквозит.',
+ ('Устроить ей место в пазу', 'За ночь к засову трижды тянулась длинная рука. Деревянная хозяйка каждый раз била по ней скалкой. Наутро на полу нашлась чужая шпилька.', 'watch_black_pin', 1),
+ ('Сделать из пакли постель', 'К утру под паклей лежит крохотный каравай. Внутри запечены два гвоздя. Хорошо, что сперва разломили.', 'rusty_nails', 2)),
+ ('wet_sentry234', 'Двое на одного', 'У частокола стоят оба Кузьмы. У одного на лице синяк, у другого на том же месте отпечаток обручального кольца.\n— Можно у вас до утра? Мы оба сказали, что были в дозоре. Она пошла проверять.',
+ ('Поставить их у разных углов', 'Один чихнул, другой откликнулся. Между ними в испуге метнулся ночной зверь. На колу осталась полоса лунной шкуры.', 'watch_moon_hide', 1),
+ ('Дать каждому по метле', 'К рассвету двор чист. Кузьмова жена смотрит на два одинаковых следа, молча выдаёт третью метлу тебе и ведёт всех домой. От обеих старых метёл осталось лыко.', 'bast', 2)),
+ ('dry_milk234', 'Молоко для тени', 'В лазарет пришла жена Кузьмы. У неё под мышкой крынка.\n— У мужа спина прошла, а тень всё кособокая. Я ей молочка нагрела. Покажи, где у тени рот.',
+ ('Повернуть лампу к стене', 'Тень вытянулась до полки и выпила тень от молока. Хозяйка забрала полную крынку, а тебе оставила мешочек горького корня.', 'watch_bitter_root', 1),
+ ('Поставить крынку у ног', 'Тень заходит в молоко по щиколотку, распрямляет спину и уходит босиком. Со дна хозяйка достаёт серебристый мох.', 'watch_silver_moss', 1)),
 )
 BY_ID = {x[0]: x for x in EVENTS}
+
+# This table is never sent to the client. Only an admitted pending encounter
+# is projected, and a later change in duty cannot revoke a saved encounter.
+EVENT_FACTS234 = {
+    'wood_guest234': ('DOOR_TRAPS', 'CUCKOO', 'cu_home'),
+    'wet_sentry234': ('WATCH_GUARD', 'HAY', 'hay_twins'),
+    'dry_milk234': ('HEARTH_MEDIC', 'HAY', 'hay_home'),
+}
+
+
+def available_event_ids(char, role, data):
+    from app.domains.world import content232
+    seen = set(data.get("seen", ()))
+    raw = char.narrative or {}
+    result = []
+    for ident, *_ in EVENTS:
+        if ident in seen:
+            continue
+        if gate := EVENT_FACTS234.get(ident):
+            required_role, source, fact = gate
+            if role != required_role or fact not in content232._facts(raw, source):
+                continue
+        result.append(ident)
+    return result
 
 
 def ledger(char):
@@ -151,7 +185,7 @@ async def settle_role(db, hut, char, day, hour, role, power, held):
     data=ledger(char)
     found=None
     if power>0 and not data.get('pending') and data.get('lastEventDay',0)!=day and rng.random()<.14:
-        unseen=[x[0] for x in EVENTS if x[0] not in data.get('seen',[])]
+        unseen=available_event_ids(char,role,data)
         if unseen:
             ident=rng.choice(unseen)
             event_id=f'{day}:{hour}:{ident}'

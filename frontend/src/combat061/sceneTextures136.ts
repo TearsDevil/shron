@@ -1,6 +1,8 @@
 import {contentAsset147} from "../art/contentAssets147.ts";
 import type { Texture } from "pixi.js";
 
+import { releaseImage136 } from "./releaseImage136.ts";
+
 type PixiSources = Pick<typeof import("pixi.js"), "ImageSource" | "Texture">;
 
 // Assets' singleton also retains decoded atlas images, even after the renderer
@@ -8,7 +10,7 @@ type PixiSources = Pick<typeof import("pixi.js"), "ImageSource" | "Texture">;
 // can still supply the original compressed bytes on subsequent visits.
 export function sceneTextures136({ImageSource,Texture}:PixiSources) {
   const requests = new Map<string,Promise<Texture|null>>();
-  const owned = new Set<Texture>();
+  const owned = new Map<Texture,HTMLImageElement>();
   const cancel = new AbortController();
   const load = (url:string,sha256?:string):Promise<Texture|null> => {
     if(cancel.signal.aborted)return Promise.resolve(null);
@@ -27,13 +29,13 @@ export function sceneTextures136({ImageSource,Texture}:PixiSources) {
         cancel.signal.removeEventListener("abort",abort);
         resolve(texture);
       };
-      const abort = () => {finish(null);image.removeAttribute("src");};
+      const abort = () => {finish(null);releaseImage136(image);};
       cancel.signal.addEventListener("abort",abort,{once:true});
       image.onload = () => {
         if(cancel.signal.aborted)return;
         try {
           const texture=new Texture({source:new ImageSource({resource:image})});
-          owned.add(texture);
+          owned.set(texture,image);
           finish(texture);
         } catch {finish(null);}
       };
@@ -59,7 +61,12 @@ export function sceneTextures136({ImageSource,Texture}:PixiSources) {
   };
   return {load, stopLoading:()=>cancel.abort(), close(){
     cancel.abort();
-    for(const texture of owned)texture.destroy(true);
+    // Canvas render pipelines may retain the browser image object briefly
+    // even after TextureSource.destroy(). Explicitly replace the decoded pixel
+    // source owned by this scene with a transparent pixel; the content-addressed HTTP cache is untouched.
+    for(const [texture,image] of owned){
+      try{texture.destroy(true);}finally{releaseImage136(image);}
+    }
     owned.clear();requests.clear();
   }};
 }

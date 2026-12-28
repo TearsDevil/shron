@@ -1,0 +1,235 @@
+{
+  "version": 234,
+  "scope": "private-candidate-only",
+  "approvedForPublic": false,
+  "count": 45,
+  "bytes": 4939248,
+  "filesFingerprint": "a38fb0a76a2f55f669e5d1fff66ef85650e3fd1452d42b8d61b936f53b0218e2",
+  "files": [
+    {
+      "file": "road233/bog_01.webp",
+      "bytes": 173746,
+      "sha256": "1e7ecdbd2c8755aa8825844b1da5e2547cabede2e2ca60bbcf22284f84a81c7a"
+    },
+    {
+      "file": "road233/bog_02.webp",
+      "bytes": 145068,
+      "sha256": "404c78e89526d10dbe397151e03600c6d6a629bb86cdf218401701e38cc877fb"
+    },
+    {
+      "file": "road233/bog_03.webp",
+      "bytes": 162962,
+      "sha256": "6276052472a3bc712871693a8451a46a1239e5a194df8ae7578c06e0e6bb8bf6"
+    },
+    {
+      "file": "road233/bog_06.webp",
+      "bytes": 122220,
+      "sha256": "62276b8314d77d6511e13f0bfb40cd8a1e08052f11c61a61cdba5390a15df3ef"
+    },
+    {
+      "file": "road233/bog_08.webp",
+      "bytes": 127398,
+      "sha256": "7d9f47dad7db620d0aa429290b566c450d057ecf63f7f691c31f7a8466ecead2"
+    },
+    {
+      "file": "road233/bog_09.webp",
+      "bytes": 127300,
+      "sha256": "bea28de7a4ab39674caa073ae1d724286f61daccce0671d8716036c9bb73a761"
+    },
+    {
+      "file": "road233/bog_10.webp",
+      "bytes": 154980,
+      "sha256": "7fa569490192884cc00872d75aae3b666f57b57142a50c2ca7a426dcf7183047"
+    },
+    {
+      "file": "road233/brood_01.webp",
+      "bytes": 166750,
+      "sha256": "f36c77de8c3a2016b9eb0a62d625643bf218e1f7a00ee51fc945c7c0cad8c943"
+    },
+    {
+      "file": "road233/cuckoo_01.webp",
+      "bytes": 173196,
+      "sha256": "bb6ad396c17e912d506652e14ba4b51b1f31013cbdd4d1c583911b15c932e798"
+    },
+    {
+      "file": "road233/egg_01.webp",
+      "bytes": 163368,
+      "sha256": "f9e7f4fc29a5fd83b544e19faf716890a53b67867c06c45b78977992d0722db5"
+    },
+    {
+      "file": "road233/float_01.webp",
+      "bytes": 179234,
+      "sha256": "b2d7c23f8c9941e30d024771acedfe92e88378d4746f88ab5a3cb8bcdc612665"
+    },
+    {
+      "file": "road233/hay_01.webp",
+      "bytes": 142902,
+      "sha256": "6735bf967a3034401c21d459717da95a61764dd4eaa0f044591928380c1d993f"
+    },
+    {
+      "file": "road233/knock_01.webp",
+      "bytes": 117490,
+      "sha256": "4773ca574bf1049ad60133533e5608cc647f135eef5d280de92170b7b1a13c10"
+    },
+    {
+      "file": "road233/lapot_01.webp",
+      "bytes": 156068,
+      "sha256": "15e8712705cc6a94c3acbc166d69caaea9c619ce9a44b04efb5a5efdbbadce8c"
+    },
+    {
+      "file": "road233/lipa_01.webp",
+      "bytes": 159524,
+      "sha256": "62f79a676438e67fef5e2c1919e80d87175e027df36ee1aad3b34761a2df721b"
+    },
+    {
+      "file": "road233/lipa_07.webp",
+      "bytes": 174620,
+      "sha256": "fe160ec01653e93a2ed110380f4b1c1741f95314d82bb281a23af9970cb51047"
+    },
+    {
+      "file": "road233/milk_01.webp",
+      "bytes": 181824,
+      "sha256": "88b682427633ff7963e08f2a7f9b34a2ce1ce5c0813759e5a900521e9ac98552"
+    },
+    {
+      "file": "road233/motif_axe.webp",
+      "bytes": 20436,
+      "sha256": "1b027aa9e7dcf8765bba16f4f48b486ef79341a727ca8e55f55eaf787c19ff0f"
+    },
+    {
+      "file": "road233/motif_boot.webp",
+      "bytes": 28410,
+      "sha256": "d961aca71e043c8e30e1171f3b0a9923412f3fa3bc51aa017a44648ebe6ca177"
+    },
+    {
+      "file": "road233/motif_cap.webp",
+      "bytes": 27960,
+      "sha256": "043c7d05329e34280b1c8d216340b3d66cc54747027cccd40ee6043e4d39e3aa"
+    },
+    {
+      "file": "road233/motif_chest.webp",
+      "bytes": 31440,
+      "sha256": "685a598071938d690a7893ac2bfca2c431bc237738391757a8e561649bb8291e"
+    },
+    {
+      "file": "road233/motif_cloth.webp",
+      "bytes": 32006,
+      "sha256": "abe57b507ad5f795c898a059b8be6554509d4aef27f1af613c2e1f252e188c3e"
+    },
+    {
+      "file": "road233/motif_cup.webp",
+      "bytes": 37260,
+      "sha256": "3c06634b7088c6ab59c7a982016fe24bc79f854056619ab822976b3ee9ba37d0"
+    },
+    {
+      "file": "road233/motif_egg.webp",
+      "bytes": 29568,
+      "sha256": "d3c3b090ecfee6d1e7bb3b7b1c290bb48504d71a7680a130dba31a44e9ca89b7"
+    },
+    {
+      "file": "road233/motif_hoop.webp",
+      "bytes": 36260,
+      "sha256": "ca519ddf59f8ac94cac3a71be76a39886651180ab4054b13f6395318ab8cb032"
+    },
+    {
+      "file": "road233/motif_horn.webp",
+      "bytes": 26094,
+      "sha256": "c9ee2271493a9b67ced5d4c514343dfe8fdb3af53aeadc70c59e23c75a4ca0e7"
+    },
+    {
+      "file": "road233/motif_key.webp",
+      "bytes": 22824,
+      "sha256": "a23b0e4fcdc5a6eb016921a05369ef0c45b68dd872a51e6e43e7fe68049b7351"
+    },
+    {
+      "file": "road233/motif_lapot.webp",
+      "bytes": 27096,
+      "sha256": "a8727e374ad91ed6dfe350be1078ec4b01315d28ace4f9b5d1b81bb3bb33ce4c"
+    },
+    {
+      "file": "road233/motif_ring.webp",
+      "bytes": 50782,
+      "sha256": "aaef48f5bcd261e6d25d0330d003bba383bd5f2b2e75f9d7396fb6a590c3be6f"
+    },
+    {
+      "file": "road233/motif_sack.webp",
+      "bytes": 35046,
+      "sha256": "65e55b5105213d7008a586fd3ec67066a064c7cb5fc4000489eff83c679c966d"
+    },
+    {
+      "file": "road233/motif_salt.webp",
+      "bytes": 35712,
+      "sha256": "3a510a01c287b679a6de178ef3e39a91c1029e85fd46f97f6b10c1ef7a3d8466"
+    },
+    {
+      "file": "road233/motif_shoes.webp",
+      "bytes": 27320,
+      "sha256": "b87ce03fe8e24e128fa0cc36825a8efe94631615b1837e3300015d78ac3f0266"
+    },
+    {
+      "file": "road233/motif_spoon.webp",
+      "bytes": 19840,
+      "sha256": "0eef20fbb91544168981e36dedc4cc5e9238836be7e98da169f3dda516259a03"
+    },
+    {
+      "file": "road233/motif_sun.webp",
+      "bytes": 30356,
+      "sha256": "cc94d93b63d7c04b43feafb5ed5dd250721b38779ba052e55d05b6b71a7fe057"
+    },
+    {
+      "file": "road233/mush_01.webp",
+      "bytes": 170538,
+      "sha256": "b98570788338c9d2ae84439d69a59887d5b1bc72159c4d2d6c1b0064f9ab2ea6"
+    },
+    {
+      "file": "road233/pay_01.webp",
+      "bytes": 179542,
+      "sha256": "92baad34941a64f591688ccd742f1b315127eb509108cd5fe0ffa7bdf25abdc0"
+    },
+    {
+      "file": "road233/ring_01.webp",
+      "bytes": 157228,
+      "sha256": "afd0ec75511a76d6359cc14a3e6163ffdf25b3cc3f7faa7f4d5f214161297a82"
+    },
+    {
+      "file": "road233/roof_01.webp",
+      "bytes": 173744,
+      "sha256": "316a57a056ab3ef3eac6d3cc6148856bf7790150a637d4d70b4b61b6e6846aa6"
+    },
+    {
+      "file": "road233/salt_01.webp",
+      "bytes": 181412,
+      "sha256": "f6dbd98f953990b067cfb114b70f52acef8e72b20b95dfae1b38be73bf8a6b68"
+    },
+    {
+      "file": "road233/salt_05.webp",
+      "bytes": 181166,
+      "sha256": "828bab384027c778432687ba0abc3635afaeaf55eb20badb18d95eb5acb3c4f7"
+    },
+    {
+      "file": "road233/shoes_01.webp",
+      "bytes": 109656,
+      "sha256": "f4407fb3ac3e6c0fe9a09a86ccf6b0e077aa60475aaf169e2586336de8263374"
+    },
+    {
+      "file": "road233/stove_01.webp",
+      "bytes": 166012,
+      "sha256": "5cb01ddcd016672615f17f776c37c848691bb37f0ac5fee0e123941291ffe8b6"
+    },
+    {
+      "file": "road233/stove_09.webp",
+      "bytes": 150922,
+      "sha256": "f2548933c49b0a465849707c1261f873d050fa7652cf11a97641d463046b6baf"
+    },
+    {
+      "file": "road233/sun_01.webp",
+      "bytes": 159890,
+      "sha256": "052f9cc2edf625d4459fdb3f7061b92a3fad718dad7e8116a284c3bc5f44fe12"
+    },
+    {
+      "file": "road233/wake_01.webp",
+      "bytes": 162078,
+      "sha256": "2a347dd741f90a8557f08d949bc2798599ae5f23bd94632cc6cbd6b794a16906"
+    }
+  ]
+}

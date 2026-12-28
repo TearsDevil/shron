@@ -2,13 +2,13 @@
   "LIPA": {
     "default": "/assets/shron221-private/backgrounds/blackwoods.webp",
     "scenes": {
-      "1": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "1": "/assets/road233/lipa_01.webp",
       "2": "/assets/shron221-private/backgrounds/blackwoods.webp",
       "3": "/assets/shron221-private/backgrounds/blackwoods.webp",
       "4": "/assets/shron221-private/backgrounds/blackwoods.webp",
       "5": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
       "6": "/assets/shron221-private/backgrounds/blackwoods.webp",
-      "7": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
+      "7": "/assets/road233/lipa_07.webp",
       "8": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
       "9": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
       "10": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
@@ -28,55 +28,75 @@
       "24": "/assets/shron221-private/backgrounds/blackwoods.webp",
       "25": "/assets/shron221-private/backgrounds/blackwoods.webp",
       "26": "/assets/shron221-private/backgrounds/blackwoods.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "7": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp"
     }
   },
   "LAPOT": {
     "default": "/assets/shron217-private/backgrounds/edge.webp",
     "scenes": {
-      "1": "/assets/shron217-private/backgrounds/edge.webp",
+      "1": "/assets/road233/lapot_01.webp",
       "2": "/assets/shron217-private/backgrounds/edge.webp",
       "3": "/assets/shron217-private/backgrounds/edge.webp",
       "4": "/assets/shron217-private/backgrounds/edge.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron217-private/backgrounds/edge.webp"
     }
   },
   "EGG": {
     "default": "/assets/travel081-private/event_broken_cart.webp",
     "scenes": {
-      "1": "/assets/travel081-private/event_broken_cart.webp",
+      "1": "/assets/road233/egg_01.webp",
       "2": "/assets/travel081-private/event_broken_cart.webp",
       "3": "/assets/travel081-private/event_broken_cart.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/travel081-private/event_broken_cart.webp"
     }
   },
   "SALT": {
     "default": "/assets/shron221-private/backgrounds/rotten_mire.webp",
     "scenes": {
-      "1": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "1": "/assets/road233/salt_01.webp",
       "2": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "3": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "4": "/assets/shron221-private/backgrounds/rotten_mire.webp",
-      "5": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
+      "5": "/assets/road233/salt_05.webp",
       "6": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
       "7": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
       "8": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
       "9": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp",
       "10": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "11": "/assets/shron221-private/backgrounds/rotten_mire.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "5": "/assets/fate201-private/205_BG_03_FARMSTEAD.webp"
     }
   },
   "SHOES": {
     "default": "/assets/fate201-private/205_BG_08_HOUSE.webp",
     "scenes": {
-      "1": "/assets/fate201-private/205_BG_08_HOUSE.webp",
+      "1": "/assets/road233/shoes_01.webp",
       "2": "/assets/fate201-private/205_BG_08_HOUSE.webp",
       "3": "/assets/shron221-private/backgrounds/blackwoods.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/fate201-private/205_BG_08_HOUSE.webp"
     }
   },
   "RING": {
     "default": "/assets/195-adventures/195_10_01_REEDS.webp",
     "scenes": {
-      "1": "/assets/195-adventures/195_10_01_REEDS.webp",
+      "1": "/assets/road233/ring_01.webp",
       "2": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "3": "/assets/shron221-private/backgrounds/rotten_mire.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/195-adventures/195_10_01_REEDS.webp"
     }
   },
   "DOG": {
@@ -90,20 +110,26 @@
   "WAKE": {
     "default": "/assets/shron221-private/backgrounds/blackwoods.webp",
     "scenes": {
-      "1": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "1": "/assets/road233/wake_01.webp",
       "2": "/assets/shron221-private/backgrounds/blackwoods.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/blackwoods.webp"
     }
   },
   "PAY": {
     "default": "/assets/shron217-private/backgrounds/edge.webp",
     "scenes": {
+      "1": "/assets/road233/pay_01.webp"
+    },
+    "fallbacks": {
       "1": "/assets/shron217-private/backgrounds/edge.webp"
     }
   },
   "STOVE": {
     "default": "/assets/shron221-private/backgrounds/blackwoods.webp",
     "scenes": {
-      "1": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "1": "/assets/road233/stove_01.webp",
       "2": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
       "3": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
       "4": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
@@ -111,7 +137,7 @@
       "6": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
       "7": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
       "8": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
-      "9": "/assets/fate201-private/205_BG_08_HOUSE.webp",
+      "9": "/assets/road233/stove_09.webp",
       "10": "/assets/fate201-private/205_BG_08_HOUSE.webp",
       "11": "/assets/fate201-private/205_BG_08_HOUSE.webp",
       "12": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
@@ -130,18 +156,31 @@
       "25": "/assets/shron221-private/backgrounds/dead_village.webp",
       "26": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
       "27": "/assets/069-adventures/069_01_01_FOREST_HUT.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "9": "/assets/fate201-private/205_BG_08_HOUSE.webp"
     }
   },
   "BOG": {
     "default": "/assets/shron221-private/backgrounds/rotten_mire.webp",
     "scenes": {
+      "1": "/assets/road233/bog_01.webp",
+      "2": "/assets/road233/bog_02.webp",
+      "3": "/assets/road233/bog_03.webp",
+      "4": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "5": "/assets/fate201-private/205_BG_01_PIER.webp",
+      "6": "/assets/road233/bog_06.webp",
+      "7": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "8": "/assets/road233/bog_08.webp",
+      "9": "/assets/road233/bog_09.webp",
+      "10": "/assets/road233/bog_10.webp"
+    },
+    "fallbacks": {
       "1": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "2": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "3": "/assets/195-adventures/195_10_01_REEDS.webp",
-      "4": "/assets/shron221-private/backgrounds/rotten_mire.webp",
-      "5": "/assets/fate201-private/205_BG_01_PIER.webp",
       "6": "/assets/fate201-private/205_BG_02_RIVER_R2.webp",
-      "7": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "8": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "9": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "10": "/assets/shron221-private/backgrounds/rotten_mire.webp"
@@ -150,40 +189,117 @@
   "MUSH": {
     "default": "/assets/shron217-private/backgrounds/edge.webp",
     "scenes": {
-      "1": "/assets/shron217-private/backgrounds/edge.webp",
+      "1": "/assets/road233/mush_01.webp",
       "2": "/assets/shron217-private/backgrounds/edge.webp",
       "3": "/assets/shron217-private/backgrounds/edge.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron217-private/backgrounds/edge.webp"
     }
   },
   "SUN": {
     "default": "/assets/shron217-private/backgrounds/edge.webp",
     "scenes": {
-      "1": "/assets/shron217-private/backgrounds/edge.webp",
+      "1": "/assets/road233/sun_01.webp",
       "2": "/assets/shron217-private/backgrounds/edge.webp",
       "3": "/assets/shron217-private/backgrounds/edge.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron217-private/backgrounds/edge.webp"
     }
   },
   "BROOD": {
     "default": "/assets/travel081-private/event_broken_cart.webp",
     "scenes": {
-      "1": "/assets/travel081-private/event_broken_cart.webp",
+      "1": "/assets/road233/brood_01.webp",
       "2": "/assets/travel081-private/event_broken_cart.webp",
       "3": "/assets/travel081-private/event_broken_cart.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/travel081-private/event_broken_cart.webp"
     }
   },
   "FLOAT": {
     "default": "/assets/shron221-private/backgrounds/rotten_mire.webp",
     "scenes": {
-      "1": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "1": "/assets/road233/float_01.webp",
       "2": "/assets/shron221-private/backgrounds/rotten_mire.webp",
       "3": "/assets/fate201-private/205_BG_02_RIVER_R2.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/rotten_mire.webp"
     }
   },
   "KNOCK": {
     "default": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
     "scenes": {
-      "1": "/assets/069-adventures/069_01_01_FOREST_HUT.webp",
+      "1": "/assets/road233/knock_01.webp",
       "2": "/assets/fate201-private/205_BG_08_HOUSE.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/069-adventures/069_01_01_FOREST_HUT.webp"
+    }
+  },
+  "CUCKOO": {
+    "default": "/assets/shron221-private/backgrounds/blackwoods.webp",
+    "scenes": {
+      "1": "/assets/road233/cuckoo_01.webp",
+      "2": "/assets/road233/cuckoo_01.webp",
+      "3": "/assets/road233/cuckoo_01.webp",
+      "4": "/assets/road233/cuckoo_01.webp",
+      "5": "/assets/road233/cuckoo_01.webp",
+      "6": "/assets/road233/cuckoo_01.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "2": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "3": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "4": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "5": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "6": "/assets/shron221-private/backgrounds/blackwoods.webp"
+    }
+  },
+  "HAY": {
+    "default": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+    "scenes": {
+      "1": "/assets/road233/hay_01.webp",
+      "2": "/assets/road233/hay_01.webp",
+      "3": "/assets/road233/hay_01.webp",
+      "4": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "5": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "6": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "7": "/assets/shron221-private/backgrounds/rotten_mire.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "2": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "3": "/assets/shron221-private/backgrounds/rotten_mire.webp"
+    }
+  },
+  "ROOF": {
+    "default": "/assets/shron221-private/backgrounds/blackwoods.webp",
+    "scenes": {
+      "1": "/assets/road233/roof_01.webp",
+      "2": "/assets/road233/roof_01.webp",
+      "3": "/assets/road233/roof_01.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "2": "/assets/shron221-private/backgrounds/blackwoods.webp",
+      "3": "/assets/shron221-private/backgrounds/blackwoods.webp"
+    }
+  },
+  "MILK": {
+    "default": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+    "scenes": {
+      "1": "/assets/road233/milk_01.webp",
+      "2": "/assets/road233/milk_01.webp",
+      "3": "/assets/road233/milk_01.webp"
+    },
+    "fallbacks": {
+      "1": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "2": "/assets/shron221-private/backgrounds/rotten_mire.webp",
+      "3": "/assets/shron221-private/backgrounds/rotten_mire.webp"
     }
   }
 }

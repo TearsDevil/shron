@@ -8,6 +8,7 @@ import ridgeTrophy074 from "../ridge067/art/ridge_trophy_clapper.webp";
 import labels from "./labels042.json";
 import names from "./items041.json";
 import "./artwork217.css";
+import {artKeys234s,fallbackIcon234s,nightIcon234t} from "./itemArt234s";
 
 const icons: Record<string,string> = names;
 const translations:Record<string,string> = {...labels,mire_gatekeeper_sign:"Знак смотрителя гати",ridge_cracked_clapper:"Расколотое било",ridge_watch_felt:"Войлок дозорного",ridge_bell_bronze:"Колокольная бронза",ridge_slate:"Сланец",ridge_wind_cloak:"Ветровая накидка",ridge_signal_mallet:"Сигнальный молоточек",ridge_trail_marker:"Путевая метка",rags:"Ветошь",wolf_sinew:"Волчья жила",...{"knotted_cudgel":"Суковатая дубина","bast_lapti":"Крепкие онучи и лапти","bone_fishing_rod":"Костяная удочка","hearth_torch":"Смоляной факел","forest_snare":"Лесной силок","whetstone_strap":"Точильный ремень с костью","rawhide_satchel":"Укреплённая перемётная сума","spiked_club":"Окованная палица","marsh_crusher":"Костолом Топи","bark_buckler":"Окованный щиток","iron_pick_axe":"Кирка-мотыга","amber_ward_talisman":"Янтарный оберег межи","polearm_pike":"Окованный рогатинник","iron_cleaver":"Кузнечный тесак","ember_brand":"Клеймёный головёшковый посох","field_wrap":"Лыковая повязка","antivenom":"Отвар от яда","tonic":"Знахарский настой","trail_ration":"Паёк дозорного","dried_catch":"Вяленый улов","bark_sign":"Берестяной знак","smith_hammer":"Молот мастера","hunter_spear":"Копьё межи","hide_coat":"Куртка ходока","marsh_boots":"Болотные сапоги","iron_strip":"Железная полоса","wild_game":"Мелкая дичь","fresh_fish":"Свежая рыба"}};
@@ -20,12 +21,12 @@ const nightMaterialNames:Record<string,string>={
  watch_bitter_root:"Горький корень",watch_field_resin:"Живица с медовым запахом",
  watch_silver_moss:"Серебристый лекарский мох",
 };
-const nightMaterialArt:Record<string,string>={
- watch_black_pin:"rusty_nails",watch_spring:"iron_strip",watch_burnt_cord:"bast",
- watch_hort_tendon:"wolf_sinew",watch_moon_hide:"rawhide_strap",watch_black_fang:"wolf_fang",
- watch_bitter_root:"hazel_rod",watch_field_resin:"bog_amber",watch_silver_moss:"bast",
-};
-Object.assign(translations,nightMaterialNames);
+Object.assign(translations,nightMaterialNames,{
+ "160_night_pin_shield":"Щит с ночной шпилькой","160_night_cord_belt":"Пояс с обугленной тетивой",
+ "160_night_hort_club":"Дубина с чёрным зубом","160_night_moon_coat":"Кафтан из серебристых лоскутов",
+ "160_night_resin_ward":"Лекарский знак на смоле","160_night_moss_boots":"Лапти с мягким лекарским мхом",
+ "hunt_trophy_marsh_light":"Болотный огонёк","213_scribe_quill":"Перо вычеркнутых имён",
+});
 const provisions=new Set(["fresh_fish","trail_ration"]);
 const supplies = new Set(["raw_firewood","marsh_ore","rawhide_strap"]);
 const forestArt = new Set(["knotted_cudgel","wolf_fang","rusty_nails","bog_amber","dry_branch","starosta_key","bast","marsh_bone"]);
@@ -53,10 +54,10 @@ const aliases: Record<string,string> = {
 // D5: 80 px per tile, four columns, 5 px transparent inset.
 const cells:Record<string,number>={smith_hammer:8,field_wrap:9,antivenom:10,tonic:11,hide_coat:12,
   iron_cleaver:13,hunter_spear:14,whetstone_strap:15,dried_catch:16,wild_game:17,bone_hook:18,wolf_sinew:19};
-export function AtlasCell({cell,defer=false}:{cell:number;defer?:boolean}){
+export function AtlasCell({cell,defer=false,onFail}:{cell:number;defer?:boolean;onFail?:()=>void}){
   return <span className="atlas-cell" aria-hidden="true"><img src="/assets/0515/d5.webp" alt="" decoding="async" loading={defer?"lazy":undefined}
     style={{left:-(cell%4)*100+"%",top:-Math.floor(cell/4)*100+"%"}}
-    onError={e=>{e.currentTarget.hidden=true}}/></span>;
+    onError={e=>{if(onFail)onFail();else e.currentTarget.hidden=true;}}/></span>;
 }
 export function itemName(code:string,name?:string){
   return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):icons[aliases[code]||code]||translations[code]||({"209_last_bank_oar":"Весло последнего берега","160_grip_club":"Дубина с плотным хватом","160_hunter_buckler":"Щиток костяного зацепа","160_road_coat":"Дорожный кожаный поддоспешник","160_firm_lapti":"Двойные ходовые лапти","160_wolf_coat":"Куртка волчьей тропы","160_raven_boots":"Сапоги обходчика колоколов","160_bark_ward":"Берестяной знак очага","160_frost_ward":"Оберег последней оттепели"} as Record<string,string>)[code]||(/[а-яё]/i.test(code)?code:"Находка");
@@ -78,37 +79,43 @@ const variantArt161:Readonly<Record<string,string>> = {
   "160_boundary_pike":"/assets/191-items/160_boundary_pike_ICON.webp",
   "160_watch_cleaver":"/assets/191-items/160_watch_cleaver_ICON.webp",
 };
-export function Goods({code,name,rarity,artCode,variant,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;defer?:boolean}) {
-  const [failedVariant,setFailedVariant]=useState<string|null>(null);
-  const [failedSource,setFailedSource]=useState<string|null>(null);
-  const actualVariant=variant??(Object.hasOwn(variantArt161,code)?code:undefined);
-  const localVariant=actualVariant&&Object.hasOwn(variantArt161,actualVariant)?variantArt161[actualVariant]:null;
-  const variantSrc=localVariant&&failedVariant!==localVariant?contentAsset147(localVariant):null;
-  const canonical191:Readonly<Record<string,string>> = {"209_last_bank_oar":"ember_brand","160_leech_spear": "hunter_spear", "160_marsh_crusher": "marsh_crusher", "160_boundary_pike": "polearm_pike", "160_watch_cleaver": "iron_cleaver"};
-  const key = aliases[artCode||code] || artCode || canonical191[code] || nightMaterialArt[code] || code;
-  const level=rarity160(rarity);
-  const label=itemName(code,name);
-  const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":key==="ember_brand"?"/assets/hero183/ember_brand.webp":provisions.has(key)?"/assets/059/"+key+".png":
+/** Only known paths. Never fabricate a URL from an unknown item code. */
+function itemSources234s(key:string):string[]{
+ const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":key==="ember_brand"?"/assets/hero183/ember_brand.webp":provisions.has(key)?"/assets/059/"+key+".png":
     supplies.has(key)?"/assets/057/"+key+".png":
     forestArt.has(key)?"/assets/055/"+key+".png":
     craftArt.has(key)?"/assets/043/"+key+".webp":
     fieldIcons.has(key)?"/assets/0519/"+key+".svg":
     Object.hasOwn(icons,key)?"/assets/041/"+key+".webp":null;
-  // The cloak icon is already tracked and accepted with the public wardrobe, not a new closed source.
-  const cloak=(code==="ridge_wind_cloak"||key==="ridge_wind_cloak")?"/assets/ridge078-private/ridge_wind_cloak.webp":null;
-  const cloakFallback="/assets/hero179r1-accessories/male-ridge_wind_cloak.webp";
-  const privateSrc=cloak??(art218Enabled&&resources218.has(key)?"/assets/shron217-private/resources/"+key+".webp":privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":huntArtEnabled&&huntArt088.has(key)?"/assets/hunt088-private/"+key+".webp":null);
-  const backup=cloak?cloakFallback:fallback;
-  const primary=privateSrc??fallback;
-  const effective=primary&&failedSource===primary?backup:primary;
-  const src=effective?contentAsset147(effective):null;
-  return <span className="goods" title={[label,rarityLabel160(level)].filter(Boolean).join(" · ")}>
-    {variantSrc?<span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
-      <img key={variantSrc} src={variantSrc} alt="" decoding="async" loading={defer?"lazy":undefined} onError={()=>setFailedVariant(localVariant)}/><RarityArt160 rarity={level}/>
-    </span>:Object.hasOwn(cells,key)?<span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}><AtlasCell cell={cells[key]} defer={defer}/><RarityArt160 rarity={level}/></span>:src && <span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
-      {effective===cloakFallback?<span className="cloak217-atlas" data-cloak-fallback aria-hidden="true"><img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={e=>{e.currentTarget.hidden=true}}/></span>:<img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined}
-      onError={e=>{if(effective===primary&&backup&&backup!==primary){setFailedSource(primary)}else e.currentTarget.hidden=true;}}/>}<RarityArt160 rarity={level}/>
-    </span>}
+ const cloak=key==="ridge_wind_cloak"?"/assets/ridge078-private/ridge_wind_cloak.webp":null;
+ const privateSrc=cloak??(art218Enabled&&resources218.has(key)?"/assets/shron217-private/resources/"+key+".webp":privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":huntArtEnabled&&huntArt088.has(key)?"/assets/hunt088-private/"+key+".webp":null);
+ return [privateSrc,cloak?"/assets/hero179r1-accessories/male-ridge_wind_cloak.webp":fallback].filter((x):x is string=>!!x);
+}
+export function Goods({code,name,rarity,artCode,variant,category,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;category?:string;defer?:boolean}) {
+  const [failed,setFailed]=useState<ReadonlySet<string>>(()=>new Set());
+  const markFailed=(source:string)=>setFailed(prev=>prev.has(source)?prev:new Set([...prev,source]));
+  const actualVariant=variant??(Object.hasOwn(variantArt161,code)?code:undefined);
+  const localVariant=actualVariant&&Object.hasOwn(variantArt161,actualVariant)?variantArt161[actualVariant]:null;
+  const keys=artKeys234s(code,artCode,aliases);
+  // An exact variant illustration wins; otherwise resolve the known base
+  // for an item or recipe. A failed preferred image never removes the socket.
+  const nightExact=nightIcon234t(code,artCode,variant,import.meta.env.VITE_SHRON234T_PRIVATE_ART==="1");
+  const candidates=[...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
+    ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
+    ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
+  ])];
+  const effective=candidates.find(url=>!failed.has(url));
+  const contour=fallbackIcon234s(actualVariant??code,category);
+  const src=effective?contentAsset147(effective):contour;
+  const level=rarity160(rarity);
+  const label=itemName(code,name);
+  return <span className="goods" data-goods-code={code} data-goods-art={effective?"image":"category"} title={[label,rarityLabel160(level)].filter(Boolean).join(" · ")}>
+    <span className={"socket rarity-"+(level || "COMMON")} data-rarity={level}>
+      {effective?.startsWith("atlas:")?<AtlasCell cell={Number(effective.slice(6))} defer={defer} onFail={()=>markFailed(effective)}/>:
+       effective==="/assets/hero179r1-accessories/male-ridge_wind_cloak.webp"?<span className="cloak217-atlas" data-cloak-fallback aria-hidden="true"><img key={src} src={src} alt="" decoding="async" loading={defer?"lazy":undefined} onError={()=>markFailed(effective)}/></span>:
+       <img key={src} src={src} alt="" className={effective?undefined:"goods-category234s"} decoding="async" loading={defer&&effective?"lazy":undefined} onError={effective?()=>markFailed(effective):undefined}/>}
+      <RarityArt160 rarity={level}/>
+    </span>
     <span className="goods-label">{label}</span>
   </span>;
 }

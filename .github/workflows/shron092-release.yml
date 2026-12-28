@@ -1,0 +1,69 @@
+name: Shron 0.9.2 clean release checks
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exact reviewed runtime delta and sanitized derivatives
+        run: |
+          echo "40be2723c10d3691d589ebda9a32cfaa3b91632bc7f16788a25eb3cd0cd9efc1  RELEASE_092_MANIFEST.json" | sha256sum -c -
+          python qa/release234u/verify_clean_release.py
+          pip install ./backend pytest pytest-asyncio playwright
+          npm --prefix frontend ci --no-audit --no-fund
+      - name: PostgreSQL 17.12 disposable toolchain
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)'
+      - name: Release-equivalent client and browser
+        run: |
+          bash qa/release234t/build_frontend.sh
+          chrome="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$chrome" ]; then
+            python -m playwright install --with-deps chromium
+            chrome="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          fi
+          echo "SHRON_CI_CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Directed server regression
+        run: |
+          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --memory --chronicle --night-chrome "$SHRON_CI_CHROME" --night-out "$RUNNER_TEMP/night" --out "$RUNNER_TEMP/reg092.log" --junit "$RUNNER_TEMP/reg092.xml" tests/test_content234.py tests/test_road233_art.py tests/test_release234r_drain.py tests/test_watch234r_cycle.py tests/test_state223.py tests/test_talk234s.py tests/test_talk234s_browser.py tests/test_gear234s_visual.py || { tail -80 "$RUNNER_TEMP/reg092.log"; exit 1; }
+          node --experimental-strip-types --test qa/road233/packaging.test.mjs qa/release234t/packing.test.mjs qa/night234t/art.test.mjs qa/icons234s/art.test.mjs qa/lifecycle136.mjs qa/sceneTextures234t.mjs qa/pixiScene139.mjs qa/departure137.mjs qa/renderer065a_warmup.mjs qa/talk234s.test.mjs qa/gear234s_projection.mjs
+      - name: Real signed browser and 30-cycle stability
+        run: |
+          VITE_SHRON234T_PRIVATE_ART=1 python qa/icons234s/catalog_browser.py "$SHRON_CI_CHROME" "$RUNNER_TEMP/icons"
+          python qa/release232/run_browser.py --pg-bin /usr/lib/postgresql/17/bin --chrome "$SHRON_CI_CHROME" --out "$RUNNER_TEMP/assets" --assets234t
+          python qa/release232/run_browser.py --pg-bin /usr/lib/postgresql/17/bin --chrome "$SHRON_CI_CHROME" --out "$RUNNER_TEMP/smoke" --qa065
+          python qa/release232/run_browser.py --pg-bin /usr/lib/postgresql/17/bin --chrome "$SHRON_CI_CHROME" --out "$RUNNER_TEMP/stability" --qa068 full --sizes 390x844 --cycles 30
+          python qa/release234u/check_qa068.py "$RUNNER_TEMP/stability/result.json"
+      - name: OCI build and isolated native runtime smoke
+        run: |
+          mkdir "$RUNNER_TEMP/shron092-context"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/shron092-context"
+          docker build --tag shron092:ci "$RUNNER_TEMP/shron092-context"
+          docker run --rm --entrypoint python shron092:ci -c 'import aiogram, redis, asyncpg, fastapi; from importlib.metadata import version; assert version("skhron-backend")=="0.9.2"'
+          python qa/release234r/container_smoke.py --image shron092:ci --include-night234t --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/container092.json"
+      # No publish, upload, registry push, live DB or deployment job.

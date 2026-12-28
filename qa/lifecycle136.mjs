@@ -194,6 +194,18 @@ test("Pixi global clocks stop while Telegram is inactive even with two renderer 
   telegram.isActive=true;
 });
 
+test("last Pixi renderer lease released while hidden restores policy without reviving its still-pending clocks",async()=>{
+  const {acquirePixiLifecycle136}=await import("../frontend/src/combat061/pixiLifecycle136.ts");
+  const ticker=()=>({autoStart:true,started:true,count:1,stop(){this.started=false;},start(){this.started=true;}});
+  const pair={system:ticker(),shared:ticker()};
+  const release=acquirePixiLifecycle136(pair);
+  telegramActive(false);
+  // Decorative map canvas destruction is deferred; its listener can still
+  // exist when ownership ends. The last lease must not start it in background.
+  release();
+  assert.ok(Object.values(pair).every(clock=>clock.autoStart&&!clock.started));
+  telegram.isActive=true;
+});
 test("mixer reuses media/source pairs and stale play/end promises cannot affect the next voice generation",async()=>{
   const {listen,scene,cue}=await import("../frontend/src/audio/mixer.ts");
   telegram.isActive=true;

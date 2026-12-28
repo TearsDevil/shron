@@ -300,10 +300,20 @@ def present(char, edge, opened):
         if requirement(char,edge,saved,c):
             continue
         choices.append(dict(id=action_id(story,scene,c),label=c["label"],stamina_cost=0))
-    from app.domains.world import adventure_art165
-    scene_art=scene.get("art232",story["art"])
+    from app.domains.world import adventure_art165, content232
+    scene_art=scene.get("artFallback233") or scene.get("art232",story["art"])
     meta=dict(title=story["title"],storyId=story["id"],memory196=bool(edge.get(SCENE,{}).get("memory196")),stage=scene["id"],stageNumber=len(saved.get("decisions",()))+1,art=scene_art)
-    if illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",()),saved.get("decisions",())):
+    if scene.get("art232") and story["id"].startswith(content232.PREFIX):
+        # One authored-road layout for every current node, including regional
+        # backdrops. The map is explicit, not a guess from the previous choice.
+        # The rising stream belongs to the opening only, not later paragraphs.
+        effects = ["rise234"] if scene["id"] == story["start_scene"] and story["id"] in {
+            content232.key("ROOF"), content232.key("MILK")
+        } else []
+        meta["art165"]={"src":scene["art232"],"effects":effects,"roadScene":True}
+    elif scene.get("artFallback233"):
+        meta["art165"]={"src":scene["art232"],"effects":[]}
+    elif illustration:=adventure_art165.scene(story["id"],scene["id"],saved.get("flags",()),saved.get("decisions",())):
         meta["art165"]=illustration
     description=scene["text"]
     if saved.get("retries227") and scene["id"]==story["start_scene"]:
@@ -706,6 +716,7 @@ def chronicle(raw):
                            decisions=progress_data.get("decisions") if progress_data.get("stage") else progress_data.get("lastDecisions",[]),
                            ending={"id":ending["id"],"title":ending["title"],"text":ending_text(ending)} if ending else None,
                            endings=known,openedEndings=len(known),
+                           motifs233=content232.known_motifs233(story_id,progress_data),
                            returnPossible227=bool(retryable227(progress_data)) and not stage,
                            attempts227=[dict(ending=a["ending"],decisions=a.get("decisions",[])) for a in progress_data.get("attempts227",[])],
                            **({} if settings.enable_decision_memory196 or story_id.startswith(content232.PREFIX) else {"totalEndings":len(story["endings"])})))

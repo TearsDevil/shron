@@ -3,7 +3,7 @@ import uuid
 import json
 import asyncio
 import time
-from app.api.talk import history
+from app.api.talk import history_payload
 from app.models.game import Hut
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy import select,text
@@ -80,11 +80,11 @@ async def hut_websocket_endpoint(
         online_ids = await ws_manager.get_online_char_ids(hut_id)
         async with AsyncSessionLocal() as db:
             snapshot = await HutService.build_snapshot(db=db, user_id=user_id, online_ids=online_ids)
-            lines = history(await db.get(Hut, hut_id))
+            letters = history_payload(await db.get(Hut, hut_id))
             # The snapshot already contains the same public resident projection.
             me_public = next((r for r in snapshot["residents"] if r["id"] == str(char_id)), None)
         await ws_manager.send_personal(hut_id, char_id, "HUT_SNAPSHOT", snapshot, session_id=active_sid)
-        await ws_manager.send_personal(hut_id, char_id, "LETTERS", {"lines":lines}, session_id=active_sid)
+        await ws_manager.send_personal(hut_id, char_id, "LETTERS", letters, session_id=active_sid)
         if me_public is not None and str(char_id) in await ws_manager.get_online_char_ids(hut_id):
             await ws_manager.broadcast_hut(hut_id, "PLAYER_JOINED", me_public, exclude_char_id=char_id)
         await publish_map(force=True)

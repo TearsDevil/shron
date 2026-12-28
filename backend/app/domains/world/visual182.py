@@ -6,7 +6,7 @@ never input to combat, crafting, movement or persisted narrative.
 """
 from types import SimpleNamespace
 
-from app.domains.combat.appearance_120 import combat_appearance, visual_accessories179d
+from app.domains.combat.appearance_120 import combat_appearance, standard_visual_name179d, visual_accessories179d
 from app.models.game import ItemCategory
 from app.domains.world.visual189 import project_prop189
 
@@ -64,6 +64,10 @@ def rare_overlay_armor187(armor, items):
         variant = rare_garment187(item) if item else None
         if variant and piece.get("code") == item.template_code and piece.get("name") == variant[1]:
             shown.append({**piece, "code": variant[0]})
+        elif item and piece.get("code") == item.template_code and (
+            name := GARMENTS[slot].get(item.template_code)
+        ) and standard_visual_name179d(item, name):
+            shown.append({**piece, "name": name})
         else:
             shown.append(piece)
     return shown
@@ -126,11 +130,7 @@ def world_kit182(char, items, *, public=False):
             armor.append({**_piece(item, variant[1]), "code": variant[0]})
             continue
         name = names[item.template_code]
-        genetics = item.genetics
-        if (not isinstance(genetics, dict) or genetics.get("equipment160") or
-                genetics.get("custom_name") not in (None, "", name) or
-                (genetics.get("custom_name") or genetics.get("name") or item.template_code)
-                not in (name, item.template_code)):
+        if not standard_visual_name179d(item, name):
             continue
         armor.append(_piece(item, name))
 
@@ -141,17 +141,10 @@ def world_kit182(char, items, *, public=False):
         template_code=item.template_code, equipped_slot=item.equipped_slot,
         category=ItemCategory.ARMOR, quantity=item.quantity,
         durability=item.durability, max_durability=item.max_durability,
-        genetics=item.genetics,
+        genetics=item.genetics, rarity=getattr(item, "rarity", None),
     ) if item.template_code == "ridge_wind_cloak" and item.equipped_slot == "CLOAK"
           and item.category == ItemCategory.TOOL else item for item in items]
-    accessories = []
-    for piece in visual_accessories179d(visual_rows):
-        row = _occupied(visual_rows, piece["slot"])
-        if not row:
-            continue
-        displayed = row.genetics.get("custom_name") or row.genetics.get("name") or row.template_code
-        if displayed in (piece["name"], row.template_code):
-            accessories.append(piece)
+    accessories = visual_accessories179d(visual_rows)
 
     if public:
         for piece in [weapon, shield, *armor, *accessories, *tools.values()]:

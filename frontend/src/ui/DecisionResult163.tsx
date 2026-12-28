@@ -42,7 +42,7 @@ export function DecisionEffectIcon({kind,name,code,artCode,variant,rarity}:Pick<
  kind==="xp"?<ArtTrailIcon name="note"/>:
  kind==="wounds"?<Art157a name="04_bandage" fallback={<ArtTrailIcon name="hand"/>}/>:
  kind==="status"?(statusArt(name)?<ArtTrailIcon name={statusArt(name)!}/>:<Art157a name="04_bandage" fallback={<ArtTrailIcon name="hand"/>}/>):
- code?<span className="decision163-itemicon"><ArtTrailIcon name={kind==="gear"?"blade":"bag"}/><Goods code={code} name={name} artCode={artCode} variant={variant} rarity={rarity}/></span>:
+ code?<span className="decision163-itemicon"><Goods code={code} category={kind==="gear"?"WEAPON":"RESOURCE"} name={name} artCode={artCode} variant={variant} rarity={rarity}/></span>:
  <ArtTrailIcon name={kind==="gear"?"blade":"bag"}/>
  }</span>;
 }

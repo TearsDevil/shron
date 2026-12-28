@@ -4,7 +4,7 @@ import {useForeground136} from "../lifecycle/foreground136";
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode,type CSSProperties} from "react";
 import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import {JourneyReading153} from "./JourneyReading153";
-import {AdventureArt165,validAdventureArt165,type AdventureArt165Data} from "./AdventureArt165";
+import {AdventureArt165,validAdventureArt165,roadScene165,type AdventureArt165Data} from "./AdventureArt165";
 import {Gauge} from "./Artwork";
 import {useGameStore} from "../store/useGameStore";
 import "./travel081.css";
@@ -263,7 +263,7 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
  useEffect(()=>setFailed(false),[primary]);
  const fallbackSafe=background(scene);
  const illustrated=validAdventureArt165(art165);
- return <section className="event081-panel event095" data-event-id={id} data-art165={illustrated||undefined} aria-label={title||"Событие в пути"}>
+ return <section className="event081-panel event095" data-event-id={id} data-art165={illustrated||undefined} data-road233={illustrated&&roadScene165(art165)||undefined} aria-label={title||"Событие в пути"}>
   <figure>{illustrated?<AdventureArt165 key={art165.src} art={art165} fallback={primary??fallbackSafe} secondary={fallbackSafe} title={title||"Событие в пути"}/>:<img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/>}</figure>
   <div className="event095-story" data-story220-in-deck={storyInDeck||undefined}>
    <div>{title&&<h2>{title}</h2>}{portrait}{!storyInDeck&&<JourneyReading153 title={title||"Событие в пути"} text={description} sign={sign} onReadFlavor={onReadFlavor}/>} {children}</div>

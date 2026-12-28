@@ -60,6 +60,7 @@ import { gearNeed, routeRequirements141, type Region } from "./ExpeditionMap";
 import {regularMapDiscovered220,trailMapDiscovered220} from "./worldDiscovery220";
 import { createPortal } from "react-dom";
 import type { MapAction,MapDestination } from "./LivingWorldMap078";
+import {roadDurations065} from "./roadDurations065";
 import {knownJourneyStops163,routeArt163,type JourneyMap163} from "./journeyMap163";
 import { world093Routes,world093Trails,world093TrailLoot,world093StoryArt } from "./world093Catalog";
 import {listen,scene,cue} from "../audio/mixer";
@@ -274,6 +275,8 @@ export function MobileShell030() {
   const [readOnlyJourneyMap,setReadOnlyJourneyMap]=useState(false);
   const journeyMapOrigin=useRef<HTMLElement|null>(null);
   const [worldSelection,selectWorld]=useState<string>();
+  const [mapDepartureError065,setMapDepartureError065]=useState<{stop?:string;text:string}>();
+  useEffect(()=>setMapDepartureError065(undefined),[worldSelection,worldMapOpen]);
   const returnFromKit=useRef(false);
   const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
   function openWorldMap(target?:string,readOnlyJourney=false){
@@ -496,6 +499,7 @@ export function MobileShell030() {
   async function command(action?:string,goal?:Point,draft?:HeroDraft,floorQuote?:string,floorDebitConfirm?:string){
     if(!state || !action || gate.current)return;
     store().clearToast();
+    if(worldMapOpen&&isDeparture137(action))setMapDepartureError065(undefined);
     if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
     gate.current=true;
     syncRead.current?.abort();syncRead.current=undefined;
@@ -675,7 +679,13 @@ export function MobileShell030() {
       }
     }catch(e){
       if(ticket===seq.current){
-        if(e instanceof TypeError || controller.signal.aborted)pending.current=true;
+        if(worldMapOpen&&isDeparture137(action)){
+          // A rejected duration must explain itself on the map itself, not
+          // in a toast underneath its portal. Do not guess route capacity.
+          setMapDepartureError065({stop:worldSelection,text:e instanceof TypeError||controller.signal.aborted
+            ?"Связь прервалась. Уточняем состояние похода.":(e as Error).message});
+          pending.current=true;
+        }else if(e instanceof TypeError || controller.signal.aborted)pending.current=true;
         else {store().showToast((e as Error).message);pending.current=true}
       }
     }finally{
@@ -1108,7 +1118,7 @@ export function MobileShell030() {
     destinations.push({id:trail.id,discovered:true,title:"Заросшая опушка",label:trail.label,
       point:{x:trail.x,y:trail.y,object:trail.art},image:trail.cardArt,intro:trail.short,
       details:[state.stage===3?"У старой дороги остались следы телеги старосты. По пути пригодятся сухой сук и лыко для первого оружия.":"За порогом — знакомая тропа. Собери припасы и вернись к очагу."],
-      goal:storyMapId===trail.id,side:true,via:trail.via,primary:primary("depart-first142","Выйти на опушку",()=>void command("depart"))});
+      goal:storyMapId===trail.id,side:true,via:trail.via,primary:primary("depart-first142","Отправиться в путь",()=>void command("depart"))});
   }
   if(worldMapOpen && state && roads && !firstRoad) {
     const storyPoint=storyMapId;
@@ -1143,9 +1153,12 @@ export function MobileShell030() {
       const locked=place.lock?(storyKnown?"Обычная экспедиция пока закрыта. Личный сюжетный путь доступен отдельно.":"Маршрут пока закрыт."):recoveryBlock||need;
       const canEquip=!place.lock && !recoveryBlock && need;
       const depart=(mode:number)=>void command("depart:road:"+(place.routeIndex??index)+":"+mode);
-      const alternatives=locked?[]:roads.formats.slice(1).map((format,n)=>primary("depart-road-"+(n+1),format.name+" · "+format.steps+" решений",()=>depart(n+1)));
-      if((state.initialRoute224||roads.knownTrails)&&art.id==="REG_045_BLACKWOODS"&&!recoveryBlock&&player.stamina>=7)alternatives.unshift(primary("depart-gather224","Собрать припасы у опушки",()=>void command("depart:overgrown_edge")));
-      if(legacyMire&&!locked)alternatives.unshift(primary("depart-road","В путь · обычный маршрут",()=>depart(0)));
+      // A duration changes the existing route mode, not which encounter is
+      // offered. Never project the server's old "story" format or future step
+      // counts into the card. Actual story admission stays on the server.
+      const travelDurations=locked?undefined:roadDurations065(roads.formats.length).map(d=>({...d,action:()=>depart(d.mode)}));
+      const gatherAction=(state.initialRoute224||roads.knownTrails?.includes("overgrown_edge"))&&art.id==="REG_045_BLACKWOODS"&&!recoveryBlock&&player.stamina>=7
+        ?primary("depart-gather224","Собрать припасы",()=>void command("depart:overgrown_edge")):undefined;
       // Map hints describe only the already admitted place, not its later prerequisite targets.
       const herePurpose:Record<string,string>={
         REG_045_ABANDONED_GRAVEYARD:"Поищи старые межевые следы и материалы для ремесла.",
@@ -1166,9 +1179,9 @@ export function MobileShell030() {
         danger:frontier?undefined:"Опасность "+place.tier+"/4",enemy:frontier?undefined:place.enemy,loot:frontier?undefined:place.loot,locked,details,
         requirements:frontier?undefined:routeRequirements141(place,roads.completed,kit),
         goal:storyPoint===art.id, side:!place.main,via:state.initialRoute224?"shelter":art.via,
-        storyAction:runeChapter?primary("open-rune193","Ключ без замка · основная история",enterRune193):leshyChapter?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
-        primary:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
-          :place.lock?undefined:state.recover?bedAction():locked?undefined:primary("depart-road","В путь",()=>depart(0)),alternatives,
+        storyAction:legacyMire&&!recoveryBlock?primary("depart-mire-legacy","Выйти к старой гати",()=>void command("depart:mire")):runeChapter?primary("open-rune193","Ключ без замка · основная история",enterRune193):leshyChapter?primary("open-leshy179","Леший-Костолом · основная история",enterLeshy179):shrineChapter?primary("open-shrine178","Капище забытых имён · основная история",enterShrine178):starostaChapter?primary("open-starosta177","Тот, кто запер двери · основная история",enterStarosta177):memoryChapter?primary("open-memory175","Чужая память · основная история",enterMemory175):graveChapter?primary("open-grave173","Железо погоста · основная история",enterGrave173):undefined,
+        primary:canEquip?primary("equip-for-road",kit.weapon?"Надеть броню":"Надеть оружие",prepareKit)
+          :place.lock?undefined:state.recover?bedAction():locked?undefined:primary("depart-road","Отправиться в путь",()=>depart(0)),travelDurations,gatherAction,
       });
     });
     for(const [index,[id,title]] of areas.entries()){
@@ -1183,7 +1196,7 @@ export function MobileShell030() {
         id,discovered:true,title:id==="rotting_marsh"?"Ближняя тропа в Гнилую топь":title,label:art.label,point:{x:art.x,y:art.y,object:art.art},image:art.cardArt,intro:art.short,
         danger:"Опасность зависит от события",loot:world093TrailLoot[id],locked,side:true,via:art.via,
         details:[...warnings,...(raid?["Ночной рейд: Община → Дозор → Рейд."]:[])],
-        primary:(state.recover||player.stamina<7)?bedAction():locked?undefined:primary("depart-side","Выйти на тропу",()=>void command("depart:"+id)),
+        primary:(state.recover||player.stamina<7)?bedAction():locked?undefined:primary("depart-side",id==="overgrown_edge"?"Собрать припасы":"Отправиться в путь",()=>void command("depart:"+id)),
         alternatives:raid&&phase==="NIGHT"?[primary("raid:"+id,"Ночной рейд",()=>{closeWorldMap();openWatch093()})]:[],
       });
     }
@@ -1250,6 +1263,7 @@ export function MobileShell030() {
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
       <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={journeyMap?.currentId??fieldRegion} journey={journeyMap} firstRoute={firstRoad||!!state?.initialRoute224&&!state.edge} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         storyGoal={storyMapId} storyObjective={goal} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
+        departureNotice={mapDepartureError065?.stop===worldSelection?mapDepartureError065?.text:undefined}
         trackedStops={gathering160.stops}
         hunt={{mire:huntState?.regions.mire?()=>enterHunt("mire"):undefined,ridge:huntState?.regions.ridge?()=>enterHunt("ridge"):undefined}}
         prepareGear={prepareGear}

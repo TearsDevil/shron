@@ -12,6 +12,8 @@ p.add_argument('--coop',action='store_true')
 p.add_argument('--chronicle',action='store_true')
 p.add_argument('--junit',type=Path)
 p.add_argument('--deselect',action='append',default=[])
+p.add_argument('--night-chrome',type=Path)
+p.add_argument('--night-out',type=Path)
 p.add_argument('tests',nargs='+')
 a=p.parse_args()
 assert 55450<=a.port<=55469 and a.database.startswith('shron_') and a.database.replace('_','').isalnum()
@@ -23,6 +25,11 @@ env.update(APP_ENV='development', BOT_TOKEN='123456:LOCAL_TEST_BOT' if a.databas
 if a.memory or a.database=='shron_candidate203_recovery':env['ENABLE_DECISION_MEMORY196']='true'
 if a.coop:env['ENABLE_COOP156']='true'
 if a.chronicle:env['ENABLE_CHRONICLE158']='true'
+# Explicit closed browser proof; no inherited production environment.
+assert bool(a.night_chrome)==bool(a.night_out)
+if a.night_chrome:
+ assert a.night_chrome.resolve().is_file()
+ env.update(SHRON_NIGHT234_CHROME=str(a.night_chrome.resolve()),SHRON_NIGHT234_OUT=str(a.night_out.resolve()),SHRON_NIGHT234_HTTP_PORT='18755')
 with tempfile.TemporaryDirectory(prefix='shron228-suite-') as name, out.open('w') as log:
  folder=Path(name);pw=folder/'pw';pw.write_text(password);pw.chmod(0o600);data=folder/'db'
  def run(cmd,check=True,**kw):return subprocess.run([str(x) for x in cmd],env=env,stdout=log,stderr=subprocess.STDOUT,check=check,**kw)
