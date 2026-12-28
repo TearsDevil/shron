@@ -1,18 +1,12 @@
-name: Shron 0.9.3 SHR-DEV-243 closed clean release checks
+name: Shron 0.9.3 SHR-DEV-244 approved exact release checks
 on:
+  push:
+    branches: ['release/shr-dev-244-ci']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  private-only:
-    runs-on: ubuntu-latest
-    steps:
-      - name: No public candidate without authorization
-        env:
-          PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
-        run: test "$PRIVATE_REPOSITORY" = true
   verify:
-    needs: private-only
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -25,17 +19,20 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          ref: 4ad3f4a4293a2fb63273f232a7c5f191412ef9dc
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Exact delta and private derivative list
+      - name: Exact approved delta and derivative list
         run: |
+          test "$(git rev-parse HEAD)" = 4ad3f4a4293a2fb63273f232a7c5f191412ef9dc
+          test "$(git rev-parse HEAD^{tree})" = 8bf0774d6176eb0d6a9fa76c9e948d0f04dfb68e
           echo "106951539bc29ae4bab0e7889333aa9547df7db3aedc70337950f9453709e699  RELEASE_093_MANIFEST.json" | sha256sum -c -
           python qa/release239/verify_clean_release.py
-          pip install ./backend playwright
+          pip install ./backend pytest pytest-asyncio playwright
           npm --prefix frontend ci --no-audit --no-fund
       - name: PostgreSQL 17 isolated toolchain
         run: |
@@ -51,14 +48,63 @@ jobs:
           python qa/release239/http_assets.py
           mkdir "$RUNNER_TEMP/chromium239"
           npm --prefix "$RUNNER_TEMP/chromium239" install --no-audit --no-fund @sparticuz/chromium@158.0.0
-          node -e 'require(process.argv[1]).default.executablePath().then(console.log)' "$RUNNER_TEMP/chromium239/node_modules/@sparticuz/chromium"
+          cd "$RUNNER_TEMP/chromium239"
+          node --input-type=module -e "import c from '@sparticuz/chromium';console.log(await c.executablePath())"
           test -x /tmp/chromium
+          /tmp/chromium --version
+          cat > "$RUNNER_TEMP/shron-chromium" <<'SH'
+          #!/usr/bin/env bash
+          set -eu
+          export LD_LIBRARY_PATH="/tmp:${LD_LIBRARY_PATH:-}"
+          export FONTCONFIG_PATH=/tmp/fonts
+          args=()
+          for arg in "$@"; do
+            case "$arg" in --single-process|--no-zygote) ;; *) args+=("$arg");; esac
+          done
+          exec /tmp/chromium --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist "${args[@]}"
+          SH
+          chmod +x "$RUNNER_TEMP/shron-chromium"
       - name: New narrative, presentation and core state regression
         run: |
-          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --memory --chronicle --night-chrome /tmp/chromium --night-out "$RUNNER_TEMP/ui" --out "$RUNNER_TEMP/reg.log" tests/test_content235236.py tests/test_marineris234w.py tests/test_storyaudit234w_art.py tests/test_content234.py tests/test_road233_art.py tests/test_release234r_drain.py tests/test_state223.py tests/test_watch234r_cycle.py tests/test_talk234s.py tests/test_239_scene_loading.py tests/test_243_gifts_browser.py tests/test_243_scene_browser.py tests/test_art239.py tests/test_art243_scenes.py tests/test_balance239.py tests/test_items243.py tests/test_prose239.py || { tail -80 "$RUNNER_TEMP/reg.log"; exit 1; }
+          python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --memory --chronicle --night-chrome "$RUNNER_TEMP/shron-chromium" --night-out "$RUNNER_TEMP/ui" --out "$RUNNER_TEMP/reg.log" tests/test_content235236.py tests/test_marineris234w.py tests/test_storyaudit234w_art.py tests/test_content234.py tests/test_road233_art.py tests/test_release234r_drain.py tests/test_state223.py tests/test_watch234r_cycle.py tests/test_talk234s.py tests/test_239_scene_loading.py tests/test_243_gifts_browser.py tests/test_243_scene_browser.py tests/test_art239.py tests/test_art243_scenes.py tests/test_balance239.py tests/test_items243.py tests/test_prose239.py || { tail -80 "$RUNNER_TEMP/reg.log"; exit 1; }
           node --experimental-strip-types --test qa/road233/packaging.test.mjs qa/release234t/packing.test.mjs qa/night234t/art.test.mjs qa/icons234s/art.test.mjs qa/lifecycle136.mjs qa/sceneTextures234t.mjs qa/talk234s.test.mjs qa/release243/packing.test.mjs qa/release243/items_resolver.test.mjs
           git worktree add --detach "$RUNNER_TEMP/live092" 444d1843178d737d98d3c7c7f5ad6b0f4e2efba0
           python qa/release239/campaign_092.py --baseline "$RUNNER_TEMP/live092" --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/compat.json"
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: 4ad3f4a4293a2fb63273f232a7c5f191412ef9dc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exact approved delta and derivative list
+        run: |
+          test "$(git rev-parse HEAD)" = 4ad3f4a4293a2fb63273f232a7c5f191412ef9dc
+          test "$(git rev-parse HEAD^{tree})" = 8bf0774d6176eb0d6a9fa76c9e948d0f04dfb68e
+          echo "106951539bc29ae4bab0e7889333aa9547df7db3aedc70337950f9453709e699  RELEASE_093_MANIFEST.json" | sha256sum -c -
+          python qa/release239/verify_clean_release.py
+          pip install ./backend pytest pytest-asyncio playwright
+      - name: PostgreSQL 17 isolated toolchain
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)'
       - name: Real isolated OCI build and smoke
         run: |
           mkdir "$RUNNER_TEMP/shron093-context"
