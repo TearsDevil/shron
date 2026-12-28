@@ -36,11 +36,12 @@ async def test_release247_mobile_art_atlas(test_client,fresh_hut_per_test,flags2
     before=await items_by_code(sessions,hero)
     monkeypatch.setattr(settings,'app_env','production')
     port=18794;url=f'http://127.0.0.1:{port}';server,run=await start_server(port)
-    errors=[];bad=[];assets=[];metrics=[]
+    errors=[];bad=[];assets=[];metrics=[];console=[]
     try:
         async with async_playwright() as pw:
             browser=await open_browser(pw,chrome);ctx,page=await page_for(browser,url,w,h,signed)
             page.on('pageerror',lambda e:errors.append(str(e)))
+            page.on('console',lambda m:console.append([m.type,m.text[:600]]) if m.type in ('error','warning') else None)
             page.on('response',lambda r:bad.append([r.status,urlsplit(r.url).path]) if '/assets/' in r.url and r.status>=400 else None)
             page.on('request',lambda r:assets.append(urlsplit(r.url).path) if '/buffy246/' in r.url else None)
             await page.goto(url,wait_until='domcontentloaded')
@@ -52,7 +53,29 @@ async def test_release247_mobile_art_atlas(test_client,fresh_hut_per_test,flags2
                 await page.evaluate('()=>{window.Telegram.WebApp.isActive=false;for(const f of window.__events.deactivated??[])f()}')
                 await page.wait_for_timeout(120);assert not await actor.count()
                 await page.evaluate('()=>{window.Telegram.WebApp.isActive=true;for(const f of window.__events.activated??[])f()}')
-                await actor.wait_for();await page.wait_for_timeout(150)
+                try:
+                    await actor.wait_for()
+                except Exception:
+                    debug=await page.evaluate("""()=>({hidden:document.hidden,
+                      background:document.documentElement.hasAttribute('data-shron-background'),
+                      telegramActive:window.Telegram.WebApp.isActive,
+                      activationListeners:(window.__events.activated??[]).length,
+                      deactivationListeners:(window.__events.deactivated??[]).length,
+                      reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+                      effectiveType:navigator.connection?.effectiveType??null,
+                      saveData:navigator.connection?.saveData??null,
+                      hardwareConcurrency:navigator.hardwareConcurrency,
+                      deviceMemory:navigator.deviceMemory??null,
+                      actors:[...document.querySelectorAll('[data-buffy246-actor]')].map(e=>({
+                        renderer:e.getAttribute('data-buffy246-renderer'),ready:e.getAttribute('data-buffy246-ready'),
+                        visibility:getComputedStyle(e).visibility,canvas:e.querySelectorAll('canvas').length,
+                        place:e.getAttribute('data-buffy246-place')})),
+                      fallback:!!document.querySelector('.buffy245-presence'),hit:!!document.querySelector('.buffy246-hit'),
+                      scene:!!document.querySelector('.hearth-scene'),canvas:document.querySelectorAll('canvas').length})""")
+                    print('ATLAS_REACTIVATION_DIAGNOSTIC',json.dumps({'width':w,'cycle':len(metrics)+1,
+                         'page':debug,'console':console[-12:],'pageErrors':errors,'badAssets':bad,'assets':assets},ensure_ascii=False),flush=True)
+                    raise
+                await page.wait_for_timeout(150)
                 return await page.evaluate('()=>({nodes:document.querySelectorAll("*").length,canvas:document.querySelectorAll("canvas").length,cat:document.querySelectorAll("[data-buffy246-actor] canvas").length,heap:performance.memory?.usedJSHeapSize??null})')
             for _ in range(5):metrics.append(await cycle())
             assert all(x['cat']==1 for x in metrics),metrics
