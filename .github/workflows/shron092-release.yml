@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: 22
       - name: Exact reviewed runtime delta and sanitized derivatives
+        id: exact
         run: |
           test "$(git rev-parse HEAD)" = 444d1843178d737d98d3c7c7f5ad6b0f4e2efba0
           test "$(git rev-parse HEAD^{tree})" = 2bb19f91c3f810e72d3d630705bcbf2561f553f4
@@ -60,12 +61,14 @@ jobs:
           node --experimental-strip-types --test qa/road233/packaging.test.mjs qa/release234t/packing.test.mjs qa/night234t/art.test.mjs qa/icons234s/art.test.mjs qa/lifecycle136.mjs qa/sceneTextures234t.mjs qa/pixiScene139.mjs qa/departure137.mjs qa/renderer065a_warmup.mjs qa/talk234s.test.mjs qa/gear234s_projection.mjs
       - name: Real signed browser and 30-cycle stability
         run: |
+          git show "$GITHUB_SHA:qa/icons234s/catalog_browser.py" > qa/icons234s/catalog_browser.py
           VITE_SHRON234T_PRIVATE_ART=1 python qa/icons234s/catalog_browser.py "$SHRON_CI_CHROME" "$RUNNER_TEMP/icons"
           python qa/release232/run_browser.py --pg-bin /usr/lib/postgresql/17/bin --chrome "$SHRON_CI_CHROME" --out "$RUNNER_TEMP/assets" --assets234t
           python qa/release232/run_browser.py --pg-bin /usr/lib/postgresql/17/bin --chrome "$SHRON_CI_CHROME" --out "$RUNNER_TEMP/smoke" --qa065
           python qa/release232/run_browser.py --pg-bin /usr/lib/postgresql/17/bin --chrome "$SHRON_CI_CHROME" --out "$RUNNER_TEMP/stability" --qa068 full --sizes 390x844 --cycles 30
           python qa/release234u/check_qa068.py "$RUNNER_TEMP/stability/result.json"
       - name: OCI build and isolated native runtime smoke
+        if: ${{ !cancelled() && steps.exact.outcome == 'success' }}
         run: |
           mkdir "$RUNNER_TEMP/shron092-context"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/shron092-context"
