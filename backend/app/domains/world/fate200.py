@@ -55,7 +55,7 @@ def active_curses(run):
 def worn_items(char,run,items):
     rows={}
     for i in sorted(available_items(char,run,items),key=lambda r:str(r.id)):
-        if not i.equipped_slot or i.durability<=0:continue
+        if not i.equipped_slot or i.durability<=0 or i.template_code=="story_buffy_swallow":continue
         if category(i)=="WEAPON" and "dead_grip" in active_curses(run):continue
         rows.setdefault(i.equipped_slot,i)
     return list(rows.values())

@@ -1,0 +1,32 @@
+{
+  "approved": false,
+  "production_mutation": false,
+  "campaign_reset": false,
+  "base_flags": "qa/release239/release-flags.json (preserve every existing live setting and campaign secret)",
+  "build_review_required_one": [
+    "SHRON_234W_ART_PRIVATE",
+    "SHRON_245_ART_PRIVATE",
+    "SHRON_246_ART_PRIVATE",
+    "VITE_SHRON246_PRIVATE_ART",
+    "SHRON_245D_ART_PRIVATE",
+    "VITE_SHRON245D_PRIVATE_ART"
+  ],
+  "initial_runtime_admissions_off": [
+    "ENABLE_BUFFY245",
+    "ENABLE_BUFFY_NIGHTS246",
+    "ENABLE_BUFFY_MARINERIS246"
+  ],
+  "activate_after_release_checks": [
+    "ENABLE_BUFFY245",
+    "ENABLE_BUFFY_NIGHTS246",
+    "ENABLE_BUFFY_MARINERIS246"
+  ],
+  "must_stay_false": [
+    "ENABLE_OWNER_RESET211A",
+    "ENABLE_OWNER_RESET211B",
+    "ENABLE_FATE210_LAST_FERRY",
+    "ENABLE_FATE213_RELIC"
+  ],
+  "schema": "0005_fate201",
+  "note": "The accepted 245D atlas is enabled in the release build. Admission flags only open new encounters after technical activation. Use 0.9.4 compatible reader with flags closed for containment after new saves; never overwrite live progress with pre-release backup."
+}

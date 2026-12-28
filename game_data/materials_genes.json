@@ -358,6 +358,150 @@
     "story_marineris_fur": {"name": "Заячий пух", "group": "FIBER", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
     "story_marineris_flower": {"name": "Белый цветок", "group": "CATALYST", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
     "story_marineris_brooch": {"name": "Бронзовая лошадка", "group": "METAL", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
-    "story_marineris_saltgift": {"name": "Морская соль", "group": "FOOD", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null}
+    "story_marineris_saltgift": {"name": "Морская соль", "group": "FOOD", "allowed_slots": [], "tier_value": 0, "is_catalyst": false, "is_scrap": false, "gene_perk": null},
+    "story_buffy_yarn": {
+      "name": "Лунная пряжа",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_knot": {
+      "name": "Узел Устиньи",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_fur": {
+      "name": "Клочок серой шерсти",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_coal": {
+      "name": "Древесный уголь",
+      "group": "WOOD",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_service": {
+      "name": "Знак прислуги",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_seal": {
+      "name": "Медная судебная печать",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_mitten": {
+      "name": "Рукавица Феди",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_mat": {
+      "name": "Сухая подстилка",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_net": {
+      "name": "Рыбацкая сеть",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_letter": {
+      "name": "Письмо Устиньи",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_knife": {
+      "name": "Нож Велеса",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_needle": {
+      "name": "Игла Пелагеи",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_warmer": {
+      "name": "Грелка Борислава",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_safe_net": {
+      "name": "Безопасная рыбацкая сеть",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_whistle": {
+      "name": "Медный свисток",
+      "group": "METAL",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    },
+    "story_buffy_double_mitten": {
+      "name": "Двойная рукавица",
+      "group": "FIBER",
+      "allowed_slots": [],
+      "tier_value": 0,
+      "is_catalyst": false,
+      "is_scrap": false,
+      "gene_perk": null
+    }
   }
 }

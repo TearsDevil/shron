@@ -38,6 +38,10 @@ def at_home(char):
     from app.domains.world import fate201, life153
 
     raw = char.narrative or {}
+    if (raw.get("edge") or {}).get("buffyHut245"):
+        # Do not settle passive recovery during an authored choice; the
+        # indoor conversation owns the same clock boundary as a road scene.
+        return False
     if char.onboarding_step < 5 or char.status not in (CharacterStatus.IDLE, CharacterStatus.INFIRMARY):
         return False
     # Exactly the already-admitted modern/legacy resident distinction in v030;

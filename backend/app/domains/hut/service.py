@@ -106,6 +106,12 @@ def synchronize_hut_phase(hut: Hut) -> bool:
     return True
 
 
+def buffy245_needle_available(char,item):
+    from app.domains.world import buffy245_rewards
+    return (buffy245_rewards.pending(char.narrative or {},"needle") and buffy245_rewards.material_owned(char.items,"story_buffy_needle")
+            and buffy245_rewards.textile(item,game_data_manager.current))
+
+
 def serialize_item(item: Item) -> dict[str, Any]:
     from app.domains.crafting import equipment160, ridge_gear163, economy167
     genetics = dict(item.genetics or {})
@@ -119,6 +125,7 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "category": ridge_gear163.public_category(item).value,
         "quantity": item.quantity,
         "equipped_slot": item.equipped_slot,
+        **({"equip_slot":"NECK"} if item.template_code=="story_buffy_swallow" else {}),
         **({"equip_slot": ridge_gear163.equip_slot(item), "expedition_item": True,
            }
            if item.template_code in ridge_gear163.SPECIAL else {}),
@@ -144,7 +151,8 @@ def resident_location(char: Character) -> tuple[str, bool, bool]:
     raw = char.narrative or {}
     shared = bool(raw.get("resident")) or char.onboarding_step >= 5
     status = char.status.value
-    on_road = bool(raw.get("edge")) or status == "EXPEDITION" or any(
+    # Indoor authored conversations reserve the actor but do not move them outside.
+    on_road = bool(raw.get("edge") and not (raw.get("edge") or {}).get("buffyHut245")) or status == "EXPEDITION" or any(
         domain.away(raw) for domain in (hunt087, mire063, ridge067, grave173, memory175, starosta177, shrine178, leshy179,rune193)
     )
     room = raw.get("room") or char.room_location
@@ -398,7 +406,7 @@ def serialize_character_private(char: Character, online_ids: set[str] | list[str
             "unlocked_recipes": list(char.unlocked_recipes or []),
             "expedition_ends_at": char.expedition_ends_at.isoformat() if char.expedition_ends_at else None,
             "biography_log": list(char.biography_log or []),
-            "inventory": [serialize_item(it) for it in items],
+            "inventory": [serialize_item(it) | ({"buffyNeedle245":True} if buffy245_needle_available(char,it) else {}) for it in items],
         }
     )
     return base
@@ -607,6 +615,7 @@ class HutService:
         from app.domains.hut.stores import allowance, bulk_deposit_totals
         from app.domains.hut.peddler168 import public_stock, merged_stock, KEY as PEDDLER_KEY
         from app.domains.hut import needs170, siege226
+        from app.domains.world import buffy245
         from app.domains.world import floor172, floor174, floor176, floor194, ore174
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == hut.id))).scalars().all()
         residents = (await db.execute(select(Character).where(Character.hut_id == hut.id))).scalars().all()
@@ -642,7 +651,7 @@ class HutService:
                 "peddler_stock": public_stock(merged_stock(hut), char) if (
                     not clock_paused and server_phase == HutPhase.DAY and hut.phase == server_phase and hut.day_number == server_day
                 ) else {},
-                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY, needs170.KEY,"raid_magic202","raid_last202","raid_ops202",siege226.KEY)},
+                "world_flags": {k:v for k,v in (hut.world_flags or {}).items() if k not in ("_talk", "issued053", PEDDLER_KEY, needs170.KEY, buffy245.HUT_KEY,"raid_magic202","raid_last202","raid_ops202",siege226.KEY)},
                 "allowance": allowance(hut.world_flags or {}, hut.shared_storage or {}, char),
                 "bulk_deposit_materials": bulk_deposit_totals(i for i in char.items if i.hut_id == char.hut_id) if (
                     char.onboarding_step >= 5 and resident_location(char)[1]
@@ -651,6 +660,7 @@ class HutService:
                 "max_players": snapshot.balance.hut.max_players,
                 "needs170": needs170.indicator(hut),
                 "night226": await siege226.public(db,hut,char,server_phase,server_day,clock_paused=clock_paused),
+                "buffy245": buffy245.project(hut, char, items=char.items),
             },
             "rooms": [
                 {

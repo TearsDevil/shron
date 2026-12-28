@@ -1,3 +1,4 @@
+import type {BuffyProjection245} from "../game/buffy245Model";
 import type {Hero179dKit} from "../combat061/hero179d";
 import type {SparksState153} from "../sparks153/model";
 export type NightDuty = "DOOR_TRAPS" | "WATCH_GUARD" | "HEARTH_MEDIC" | "SLEEP";
@@ -41,6 +42,7 @@ export type ModalKind =
   | "CHARACTER201"
   | "TALE201";
 export interface InventoryItem {
+  buffyNeedle245?: boolean;
   id: string;
   template_code: string;
   category: ItemCategory;
@@ -172,7 +174,7 @@ export interface SiegeWave226 {
 }
 export interface SiegeMorning226 {
   day:number; result:"held"|"strained"|"unattended"|"raids"; waves:SiegeWave226[]; missingHours:number[];
-  participants:{id:string;name:string;role:NightDuty;given:number;fuel:number;repair:number;spent:Record<string,number>;score:number;sabotage?:number;rewards?:Record<string,number>;xp?:number;roleWaves?:Partial<Record<NightDuty,number>>;practice?:number;equipment?:string[];events?:string[]}[];
+  participants:{id:string;name:string;role:NightDuty;given:number;fuel:number;repair:number;spent:Record<string,number>;score:number;sabotage?:number;rewards?:Record<string,number>;xp?:number;roleWaves?:Partial<Record<NightDuty,number>>;practice?:number;equipment?:string[];events?:string[];buffy245?:string[]}[];
   spent:Record<string,number>; damage:number; protected:number;
   raids:{boss:string;victory:boolean;members:string[]}[];
 }
@@ -205,6 +207,7 @@ export interface HutState {
   bulk_deposit_materials?: Record<string,number>;
   peddler_stock: Record<string, PeddlerOffer168>;
   night226?:Night226|null;
+  buffy245?:BuffyProjection245|null;
   needs170?: {enabled?:boolean;active:boolean;title:string|null;id?:string|null;remaining?:Record<string,number>};
   msk_countdown?: string;
   next_floor?:{id?:string;name:string;cost:Record<string,number>};

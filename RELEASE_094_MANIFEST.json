@@ -1,0 +1,1549 @@
+{
+  "approvedForPublic": false,
+  "campaignReset": false,
+  "changed_files": [
+    {
+      "bytes": 6466,
+      "mode": "100644",
+      "path": ".github/workflows/shron094-release.yml",
+      "sha256": "2ac994f8521473b310c978eb09f115fd62636935e3b0430c686ba6ef78354657"
+    },
+    {
+      "bytes": 31163,
+      "mode": "100644",
+      "path": "CHANGELOG.md",
+      "sha256": "0386d31f053d7b2c598d436f2ce18003913cdd057a826034ea7b8b1c11b094f0"
+    },
+    {
+      "bytes": 5463,
+      "mode": "100644",
+      "path": "Dockerfile",
+      "sha256": "ed58a4702b441d45cc9cbd2d729fb871d00f9a3fd8f8f7a5990b4afb9bd872ec"
+    },
+    {
+      "bytes": 41309,
+      "mode": "100644",
+      "path": "Dockerfile.dockerignore",
+      "sha256": "c7ad7ff74de5ae5e15076dabd08dcae968808529588f868b79a5f0d3cb0933b6"
+    },
+    {
+      "bytes": 2271,
+      "mode": "100644",
+      "path": "backend/app/api/buffy_245.py",
+      "sha256": "f815174ea5a703cabff2cdb6400e29a9a80a0c7d08d272917d7addae34b24f87"
+    },
+    {
+      "bytes": 2962,
+      "mode": "100644",
+      "path": "backend/app/api/buffy_246.py",
+      "sha256": "f3292007a68ea41376574e5789a6bbb5322ff2a6f515d1fbd70acbf157c82c98"
+    },
+    {
+      "bytes": 13879,
+      "mode": "100644",
+      "path": "backend/app/api/crafting.py",
+      "sha256": "35969a5f4586b8f2552efdc5e3f0e15fb8ac9837969effbd20b51a5e68f3aaf5"
+    },
+    {
+      "bytes": 23073,
+      "mode": "100644",
+      "path": "backend/app/api/hut.py",
+      "sha256": "03946fabccc1abe4db0848b60f3062a3aa93014d3f88e45b1c81adb25f7f465f"
+    },
+    {
+      "bytes": 62423,
+      "mode": "100644",
+      "path": "backend/app/api/routers/shron_030_router.py",
+      "sha256": "10c52b9b212d19e6718a31e784c5ed1d0e2e19658027fb5a1b86eb0342dfdbfa"
+    },
+    {
+      "bytes": 9429,
+      "mode": "100644",
+      "path": "backend/app/core/config.py",
+      "sha256": "49dee8dd74d461ccf50d46e5d6518d7838c193cfd2137a58c5856a0402c9f97b"
+    },
+    {
+      "bytes": 18623,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/gear_062.py",
+      "sha256": "120af6a691a1ba423d873c8643c93ed64a5bd60620426df84ef7c965c7539678"
+    },
+    {
+      "bytes": 37875,
+      "mode": "100644",
+      "path": "backend/app/domains/combat/service.py",
+      "sha256": "c0a1b6ee22febb009806ab3ae412cafa13a5dc88022a41f54889f7ad76d12441"
+    },
+    {
+      "bytes": 40917,
+      "mode": "100644",
+      "path": "backend/app/domains/crafting/service.py",
+      "sha256": "e9dda48678eceab1c916518d6ccca838ba2e490bf8548fd4eeba183cd9145a5e"
+    },
+    {
+      "bytes": 18718,
+      "mode": "100644",
+      "path": "backend/app/domains/crafting/workshop125.py",
+      "sha256": "19baf5caa882ffdb5eabb1ecdf9f03f0dc63e21bddc6b92f91f1a4b102e4c3aa"
+    },
+    {
+      "bytes": 5545,
+      "mode": "100644",
+      "path": "backend/app/domains/hut/hearth.py",
+      "sha256": "3f37288f5b218190391ae9542891c5f0a1797a61b36d01970bd09a115bc0c2e5"
+    },
+    {
+      "bytes": 47615,
+      "mode": "100644",
+      "path": "backend/app/domains/hut/service.py",
+      "sha256": "c68d4b7aee24c8858cf5a4630a277a56781f6277c6cfe1751d3326c7de4346be"
+    },
+    {
+      "bytes": 17004,
+      "mode": "100644",
+      "path": "backend/app/domains/hut/siege226.py",
+      "sha256": "337b8ab6dae2702c24baa77a18e0e610de50ac2c810f187bfd2fc8d7ddf18497"
+    },
+    {
+      "bytes": 47929,
+      "mode": "100644",
+      "path": "backend/app/domains/world/adventure164.py",
+      "sha256": "f791232589405371a95447c3ebbacfe5af53003d7ccd19bebaa0ed0f770a34d6"
+    },
+    {
+      "bytes": 13541,
+      "mode": "100644",
+      "path": "backend/app/domains/world/adventure_art165.py",
+      "sha256": "fbc5b569cc1122901fda85ffc53a3206862d2fe97a39f01e439d4f2007626eb8"
+    },
+    {
+      "bytes": 14921,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy245.py",
+      "sha256": "275c12e4da76fbad4ebe425bb20eb87b6158f1cb2e969db1816c1e192e501f01"
+    },
+    {
+      "bytes": 7593,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy245_hut.py",
+      "sha256": "3cabda4d34ca0a60d88a80552f0ff7d64506ada599c33871906a494c6fe9bff9"
+    },
+    {
+      "bytes": 16811,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy245_rewards.py",
+      "sha256": "e10ec8ebd605cdb3a91f12c38d892f56e42c4b681eab4d6fce256986a3d4777f"
+    },
+    {
+      "bytes": 17197,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy245_stories.py",
+      "sha256": "b7089a1773fa5961732cbeef1872da3e510851de2de3ba9a6cbcab349494c4de"
+    },
+    {
+      "bytes": 3152,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy246_art.py",
+      "sha256": "b01cefd5bf11ba172307850218095d9fdced3d3820172c07a9d0de7470778982"
+    },
+    {
+      "bytes": 9567,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy246_rewards.py",
+      "sha256": "62c6ecaa5709ccdef553f4701b318d77312d7e0d310485b6a74427b594b3e6fb"
+    },
+    {
+      "bytes": 6211,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy246_stories.py",
+      "sha256": "339d61e7e32a483657251ba02dfdcac9d65644414dc724cf55cb0c4abd2c1964"
+    },
+    {
+      "bytes": 18424,
+      "mode": "100644",
+      "path": "backend/app/domains/world/buffy_nights246.py",
+      "sha256": "3a402e695ed252f61fe3c58d202839eb63281ac5df4fa589f8926c824660c570"
+    },
+    {
+      "bytes": 4578,
+      "mode": "100644",
+      "path": "backend/app/domains/world/chronicle097.py",
+      "sha256": "28fda2bb82bd43bfc11667ce72e9bc80f5b0257ebc416b8f02d93636093be270"
+    },
+    {
+      "bytes": 20499,
+      "mode": "100644",
+      "path": "backend/app/domains/world/content232.py",
+      "sha256": "584d306efe6492fb7efc05184fe17daf529591a2944d0c56bea7fef00ac8bb44"
+    },
+    {
+      "bytes": 49843,
+      "mode": "100644",
+      "path": "backend/app/domains/world/expedition.py",
+      "sha256": "4ec5f8b606015d8c75f9bc7b9c2b4602bbd0881f9eace4ad9482605ef763bdbc"
+    },
+    {
+      "bytes": 42069,
+      "mode": "100644",
+      "path": "backend/app/domains/world/fate200.py",
+      "sha256": "6b33702286df27493d8bb3b6c506d343afdf11886b15290dad73a21696571aa5"
+    },
+    {
+      "bytes": 8885,
+      "mode": "100644",
+      "path": "backend/app/domains/world/life153.py",
+      "sha256": "90992987db9e370493f86339228489ed65938ae75702b888872c0e7a90bf8da0"
+    },
+    {
+      "bytes": 11610,
+      "mode": "100644",
+      "path": "backend/app/domains/world/sparks153.py",
+      "sha256": "4d40391b82d2a067570ed3518ce35ed8f0e208a2a0995937320de7cf88fdaf79"
+    },
+    {
+      "bytes": 5615,
+      "mode": "100644",
+      "path": "backend/app/domains/world/state223.py",
+      "sha256": "9c587b16422a3dbc444695b2b3c8c61656ea13ba7f0bbba9980560b019585760"
+    },
+    {
+      "bytes": 52173,
+      "mode": "100644",
+      "path": "backend/app/domains/world/survival.py",
+      "sha256": "2a96396d49e52e5a7e541e8b7fa504a30a7d3cb6dc248660a81a6a813583f5e5"
+    },
+    {
+      "bytes": 23734,
+      "mode": "100644",
+      "path": "backend/app/main.py",
+      "sha256": "da923d6b5457c06c7dd80ee11147cafc6398c8306d28e0b11dc702c860e1fb26"
+    },
+    {
+      "bytes": 743,
+      "mode": "100644",
+      "path": "backend/pyproject.toml",
+      "sha256": "24161ec3cd0736912f1c0b55b355bed1257b26391942934d23c4040112398b6b"
+    },
+    {
+      "bytes": 11514,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy245_browser.py",
+      "sha256": "6769bdb1981fd7d39e39aec6c39b973d234107fd304e400185004697b78ea203"
+    },
+    {
+      "bytes": 7180,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy245_hut.py",
+      "sha256": "7a7644ee90e9cea40f1f19815be770f07cd75fff43b6b2c8c96756a6249b139e"
+    },
+    {
+      "bytes": 8301,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy245_npc.py",
+      "sha256": "11276cf9dc8e1ceb435f8c260232af6827f3ddcf7ea96effce5c67ad51b64248"
+    },
+    {
+      "bytes": 12524,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy245_rewards.py",
+      "sha256": "c47782b7d2225c03822bab9d9133e73eed9fbf17c8b7f07ddc0b86c1c0d583f5"
+    },
+    {
+      "bytes": 17024,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy245_stories.py",
+      "sha256": "f043553539d06a6f4fa82a5ac598b9fb90407d9610119cfd2dc7ac188d7c2fb6"
+    },
+    {
+      "bytes": 1625,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy246_art.py",
+      "sha256": "c647f4441496474ddd14ce1b752565b5594eb3b82984004ae8218f8861815d6b"
+    },
+    {
+      "bytes": 18422,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy246_browser.py",
+      "sha256": "db9476f301a634eb805e59ea8c2c54056b1c85244cb076315c8e8616c72a4e9c"
+    },
+    {
+      "bytes": 10772,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy246_rewards.py",
+      "sha256": "74def2ffb321ab1311b665669d0a4bd8a79a95ead7dfb2ddc46ab1fbdefda64a"
+    },
+    {
+      "bytes": 11146,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy246_stories.py",
+      "sha256": "cb6d33f031f2e4c40bdfa8302ccff7c308e0c43f60946c7c24f46a7d504a879d"
+    },
+    {
+      "bytes": 6089,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy247_acceptance.py",
+      "sha256": "c8175ff8af5179a0e79d62991b9b57bb12275149b5a42eb98572ed43e2c6dd4e"
+    },
+    {
+      "bytes": 2499,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy247_art.py",
+      "sha256": "2a281f06db4a6e968bff1ffa461bf10adf61a5d9cf436e0f0c035db36c754502"
+    },
+    {
+      "bytes": 8248,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy247_browser.py",
+      "sha256": "36916f7a0c742482f6d6c6bad2465661213b5bef3e91bb91e918d894e2714259"
+    },
+    {
+      "bytes": 13334,
+      "mode": "100644",
+      "path": "backend/tests/test_buffy_nights246.py",
+      "sha256": "d536c7452c1075ecb08933c204008d83fd6844e2f64cd9ac39a3389ba62f70c4"
+    },
+    {
+      "bytes": 5093,
+      "mode": "100644",
+      "path": "frontend/build/contentAssets147.mjs",
+      "sha256": "b455b5311c43a3e3868c7d4a671c1908129208125503dd65e3b9bbb3f3aa61c4"
+    },
+    {
+      "bytes": 1958,
+      "mode": "100644",
+      "path": "frontend/build/release245Guard.mjs",
+      "sha256": "a36dc9ba707151f55719d84397ffaa7eda8f9621c3802977bfc950f3cd3b1966"
+    },
+    {
+      "bytes": 2409,
+      "mode": "100644",
+      "path": "frontend/build/release245dGuard.mjs",
+      "sha256": "9c9fa05347c4bd3f433cbd504c4fbf6be222ab5bd02367dd1edc6e84e0f411db"
+    },
+    {
+      "bytes": 2834,
+      "mode": "100644",
+      "path": "frontend/build/release246Guard.mjs",
+      "sha256": "576fbcc63a587aaecbb576a2cfa7d5df4ae38fd312474ae7da707505c360a124"
+    },
+    {
+      "bytes": 2006,
+      "mode": "100644",
+      "path": "frontend/build/release247Guard.mjs",
+      "sha256": "7c110a06625a41957b9668d9d34fe98c27e4d0aa6779ca0ebb5eb018665611d2"
+    },
+    {
+      "bytes": 70964,
+      "mode": "100644",
+      "path": "frontend/package-lock.json",
+      "sha256": "961f26c222df779a4f2cdbc7c382bc78d1d9af4e0240a09bfc3ae1cb76b4f4c9"
+    },
+    {
+      "bytes": 599,
+      "mode": "100644",
+      "path": "frontend/package.json",
+      "sha256": "f5b5726d2b0b1fa742848274e8198a0252099508a66c7018029b52504216b9c6"
+    },
+    {
+      "bytes": 106294,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b2r-0.webp",
+      "sha256": "049e6a3d4fbc6f136da9b499e4e99038f04a8b9fe76b85438340c64cb81fda87"
+    },
+    {
+      "bytes": 106394,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b2r-1.webp",
+      "sha256": "d82894645fa01c9dce2199311f82b9345cd0ec9aa7c0a4757ddd922fd277c108"
+    },
+    {
+      "bytes": 117526,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b2r-2.webp",
+      "sha256": "e169b1b0c370ed0f21367d62144371071af11518c9997a76fec3f7eec8d108f2"
+    },
+    {
+      "bytes": 121718,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b2r-3.webp",
+      "sha256": "cd02581578b97c8c24f37b97a7f7cead239591d05bffdc3ccf2110a74c87aea3"
+    },
+    {
+      "bytes": 89060,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b3-0.webp",
+      "sha256": "cdd02b29f3e1f33fdcd6a5e4732a57d9ec3029e6d24617a53416fd64d379796d"
+    },
+    {
+      "bytes": 78356,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b3-1.webp",
+      "sha256": "adc2351ceb1886233c51ea8ff7a3ccec1a0b2ecd8e2e7211724f4d540f1edd4d"
+    },
+    {
+      "bytes": 109280,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b3-2.webp",
+      "sha256": "dba079407e3666c1d27d69a5794caf9083cb0e8e8c8557ee982488467db72bbe"
+    },
+    {
+      "bytes": 81806,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/b3-3.webp",
+      "sha256": "a64298314f1b54cf2eb2b55cbdc52d3db687a83c63e1975afe79b2e175b8c57d"
+    },
+    {
+      "bytes": 92098,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/buffy-0.webp",
+      "sha256": "5b6cfe5bf058196d2ceae46bec20a60f7bddc34126d8cfd91f56042aca0b8a77"
+    },
+    {
+      "bytes": 92516,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/buffy-1.webp",
+      "sha256": "01902cc07c24744bbf364886931f024da4056f15c7d1fb19054202f705c99545"
+    },
+    {
+      "bytes": 77818,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/buffy-2.webp",
+      "sha256": "b3aae5f39d05d074ef4fbb85caaf7ead7934d0932e7039466e1ce1b43b020470"
+    },
+    {
+      "bytes": 80480,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy245/buffy-3.webp",
+      "sha256": "45d09d5d7e6088260821c42dffd897ddd69211fb9b205a1d1898882a24a1c491"
+    },
+    {
+      "bytes": 113516,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_COURT_BRIDGE_DRY.webp",
+      "sha256": "b37d344c1777634d3bc092d949e6061c195032ff939abbeac7dac05c3c1d9ab3"
+    },
+    {
+      "bytes": 102408,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_COURT_SUMMONS.webp",
+      "sha256": "0e917a6b4118600823e39dc6156f1ad8039e03bbe8c2ed0dd996ac85278614ff"
+    },
+    {
+      "bytes": 84048,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_FELIX_MARKET_NEUTRAL.webp",
+      "sha256": "2a95c5562dd96927e90f1f5fd62ebabc130dfcd5313c868e78e9adc279d417a7"
+    },
+    {
+      "bytes": 75698,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_ROOT_BEAM.webp",
+      "sha256": "9f9d6cbbae10270336fcc78e5dcfeb6120911e53a3bfa383fcc58ab5b6f0c573"
+    },
+    {
+      "bytes": 44248,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-angry.webp",
+      "sha256": "9e680c9a6a18057bde1e358315d6d7bb3195fe70821dc68077ae1763dc991013"
+    },
+    {
+      "bytes": 34868,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-begging.webp",
+      "sha256": "dc00e73a7a1b088bdaf95186f3b5ae9d7b6d9345ea6667f0f319d7ed72f7df86"
+    },
+    {
+      "bytes": 34908,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-belly-trap.webp",
+      "sha256": "16a5c6ecc89821a0ccce9a3a6e34e8125f48ed2c2b245bae9775f1699abe165b"
+    },
+    {
+      "bytes": 32860,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-fish.webp",
+      "sha256": "08b3e68eca47396653700907694fbd680cd8d5630a0162d9fb98be7e9bdc7877"
+    },
+    {
+      "bytes": 37470,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-grooming.webp",
+      "sha256": "98f5722f36a76b8d48a223b1047c8c0a8bc8041b8bacb3e33b9aabcbc5a0f272"
+    },
+    {
+      "bytes": 45220,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-mouse.webp",
+      "sha256": "4cd1639a6c0b4f9652572b0b9007d372e3f8ee71fcabce055eb79f2f499336b6"
+    },
+    {
+      "bytes": 78984,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-nav.webp",
+      "sha256": "5d3c77d3780e6dce7bea29d9f45f2c32d17cc9558d9a1e0cdbe7b8fe3f1fe2af"
+    },
+    {
+      "bytes": 46944,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-protector.webp",
+      "sha256": "d99d45b481ceaead41fc1daa4bde39821f805726bdfb190d92e3a2cdd39d255c"
+    },
+    {
+      "bytes": 44164,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-standing.webp",
+      "sha256": "0fe3d9d8e9d1c2b5dfb9f79d764c235f404e5f06524b168ea7a0da4cd2d2ee17"
+    },
+    {
+      "bytes": 36020,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/cat-stretch.webp",
+      "sha256": "da91a6116c9eeb579d71076fb2e093563dbd066ae533c6f7d612fe9d31d3e148"
+    },
+    {
+      "bytes": 11568,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/golden-thread-r2.webp",
+      "sha256": "c3449ef66c078bfd50c7629ccdbe99d233ecf58ccaba476e71b624959ad3c833"
+    },
+    {
+      "bytes": 85056,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/marineris-0.webp",
+      "sha256": "fa79def537ad68820f0cf1e975e7332d884b30285649273b7af5a9be03224451"
+    },
+    {
+      "bytes": 93538,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/marineris-1.webp",
+      "sha256": "2ec7d25b7d607f6e109f9799c153b5af5bd7f9aa29b7c8e2067cc84c29e73ddc"
+    },
+    {
+      "bytes": 97178,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/marineris-2.webp",
+      "sha256": "4b5f657ca4dc8cbb0f0f1846e66a15a9db512f163187769698b147dc2b7d1fbd"
+    },
+    {
+      "bytes": 73344,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/marineris-3.webp",
+      "sha256": "7f1663dad84c16052a89846cfe187aae009a4f3d5d5ffa95d91185bef756a5c8"
+    },
+    {
+      "bytes": 91360,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/night-0.webp",
+      "sha256": "ca0446e57322fd9ab7f02cf036958cff59117ecc9b01d43b0720e8263e31d7cf"
+    },
+    {
+      "bytes": 79610,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/night-1.webp",
+      "sha256": "68799a8c21fab0306da2252552fe75273de4a25e9a487cad4efcdfdaa6aacbfa"
+    },
+    {
+      "bytes": 82386,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/night-2.webp",
+      "sha256": "96084d9bba41e945b867f4f18d91e7b513bc155b55b6bae84e17eca03c892d49"
+    },
+    {
+      "bytes": 88360,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/night-3.webp",
+      "sha256": "84b0866152ed82b821ce1794e8eedcf2b92ea474797a91569ede5fe7e6d4c0a9"
+    },
+    {
+      "bytes": 13572,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/ninth-life.webp",
+      "sha256": "b9cd8aa5884429252a2739adbdd0820d6feae9f114cce03e719cdcb696389d6d"
+    },
+    {
+      "bytes": 68082,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-kuzmich.webp",
+      "sha256": "4a77c4326428a3b171e12ee3ce384b4bcdb48f79673a8618a840ea50298716a0"
+    },
+    {
+      "bytes": 44560,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-luka.webp",
+      "sha256": "4eac5ae3c174996a81fefeee5279e7e7ac47b391da5a1c4c66d6bdeffedce84d"
+    },
+    {
+      "bytes": 53542,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-mouse-lawyer.webp",
+      "sha256": "f0734ecdc2a3dea94692b747acbf338a230502026314142a3cd12d98a8395a66"
+    },
+    {
+      "bytes": 43236,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-pelageya.webp",
+      "sha256": "3690dd441bb491b56ea8eaddecb4b23078ec62b7f486a276a02b173a6061df13"
+    },
+    {
+      "bytes": 44916,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-pustodom.webp",
+      "sha256": "8a78edef66ec1045cf6c6771b74f75524258ecec2ae65381026dddd50cf7efcb"
+    },
+    {
+      "bytes": 39978,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-savva.webp",
+      "sha256": "fa962b2eb61b301e83a600e824c26b1797189e74431a48e4d93105e42fa028d8"
+    },
+    {
+      "bytes": 39262,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-tikhon.webp",
+      "sha256": "8515a5c9c1a73a6faa753f9869e59f4e55700dbd5f7d9797323e751deb1c8954"
+    },
+    {
+      "bytes": 35126,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-ulyana.webp",
+      "sha256": "7c11b4de036c153e3bf3e3b341f49939b5a09a1dc94951f831f6ce1ced3015b7"
+    },
+    {
+      "bytes": 41602,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/npc-ustinya.webp",
+      "sha256": "5560b88026b37463cf4891251fecccf7a6166f20ae2874f5f3f1f9c31b244267"
+    },
+    {
+      "bytes": 44320,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/pose-0.webp",
+      "sha256": "57ba1dfe7968f499e415a1e04f34042170eb107dc5f4cd471db76c945c3464ef"
+    },
+    {
+      "bytes": 47576,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/pose-1.webp",
+      "sha256": "b9def18279f2efee7dff83aa5e09bbdb307203157701e01fbd4f048ae20df6af"
+    },
+    {
+      "bytes": 41088,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/pose-2.webp",
+      "sha256": "206eb23079b6bf1df84716f91ca038d1d52b05a177b23eb9820e4ff80a24c891"
+    },
+    {
+      "bytes": 19784,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/sprite-layout.json",
+      "sha256": "713f4b9ade1fe81ee0afbaee7a14e8f381d36ab6568f8a45e1182fdc278471fc"
+    },
+    {
+      "bytes": 207468,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/sprite.webp",
+      "sha256": "f1a6f1cdeb30205799c9f2c3717b4e9f5943199225fa3b7264228e8914406e83"
+    },
+    {
+      "bytes": 14800,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_coal.webp",
+      "sha256": "041821150eec40339fca7071f171e21b13053bc91bfb5f54b3328081d70a950a"
+    },
+    {
+      "bytes": 18020,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_double_mitten.webp",
+      "sha256": "27d1af184712cc0909c92bd01411d97900fd49132dce2b8421ea9d4d6df89aee"
+    },
+    {
+      "bytes": 23502,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_fur.webp",
+      "sha256": "d969849039015f2367b61a5485391a912fbd63ca17d911c3e3e27d69db454747"
+    },
+    {
+      "bytes": 6430,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_knife.webp",
+      "sha256": "6e230950e2e41340221a684cd7f47f2d1344ecf727c63f54693753607aed2d4e"
+    },
+    {
+      "bytes": 23292,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_knot.webp",
+      "sha256": "b0553a391e3615b86250c426cef60749c73b0a7116e2f21136a6ec7363c6be75"
+    },
+    {
+      "bytes": 19870,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_letter.webp",
+      "sha256": "db56770a2e4b170f91b080a6e84cec17b828b056e154688d8e1bc442d69bf2d4"
+    },
+    {
+      "bytes": 23004,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_mat.webp",
+      "sha256": "72a8b8d35048899a066948eabf66c0a35d9ad957007de5a4cf1880aaed6c4add"
+    },
+    {
+      "bytes": 17066,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_mitten.webp",
+      "sha256": "494bef8b08ecdb39ffac0b561515fb2145805313220f122a35952392214445bb"
+    },
+    {
+      "bytes": 18414,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_needle.webp",
+      "sha256": "51f118715347fc8943556f350c0d555545f14b4019e7f0ea271e56bc508417bb"
+    },
+    {
+      "bytes": 20962,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_net.webp",
+      "sha256": "7fb0c9d8fe521d3c965315d0c3637b14abdb15a627acdef518a798fc997bd371"
+    },
+    {
+      "bytes": 22788,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_safe_net.webp",
+      "sha256": "2a129045304361dbecfdf2f0812f8ecf206a9a58a983f0f968b8cf1339354a6f"
+    },
+    {
+      "bytes": 11836,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_seal.webp",
+      "sha256": "f71473bbef5c3c3bffba449ea9e72c808f0bc0283bf7664723f4c76ba3a974a0"
+    },
+    {
+      "bytes": 17292,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_service.webp",
+      "sha256": "57d69dcd78fc5408ee953a3d403616ec74522bbe8d9ae08a0d5a7969880085cc"
+    },
+    {
+      "bytes": 15244,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_swallow.webp",
+      "sha256": "7c94c233e281fcade3eabf7956fba37539f143712b2850f5b0c4222eb26607b1"
+    },
+    {
+      "bytes": 12798,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_warmer.webp",
+      "sha256": "3c39dfa05faedac35243f2ec255cc4da8a237ab4a83f17d0605f0301df884eaa"
+    },
+    {
+      "bytes": 12224,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_whistle.webp",
+      "sha256": "990f92271c3772f3449dfd69f0d023db28596262bcdcf094471d68824387024f"
+    },
+    {
+      "bytes": 19590,
+      "mode": "100644",
+      "path": "frontend/public/assets/buffy246/story_buffy_yarn.webp",
+      "sha256": "9134b6e91a8e0653173e6153126341050954d9a18f5c8f0b8a942cbd48e9a968"
+    },
+    {
+      "bytes": 6410,
+      "mode": "100644",
+      "path": "frontend/src/App.tsx",
+      "sha256": "6f812554b968ac92d86eedcfbe8ba8c892cc76f12d03d8874de2558ce80faccb"
+    },
+    {
+      "bytes": 4332,
+      "mode": "100644",
+      "path": "frontend/src/fate201/Progress230.tsx",
+      "sha256": "5027ff460ef7978bdc520980c9a3be57bec9a8b277aec1d801bc2dbad3a6c94d"
+    },
+    {
+      "bytes": 6696,
+      "mode": "100644",
+      "path": "frontend/src/game/Buffy245Actor.tsx",
+      "sha256": "bca8646c3a39ed314fe089ab49714679ec732f71188f4e79591c0c672c283e40"
+    },
+    {
+      "bytes": 5922,
+      "mode": "100644",
+      "path": "frontend/src/game/Buffy246StillActor.tsx",
+      "sha256": "ae42a5e2c53fb01b96e3f6623e627b9a87324da140af859544fc9bdf4f68f330"
+    },
+    {
+      "bytes": 38343,
+      "mode": "100644",
+      "path": "frontend/src/game/LivingWorldStage.tsx",
+      "sha256": "cd1623805556147a4f48c58e2525d4803a6995056e6373cf949af24792d545e7"
+    },
+    {
+      "bytes": 5347,
+      "mode": "100644",
+      "path": "frontend/src/game/buffy245Model.ts",
+      "sha256": "55fdc5e9f8e2b2ee539fd187351969c0400f7c0c62e8c5b7b267b7f7b96d6ae8"
+    },
+    {
+      "bytes": 2111,
+      "mode": "100644",
+      "path": "frontend/src/game/buffy246Visual.ts",
+      "sha256": "345c7bc3014e4f5585a1a24a1cb3112b390d1c63f152e19ed2c1445a208f0cfd"
+    },
+    {
+      "bytes": 3654,
+      "mode": "100644",
+      "path": "frontend/src/sparks153/BattleReceipt153.tsx",
+      "sha256": "eabb8fe510a1011c21e7e7fe5f91891c3265536fc15f70e7a822a8256d668e76"
+    },
+    {
+      "bytes": 1842,
+      "mode": "100644",
+      "path": "frontend/src/sparks153/battleReceipt.ts",
+      "sha256": "2b6a1fbde8ac155f584c4f48cb8c0cd3c3a38bd7edb8c427afe831d27d8ad181"
+    },
+    {
+      "bytes": 11412,
+      "mode": "100644",
+      "path": "frontend/src/types/game.ts",
+      "sha256": "2eea6d3681f3179313a76a85ea93271635cd1e189f71e5e9476c07e800002b52"
+    },
+    {
+      "bytes": 9391,
+      "mode": "100644",
+      "path": "frontend/src/ui/AdventureArt165.tsx",
+      "sha256": "c729a02e172179ba2c87613a60e79eba9bfe2b375f18d2f7b78fd1c55f90499b"
+    },
+    {
+      "bytes": 12724,
+      "mode": "100644",
+      "path": "frontend/src/ui/Artwork.tsx",
+      "sha256": "d67c0d5d5ce0ec85b680fb8f4753f5fea2bfbc0a95ce336b061618f08bea0553"
+    },
+    {
+      "bytes": 22504,
+      "mode": "100644",
+      "path": "frontend/src/ui/BagModal148.tsx",
+      "sha256": "ae1d92d09cbf8e391a8a5e56fe033d18bce515b0967c4472696655df1a80f727"
+    },
+    {
+      "bytes": 5563,
+      "mode": "100644",
+      "path": "frontend/src/ui/BedRestModal.tsx",
+      "sha256": "ccdb2857fdce7a98e04ece0427a93cb0813ac47335a6a25ba32d623ac00824e7"
+    },
+    {
+      "bytes": 15618,
+      "mode": "100644",
+      "path": "frontend/src/ui/Buffy245.tsx",
+      "sha256": "7abe527a5ea7221cff4273676276253694eb757e6face0f774f2f12eaf8dfd85"
+    },
+    {
+      "bytes": 2276,
+      "mode": "100644",
+      "path": "frontend/src/ui/Buffy246Adornments.tsx",
+      "sha256": "ac301bab1660e2e85c655722d4a57d782e29354edb2b5360f24ae2e6d96b4269"
+    },
+    {
+      "bytes": 23112,
+      "mode": "100644",
+      "path": "frontend/src/ui/HutPhaseActions.tsx",
+      "sha256": "80b74316c771187960410cef13506189f11a36434a39fc645341ea7fa5a8ec7b"
+    },
+    {
+      "bytes": 26163,
+      "mode": "100644",
+      "path": "frontend/src/ui/Journey094.tsx",
+      "sha256": "f13d3e781792bbaae72ad82cf40d5f1827dd9e4572083b791a7b47ce3f90dd62"
+    },
+    {
+      "bytes": 2514,
+      "mode": "100644",
+      "path": "frontend/src/ui/Maintain.tsx",
+      "sha256": "1ffb9d41d6597fbe3ff923d7eaeef9179fbeeaca3eabe4a48b113c8e2e978771"
+    },
+    {
+      "bytes": 129548,
+      "mode": "100644",
+      "path": "frontend/src/ui/MobileShell030.tsx",
+      "sha256": "8223d00210897dc8618a268e327cc6d0cce577190f63c47133907f445b153fea"
+    },
+    {
+      "bytes": 22043,
+      "mode": "100644",
+      "path": "frontend/src/ui/Travel081.tsx",
+      "sha256": "4aeb005dd45a77fab7f165dd98f3890ba1bfd71a857899d0b027776f10701a96"
+    },
+    {
+      "bytes": 26516,
+      "mode": "100644",
+      "path": "frontend/src/ui/WorkbenchModal.tsx",
+      "sha256": "14431cf1bbdc4746e7759690333613a4c98b071ef4d6abdb37263ba67b3c2c54"
+    },
+    {
+      "bytes": 16730,
+      "mode": "100644",
+      "path": "frontend/src/ui/adventure165.css",
+      "sha256": "c2262fcf446047408f7beea988f3521f89136830727cbd2fabf939208e4724b8"
+    },
+    {
+      "bytes": 7524,
+      "mode": "100644",
+      "path": "frontend/src/ui/buffy245.css",
+      "sha256": "2821f619c0c5306ad5a7ebfc526504eab4bf3ef5996fad23db03ce965846d844"
+    },
+    {
+      "bytes": 1627,
+      "mode": "100644",
+      "path": "frontend/src/ui/itemArt246.ts",
+      "sha256": "577a76b5e7bf73d2b7a30fa76f53739e0e5778979481d76f47e73cd269159123"
+    },
+    {
+      "bytes": 3467,
+      "mode": "100644",
+      "path": "frontend/src/ui/labels042.json",
+      "sha256": "ea8e0c0f09a7b39bbf38a30b8bcbc463bde83e5e6a0a4d5f5f33ba18437d6c08"
+    },
+    {
+      "bytes": 43712,
+      "mode": "100644",
+      "path": "game_data/buffy245/b2r.json",
+      "sha256": "b2b2c5655f6433a966daaa355f0d495834117c2193a8fa3010efc7b533d5565f"
+    },
+    {
+      "bytes": 30020,
+      "mode": "100644",
+      "path": "game_data/buffy245/b3.json",
+      "sha256": "590b1bd8ee2d2f42240a54d62c7bee12b5e775879e0e337ea25528501aa4db67"
+    },
+    {
+      "bytes": 30526,
+      "mode": "100644",
+      "path": "game_data/buffy245/buffy.json",
+      "sha256": "ef0ea4c39b2fd63b910dcbddc8ea27596cfe9ea87c80ac94a707cdd270280e43"
+    },
+    {
+      "bytes": 17187,
+      "mode": "100644",
+      "path": "game_data/buffy246/marineris.json",
+      "sha256": "795be099adc85afbce4665b74d66b80aa368ed7867d43ceb7fc9328cc6358306"
+    },
+    {
+      "bytes": 15313,
+      "mode": "100644",
+      "path": "game_data/buffy246/nights.json",
+      "sha256": "3c9be147e9d1ca492a05e49121c05f451876a79f294f220455e2003ba1ee8795"
+    },
+    {
+      "bytes": 13588,
+      "mode": "100644",
+      "path": "game_data/materials_genes.json",
+      "sha256": "6573d47365c34ac1b1fc0247f7c8be29a49ad5815460205ca10786f2e9726fbf"
+    },
+    {
+      "bytes": 13651,
+      "mode": "100644",
+      "path": "qa/art245/manifest.json",
+      "sha256": "1dacc85a0ee34133ed44b0012b4d0590ffc98a1709bd1e857a9ab4a3fecc44e2"
+    },
+    {
+      "bytes": 2127,
+      "mode": "100644",
+      "path": "qa/art245/packing.test.mjs",
+      "sha256": "254484198ce50d95483d97718eaa6b0392f298878c06ba3e645d051b0d3b8e49"
+    },
+    {
+      "bytes": 721,
+      "mode": "100644",
+      "path": "qa/art245d/manifest.json",
+      "sha256": "c6667d560f15e620682a9a92464035d004a3031f1d7b5cfb25bca57704b40568"
+    },
+    {
+      "bytes": 1913,
+      "mode": "100644",
+      "path": "qa/art245d/packing.test.mjs",
+      "sha256": "42090e4b41ed2e9240584fc2c6aa5ab7ce8a556d2fdad219dafec52b6c6f7244"
+    },
+    {
+      "bytes": 8366,
+      "mode": "100644",
+      "path": "qa/art246/manifest.json",
+      "sha256": "bf92864be826d9abf0ec0ef6034169b558037c6cca1d0b6783b6f16f1916817d"
+    },
+    {
+      "bytes": 3636,
+      "mode": "100644",
+      "path": "qa/art246/packing.test.mjs",
+      "sha256": "3c83544b91f40186425238caa72fdc893d0cbc4410fc227de0538bc48a1382fc"
+    },
+    {
+      "bytes": 4296,
+      "mode": "100644",
+      "path": "qa/art247/manifest.json",
+      "sha256": "e1f80281426cd5237cd586ab23bd7a76e3479976453909d2ea1e97d3f646f2ec"
+    },
+    {
+      "bytes": 2390,
+      "mode": "100644",
+      "path": "qa/art247/packing.test.mjs",
+      "sha256": "674a82ed566bb10b2ea1e878e73a8696036be177d1b82d41aa72e9ade27a2ee0"
+    },
+    {
+      "bytes": 3671,
+      "mode": "100644",
+      "path": "qa/buffy245/simulate_balance.py",
+      "sha256": "dad6775b18bfb319ad3f1391dc952c52b61b5a02d9b84d15731ca66fae18308e"
+    },
+    {
+      "bytes": 3486,
+      "mode": "100644",
+      "path": "qa/buffy245/visual_model.test.mjs",
+      "sha256": "1865a5bf310cb5f7e05d3e27c7dfa373863b04b7e8f4e68c100368ef85cea7b9"
+    },
+    {
+      "bytes": 2386,
+      "mode": "100644",
+      "path": "qa/buffy246/atlas_nav.py",
+      "sha256": "724993d6cc92d70c118661d4042a232dc15ec72ec162784853362c4ba096e24f"
+    },
+    {
+      "bytes": 8600,
+      "mode": "100644",
+      "path": "qa/buffy246/inplace_compat.py",
+      "sha256": "8d20b0cd16dddc8ab545ba973bab66fe78d1173327a9ddeead4dcbb123ff9c98"
+    },
+    {
+      "bytes": 1674,
+      "mode": "100644",
+      "path": "qa/buffy246/static_visual.test.mjs",
+      "sha256": "a91a874552e8aa23c63e2a5f8dd1733f250c6f87cb6187570f350dc7c0590ccb"
+    },
+    {
+      "bytes": 17594,
+      "mode": "100644",
+      "path": "qa/buffy247/inplace_093.py",
+      "sha256": "7ccad5cfffe0de4f4319a98f509000c13275a23428e9cd7868ec621e363595a7"
+    },
+    {
+      "bytes": 566,
+      "mode": "100755",
+      "path": "qa/release247/build_frontend.sh",
+      "sha256": "bca2331b3b96d18847ca7c06bc8cbbc820b704843f38e009a1b5f3ee0e8b103e"
+    },
+    {
+      "bytes": 5967,
+      "mode": "100644",
+      "path": "qa/release247/container_smoke.py",
+      "sha256": "b35e8505332704cbbb639ae79d06a9ad64890e78a8600e4e7595e5fc12c05488"
+    },
+    {
+      "bytes": 2452,
+      "mode": "100644",
+      "path": "qa/release247/http_assets.py",
+      "sha256": "062bc36f7a1521dd31d3d0cb87fb34d900ed3c9cc8c8fe9a1b3ba0a4fe18c9ae"
+    },
+    {
+      "bytes": 5006,
+      "mode": "100644",
+      "path": "qa/release247/native_suite.py",
+      "sha256": "e01aa629275eb3f379aab387a2c46c7af64efbfbce497ad322783c1890c8c6af"
+    },
+    {
+      "bytes": 6566,
+      "mode": "100644",
+      "path": "qa/release247/policy.py",
+      "sha256": "57b68d0c18f8bde1de96800d571dd848b8297cf08baff75a13f1f7b5374a1ad4"
+    },
+    {
+      "bytes": 1120,
+      "mode": "100644",
+      "path": "qa/release247/release-flags.json",
+      "sha256": "a77bb65cb1b430db84a18d00b59976377f64b603e29509be23067748276af6ca"
+    },
+    {
+      "bytes": 2503,
+      "mode": "100644",
+      "path": "qa/release247/verify_clean.py",
+      "sha256": "75ff8bb0165f09e5f327d1243dd4d29750b8dd7a45d4c95b686084a314d41308"
+    }
+  ],
+  "derivatives": [
+    {
+      "bytes": 106294,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b2r-0.webp",
+      "sha256": "049e6a3d4fbc6f136da9b499e4e99038f04a8b9fe76b85438340c64cb81fda87"
+    },
+    {
+      "bytes": 106394,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b2r-1.webp",
+      "sha256": "d82894645fa01c9dce2199311f82b9345cd0ec9aa7c0a4757ddd922fd277c108"
+    },
+    {
+      "bytes": 117526,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b2r-2.webp",
+      "sha256": "e169b1b0c370ed0f21367d62144371071af11518c9997a76fec3f7eec8d108f2"
+    },
+    {
+      "bytes": 121718,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b2r-3.webp",
+      "sha256": "cd02581578b97c8c24f37b97a7f7cead239591d05bffdc3ccf2110a74c87aea3"
+    },
+    {
+      "bytes": 89060,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b3-0.webp",
+      "sha256": "cdd02b29f3e1f33fdcd6a5e4732a57d9ec3029e6d24617a53416fd64d379796d"
+    },
+    {
+      "bytes": 78356,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b3-1.webp",
+      "sha256": "adc2351ceb1886233c51ea8ff7a3ccec1a0b2ecd8e2e7211724f4d540f1edd4d"
+    },
+    {
+      "bytes": 109280,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b3-2.webp",
+      "sha256": "dba079407e3666c1d27d69a5794caf9083cb0e8e8c8557ee982488467db72bbe"
+    },
+    {
+      "bytes": 81806,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/b3-3.webp",
+      "sha256": "a64298314f1b54cf2eb2b55cbdc52d3db687a83c63e1975afe79b2e175b8c57d"
+    },
+    {
+      "bytes": 92098,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/buffy-0.webp",
+      "sha256": "5b6cfe5bf058196d2ceae46bec20a60f7bddc34126d8cfd91f56042aca0b8a77"
+    },
+    {
+      "bytes": 92516,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/buffy-1.webp",
+      "sha256": "01902cc07c24744bbf364886931f024da4056f15c7d1fb19054202f705c99545"
+    },
+    {
+      "bytes": 77818,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/buffy-2.webp",
+      "sha256": "b3aae5f39d05d074ef4fbb85caaf7ead7934d0932e7039466e1ce1b43b020470"
+    },
+    {
+      "bytes": 80480,
+      "contract": "qa/art245/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy245/buffy-3.webp",
+      "sha256": "45d09d5d7e6088260821c42dffd897ddd69211fb9b205a1d1898882a24a1c491"
+    },
+    {
+      "bytes": 113516,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_COURT_BRIDGE_DRY.webp",
+      "sha256": "b37d344c1777634d3bc092d949e6061c195032ff939abbeac7dac05c3c1d9ab3"
+    },
+    {
+      "bytes": 102408,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_COURT_SUMMONS.webp",
+      "sha256": "0e917a6b4118600823e39dc6156f1ad8039e03bbe8c2ed0dd996ac85278614ff"
+    },
+    {
+      "bytes": 84048,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_FELIX_MARKET_NEUTRAL.webp",
+      "sha256": "2a95c5562dd96927e90f1f5fd62ebabc130dfcd5313c868e78e9adc279d417a7"
+    },
+    {
+      "bytes": 75698,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/BUFFY_245_ROOT_BEAM.webp",
+      "sha256": "9f9d6cbbae10270336fcc78e5dcfeb6120911e53a3bfa383fcc58ab5b6f0c573"
+    },
+    {
+      "bytes": 44248,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-angry.webp",
+      "sha256": "9e680c9a6a18057bde1e358315d6d7bb3195fe70821dc68077ae1763dc991013"
+    },
+    {
+      "bytes": 34868,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-begging.webp",
+      "sha256": "dc00e73a7a1b088bdaf95186f3b5ae9d7b6d9345ea6667f0f319d7ed72f7df86"
+    },
+    {
+      "bytes": 34908,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-belly-trap.webp",
+      "sha256": "16a5c6ecc89821a0ccce9a3a6e34e8125f48ed2c2b245bae9775f1699abe165b"
+    },
+    {
+      "bytes": 32860,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-fish.webp",
+      "sha256": "08b3e68eca47396653700907694fbd680cd8d5630a0162d9fb98be7e9bdc7877"
+    },
+    {
+      "bytes": 37470,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-grooming.webp",
+      "sha256": "98f5722f36a76b8d48a223b1047c8c0a8bc8041b8bacb3e33b9aabcbc5a0f272"
+    },
+    {
+      "bytes": 45220,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-mouse.webp",
+      "sha256": "4cd1639a6c0b4f9652572b0b9007d372e3f8ee71fcabce055eb79f2f499336b6"
+    },
+    {
+      "bytes": 78984,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-nav.webp",
+      "sha256": "5d3c77d3780e6dce7bea29d9f45f2c32d17cc9558d9a1e0cdbe7b8fe3f1fe2af"
+    },
+    {
+      "bytes": 46944,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-protector.webp",
+      "sha256": "d99d45b481ceaead41fc1daa4bde39821f805726bdfb190d92e3a2cdd39d255c"
+    },
+    {
+      "bytes": 44164,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-standing.webp",
+      "sha256": "0fe3d9d8e9d1c2b5dfb9f79d764c235f404e5f06524b168ea7a0da4cd2d2ee17"
+    },
+    {
+      "bytes": 36020,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/cat-stretch.webp",
+      "sha256": "da91a6116c9eeb579d71076fb2e093563dbd066ae533c6f7d612fe9d31d3e148"
+    },
+    {
+      "bytes": 11568,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/golden-thread-r2.webp",
+      "sha256": "c3449ef66c078bfd50c7629ccdbe99d233ecf58ccaba476e71b624959ad3c833"
+    },
+    {
+      "bytes": 85056,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/marineris-0.webp",
+      "sha256": "fa79def537ad68820f0cf1e975e7332d884b30285649273b7af5a9be03224451"
+    },
+    {
+      "bytes": 93538,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/marineris-1.webp",
+      "sha256": "2ec7d25b7d607f6e109f9799c153b5af5bd7f9aa29b7c8e2067cc84c29e73ddc"
+    },
+    {
+      "bytes": 97178,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/marineris-2.webp",
+      "sha256": "4b5f657ca4dc8cbb0f0f1846e66a15a9db512f163187769698b147dc2b7d1fbd"
+    },
+    {
+      "bytes": 73344,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/marineris-3.webp",
+      "sha256": "7f1663dad84c16052a89846cfe187aae009a4f3d5d5ffa95d91185bef756a5c8"
+    },
+    {
+      "bytes": 91360,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/night-0.webp",
+      "sha256": "ca0446e57322fd9ab7f02cf036958cff59117ecc9b01d43b0720e8263e31d7cf"
+    },
+    {
+      "bytes": 79610,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/night-1.webp",
+      "sha256": "68799a8c21fab0306da2252552fe75273de4a25e9a487cad4efcdfdaa6aacbfa"
+    },
+    {
+      "bytes": 82386,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/night-2.webp",
+      "sha256": "96084d9bba41e945b867f4f18d91e7b513bc155b55b6bae84e17eca03c892d49"
+    },
+    {
+      "bytes": 88360,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/night-3.webp",
+      "sha256": "84b0866152ed82b821ce1794e8eedcf2b92ea474797a91569ede5fe7e6d4c0a9"
+    },
+    {
+      "bytes": 13572,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/ninth-life.webp",
+      "sha256": "b9cd8aa5884429252a2739adbdd0820d6feae9f114cce03e719cdcb696389d6d"
+    },
+    {
+      "bytes": 68082,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-kuzmich.webp",
+      "sha256": "4a77c4326428a3b171e12ee3ce384b4bcdb48f79673a8618a840ea50298716a0"
+    },
+    {
+      "bytes": 44560,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-luka.webp",
+      "sha256": "4eac5ae3c174996a81fefeee5279e7e7ac47b391da5a1c4c66d6bdeffedce84d"
+    },
+    {
+      "bytes": 53542,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-mouse-lawyer.webp",
+      "sha256": "f0734ecdc2a3dea94692b747acbf338a230502026314142a3cd12d98a8395a66"
+    },
+    {
+      "bytes": 43236,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-pelageya.webp",
+      "sha256": "3690dd441bb491b56ea8eaddecb4b23078ec62b7f486a276a02b173a6061df13"
+    },
+    {
+      "bytes": 44916,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-pustodom.webp",
+      "sha256": "8a78edef66ec1045cf6c6771b74f75524258ecec2ae65381026dddd50cf7efcb"
+    },
+    {
+      "bytes": 39978,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-savva.webp",
+      "sha256": "fa962b2eb61b301e83a600e824c26b1797189e74431a48e4d93105e42fa028d8"
+    },
+    {
+      "bytes": 39262,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-tikhon.webp",
+      "sha256": "8515a5c9c1a73a6faa753f9869e59f4e55700dbd5f7d9797323e751deb1c8954"
+    },
+    {
+      "bytes": 35126,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-ulyana.webp",
+      "sha256": "7c11b4de036c153e3bf3e3b341f49939b5a09a1dc94951f831f6ce1ced3015b7"
+    },
+    {
+      "bytes": 41602,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/npc-ustinya.webp",
+      "sha256": "5560b88026b37463cf4891251fecccf7a6166f20ae2874f5f3f1f9c31b244267"
+    },
+    {
+      "bytes": 44320,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/pose-0.webp",
+      "sha256": "57ba1dfe7968f499e415a1e04f34042170eb107dc5f4cd471db76c945c3464ef"
+    },
+    {
+      "bytes": 47576,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/pose-1.webp",
+      "sha256": "b9def18279f2efee7dff83aa5e09bbdb307203157701e01fbd4f048ae20df6af"
+    },
+    {
+      "bytes": 41088,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/pose-2.webp",
+      "sha256": "206eb23079b6bf1df84716f91ca038d1d52b05a177b23eb9820e4ff80a24c891"
+    },
+    {
+      "bytes": 19784,
+      "contract": "qa/art245d/manifest.json",
+      "kind": "layout",
+      "path": "frontend/public/assets/buffy246/sprite-layout.json",
+      "sha256": "713f4b9ade1fe81ee0afbaee7a14e8f381d36ab6568f8a45e1182fdc278471fc"
+    },
+    {
+      "bytes": 207468,
+      "contract": "qa/art245d/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/sprite.webp",
+      "sha256": "f1a6f1cdeb30205799c9f2c3717b4e9f5943199225fa3b7264228e8914406e83"
+    },
+    {
+      "bytes": 14800,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_coal.webp",
+      "sha256": "041821150eec40339fca7071f171e21b13053bc91bfb5f54b3328081d70a950a"
+    },
+    {
+      "bytes": 18020,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_double_mitten.webp",
+      "sha256": "27d1af184712cc0909c92bd01411d97900fd49132dce2b8421ea9d4d6df89aee"
+    },
+    {
+      "bytes": 23502,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_fur.webp",
+      "sha256": "d969849039015f2367b61a5485391a912fbd63ca17d911c3e3e27d69db454747"
+    },
+    {
+      "bytes": 6430,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_knife.webp",
+      "sha256": "6e230950e2e41340221a684cd7f47f2d1344ecf727c63f54693753607aed2d4e"
+    },
+    {
+      "bytes": 23292,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_knot.webp",
+      "sha256": "b0553a391e3615b86250c426cef60749c73b0a7116e2f21136a6ec7363c6be75"
+    },
+    {
+      "bytes": 19870,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_letter.webp",
+      "sha256": "db56770a2e4b170f91b080a6e84cec17b828b056e154688d8e1bc442d69bf2d4"
+    },
+    {
+      "bytes": 23004,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_mat.webp",
+      "sha256": "72a8b8d35048899a066948eabf66c0a35d9ad957007de5a4cf1880aaed6c4add"
+    },
+    {
+      "bytes": 17066,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_mitten.webp",
+      "sha256": "494bef8b08ecdb39ffac0b561515fb2145805313220f122a35952392214445bb"
+    },
+    {
+      "bytes": 18414,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_needle.webp",
+      "sha256": "51f118715347fc8943556f350c0d555545f14b4019e7f0ea271e56bc508417bb"
+    },
+    {
+      "bytes": 20962,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_net.webp",
+      "sha256": "7fb0c9d8fe521d3c965315d0c3637b14abdb15a627acdef518a798fc997bd371"
+    },
+    {
+      "bytes": 22788,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_safe_net.webp",
+      "sha256": "2a129045304361dbecfdf2f0812f8ecf206a9a58a983f0f968b8cf1339354a6f"
+    },
+    {
+      "bytes": 11836,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_seal.webp",
+      "sha256": "f71473bbef5c3c3bffba449ea9e72c808f0bc0283bf7664723f4c76ba3a974a0"
+    },
+    {
+      "bytes": 17292,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_service.webp",
+      "sha256": "57d69dcd78fc5408ee953a3d403616ec74522bbe8d9ae08a0d5a7969880085cc"
+    },
+    {
+      "bytes": 15244,
+      "contract": "qa/art247/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_swallow.webp",
+      "sha256": "7c94c233e281fcade3eabf7956fba37539f143712b2850f5b0c4222eb26607b1"
+    },
+    {
+      "bytes": 12798,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_warmer.webp",
+      "sha256": "3c39dfa05faedac35243f2ec255cc4da8a237ab4a83f17d0605f0301df884eaa"
+    },
+    {
+      "bytes": 12224,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_whistle.webp",
+      "sha256": "990f92271c3772f3449dfd69f0d023db28596262bcdcf094471d68824387024f"
+    },
+    {
+      "bytes": 19590,
+      "contract": "qa/art246/manifest.json",
+      "kind": "image",
+      "path": "frontend/public/assets/buffy246/story_buffy_yarn.webp",
+      "sha256": "9134b6e91a8e0653173e6153126341050954d9a18f5c8f0b8a942cbd48e9a968"
+    }
+  ],
+  "newLayoutBytes": 19784,
+  "newLayoutJson": 1,
+  "newWebp": 66,
+  "newWebpBytes": 3728562,
+  "public_parent": "4ad3f4a4293a2fb63273f232a7c5f191412ef9dc",
+  "public_parent_tree": "8bf0774d6176eb0d6a9fa76c9e948d0f04dfb68e",
+  "publicationPerformed": false,
+  "schema": "0005_fate201",
+  "status": "prepared_not_deployed",
+  "version": "0.9.4"
+}

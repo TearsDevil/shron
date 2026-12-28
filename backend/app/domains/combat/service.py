@@ -110,7 +110,7 @@ async def grant_item_to_character(
             owner_char_id=char_id, hut_id=hut_id, template_code=template_code,
             category=cat_enum, quantity=quantity, durability=100,
             max_durability=100, quality_score=50, rarity=ItemRarity.COMMON,
-            genetics={"custom_name": display_name or template_code},
+            genetics={"custom_name": display_name or template_code, **({"storyReward":True,"protected":True} if template_code.startswith("story_buffy_") and template_code!="story_buffy_coal" else {})},
         )
         # Individual single-weapon finds only. Legacy stacks are not split or
         # converted; no magic is added to an already-owned item.
@@ -126,7 +126,7 @@ def _calc_character_combat_power(char: Character, equipped_items: list[Item]) ->
     power = 12 + blunt_lvl * 3
     active_skill_name: str | None = None
     for item in equipped_items:
-        if item.template_code == "ridge_wind_cloak" or (item.durability or 0) <= 0:
+        if item.template_code in {"ridge_wind_cloak","story_buffy_swallow"} or (item.durability or 0) <= 0:
             continue
         genetics = item.genetics or {}
         stats = genetics.get("stats") or {}
@@ -225,6 +225,29 @@ async def resolve_siege_wave_for_hut(
                                     multiplier=mult,sabotage=sabotage_pct,population=len(chars))
             if report.get("skipped"):
                 return report
+            from app.domains.world import buffy245_rewards
+            # Existing hut + character locks: finite protection offsets actual
+            # structural damage, never creates negative damage or free repair.
+            buffy_notes = {}
+            for cid in sorted(by_id):
+                c=by_id[cid];raw=dict(c.narrative or {});notes=[]
+                spared=buffy245_rewards.night_help(raw,hut.day_number,report["damage"]) if cid in roles else 0
+                if spared:
+                    report["damage"]-=spared;report["doorAfter"]+=spared
+                    notes.append(f"Домовые задержали нападавших: дверь сохранила {spared} прочности.")
+                if cid in roles:
+                    from app.domains.world import buffy246_rewards
+                    early,warning=buffy246_rewards.warning(raw,report["damage"])
+                    if warning:
+                        report["damage"]-=early;report["doorAfter"]+=early
+                        notes.append(f"{warning} Дверь сохранила {early} прочности.")
+                if buffy245_rewards.consume(raw,"mat_joke"):
+                    notes.append("Борислав попросил коврик у двери и сделал вид, что всю ночь сторожил сам.")
+                if raw!=(c.narrative or {}):c.narrative=raw
+                if notes:
+                    buffy_notes[cid]=notes
+                    c.biography_log=[*(c.biography_log or []),{"ts":f"{hut.day_number}/{wave_hour_msk}","text":" ".join(notes)}][-30:]
+            if buffy_notes:report["buffy245"]=buffy_notes
             hut.door_hp = report["doorAfter"]
             report["resolvedAt"] = datetime.now(timezone.utc).isoformat()
             report["personal"] = {}

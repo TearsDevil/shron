@@ -157,3 +157,13 @@
 .hearth .travel094[data-road233][data-art165="outcome"] .art165-outcome{margin-top:0}
 .hearth .travel094[data-road233][data-art165="outcome"] .art165-picture{width:100%;height:100%;aspect-ratio:auto}
 .hearth .travel094[data-road233][data-art165="outcome"] .art165-frame img{object-fit:contain!important}
+
+/* 245: authored 3:2 and panoramic Buffy compositions. No forced 16:9 crop,
+   including the legacy narrow-screen scene rule. Images decode on demand;
+   the current neutral backdrop remains visible until the committed art loads. */
+.hearth .travel094 .event095[data-road233] figure .art165[data-buffy245-art] .art165-picture,
+.art165[data-buffy245-art] .art165-picture{width:100%;height:100%;aspect-ratio:auto;max-height:100%}
+.art165[data-buffy245-art] .art165-frame img,
+.hearth .travel094 .event095[data-road233] figure .art165[data-buffy245-art] .art165-frame img{object-fit:contain!important;object-position:center}
+.art165-reader[data-buffy245-art] .art165-reader-art{width:min(100%,950px);aspect-ratio:auto;max-height:72dvh}
+.art165-reader[data-buffy245-art] .art165-reader-art img{height:auto;max-height:72dvh;object-fit:contain}

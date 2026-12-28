@@ -108,7 +108,7 @@ def add_material(edge, code, qty):
 
 
 def odds(char, edge, choice, items, flags):
-    gear = [i for i in curse202.suppress_weapon(char,items) if i.equipped_slot and i.durability > 0]
+    gear = [i for i in curse202.suppress_weapon(char,items) if i.equipped_slot and i.durability > 0 and getattr(i,"template_code",None)!="story_buffy_swallow"]
     tags = {i.category.value.lower() for i in gear}
     if any(i.template_code == "bone_fishing_rod" for i in gear):
         tags.add("hook")
@@ -189,16 +189,21 @@ def bed_rest_state(raw, now=None):
     return {"sleepUntil": until, "sleepSeconds": max(0, math.ceil(until - now)),
             "cooldown": max(0, math.ceil((raw.get("bed_cooldown_until") or 0) - now)),
             "interrupted": bool(raw.get("bed_interrupted")),
+            **({"buffyNote245":raw["buffyRestOutcome245"]} if raw.get("buffyRestOutcome245") else {}),
             **({"duration": raw["bed_sleep_duration226"]} if until and "bed_sleep_duration226" in raw else {})}
 
 
 def interrupt_bed_sleep(raw):
+    raw.pop("buffyRestOutcome245",None)
     if raw.pop("bed_sleep_until", None):
         raw.pop("bed_sleep_duration226", None)
         raw["bed_interrupted"] = True
 
 
 def bed_rest_action(char, raw, now, action, *, hearth_flags=None):
+    from app.domains.world import buffy245_rewards
+    strength_before = char.stamina
+    raw.pop("buffyRestOutcome245",None)
     bed = bed_rest_state(raw, now)
     if action == "bed_collect":
         check(bed["sleepUntil"] and not bed["sleepSeconds"] and not recovery(raw, now), "Сон ещё не закончен")
@@ -221,6 +226,11 @@ def bed_rest_action(char, raw, now, action, *, hearth_flags=None):
         else:
             char.hp = min(char.max_hp, char.hp + 10)
             char.stamina = min(char.max_stamina, char.stamina + curse202.recover(char,20))
+    if action in {"bed_collect", "bed_nap"}:
+        if lost := buffy245_rewards.insomnia(raw, max(0,char.stamina-strength_before)):
+            char.stamina -= lost
+            raw["buffyRestOutcome245"] = f"Всю ночь из-за стены шептало чужое имя. Сон вернул на {lost} сил меньше."
+            char.biography_log=[*(char.biography_log or []),{"ts":str(int(now)),"text":raw["buffyRestOutcome245"]}]
     if char.status == CharacterStatus.INFIRMARY and not recovery(raw, now) and char.hp >= char.max_hp * .6:
         char.status = CharacterStatus.IDLE
 
@@ -343,6 +353,10 @@ def present(char, edge, *, air=None):
                           stamina_cost=cost(edge,c),
                           supplies=c["action_cost"].get("supplies", {}))
                      for c in event["choices"]])
+        from app.domains.world import buffy245_rewards
+        from app.domains.world import buffy246_rewards
+        visible["event"]["description"] += buffy246_rewards.scene_addendum(char.narrative,edge,event["id"])
+        visible["event"]["choices"] += [dict(id=aid,label=label,stamina_cost=0,supplies={}) for aid,label in buffy245_rewards.options(char.narrative,edge,event["id"])]
     elif offered:=adventure164.offer(char,char.narrative,edge,content232.EDGE):
         visible["adventureOffer164"]=adventure164.public_offer(offered,char.narrative)
     return visible
@@ -351,7 +365,7 @@ def present(char, edge, *, air=None):
 def lose(bag, ratio):
     lost = 0
     for code, item in list(bag.items()):
-        if item["category"] != "RESOURCE":
+        if item["category"] != "RESOURCE" or code.startswith("story_buffy_"):
             continue
         amount = math.ceil(item["qty"] * ratio)
         item["qty"] -= amount
@@ -396,10 +410,10 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
                 lost_on_return += sum(row["quantity"] for row in consequence.get("loot", []))
         if consequence is None:
             # Existing in-flight trips and OFF preserve their original return.
-            total = sum(x["qty"] for x in edge["bag"].values() if x["category"] == "RESOURCE")
+            total = sum(x["qty"] for code,x in edge["bag"].items() if x["category"] == "RESOURCE" and not code.startswith("story_buffy_"))
             left = math.ceil(total * rules["loss_ratio"])
             for code, item in list(edge["bag"].items()):
-                if item["category"] == "RESOURCE" and left:
+                if item["category"] == "RESOURCE" and left and not code.startswith("story_buffy_"):
                     take = min(left, item["qty"])
                     left -= take
                     lost_on_return += take
@@ -414,6 +428,9 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         raw["poison"] = max(edge.get("poison", 0), raw.get("poison", 0) - 1, 0)
     notes = after_trip(raw, edge) if edge["visited"] else []
     consequences = list(notes)
+    if consequence and consequence.get("buffyEcho245"):
+        notes.append(consequence["buffyEcho245"]["message"])
+        consequences.append(consequence["buffyEcho245"]["message"])
     title = areas[edge["area"]]
     roads_before = raw.get("road_count", 0)
     if "region" in edge:
@@ -475,8 +492,8 @@ async def inventory(db, char):
 
 
 def stock(items):
-    return {k:sum(i.quantity for i in items if i.template_code == k and i.category == ItemCategory.RESOURCE)
-            for k in ("dry_branch","bast")}
+    codes={"dry_branch","bast"}|{i.template_code for i in items if i.template_code.startswith("story_buffy_") and i.category==ItemCategory.RESOURCE}
+    return {k:sum(i.quantity for i in items if i.template_code == k and i.category == ItemCategory.RESOURCE) for k in codes}
 
 
 async def consume(db, items, supplies, optional=False, *, edge=None):
@@ -497,7 +514,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
     from app.domains.combat import traits169
     items = await inventory(db, char) if items is None else items
     await consume(db, items, choice["action_cost"].get("supplies", {}), edge=edge)
-    gear = [i for i in curse202.suppress_weapon(char,items) if i.equipped_slot and i.durability > 0]
+    gear = [i for i in curse202.suppress_weapon(char,items) if i.equipped_slot and i.durability > 0 and getattr(i,"template_code",None)!="story_buffy_swallow"]
     _, armor, _, thrift = mastery.benefits(gear)
     options = choice["possible_outcomes"]
     weights = odds(char, edge, choice, items, raw.get("trail_flags", []))
@@ -511,6 +528,9 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
     prose = [outcome["narrative"]] if outcome.get("narrative") else []
     for code in outcome.get("loot_gain", []):
         notes.append(add_material(edge, code, 1))
+    from app.domains.world import buffy245_rewards
+    if letter:=buffy245_rewards.after_wood(raw,edge,outcome.get("loot_gain",[])):
+        notes.append(letter);prose.append(letter)
     if outcome.get("loot_gain") and not common_recovery and len(options) > 1 and random.random() < trails["rare_chance"]:
         entries = rare[edge["area"]]
         entry = random.choices(entries, weights=[r["weight"] for r in entries])[0]
@@ -550,7 +570,7 @@ async def resolve(db, char, raw, edge, choice, *, items=None):
     before = edge["stock"]
     edge["stock"] = stock(items)
     for key, number in edge["stock"].items():
-        if before[key] > number:
+        if before.get(key,0) > number:
             notes.append(f"{materials[key]['name']} −{before[key]-number}")
     if outcome.get("loot_loss_ratio"):
         notes.append(f"Потеряно сырья · {lose(edge['bag'], outcome['loot_loss_ratio'])}")
@@ -716,6 +736,16 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             bed_rest_action(char, raw, now, action, hearth_flags=flags)
             from app.domains.hut import needs170
             needs170.apply_nap(house,char,raw,needs170.now(),action)
+            if action in {"bed_nap","bed_collect"}:
+                from app.domains.world import buffy245_stories
+                buffy245_stories.rest_ready(raw)
+        elif action=="rest":
+            # At full vitals a resident may still sit on the bed; that is
+            # a real rest visit, never a request to manufacture healing.
+            from app.domains.world import buffy245_stories
+            from app.domains.world.navigation_030 import LIVING_IZBA_NAVMESH
+            if math.dist(raw.get("position",[185,765]),LIVING_IZBA_NAVMESH.waypoints["wp_bed"])<=4:
+                buffy245_stories.rest_ready(raw)
         elif action.startswith("mire:"):
             from app.domains.world import mire060
             check(mire060.eligible(raw, story_flags), "Сначала заверши первую дорогу")
@@ -818,12 +848,17 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         edge.update(event=None,notice="Опасное место удалось обойти.")
     elif edge.get("event"):
         event = catalog[edge["event"]]
-        choice = next((c for c in event["choices"] if c["id"] == action),None)
-        check(choice, "Выбор недоступен")
-        amount = cost(edge, choice)
-        check(char.stamina >= amount, "Не хватает сил")
-        char.stamina=max(0,char.stamina+curse202.stamina(char,-amount))
-        await resolve(db,char,raw,edge,choice,items=selected_items)
+        from app.domains.world import buffy245_rewards
+        if action.startswith(buffy245_rewards.PREFIX):
+            await buffy245_rewards.choose(db,char,raw,edge,event["id"],selected_items or await inventory(db,char),action)
+            edge["event"]=None
+        else:
+            choice = next((c for c in event["choices"] if c["id"] == action),None)
+            check(choice, "Выбор недоступен")
+            amount = cost(edge, choice)
+            check(char.stamina >= amount, "Не хватает сил")
+            char.stamina=max(0,char.stamina+curse202.stamina(char,-amount))
+            await resolve(db,char,raw,edge,choice,items=selected_items)
         if raw.get("edge") and edge.get(content232.MARK):
             edge["resolved232"]=int(edge.get("resolved232",0))+1
             adventure164.refresh(curse202.suppress_weapon(char,selected_items or await inventory(db,char)),edge)

@@ -2,7 +2,7 @@
 from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179, rune193, origin222, first_evening224
 from app.domains.crafting import professions132
 from app.domains.narrative import residents124
-from app.domains.world import floor172, floor174, floor176, floor194, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130, state223
+from app.domains.world import floor172, floor174, floor176, floor194, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130, state223, buffy245_hut
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
@@ -94,7 +94,7 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
     node = engine.nodes.get(st.current_dialogue_node)
     trip = raw.get("edge") or {}
     air = weather130.conditions()
-    result = dict(serverTime=state223.server_time(),selfVitals=state223.vitals(char),edge=survival.present(char,trip,air=air) if trip.get("area") else present(char), world130=air.public(),
+    result = dict(serverTime=state223.server_time(),selfVitals=state223.vitals(char),edge=buffy245_hut.present(char,trip) if trip.get(buffy245_hut.KEY) else survival.present(char,trip,air=air) if trip.get("area") else present(char), world130=air.public(),
                   recover=survival.recovery(raw),poison=raw.get("poison",0),receipt=raw.get("receipt"),revision=raw.get("revision", 0), stage=st.active_stage, done=st.chapter_completed,
                   title=engine.stages_by_id[st.active_stage]["title"], room=room,
                   position=raw.get("position", [185, 765]), preset=visual182.combat_appearance(char).get("preset"),
@@ -195,6 +195,8 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
                     resident["practice132"] = topics
             result["residents124"] = residents
         result["campaign171"] = campaign()
+        if buffy_offer := buffy245_hut.public_offer(char,raw):
+            result["buffy245Offer"] = buffy_offer
         return result
     if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
         result["position"]=list(cellar.waypoints["wp_stairs"])
@@ -353,7 +355,7 @@ async def snapshot(response: Response, user_id: uuid.UUID = UserId, db: AsyncSes
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     # Same lock order as shared-stock actions and scheduled night combat: hut, character, items.
     house = None
-    if (settings.enable_stove222 and body.action=="stove_lit") or body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith((adventure164.PREFIX,"floor194:open:")):
+    if (settings.enable_stove222 and body.action=="stove_lit") or body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith((adventure164.PREFIX,"floor194:open:","buffy245:")):
         hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
         if hut_id is not None:
             house = await db.get(Hut, hut_id, with_for_update=True, populate_existing=True)
@@ -416,6 +418,10 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return result
     st = restore(char)
     action = body.action
+    if action == buffy245_hut.OPEN or buffy245_hut.current_edge(char.narrative):
+        await buffy245_hut.command(db,char,action)
+        await publish_resident(db,char)
+        return await projection()
     if action == "depart" or action.startswith(("depart:", "tale:")):
         life153.ensure_alive(char.narrative or {})
     pos = current["position"]

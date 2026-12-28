@@ -125,7 +125,7 @@ export const BagModal: React.FC = () => {
     for(const item of items)if(item.expedition_item&&item.equip_slot&&item.equipped_slot===item.equip_slot&&!map.has(item.equip_slot))map.set(item.equip_slot,item);return map;},[items]);
   const categories=useMemo(()=>["",...new Set(items.map(categoryOf))],[items]);
   // Use the same slot lookup and fallback as the previous inventory.
-  const slotOf=React.useCallback((i:InventoryItem)=>i.expedition_item?i.equip_slot??null:i.equipped_slot||
+  const slotOf=React.useCallback((i:InventoryItem)=>i.expedition_item?i.equip_slot??null:i.equipped_slot||i.equip_slot||
     (equipmentTypes.has(i.category)?equipmentSlots.get(i.template_code)||wardrobePreviewSlot179e(i)||"MAIN_HAND":null),[equipmentSlots]);
   const wardrobeModel=wardrobeModel179e(gender,preset);
   const trySlot=React.useCallback((i:InventoryItem)=>wardrobeModel&&!(weaponDisabled&&i.category==="WEAPON")?wardrobePreviewSlot179e(i,equipmentSlots.get(i.template_code),wardrobeModel):undefined,[wardrobeModel,equipmentSlots,weaponDisabled]);
@@ -222,6 +222,7 @@ export const BagModal: React.FC = () => {
         </div>
         {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
           item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
+        {item.template_code==="story_buffy_swallow"&&<p className="item-note-summary">Оберег на шею. На обычной переправе один раз за поход помогает сохранить до двух сил.</p>}
         {item.expedition_item&&item.equipped_slot&&item.equipped_slot!==item.equip_slot&&<GameHint label="Прежнее размещение">Освободи место в рюкзаке и перемести вещь в правильный слот.</GameHint>}
         {item.expedition_item&&<p className="item-note-summary">{item.equip_slot?"Защищает от ветра на Кряже, пока не сломана; не занимает руку, место брони или сумы.":"Используется из рюкзака в сюжетном событии."}</p>}
         {item.equipment160?.history&&<details className="bench-extra"><summary>История и происхождение</summary><p>{item.equipment160.history}</p>{item.equipment160.source&&<p>{item.equipment160.source}</p>}</details>}
@@ -245,6 +246,7 @@ export const BagModal: React.FC = () => {
         </div>}
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
           {equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
+          {item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
           {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
            disabled={busy||(!item.equipped_slot&&(item.durability<=0||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}

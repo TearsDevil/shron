@@ -278,7 +278,15 @@ def project_receipt(receipt):
     if not isinstance(event_id,str):
         return receipt
     story_id, sep, stage = event_id.partition(":")
-    from app.domains.world import adventure_art239, adventure_art243
+    from app.domains.world import adventure_art239, adventure_art243, buffy245_stories, buffy246_stories
+    if sep and buffy245_stories.is_story(story_id):
+        if still:=buffy245_stories.result_art(story_id,stage,receipt):
+            return {**receipt,"art165":{"src":still,"effects":[],"roadScene":True}}
+        return receipt
+    if sep and buffy246_stories.is_story(story_id):
+        if still:=buffy246_stories.result_art(story_id,stage,receipt):
+            return {**receipt,"art165":{"src":still,"effects":[],"roadScene":True}}
+        return receipt
     if sep and story_id == adventure_art239.DEVILS and receipt.get("endingId"):
         from app.domains.world import content235236
         source = content235236.manuscript().get(stage, {})

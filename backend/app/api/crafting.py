@@ -154,6 +154,7 @@ class WorkshopRequest(BaseModel):
     item_id: uuid.UUID | None = None
     level: int = 0
     patch: bool = False
+    buffy_needle: bool = False
     version: str | None = None
 
 
@@ -191,7 +192,16 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
 
         if not item or (not (rec and rec.repair_cost) and item.template_code != ridge_gear163.CLOAK) or item.durability >= item.max_durability:
             raise HTTPException(409, "Ремонт не требуется")
-        if body.patch:
+        if body.buffy_needle:
+            from app.domains.world import buffy245_rewards
+            workshop125.require_home(char, rooms, body.version)
+            if body.patch or at_smeltery or not buffy245_rewards.pending(char.narrative,"needle") or not buffy245_rewards.textile(item,cfg):
+                raise HTTPException(409,"Игла Пелагеи подходит только для одной тканевой вещи")
+            cost={"story_buffy_needle":1}
+            raw=dict(char.narrative or {});buffy245_rewards.consume(raw,"needle");char.narrative=raw
+            item.durability=item.max_durability
+            item.genetics={k:v for k,v in (item.genetics or {}).items() if k!="workshop125Patched"}
+        elif body.patch:
             workshop125.require_home(char, rooms, body.version)
             plan = workshop125.patch_plan(char, item, cfg)
             if not plan:
@@ -208,8 +218,8 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
             if (item.genetics or {}).get("workshop125Patched"):
                 item.genetics = {k:v for k,v in item.genetics.items() if k != "workshop125Patched"}
     else:
-        if body.patch:
-            raise HTTPException(409, "Выбери вещь для заплаты")
+        if body.patch or body.buffy_needle:
+            raise HTTPException(409, "Выбери вещь для починки")
         level = (room.stations or {}).get("workbench", 1)
         if level != body.level or level >= 3:
             raise HTTPException(409, "Уровень верстака изменился")

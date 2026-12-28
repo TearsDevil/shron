@@ -17,7 +17,9 @@ def public_chronicle(raw, view):
         chapters.append({"id": "ridge", "state": "complete" if ridge_done else "open"})
 
     edge = view.get("edge") or {}
-    if edge:
+    if edge.get("buffyHut245"):
+        active = "free"
+    elif edge:
         spent_road = (edge.get("road") and not edge.get("mire") and not edge.get("event")
                       and not edge.get("enemy") and not edge.get("sideStory") and not edge.get("adventureOffer164") and edge.get("paths") == [])
         active = ("return" if not edge.get("event") and (
@@ -54,7 +56,12 @@ def public_chronicle(raw, view):
         book["adventure164"] = adventures
     if collected := secrets131.collection(raw):
         book["secrets131"] = collected
-    if active == "travelling":
+    if edge.get("buffyHut245"):
+        if title := (edge.get("event") or {}).get("title"):
+            book["detail"] = f"Разговор у очага: «{title}»."
+        else:
+            book["detail"] = "Разговор можно закончить и заняться своими делами."
+    elif active == "travelling":
         if edge.get("enemy"):
             book["detail"] = ("Выбери: сражаться, пройти без боя или отступить."
                               if edge.get("ambushChoices") else "Разберись с засадой или отступи.")

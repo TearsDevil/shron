@@ -214,6 +214,7 @@ export const WorkbenchModal: React.FC = () => {
               </li>;
             })}</ul>
             <Maintain item_id={repairItem.id} disabled={busy||repairMissing||bookStatus!=="ready"} onBusy={setBusy} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code,quip:onboardingStep===5?remark(viewer,localMoment("repair"),{pool:"gear_repaired"}):undefined})}/>
+            {repairItem.buffyNeedle245&&<Maintain item_id={repairItem.id} buffyNeedle disabled={busy||bookStatus!=="ready"} onBusy={setBusy}/>}
             {patch&&<details className="bench-extra">
               <summary>Частичная починка</summary>
               <p>{repairItem.durability} → {patch.target} · {patch.name} ×{patch.quantity} · одна заплата до полной починки</p>

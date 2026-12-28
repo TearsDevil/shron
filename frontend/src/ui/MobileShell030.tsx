@@ -76,6 +76,8 @@ import "../fate201/nav201.css";
 import {FreePoints230} from "../fate201/Progress230";
 import "../styles/expedition-panels.css";
 import "../styles/expedition-art.css";
+import {Buffy245Window,useBuffyPoseRefresh245} from "./Buffy245";
+import type {BuffyOffer245} from "../game/buffy245Model";
 
 // These commands change space/position only. Their confirmed story response
 // is enough to show the next panel; real rest, return and grants still sync.
@@ -142,6 +144,7 @@ type Story = {
   starostaStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
+  buffy245Offer?:BuffyOffer245;
   campaign171?:Campaign171;
   butchery172?:ButcheryState172;
   smeltery174?:SmelteryState174;
@@ -157,7 +160,7 @@ type Story = {
   journal:{label?:string;title?:string}[]; items:Record<string,number>;
 };
 
-export function MobileShell030() {
+export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boolean)=>void}={}) {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
   const spirit153=player.sparks153?.enabled&&player.sparks153.spirit===true;
@@ -281,6 +284,7 @@ export function MobileShell030() {
   const [notesMount,setNotesMount]=useState<HTMLElement|null>(null);
   function openWorldMap(target?:string,readOnlyJourney=false){
     store().clearToast();
+    if(state?.edge?.buffyHut245)return;
     if(spirit153){window.dispatchEvent(new Event("sparks153-open"));return;}
     journeyMapOrigin.current=readOnlyJourney?document.querySelector<HTMLElement>('.travel094 button[aria-label="Карта текущего пути"]'):null;
     selectWorld(target);setReadOnlyJourneyMap(readOnlyJourney);
@@ -359,6 +363,8 @@ export function MobileShell030() {
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
+  const catServerTime=useGameStore(s=>s.snapshot?.serverTime);
+  const [buffyOpen245,setBuffyOpen245]=useState(false);
   const departureFeedback=useRef<{before:Story;after:Story;action:string}>();
   useEffect(()=>{
     const entry=departureFeedback.current;
@@ -579,7 +585,7 @@ export function MobileShell030() {
       }
       if(ticket!==seq.current)return;
       if(!acceptsStory223(next)){pending.current=true;return;}
-      const line=state.done&&next.done&&next.revision===state.revision+1
+      const line=state.done&&next.done&&!state.edge?.buffyHut245&&!next.edge?.buffyHut245&&next.revision===state.revision+1
         ?remark(player.id,"road:"+next.revision,excursionMoment({action,old:state.edge,next:next.edge,
           returned:next.returnSummary,revision:next.revision,maxEnergy:player.max_stamina})):undefined;
       rememberAutoReturn161(next,state);
@@ -593,7 +599,7 @@ export function MobileShell030() {
         }
       });
       motion.current?.cancel();motion.current=undefined;
-      if(state.edge && !next.edge && next.receipt && !(next.returnSummary && next.returnSummary.revision>state.revision)){
+      if(state.edge && !state.edge.buffyHut245 && !next.edge && next.receipt && !(next.returnSummary && next.returnSummary.revision>state.revision)){
         if(!state.done){
           // Tutorial key is a distinct quest fact, not a row in edge.bag.
           // Render the server's committed home receipt, including legal key
@@ -746,6 +752,7 @@ export function MobileShell030() {
     else if(panel==="WORKBENCH"||floorStation174)scene("01-yav","forge");
     else if(trip?.enemy)scene("06-combat",roadAmbient227(trip.regionId,trip.title,conditions));
     else if(state?.stage===8&&!state.done&&state.nightPhase217!=="dawn")scene("06-combat","night");
+    else if(trip?.buffyHut245)scene("12-chronicle",homeAmbient227("izba",house.hearth?.state,night,conditions?.weather,false,false));
     else if(trip)scene(danger?"05-nav":trip.event?"12-chronicle":"01-yav",roadAmbient227(trip.regionId,trip.title,conditions));
     else if(panel==="COMMUNITY"&&phase==="NIGHT")scene("06-combat","night");
     else if(!state?.done)scene("09-prologue",state?.personalStove224?.toLowerCase()==="burning"||state?.flags.includes("stove_lit")?"campfire":"rain");
@@ -1222,12 +1229,24 @@ export function MobileShell030() {
   }
   const atResidents=state?.done&&state.room==="izba"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194&&!mireTalk&&!mireScreen&&!ridgeScreen&&!graveScreen&&!memoryScreen&&!starostaScreen&&!shrineScreen&&!leshyScreen&&!runeScreen&&!huntRegion;
   const resident=atResidents?state.residents124?.find(row=>row.id===residentTalk):undefined;
+  const buffyAtHome245=!!atResidents&&!resident&&!journal&&!kitView&&!firstBenchLesson220&&!hearthBeat225&&foreground;
+  const buffy245=buffyAtHome245?house.buffy245:undefined;
+  const buffyOffer245=buffyAtHome245?state?.buffy245Offer:undefined;
+  const showBuffyWindow245=buffyOpen245&&!!buffy245;
+  const quietBuffy245=!!state?.edge?.buffyHut245||showBuffyWindow245;
+  React.useLayoutEffect(()=>{onQuietBuffy245?.(quietBuffy245);return()=>onQuietBuffy245?.(false)},[quietBuffy245,onQuietBuffy245]);
+  useEffect(()=>{if(!buffyAtHome245||!buffy245)setBuffyOpen245(false);},[buffyAtHome245,!!buffy245]);
+  useBuffyPoseRefresh245(buffy245,buffyAtHome245,catServerTime);
+  function startBuffy245(offer:BuffyOffer245){
+    if(busy||walking||!buffyAtHome245||offer.id!==buffyOffer245?.id)return;
+    setBuffyOpen245(false);void command(offer.id);
+  }
   useEffect(()=>{
     if(residentTalk&&!resident)showResidentTalk(undefined);
   },[residentTalk,resident]);
   const coopEnabled=useCoop156(s=>s.enabled);
-  const fieldRegion=state?.done&&!state.edge?.enemy ? state?.edge?.regionId??state?.edge?.area : undefined;
-  const journeyRegion=state?.done&&state.edge?(state.edge.regionId??state.edge.area??"overgrown_edge"):undefined;
+  const fieldRegion=state?.done&&!state.edge?.enemy&&!state.edge?.buffyHut245 ? state?.edge?.regionId??state?.edge?.area : undefined;
+  const journeyRegion=state?.done&&state.edge&&!state.edge.buffyHut245?(state.edge.regionId??state.edge.area??"overgrown_edge"):undefined;
   const journeyMap:JourneyMap163|undefined=readOnlyJourneyMap&&journeyRegion&&state?.edge?{
     currentId:journeyRegion,region:state.edge.title??routeArt163(journeyRegion)?.label??"Текущий поход",
     visited:state.edge.visited,mapVisited163:state.edge.mapVisited163,paths:state.edge.paths,landmarks:state.edge.marsh146?.points,
@@ -1316,7 +1335,7 @@ export function MobileShell030() {
       phase={state.edge.phase} hp={state.edge.hp} revision={state.revision} covered={!foreground||worldMapOpen||panel!=="NONE"}
       introCart217={state.edge.visited.length===0||state.edge.event?.id==="overturned_cart_shishiga"}
       move={busy&&!state.edge.event&&!state.edge.enemy}/>}
-    {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge&&!authoredJourneyArt?{
+    {state?.done&&<RecentJourneyStage148 key={player.id} current={state.edge&&!state.edge.buffyHut245&&!authoredJourneyArt?{
       conditions:state.edge.mire?undefined:conditions,land:edgeLand(state.edge.area,state.edge.mire,state.edge.road,state.edge.regionId),
       region221:state.edge.road&&!state.edge.mire&&!state.edge.event&&!state.edge.enemy?state.edge.regionId:undefined,
       scene:state.edge.scene,preset:player.appearance?.preset??state.preset??fallbackPreset,phase:state.edge.phase,
@@ -1325,7 +1344,7 @@ export function MobileShell030() {
       move:busy&&!state.edge.event&&!state.edge.enemy,
     }:undefined}/>}
     {hearthBeat225&&<HearthBeat225 kind={hearthBeat225} onClose={()=>setHearthBeat225(undefined)}/>}
-    {state && !state.edge && <LivingWorldStage covered={!!hearthBeat225||!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!firstBenchLesson220||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.intensity??house.hearth?.state} tutorialFire224={!state.done?state.personalStove224?.toLowerCase():undefined} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+    {state && !state.edge && <LivingWorldStage covered={showBuffyWindow245||!!hearthBeat225||!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!firstBenchLesson220||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.intensity??house.hearth?.state} tutorialFire224={!state.done?state.personalStove224?.toLowerCase():undefined} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
       floor194={floor194} onFloorGate194={()=>{if(!floor194?.enabled)return;if(floor194.eligible)void command("floor194:inspect");else setFloorPanel194("gate");}}
       floor176={floor176} floorTarget176={goal?.kind==="floor176"||goal?.kind==="starosta177"&&state.room==="herbalist_4"?goal.target:undefined} herbalistEffect176={herbalistEffect176}
       onFloorGate176={()=>{if(!floor176?.enabled)return;if(floor176.eligible&&floor176.briefed)void command("floor176:inspect");else setFloorPanel176("gate");}}
@@ -1334,6 +1353,7 @@ export function MobileShell030() {
       floor172={floor172} floorTarget172={goal?.kind==="floor172"||goal?.kind==="starosta177"&&state.room==="butchery_2"?goal.target:undefined}
       onFloorGate172={()=>{if(!floor172?.enabled)return;if(floor172.eligible&&floor172.briefed)void command("floor172:mark");else setFloorPanel172("gate");}}
       guideHidden={firstSteps&&guideOff} interactionDisabled={(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8&&state.nightPhase217!=="dawn"}
+      buffy245={buffy245} buffy245Offer={buffyOffer245} buffy245Disabled={busy||walking} onBuffy245={()=>{if(!busy&&!walking&&buffy245)setBuffyOpen245(true)}} startBuffy245={startBuffy245}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
         if(busy)return;
@@ -1430,6 +1450,7 @@ export function MobileShell030() {
       receipt={()=>{showMireTalk(false);showReturned(state.mire?.receipt)}}
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
       investigate={state.mireStory?.canOpen?enterMire:undefined} ridge={state.ridgeStory?.canOpen?enterRidge:undefined}/>}
+    {showBuffyWindow245&&buffy245&&<Buffy245Window key={player.id} cat={buffy245} offer={buffyOffer245} close={()=>setBuffyOpen245(false)} start={startBuffy245} refreshStory={()=>{void sync();channel.current?.postMessage("sync");}}/>}
     {returned && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
       onClose={closeReturn163} onOpenBackpack={openReturnBackpack} postBattleAdvice={postBattlePanel161}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&

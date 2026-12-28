@@ -288,6 +288,14 @@ def available(char, raw, edge, region):
         if not story["id"].startswith(PREFIX) or story["region"]!=region:
             continue
         saved=adv.progress(raw,story["id"])
+        if story.get("buffy245"):
+            from app.domains.world import buffy245_stories
+            if buffy245_stories.eligible(raw,story,edge):rows.append(story)
+            continue
+        if story.get("buffy246"):
+            from app.domains.world import buffy246_stories
+            if buffy246_stories.eligible(raw,story,edge):rows.append(story)
+            continue
         if saved.get("stage"):
             rows.append(story); continue
         if story["id"] in {"ADV_232_VILLAGE235","ADV_232_DEVILS236"} and not settings.enable_content235236:

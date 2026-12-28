@@ -1,0 +1,68 @@
+/* One contextual action at home. No animal silhouette or permanent name
+   plaque is fabricated while the isolated animation atlas is missing. */
+.hearth-scene .buffy245-presence{position:absolute;left:53%;top:calc(max(250px,34%) + max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%);z-index:940;width:max-content;max-width:60%;pointer-events:auto}
+.hearth-scene .buffy245-presence button{min-height:44px;max-width:100%;margin:0;padding:5px 13px;text-align:center;line-height:1.15;overflow-wrap:normal}
+.buffy245-cue{display:grid;gap:2px;justify-items:center}
+.buffy245-cue>small{font-size:.77em;color:#cfb88f}
+.hearth-scene .buffy245-actor{position:absolute;width:18.52%;height:auto;aspect-ratio:4/3;min-width:44px;min-height:44px;box-sizing:border-box;transform-origin:50% 81.25%;background:transparent;border:0;box-shadow:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.hearth-scene .buffy245-actor canvas{display:block;width:100%;height:100%;pointer-events:none}
+.buffy245-actor:focus-visible{outline:2px solid #e8c788;outline-offset:2px}
+.buffy245-window{max-height:min(86dvh,740px);overflow-y:auto;overscroll-behavior:contain;min-width:0}
+.buffy245-window h2{margin-block:0 .6rem;color:#ffe2af;font-family:Georgia,serif}
+.buffy245-window h2 small{display:block;color:#ceb88c;font-size:.57em;line-height:1.4;margin-top:3px}
+.buffy245-portrait{display:block;width:100%;height:auto;max-height:24dvh;object-fit:contain;object-position:center;background:#17130d;border:1px solid #745b39;border-radius:4px}
+.buffy245-window p{margin-block:6px;overflow-wrap:break-word}
+.buffy245-posture{text-transform:none;color:#f5dca9;text-align:center}
+.buffy245-facts{margin:8px 0;display:grid;gap:4px;font-size:13px}
+.buffy245-facts>div{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:start;border-bottom:1px solid #94754e40;padding-bottom:4px}
+.buffy245-facts dt{color:#cdb991}.buffy245-facts dd{margin:0;color:#ffebc5;overflow-wrap:anywhere}
+.buffy245-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px}
+.buffy245-window button[data-buffy245-offer]{width:100%;margin-block:5px}
+.buffy245-actions button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:break-word}
+.buffy245-note{font-size:12px;color:#cdb991}
+.buffy245-error{color:#ffd2af}
+@media(max-width:350px){.buffy245-window .buffy245-actions{grid-template-columns:minmax(0,1fr)}.hearth-scene .buffy245-presence{max-width:60%}}
+[data-buffy245-hut-story].travel094{background:radial-gradient(ellipse at 50% 36%,#362819,#16130e 72%)}
+[data-buffy245-hut-story].travel094 .travel094-hud h2{font-size:clamp(18px,4.7vw,22px)}
+[data-buffy245-hut-story].travel094 .travel094-deck{overflow-y:auto;overscroll-behavior:contain}
+[data-buffy245-hut-story].travel094 .travel094-exits button{width:100%;min-height:44px}
+/* 246: actual approved alpha stills. The paw anchor of each is rendered at
+   the authoritative floor point. There is deliberately no translate/tween
+   animation between positions, no forced gait using still art. */
+.hearth-scene .buffy246-still{position:absolute;width:19.26%;aspect-ratio:1;min-width:44px;min-height:44px;height:auto;transform-origin:50% 81.25%;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0;cursor:pointer;touch-action:manipulation;pointer-events:auto;overflow:visible}
+.hearth-scene .buffy246-still>.buffy246-canvas-host,.buffy246-still canvas{display:block;width:100%;height:100%;pointer-events:none}
+.hearth-scene .buffy246-still>img{display:block;position:absolute;aspect-ratio:1;height:auto;pointer-events:none;object-fit:contain;max-width:none}
+.buffy246-contact{position:absolute;left:50%;top:81.25%;height:5%;border-radius:50%;transform:translate(-50%,-50%);background:#170f0b5c;pointer-events:none}
+.hearth-scene .buffy246-still[data-buffy246-night-due]::after{content:"";position:absolute;right:9%;top:16%;width:7px;height:7px;background:#ffe4ad;border-radius:50%;border:1px solid #6f4f27;box-shadow:0 0 7px #ffdb8d9c;pointer-events:none}
+.hearth-scene .buffy246-still:focus-visible{outline:2px solid #e8c788;outline-offset:2px}
+.buffy245-window .buffy246-personal-pose{display:block;width:100%;height:auto;max-height:23dvh;object-fit:contain;object-position:center;background:radial-gradient(ellipse at 50% 78%,#49372250,#17130d35 64%,#17130d66);border:0}
+.buffy246-npc-portrait{display:grid;align-content:end;justify-items:center;min-width:0;margin:0;max-width:118px;color:#ffe1ad;font-size:12px;text-align:center;align-self:start}
+.buffy246-npc-portrait img{display:block;width:100%;height:auto;object-fit:contain;object-position:bottom center;max-height:115px}
+.buffy246-npc-portrait figcaption{line-height:1.15;overflow-wrap:anywhere;padding:3px 4px;background:#211910b0;max-width:100%}
+.travel207-story[data-buffy246-portrait]{display:grid;grid-template-columns:clamp(72px,24vw,118px) minmax(0,1fr);gap:8px;align-items:start}
+.travel207-story[data-buffy246-portrait]>.buffy246-motif{grid-column:1/-1}
+.buffy246-motif{display:flex;align-items:center;gap:7px;margin:6px 0;padding:4px 7px;border-top:1px solid #86664060;color:#f4dbae;font:600 12px/1.2 system-ui,sans-serif}
+.buffy246-motif img{display:block;width:48px;height:48px;object-fit:contain;flex:none}
+.buffy246-night-card{margin-block:7px;display:grid;gap:6px;min-width:0}
+.buffy246-night-card h3{margin:0;color:#ffe5b5;font:700 19px/1.15 Georgia,serif}
+.buffy246-night-card .buffy246-night-art{display:block;width:100%;height:auto;max-height:28dvh;object-fit:contain;border:1px solid #83613d;border-radius:3px;background:#1a150f}
+.buffy246-night-card .buffy246-night-scene{white-space:pre-line;font:15px/1.38 Georgia,serif}
+.buffy246-night-card .buffy246-night-body{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.buffy246-night-card .buffy246-night-body:has(.buffy246-npc-portrait){grid-template-columns:clamp(70px,24vw,105px) minmax(0,1fr)}
+.buffy246-night-card .buffy246-night-body p{min-width:0;overflow-wrap:break-word;margin:0}
+.buffy246-night-card .buffy246-night-relations{display:grid;gap:3px;font-size:13px;border-top:1px solid #8b6a45a0;padding-top:5px}
+.buffy246-night-card .buffy246-night-relations p{margin:0;display:flex;justify-content:space-between;gap:8px}
+.buffy246-night-card .buffy246-night-choices{display:grid;gap:5px}
+.buffy246-night-card button{min-height:44px;white-space:normal;overflow-wrap:break-word}
+.buffy246-night-entry{width:100%;margin-block:5px;min-height:44px}
+
+/* Fixture art uses a larger transparent click rectangle than its visible
+   silhouette. Keep depth sorting for the cat itself; a local paw-level
+   action is separately hit-testable above just that transparent margin. */
+.hearth-scene .buffy246-hit{position:absolute;z-index:911;transform:translate(-50%,-85%);width:44px;height:44px;background:transparent!important;border:0!important;box-shadow:none!important;padding:0;touch-action:manipulation;cursor:pointer}
+.hearth-scene .buffy246-hit:focus-visible{outline:2px solid #e8c788}
+/* The procedural 245D preview has considerably brighter fur than the
+   painterly hearth. Non-destructive canvas-only room lighting keeps the
+   original atlas and texture hash intact (including the gold collar).
+   No generated per-frame tint texture is retained in Pixi. */
+.hearth-scene .buffy245-actor canvas{filter:brightness(.86) sepia(.09)}

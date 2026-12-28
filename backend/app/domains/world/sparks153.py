@@ -111,7 +111,7 @@ def _return(raw, saved, now, reason, *, applied=False, **fields):
     return {**(raw or {}), KEY: saved}, result
 
 
-def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, deep_wound=False, preserve_by_ferry=False):
+def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, deep_wound=False, preserve_by_ferry=False, preserve_by_buffy=False):
     """Classify a final, accepted defeat. Never call for a failed or repeated request."""
     cfg = _config()
     if encounter not in cfg["death_chance"]:
@@ -137,7 +137,7 @@ def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, dee
     if not saved["sparks"]:
         return _return(raw, saved, now, "spirit", severity=None, lost_spark=False)
     chance = 100 if deep_wound or saved.get("heavy_wound_until", 0) > now else cfg["death_chance"][encounter]
-    if roll < chance and preserve_by_ferry and encounter in {"normal", "elite"}:
+    if roll < chance and (preserve_by_ferry or (preserve_by_buffy and saved["sparks"] == 1)) and encounter in {"normal", "elite"}:
         # Only the paid server-side native adapter may request this. Keep the
         # original roll, authoritative receipt/watermark and the heavy-wound clock.
         severity = "heavy_wound"

@@ -254,14 +254,14 @@ export function RecentJourneyStage148({current}:{current?:JourneyBackdrop148}){
  const art=current??last.current;
  return art?<JourneyStage {...art} parked={!active}/>:null;
 }
-export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor,art165,storyInDeck=false,portrait}:{
+export function EventPanel081({id,title,description,sign,children,scene,priority,onReadFlavor,art165,storyInDeck=false,portrait,fallbackArt}:{
  id?:string;title?:string;description:string;sign?:string;children:ReactNode;scene?:string;priority?:string;art165?:AdventureArt165Data;
- onReadFlavor?:()=>{label:string;text:string}|undefined;storyInDeck?:boolean;portrait?:ReactNode;
+ onReadFlavor?:()=>{label:string;text:string}|undefined;storyInDeck?:boolean;portrait?:ReactNode;fallbackArt?:string;
 }){
  const primary=priority??event081Art(id);
  const [failed,setFailed]=useState(false);
  useEffect(()=>setFailed(false),[primary]);
- const fallbackSafe=background(scene);
+ const fallbackSafe=fallbackArt??background(scene);
  const illustrated=validAdventureArt165(art165);
  return <section className="event081-panel event095" data-event-id={id} data-art165={illustrated||undefined} data-road233={illustrated&&roadScene165(art165)||undefined} aria-label={title||"Событие в пути"}>
   <figure>{illustrated?<AdventureArt165 key={art165.src} art={art165} fallback={primary??fallbackSafe} secondary={fallbackSafe} title={title||"Событие в пути"}/>:<img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/>}</figure>

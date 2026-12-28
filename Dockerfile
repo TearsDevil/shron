@@ -42,7 +42,16 @@ ARG VITE_SHRON234T_PRIVATE_ART=1
 COPY qa/night234t/manifest.json /tmp/shron-234t-private-art.json
 ARG SHRON_234W_ART_PRIVATE=0
 COPY qa/release234w/private_assets.json /tmp/shron-234w-private-art.json
-RUN node build/release234wGuard.mjs public/assets /tmp/shron-234w-private-art.json && node build/release228Guard.mjs public/assets /tmp/shron-228-art-approval.json && node build/release233Guard.mjs public/assets /tmp/shron-233-private-art.json && node build/release234tGuard.mjs public/assets /tmp/shron-234t-private-art.json && npm run build
+ARG SHRON_245_ART_PRIVATE=0
+COPY qa/art245/manifest.json /tmp/shron-245-private-art.json
+ARG SHRON_246_ART_PRIVATE=0
+ARG VITE_SHRON246_PRIVATE_ART=0
+COPY qa/art246/manifest.json /tmp/shron-246-private-art.json
+ARG SHRON_245D_ART_PRIVATE=0
+ARG VITE_SHRON245D_PRIVATE_ART=0
+COPY qa/art245d/manifest.json /tmp/shron-245d-private-art.json
+COPY qa/art247/manifest.json /tmp/shron-247-private-art.json
+RUN node build/release246Guard.mjs public/assets /tmp/shron-246-private-art.json /tmp/shron-245d-private-art.json /tmp/shron-247-private-art.json && node build/release245Guard.mjs public/assets /tmp/shron-245-private-art.json && node build/release234wGuard.mjs public/assets /tmp/shron-234w-private-art.json && node build/release228Guard.mjs public/assets /tmp/shron-228-art-approval.json && node build/release233Guard.mjs public/assets /tmp/shron-233-private-art.json && node build/release234tGuard.mjs public/assets /tmp/shron-234t-private-art.json && npm run build
 
 FROM python:3.12-slim
 

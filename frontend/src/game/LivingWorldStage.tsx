@@ -30,6 +30,8 @@ import {environment219,environment219Enabled} from "./sceneArt219";
 import "./sceneArt219.css";
 import {stagePoint219r1,logicalPoint219r1,propDesign219r1,details219r1} from "./roomComposition219r1";
 import "./roomComposition219r1.css";
+import {Buffy245Presence} from "../ui/Buffy245";
+import type {BuffyProjection245,BuffyOffer245} from "./buffy245Model";
 
 export const art = "/assets/0.3.0/";
 export const cellarArt = {
@@ -184,9 +186,10 @@ type Props = {
   floor176?:HerbalistState176;floorTarget176?:string;onFloorGate176?:()=>void;herbalistEffect176?:number;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
+  buffy245?:BuffyProjection245|null; buffy245Offer?:BuffyOffer245; buffy245Disabled?:boolean; onBuffy245?:()=>void; startBuffy245?:(offer:BuffyOffer245)=>void;
 };
 
-export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,tutorialFire224,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176,floor194,onFloorGate194}:Props) {
+export function LivingWorldStage({guideHidden,interactionDisabled,covered,descending,chestOpen,fire,tutorialFire224,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176,floor194,onFloorGate194,buffy245,buffy245Offer,buffy245Disabled,onBuffy245,startBuffy245}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const local=useGameStore(s=>s.snapshot?.me);
   const [picked,pick]=React.useState<string>();
@@ -416,6 +419,7 @@ export function LivingWorldStage({guideHidden,interactionDisabled,covered,descen
         gender={local?.gender} inventory={local?.id===self?local.inventory:undefined} name={local?.name}
         moving={walking} covered={sceneCovered} active={!spirit}/>
     </div>
+    {layered&&room==="izba"&&onBuffy245&&startBuffy245&&<Buffy245Presence cat={buffy245} offer={buffy245Offer} staged={staging} covered={sceneCovered} disabled={buffy245Disabled} open={onBuffy245} start={startBuffy245}/>}
     {profile&&<ResidentProfile key={profile.id} r={profile} preset={roomResidentPreset182(profile)} close={()=>pick(undefined)}/>}
   </div>
 }

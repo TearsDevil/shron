@@ -21,6 +21,8 @@ from app.api.fate_201 import router as fate201_router
 from app.api.hunt_087 import router as hunt_087_router
 from app.api.bestiary_084 import router as bestiary_084_router
 from app.api.hut import router as hut_router
+from app.api.buffy_245 import router as buffy_245_router
+from app.api.buffy_246 import router as buffy_246_router
 from app.api.needs_170 import router as needs_170_router
 from app.domains.hut import needs170
 from app.api.crafting import router as crafting_router
@@ -115,7 +117,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.3",
+    version="0.9.4",
     lifespan=lifespan,
 )
 
@@ -137,6 +139,8 @@ app.include_router(fate201_router)
 app.include_router(hunt_087_router)
 app.include_router(bestiary_084_router)
 app.include_router(hut_router)
+app.include_router(buffy_245_router)
+app.include_router(buffy_246_router)
 app.include_router(needs_170_router)
 app.include_router(crafting_router)
 if settings.app_env.lower() in {"development","test"}:
@@ -305,6 +309,9 @@ async def health_check() -> dict[str, str | bool | int]:
         "roadContent232": adventure164.enabled() and settings.enable_road_content232,
         "content235236": adventure164.enabled() and settings.enable_road_content232 and settings.enable_content235236,
         "marineris234w": adventure164.enabled() and settings.enable_road_content232 and settings.enable_marineris234w,
+        "buffy245": adventure164.enabled() and settings.enable_road_content232 and settings.enable_buffy245,
+        "buffyNights246": adventure164.enabled() and settings.enable_road_content232 and settings.enable_buffy245 and settings.enable_buffy_nights246,
+        "buffyMarineris246": adventure164.enabled() and settings.enable_road_content232 and settings.enable_buffy245 and settings.enable_marineris234w and settings.enable_buffy_marineris246,
         "commit": os.getenv("RENDER_GIT_COMMIT", ""),
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,

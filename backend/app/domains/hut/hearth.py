@@ -14,7 +14,8 @@ if not (COST > 0 and 0 < EMBERS < BURN and LIMIT > 0 and 0 < BONUS <= 25):
 
 FUEL = {"fuel": ("dry_branch", COST, "Сухой сук"),
         "fuel_wood": ("raw_firewood", 1, "Дрова"),
-        "fuel_chips": ("wood_chips", 3, "Щепа")}
+        "fuel_chips": ("wood_chips", 3, "Щепа"),
+        "fuel_buffy_coal": ("story_buffy_coal",1,"Древесный уголь")}
 WEAK_SECONDS = 20 * 60
 STRONG_SECONDS = 15 * 60
 
@@ -32,7 +33,7 @@ def fuel_options(stock):
     codes = FUEL if settings.enable_wood226 else {"fuel": FUEL["fuel"]}
     return [dict(action=action, material=material, qty=qty,
                  available=(stock or {}).get(material, 0), label=label)
-            for action, (material, qty, label) in codes.items()]
+            for action, (material, qty, label) in codes.items() if action!="fuel_buffy_coal" or (stock or {}).get(material,0)>0]
 
 
 def public(flags, now, stock=None):

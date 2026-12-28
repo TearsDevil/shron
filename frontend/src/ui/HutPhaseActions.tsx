@@ -196,6 +196,7 @@ export function HutPhaseActions() {
       {!!myMorning.xp&&<p className="night230-rewards">Опыт +{myMorning.xp}</p>}
       {!!myMorning.practice&&<p className="night230-rewards">Опыт профессий +{myMorning.practice}</p>}
       {!!myMorning.equipment?.length&&<p className="night230-rewards">Снаряжение: {myMorning.equipment.map(k=><span className="night234s-reward" key={k}><Goods code={k} name={label(k)}/></span>)}</p>}
+      {myMorning.buffy245?.map((line,i)=><p key={i}>{line}</p>)}
       {!!myMorning.events?.length&&<p>Ночные встречи: {myMorning.events.length}. Решения и записи можно найти в разделе «Истории у ночного очага».</p>}
       {myMorning.rewards!==undefined&&!Object.keys(myMorning.rewards).length&&!myMorning.xp&&!myMorning.practice&&!myMorning.equipment?.length&&<small>Личная награда не начислена.</small>}</>:<p>Личной работы на посту не отмечено. Награды за участие нет.</p>}
     </div>

@@ -1,0 +1,304 @@
+{
+  "approvedForPublic": false,
+  "bytes": 1745988,
+  "count": 36,
+  "files": [
+    {
+      "bytes": 85056,
+      "file": "buffy246/marineris-0.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "fa79def537ad68820f0cf1e975e7332d884b30285649273b7af5a9be03224451",
+      "width": 758
+    },
+    {
+      "bytes": 93538,
+      "file": "buffy246/marineris-1.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "2ec7d25b7d607f6e109f9799c153b5af5bd7f9aa29b7c8e2067cc84c29e73ddc",
+      "width": 758
+    },
+    {
+      "bytes": 97178,
+      "file": "buffy246/marineris-2.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "4b5f657ca4dc8cbb0f0f1846e66a15a9db512f163187769698b147dc2b7d1fbd",
+      "width": 758
+    },
+    {
+      "bytes": 73344,
+      "file": "buffy246/marineris-3.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "7f1663dad84c16052a89846cfe187aae009a4f3d5d5ffa95d91185bef756a5c8",
+      "width": 758
+    },
+    {
+      "bytes": 91360,
+      "file": "buffy246/night-0.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "ca0446e57322fd9ab7f02cf036958cff59117ecc9b01d43b0720e8263e31d7cf",
+      "width": 758
+    },
+    {
+      "bytes": 79610,
+      "file": "buffy246/night-1.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "68799a8c21fab0306da2252552fe75273de4a25e9a487cad4efcdfdaa6aacbfa",
+      "width": 758
+    },
+    {
+      "bytes": 82386,
+      "file": "buffy246/night-2.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "96084d9bba41e945b867f4f18d91e7b513bc155b55b6bae84e17eca03c892d49",
+      "width": 758
+    },
+    {
+      "bytes": 88360,
+      "file": "buffy246/night-3.webp",
+      "height": 502,
+      "mode": "RGB",
+      "sha256": "84b0866152ed82b821ce1794e8eedcf2b92ea474797a91569ede5fe7e6d4c0a9",
+      "width": 758
+    },
+    {
+      "bytes": 44320,
+      "file": "buffy246/pose-0.webp",
+      "height": 420,
+      "mode": "RGBA",
+      "sha256": "57ba1dfe7968f499e415a1e04f34042170eb107dc5f4cd471db76c945c3464ef",
+      "width": 420
+    },
+    {
+      "bytes": 47576,
+      "file": "buffy246/pose-1.webp",
+      "height": 420,
+      "mode": "RGBA",
+      "sha256": "b9def18279f2efee7dff83aa5e09bbdb307203157701e01fbd4f048ae20df6af",
+      "width": 420
+    },
+    {
+      "bytes": 41088,
+      "file": "buffy246/pose-2.webp",
+      "height": 420,
+      "mode": "RGBA",
+      "sha256": "206eb23079b6bf1df84716f91ca038d1d52b05a177b23eb9820e4ff80a24c891",
+      "width": 420
+    },
+    {
+      "bytes": 44164,
+      "file": "buffy246/cat-standing.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "0fe3d9d8e9d1c2b5dfb9f79d764c235f404e5f06524b168ea7a0da4cd2d2ee17",
+      "width": 512
+    },
+    {
+      "bytes": 34908,
+      "file": "buffy246/cat-belly-trap.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "16a5c6ecc89821a0ccce9a3a6e34e8125f48ed2c2b245bae9775f1699abe165b",
+      "width": 512
+    },
+    {
+      "bytes": 44248,
+      "file": "buffy246/cat-angry.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "9e680c9a6a18057bde1e358315d6d7bb3195fe70821dc68077ae1763dc991013",
+      "width": 512
+    },
+    {
+      "bytes": 37470,
+      "file": "buffy246/cat-grooming.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "98f5722f36a76b8d48a223b1047c8c0a8bc8041b8bacb3e33b9aabcbc5a0f272",
+      "width": 512
+    },
+    {
+      "bytes": 36020,
+      "file": "buffy246/cat-stretch.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "da91a6116c9eeb579d71076fb2e093563dbd066ae533c6f7d612fe9d31d3e148",
+      "width": 512
+    },
+    {
+      "bytes": 34868,
+      "file": "buffy246/cat-begging.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "dc00e73a7a1b088bdaf95186f3b5ae9d7b6d9345ea6667f0f319d7ed72f7df86",
+      "width": 512
+    },
+    {
+      "bytes": 32860,
+      "file": "buffy246/cat-fish.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "08b3e68eca47396653700907694fbd680cd8d5630a0162d9fb98be7e9bdc7877",
+      "width": 512
+    },
+    {
+      "bytes": 45220,
+      "file": "buffy246/cat-mouse.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "4cd1639a6c0b4f9652572b0b9007d372e3f8ee71fcabce055eb79f2f499336b6",
+      "width": 512
+    },
+    {
+      "bytes": 46944,
+      "file": "buffy246/cat-protector.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "d99d45b481ceaead41fc1daa4bde39821f805726bdfb190d92e3a2cdd39d255c",
+      "width": 512
+    },
+    {
+      "bytes": 78984,
+      "file": "buffy246/cat-nav.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "5d3c77d3780e6dce7bea29d9f45f2c32d17cc9558d9a1e0cdbe7b8fe3f1fe2af",
+      "width": 512
+    },
+    {
+      "bytes": 68082,
+      "file": "buffy246/npc-kuzmich.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "4a77c4326428a3b171e12ee3ce384b4bcdb48f79673a8618a840ea50298716a0",
+      "width": 512
+    },
+    {
+      "bytes": 41602,
+      "file": "buffy246/npc-ustinya.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "5560b88026b37463cf4891251fecccf7a6166f20ae2874f5f3f1f9c31b244267",
+      "width": 512
+    },
+    {
+      "bytes": 44916,
+      "file": "buffy246/npc-pustodom.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "8a78edef66ec1045cf6c6771b74f75524258ecec2ae65381026dddd50cf7efcb",
+      "width": 512
+    },
+    {
+      "bytes": 43236,
+      "file": "buffy246/npc-pelageya.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "3690dd441bb491b56ea8eaddecb4b23078ec62b7f486a276a02b173a6061df13",
+      "width": 512
+    },
+    {
+      "bytes": 39978,
+      "file": "buffy246/npc-savva.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "fa962b2eb61b301e83a600e824c26b1797189e74431a48e4d93105e42fa028d8",
+      "width": 512
+    },
+    {
+      "bytes": 53542,
+      "file": "buffy246/npc-mouse-lawyer.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "f0734ecdc2a3dea94692b747acbf338a230502026314142a3cd12d98a8395a66",
+      "width": 512
+    },
+    {
+      "bytes": 44560,
+      "file": "buffy246/npc-luka.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "4eac5ae3c174996a81fefeee5279e7e7ac47b391da5a1c4c66d6bdeffedce84d",
+      "width": 512
+    },
+    {
+      "bytes": 39262,
+      "file": "buffy246/npc-tikhon.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "8515a5c9c1a73a6faa753f9869e59f4e55700dbd5f7d9797323e751deb1c8954",
+      "width": 512
+    },
+    {
+      "bytes": 35126,
+      "file": "buffy246/npc-ulyana.webp",
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "7c11b4de036c153e3bf3e3b341f49939b5a09a1dc94951f831f6ce1ced3015b7",
+      "width": 512
+    },
+    {
+      "bytes": 11568,
+      "file": "buffy246/golden-thread-r2.webp",
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "c3449ef66c078bfd50c7629ccdbe99d233ecf58ccaba476e71b624959ad3c833",
+      "width": 256
+    },
+    {
+      "bytes": 19590,
+      "file": "buffy246/story_buffy_yarn.webp",
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "9134b6e91a8e0653173e6153126341050954d9a18f5c8f0b8a942cbd48e9a968",
+      "width": 256
+    },
+    {
+      "bytes": 6430,
+      "file": "buffy246/story_buffy_knife.webp",
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "6e230950e2e41340221a684cd7f47f2d1344ecf727c63f54693753607aed2d4e",
+      "width": 256
+    },
+    {
+      "bytes": 12798,
+      "file": "buffy246/story_buffy_warmer.webp",
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "3c39dfa05faedac35243f2ec255cc4da8a237ab4a83f17d0605f0301df884eaa",
+      "width": 256
+    },
+    {
+      "bytes": 12224,
+      "file": "buffy246/story_buffy_whistle.webp",
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "990f92271c3772f3449dfd69f0d023db28596262bcdcf094471d68824387024f",
+      "width": 256
+    },
+    {
+      "bytes": 13572,
+      "file": "buffy246/ninth-life.webp",
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "b9cd8aa5884429252a2739adbdd0820d6feae9f114cce03e719cdcb696389d6d",
+      "width": 256
+    }
+  ],
+  "itemCodes": [
+    "story_buffy_yarn",
+    "story_buffy_knife",
+    "story_buffy_warmer",
+    "story_buffy_whistle"
+  ],
+  "scope": "private-0.9.4-246-candidate-only",
+  "spriteAtlasAvailable": false,
+  "walkSvgIncluded": false
+}

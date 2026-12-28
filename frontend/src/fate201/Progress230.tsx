@@ -17,7 +17,7 @@ export function FreePoints230({progress}:{progress?:Progress}){
  * durable guide completion lives on the server; local high-water marks only
  * avoid redundant decorative announcements after a reload.
  */
-export function ProgressNotices230(){
+export function ProgressNotices230({paused=false}:{paused?:boolean}={}){
  const player=useGameStore(s=>s.snapshot?.me),modal=useGameStore(s=>s.activeModal),toast=useGameStore(s=>s.toast);
  const foreground=useForeground136();
  const [queue,setQueue]=useState<ProgressNotice230[]>([]);
@@ -55,7 +55,7 @@ export function ProgressNotices230(){
   else if(prior!==next)persist();
  },[player?.id,player?.onboarding_step,progress,known,guideEligible]);
  const item=queue[0];
- const show=!!item&&(item.kind!=="guide"||guideEligible)&&viewer.current===player?.id&&foreground&&modal==="NONE"&&!toast&&!!player?.in_home&&player.onboarding_step>=5;
+ const show=!paused&&!!item&&(item.kind!=="guide"||guideEligible)&&viewer.current===player?.id&&foreground&&modal==="NONE"&&!toast&&!!player?.in_home&&player.onboarding_step>=5;
  useEffect(()=>{
   if(!show)return;
   // A hidden window or modal pauses the notice, and a reload restores it

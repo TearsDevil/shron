@@ -1,0 +1,102 @@
+name: Shron 0.9.4 SHR-DEV-247 clean release gate
+on:
+  # First-time workflow_dispatch requires a default-branch workflow; this
+  # narrowly named review-only push provides CI without modifying main.
+  push:
+    branches:
+      - 'ci/shr-dev-247-*'
+  workflow_dispatch:
+    inputs:
+      manifest_sha256:
+        description: "Exact owner-approved derivative/code manifest SHA256 (required for public repository)"
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require exact explicit review decision on public repository
+        env:
+          PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+          APPROVED_MANIFEST: ${{ inputs.manifest_sha256 }}
+          EVENT_NAME: ${{ github.event_name }}
+          CI_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          actual=$(sha256sum RELEASE_094_MANIFEST.json | cut -d' ' -f1)
+          if [ "$EVENT_NAME" = push ]; then
+            test "$CI_REF" = "refs/heads/ci/shr-dev-247-$actual"
+          elif [ "$PRIVATE_REPOSITORY" != true ]; then
+            test "$APPROVED_MANIFEST" = "$actual"
+          elif [ -n "$APPROVED_MANIFEST" ]; then
+            test "$APPROVED_MANIFEST" = "$actual"
+          fi
+          python qa/release247/verify_clean.py
+          pip install ./backend playwright
+          npm --prefix frontend ci --no-audit --no-fund
+      - name: PostgreSQL 17.12 isolated tools
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)'
+      - name: Chromium and static preview
+        run: |
+          python -m playwright install --with-deps chromium
+          chrome=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          headless=$(find "$HOME/.cache/ms-playwright" -type f -name chrome-headless-shell -perm /111 -print -quit)
+          if [ -n "$headless" ]; then chrome="$headless"; fi
+          test -x "$chrome"
+          echo "SHRON_CHROME=$chrome" >> "$GITHUB_ENV"
+          SHRON247_ATLAS_PREVIEW=0 bash qa/release247/build_frontend.sh
+          python qa/release247/http_assets.py
+      - name: Directed native gameplay and four viewport regression
+        run: |
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --memory --chronicle --buffy-chrome "$SHRON_CHROME" --buffy-out "$RUNNER_TEMP/ui-static" --out "$RUNNER_TEMP/reg094.log" tests/test_buffy245_hut.py tests/test_buffy245_npc.py tests/test_buffy245_rewards.py tests/test_buffy245_stories.py tests/test_buffy246_art.py tests/test_buffy247_art.py tests/test_buffy247_acceptance.py tests/test_buffy246_rewards.py tests/test_buffy246_stories.py tests/test_buffy_nights246.py tests/test_buffy245_browser.py tests/test_buffy246_browser.py tests/test_state223.py tests/test_watch234r_cycle.py tests/test_marineris234w.py --deselect tests/test_buffy246_browser.py::test_native_atlas_motion245d || { tail -80 "$RUNNER_TEMP/reg094.log"; exit 1; }
+          node --experimental-strip-types --test qa/art245/packing.test.mjs qa/art245d/packing.test.mjs qa/art246/packing.test.mjs qa/art247/packing.test.mjs qa/buffy245/visual_model.test.mjs qa/buffy246/static_visual.test.mjs
+      - name: Accepted animated atlas configuration
+        run: |
+          bash qa/release247/build_frontend.sh
+          python qa/release247/http_assets.py
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --buffy-chrome "$SHRON_CHROME" --buffy-out "$RUNNER_TEMP/ui-atlas" --atlas --out "$RUNNER_TEMP/atlas094.log" tests/test_buffy246_browser.py::test_native_atlas_motion245d tests/test_buffy247_browser.py || { tail -80 "$RUNNER_TEMP/atlas094.log"; exit 1; }
+      - name: Exact live 0.9.3 to candidate and closed-admission containment
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/live093" 4ad3f4a4293a2fb63273f232a7c5f191412ef9dc
+          pg=/usr/lib/postgresql/17/bin
+          tmp=$(mktemp -d)
+          pw=$(python -c 'import secrets; print(secrets.token_hex(24))')
+          printf '%s\n' "$pw" > "$tmp/pw"
+          chmod 600 "$tmp/pw"
+          trap '"$pg"/pg_ctl -D "$tmp/db" -m immediate -w stop >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+          "$pg"/initdb -D "$tmp/db" -U postgres --auth=scram-sha-256 --pwfile="$tmp/pw" --encoding=UTF8 --locale=C
+          "$pg"/pg_ctl -D "$tmp/db" -l "$tmp/pg.log" -o '-h 127.0.0.1 -p 55467 -c unix_socket_directories=""' -w start
+          python qa/buffy247/inplace_093.py --baseline "$RUNNER_TEMP/live093" --admin-dsn "postgresql://postgres:$pw@127.0.0.1:55467/postgres" --out "$RUNNER_TEMP/compat094.json"
+      - name: Real isolated OCI build and smoke
+        run: |
+          mkdir "$RUNNER_TEMP/shron094-context"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/shron094-context"
+          docker build --build-arg SHRON_234W_ART_PRIVATE=1 --build-arg SHRON_245_ART_PRIVATE=1 --build-arg SHRON_246_ART_PRIVATE=1 --build-arg VITE_SHRON246_PRIVATE_ART=1 --build-arg SHRON_245D_ART_PRIVATE=1 --build-arg VITE_SHRON245D_PRIVATE_ART=1 --tag shron094:ci "$RUNNER_TEMP/shron094-context"
+          docker run --rm --entrypoint python shron094:ci -c 'import aiogram, redis, asyncpg, fastapi; from importlib.metadata import version; assert version("skhron-backend")=="0.9.4"'
+          python qa/release247/container_smoke.py --image shron094:ci --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/container094.json"
+      # No publish, action-produced artifact upload, registry push, deployment or campaign mutation.

@@ -1,0 +1,593 @@
+{
+  "approvedForPublic": false,
+  "bytes": 1153346,
+  "count": 12,
+  "files": [
+    {
+      "bytes": 92098,
+      "file": "buffy245/buffy-0.webp",
+      "height": 504,
+      "sha256": "5b6cfe5bf058196d2ceae46bec20a60f7bddc34126d8cfd91f56042aca0b8a77",
+      "width": 760
+    },
+    {
+      "bytes": 92516,
+      "file": "buffy245/buffy-1.webp",
+      "height": 504,
+      "sha256": "01902cc07c24744bbf364886931f024da4056f15c7d1fb19054202f705c99545",
+      "width": 760
+    },
+    {
+      "bytes": 77818,
+      "file": "buffy245/buffy-2.webp",
+      "height": 504,
+      "sha256": "b3aae5f39d05d074ef4fbb85caaf7ead7934d0932e7039466e1ce1b43b020470",
+      "width": 760
+    },
+    {
+      "bytes": 80480,
+      "file": "buffy245/buffy-3.webp",
+      "height": 504,
+      "sha256": "45d09d5d7e6088260821c42dffd897ddd69211fb9b205a1d1898882a24a1c491",
+      "width": 760
+    },
+    {
+      "bytes": 106294,
+      "file": "buffy245/b2r-0.webp",
+      "height": 502,
+      "sha256": "049e6a3d4fbc6f136da9b499e4e99038f04a8b9fe76b85438340c64cb81fda87",
+      "width": 758
+    },
+    {
+      "bytes": 106394,
+      "file": "buffy245/b2r-1.webp",
+      "height": 502,
+      "sha256": "d82894645fa01c9dce2199311f82b9345cd0ec9aa7c0a4757ddd922fd277c108",
+      "width": 758
+    },
+    {
+      "bytes": 117526,
+      "file": "buffy245/b2r-2.webp",
+      "height": 501,
+      "sha256": "e169b1b0c370ed0f21367d62144371071af11518c9997a76fec3f7eec8d108f2",
+      "width": 1008
+    },
+    {
+      "bytes": 121718,
+      "file": "buffy245/b2r-3.webp",
+      "height": 501,
+      "sha256": "cd02581578b97c8c24f37b97a7f7cead239591d05bffdc3ccf2110a74c87aea3",
+      "width": 1008
+    },
+    {
+      "bytes": 89060,
+      "file": "buffy245/b3-0.webp",
+      "height": 504,
+      "sha256": "cdd02b29f3e1f33fdcd6a5e4732a57d9ec3029e6d24617a53416fd64d379796d",
+      "width": 760
+    },
+    {
+      "bytes": 78356,
+      "file": "buffy245/b3-1.webp",
+      "height": 504,
+      "sha256": "adc2351ceb1886233c51ea8ff7a3ccec1a0b2ecd8e2e7211724f4d540f1edd4d",
+      "width": 760
+    },
+    {
+      "bytes": 109280,
+      "file": "buffy245/b3-2.webp",
+      "height": 504,
+      "sha256": "dba079407e3666c1d27d69a5794caf9083cb0e8e8c8557ee982488467db72bbe",
+      "width": 760
+    },
+    {
+      "bytes": 81806,
+      "file": "buffy245/b3-3.webp",
+      "height": 504,
+      "sha256": "a64298314f1b54cf2eb2b55cbdc52d3db687a83c63e1975afe79b2e175b8c57d",
+      "width": 760
+    }
+  ],
+  "nodeMappings": [
+    {
+      "file": "buffy245/buffy-0.webp",
+      "node": 0,
+      "pack": "buffy",
+      "title": "Первое назначение"
+    },
+    {
+      "file": "buffy245/buffy-0.webp",
+      "node": 1,
+      "pack": "buffy",
+      "title": "Вторая утренняя"
+    },
+    {
+      "file": "buffy245/buffy-1.webp",
+      "node": 2,
+      "pack": "buffy",
+      "title": "Животик"
+    },
+    {
+      "file": "buffy245/buffy-1.webp",
+      "node": 3,
+      "pack": "buffy",
+      "title": "Всё, хватит"
+    },
+    {
+      "file": "buffy245/buffy-0.webp",
+      "node": 4,
+      "pack": "buffy",
+      "title": "Кто в доме хозяин"
+    },
+    {
+      "file": "buffy245/buffy-2.webp",
+      "node": 5,
+      "pack": "buffy",
+      "title": "Отставной домовой"
+    },
+    {
+      "file": "buffy245/buffy-2.webp",
+      "node": 6,
+      "pack": "buffy",
+      "title": "Ларь с приданым"
+    },
+    {
+      "file": "buffy245/buffy-2.webp",
+      "node": 7,
+      "pack": "buffy",
+      "title": "Бабка в полене"
+    },
+    {
+      "file": "buffy245/buffy-2.webp",
+      "node": 8,
+      "pack": "buffy",
+      "title": "Четвёртая ступень"
+    },
+    {
+      "file": "buffy245/buffy-0.webp",
+      "node": 9,
+      "pack": "buffy",
+      "title": "Двое за столом"
+    },
+    {
+      "file": "buffy245/buffy-0.webp",
+      "node": 10,
+      "pack": "buffy",
+      "title": "Семейный совет"
+    },
+    {
+      "file": "buffy245/buffy-3.webp",
+      "node": 11,
+      "pack": "buffy",
+      "title": "За порогом"
+    },
+    {
+      "file": "buffy245/buffy-3.webp",
+      "node": 12,
+      "pack": "buffy",
+      "title": "То, что она принесла"
+    },
+    {
+      "file": "buffy245/buffy-3.webp",
+      "node": 13,
+      "pack": "buffy",
+      "title": "Цена должности"
+    },
+    {
+      "file": "buffy245/buffy-3.webp",
+      "node": 14,
+      "pack": "buffy",
+      "title": "Кого пустить"
+    },
+    {
+      "file": "buffy245/buffy-3.webp",
+      "node": 15,
+      "pack": "buffy",
+      "title": "Последнее слово"
+    },
+    {
+      "file": "buffy245/buffy-2.webp",
+      "node": 16,
+      "pack": "buffy",
+      "title": "Две смены"
+    },
+    {
+      "file": "buffy245/buffy-3.webp",
+      "node": 17,
+      "pack": "buffy",
+      "title": "Бабье лето"
+    },
+    {
+      "file": "buffy245/buffy-3.webp",
+      "node": 18,
+      "pack": "buffy",
+      "title": "Дым над гарью"
+    },
+    {
+      "file": "buffy245/buffy-2.webp",
+      "node": 19,
+      "pack": "buffy",
+      "title": "Год, которого не было"
+    },
+    {
+      "file": "buffy245/buffy-0.webp",
+      "node": 20,
+      "pack": "buffy",
+      "title": "С правом проживания"
+    },
+    {
+      "file": "buffy245/buffy-1.webp",
+      "node": 21,
+      "pack": "buffy",
+      "title": "Коврик у двери"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 0,
+      "pack": "b2r",
+      "title": "Суд над хозяйкой"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 1,
+      "pack": "b2r",
+      "title": "Вещественное доказательство"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 2,
+      "pack": "b2r",
+      "title": "Встать, суд идёт"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 3,
+      "pack": "b2r",
+      "title": "Книга отходящих"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 4,
+      "pack": "b2r",
+      "title": "Прачка Акулина"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 5,
+      "pack": "b2r",
+      "title": "Место происшествия"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 6,
+      "pack": "b2r",
+      "title": "Девятый"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 7,
+      "pack": "b2r",
+      "title": "Девять за девять"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 8,
+      "pack": "b2r",
+      "title": "Мостовой"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 9,
+      "pack": "b2r",
+      "title": "На том берегу"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 10,
+      "pack": "b2r",
+      "title": "Сборщик податей"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 11,
+      "pack": "b2r",
+      "title": "Законное воровство"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 12,
+      "pack": "b2r",
+      "title": "До петухов"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 13,
+      "pack": "b2r",
+      "title": "Кому снится утро"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 14,
+      "pack": "b2r",
+      "title": "Продолжение слушания"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 15,
+      "pack": "b2r",
+      "title": "Встречный иск"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 16,
+      "pack": "b2r",
+      "title": "Вопрос собственности"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 17,
+      "pack": "b2r",
+      "title": "Кого она защищает"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 18,
+      "pack": "b2r",
+      "title": "Последнее мяу"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 19,
+      "pack": "b2r",
+      "title": "Личная прислуга"
+    },
+    {
+      "file": "buffy245/b2r-0.webp",
+      "node": 20,
+      "pack": "b2r",
+      "title": "Медная печать"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 21,
+      "pack": "b2r",
+      "title": "По своей воле"
+    },
+    {
+      "file": "buffy245/b2r-1.webp",
+      "node": 22,
+      "pack": "b2r",
+      "title": "Девять дворов"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 23,
+      "pack": "b2r",
+      "title": "Кошка, которая продала Феликса"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 24,
+      "pack": "b2r",
+      "title": "Ловкость рук"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 25,
+      "pack": "b2r",
+      "title": "Купчая"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 26,
+      "pack": "b2r",
+      "title": "Новый хозяин"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 27,
+      "pack": "b2r",
+      "title": "Тихий двор"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 28,
+      "pack": "b2r",
+      "title": "Шапка на вырост"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 29,
+      "pack": "b2r",
+      "title": "Цена свободы"
+    },
+    {
+      "file": "buffy245/b2r-2.webp",
+      "node": 30,
+      "pack": "b2r",
+      "title": "Кому достанется сдача"
+    },
+    {
+      "file": "buffy245/b2r-3.webp",
+      "node": 31,
+      "pack": "b2r",
+      "title": "Дорога домой"
+    },
+    {
+      "file": "buffy245/b2r-3.webp",
+      "node": 32,
+      "pack": "b2r",
+      "title": "Служебный подъём"
+    },
+    {
+      "file": "buffy245/b2r-3.webp",
+      "node": 33,
+      "pack": "b2r",
+      "title": "Вторая прислуга"
+    },
+    {
+      "file": "buffy245/b2r-3.webp",
+      "node": 34,
+      "pack": "b2r",
+      "title": "Шапка впору"
+    },
+    {
+      "file": "buffy245/b2r-3.webp",
+      "node": 35,
+      "pack": "b2r",
+      "title": "Первый петух"
+    },
+    {
+      "file": "buffy245/b3-0.webp",
+      "node": 0,
+      "pack": "b3",
+      "title": "Девятая жизнь"
+    },
+    {
+      "file": "buffy245/b3-0.webp",
+      "node": 1,
+      "pack": "b3",
+      "title": "Под лавкой"
+    },
+    {
+      "file": "buffy245/b3-0.webp",
+      "node": 2,
+      "pack": "b3",
+      "title": "Непослушная"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 3,
+      "pack": "b3",
+      "title": "Берег Нави"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 4,
+      "pack": "b3",
+      "title": "Кто кого привёл"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 5,
+      "pack": "b3",
+      "title": "Шов через реку"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 6,
+      "pack": "b3",
+      "title": "Тяжёлая вода"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 7,
+      "pack": "b3",
+      "title": "Первый след"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 8,
+      "pack": "b3",
+      "title": "Восемь дворов"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 9,
+      "pack": "b3",
+      "title": "Запоздалый гость"
+    },
+    {
+      "file": "buffy245/b3-2.webp",
+      "node": 10,
+      "pack": "b3",
+      "title": "Под корнями"
+    },
+    {
+      "file": "buffy245/b3-2.webp",
+      "node": 11,
+      "pack": "b3",
+      "title": "Девятый узел"
+    },
+    {
+      "file": "buffy245/b3-2.webp",
+      "node": 12,
+      "pack": "b3",
+      "title": "Тишина"
+    },
+    {
+      "file": "buffy245/b3-2.webp",
+      "node": 13,
+      "pack": "b3",
+      "title": "Чужая работа"
+    },
+    {
+      "file": "buffy245/b3-2.webp",
+      "node": 14,
+      "pack": "b3",
+      "title": "Руки"
+    },
+    {
+      "file": "buffy245/b3-2.webp",
+      "node": 15,
+      "pack": "b3",
+      "title": "То, что она прятала"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 16,
+      "pack": "b3",
+      "title": "Переправа обратно"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 17,
+      "pack": "b3",
+      "title": "Последняя петля"
+    },
+    {
+      "file": "buffy245/b3-1.webp",
+      "node": 18,
+      "pack": "b3",
+      "title": "Двое на одном дыхании"
+    },
+    {
+      "file": "buffy245/b3-0.webp",
+      "node": 19,
+      "pack": "b3",
+      "title": "Дыши"
+    },
+    {
+      "file": "buffy245/b3-3.webp",
+      "node": 20,
+      "pack": "b3",
+      "title": "Пока ты мне нужен"
+    },
+    {
+      "file": "buffy245/b3-3.webp",
+      "node": 21,
+      "pack": "b3",
+      "title": "Вернуть. Хотя бы ты"
+    },
+    {
+      "file": "buffy245/b3-3.webp",
+      "node": 22,
+      "pack": "b3",
+      "title": "Двое стариков"
+    },
+    {
+      "file": "buffy245/b3-3.webp",
+      "node": 23,
+      "pack": "b3",
+      "title": "Вторая половина"
+    },
+    {
+      "file": "buffy245/b3-3.webp",
+      "node": 24,
+      "pack": "b3",
+      "title": "Обычное утро"
+    }
+  ],
+  "scope": "private-0.9.4-candidate-only",
+  "spriteAvailable": false
+}

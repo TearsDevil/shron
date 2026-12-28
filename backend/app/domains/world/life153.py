@@ -146,6 +146,12 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
     from app.domains.world import last_ferry210
     ferry = None
     fatal = result["lost_spark"]
+    from app.domains.world import buffy245_rewards
+    echo = buffy245_rewards.rescue(raw,result=result,key=key,encounter=encounter)
+    if echo:
+        updated, result = sparks153.resolve_defeat(raw, now=timestamp, outcome_id=key,
+            encounter=encounter, roll=roll, deep_wound=deep_wound, preserve_by_buffy=True)
+        fatal = False
     # Only the ordinary hunt endpoint opts in. A story boss, authored death,
     # ritual payment, other scripted combat or unapproved death cannot use it.
     if fatal and allow_optional_hunt_ferry and key.startswith("hunt:") and encounter in {"normal", "elite"}:
@@ -165,7 +171,7 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
         loss_percent = round(100 * sparks153.loot_fraction(randbelow(100) if loot_roll_override is None else loot_roll_override))
         outcome.update(loss_percent=loss_percent, loot=take_journey_loot(bag or {}, loss_percent), worn=[])
         for item in (items if items is not None else await equipped(db, char)):
-            if item.equipped_slot and item.durability > 0:
+            if item.equipped_slot and item.durability > 0 and item.template_code!="story_buffy_swallow":
                 loss = max(1, math.ceil(item.max_durability * sparks153.wear_percent() / 100))
                 loss = min(loss, item.durability)
                 item.durability -= loss
@@ -175,6 +181,10 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
         outcome["lastFerry210"] = {k:v for k,v in ferry.items() if k != "itemId"}
         outcome["worn"].append({"code":CODE,"conditionLost":ferry["wear"]})
         raw[sparks153.KEY]["last"]["message"] = ferry["message"]
+    if echo:
+        outcome["buffyEcho245"] = {"message":buffy245_rewards.ECHO_TEXT}
+        raw[sparks153.KEY]["last"]["message"] = buffy245_rewards.ECHO_TEXT
+        char.biography_log = [*(char.biography_log or ()), {"ts":str(timestamp), "text":buffy245_rewards.ECHO_TEXT}]
     if result["lost_spark"]:
         epigraph = EPITAPHS[(char.id.int + timestamp + randbelow(100)) % len(EPITAPHS)]
         outcome["epigraph"] = epigraph

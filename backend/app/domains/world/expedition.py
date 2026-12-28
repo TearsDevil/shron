@@ -123,7 +123,7 @@ def equipped(items):
 def prepared(items, tier):
     gear = equipped(items)
     weapon = any(i.category == ItemCategory.WEAPON and i.template_code != "knotted_cudgel" for i in gear)
-    armor = any(i.category == ItemCategory.ARMOR and getattr(i,"template_code",None) != "ridge_wind_cloak" for i in gear)
+    armor = any(i.category == ItemCategory.ARMOR and getattr(i,"template_code",None) not in {"ridge_wind_cloak","story_buffy_swallow"} for i in gear)
     return tier < 3 or (weapon and (tier == 3 or armor))
 
 
@@ -216,6 +216,9 @@ def options(raw, edge, event):
     if event["id"] in saga.scenes:
         yield from saga.choices(raw,event)
         return
+    from app.domains.world import buffy245_rewards
+    for aid,label in buffy245_rewards.options(raw,edge,event["id"]):
+        yield dict(id=aid,text=label,outcomes=[{}])
     flags = raw.get("road_flags", [])
     for c in event["choices"]:
         if allowed(c,flags):
@@ -345,7 +348,8 @@ def present(char, edge, *, air=None):
         for c in options(raw,edge,event):
             costs = price(c)
             choices.append(dict(id=c["id"],label=c["text"],stamina_cost=effort122(event,c) or 0,supplies=costs))
-        visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"],
+        from app.domains.world import buffy246_rewards
+        visible["event"] = dict(id=event["id"],title=event["title"],description=event["description"]+buffy246_rewards.scene_addendum(raw,edge,event["id"]),
                                 sign=event["environment_threat"],choices=choices)
     elif opened164 := adventure164.current(raw, edge, r["id"]):
         visible["event"],visible["adventure164"] = adventure164.present(char,edge,opened164)
@@ -503,6 +507,13 @@ async def use(db, char, raw, edge, items, action):
 async def resolve(db,char,raw,edge,items,action):
     from app.domains.combat import traits169
     event = saga.scenes.get(edge["encounter"]) or events[edge["encounter"]]
+    from app.domains.world import buffy245_rewards
+    if action.startswith(buffy245_rewards.PREFIX) and event["id"] not in saga.scenes:
+        await buffy245_rewards.choose(db,char,raw,edge,event["id"],items,action)
+        edge["solved"]+=1
+        if event["region_id"]==edge.get("origin222"):edge["originSolved225"]=edge.get("originSolved225",0)+1
+        edge["encounter"]=None
+        return
     choice = next((c for c in options(raw,edge,event) if c["id"] == action),None)
     core.check(choice, "Такого решения нет")
     precise_effort = effort122(event,choice)
@@ -534,6 +545,8 @@ async def resolve(db,char,raw,edge,items,action):
         material, qty, detail = salvage
         notes.extend((detail, core.add_material(edge, material, qty)))
         prose.append(detail)
+    if letter:=buffy245_rewards.after_wood(raw,edge,[cfg["loot"][code] for code in outcome.get("loot_gain",[])]+([salvage[0]] if salvage else [])):
+        notes.append(letter);prose.append(letter)
     if outcome.get("loot_gain"):
         professions = {mastery.rules["recipes"][i.template_code][0] for i in equipped(items)
                        if i.template_code in mastery.rules["recipes"] and i.template_code!="smith_hammer"}
@@ -547,6 +560,13 @@ async def resolve(db,char,raw,edge,items,action):
         effort=traits169.travel(edge,items,"160_firm_lapti",min(effort,char.stamina),cap=1)
     if effort:
         effort=-curse202.stamina(char,-effort)
+        if event["id"] in {"EVT_045_R1A_RM_09","EVT_045_R1A_RM_04","EVT_045_SM_06"}:
+            if discount:=buffy245_rewards.dry_discount(raw,weather130.conditions().weather,effort):
+                effort-=discount;notes.append(f"Сухая подстилка смягчила сырость: {discount} сил сохранено.");prose.append(notes[-1])
+        from app.domains.world import buffy246_rewards
+        if saved:=buffy246_rewards.ferry_discount(raw,edge,event["id"],choice["id"],min(effort,char.stamina),items):
+            effort=max(0,min(effort,char.stamina)-saved)
+            notes.append(f"Ласточка помогла на переправе: {saved} сил сохранено.");prose.append(notes[-1])
         notes.append(f"Силы −{min(char.stamina,effort)}")
         char.stamina = max(0,char.stamina-effort)
     if outcome.get("injury"):
@@ -554,6 +574,11 @@ async def resolve(db,char,raw,edge,items,action):
         loss=traits169.travel(edge,items,"160_road_coat",loss,minimum=1)
         edge["wounds"] += 1
         loss=curse202.damage(char,loss)
+        if any(m.get("type")=="cold_chill_debuff" for m in outcome.get("applied_modifiers",[])) or event["id"]=="EVT_045_SM_10" or (event["id"]=="EVT_045_DM_03" and choice["id"]=="c2"):
+            from app.domains.world import buffy246_rewards
+            saved,source=buffy246_rewards.cold_guard(raw,loss)
+            if saved:
+                loss-=saved;notes.append(f"{source}: поглощено {saved} урона от холода.");prose.append(notes[-1])
         char.hp -= loss
         notes.append(f"Рана −{loss}")
     if outcome.get("poison"):
@@ -668,6 +693,9 @@ async def advance(db,char,raw,edge,action,*,items=None):
         edge["notice"]="По дороге удалось собрать сухие обломки, пригодные для ремонта. "+found+"."
         from app.domains.world.decision_receipt163 import PROSE
         edge[PROSE]="По дороге удалось собрать сухие обломки, пригодные для ремонта."
+        from app.domains.world import buffy245_rewards
+        if letter:=buffy245_rewards.after_wood(raw,edge,["dry_branch"]):
+            edge[PROSE]+=" "+letter;edge["notice"]+=" "+letter
     elif action.startswith(secrets131.OPEN):
         offered = secrets131.offer(char, raw, edge, region, weather130.conditions())
         core.check(offered is not None and secrets131.opening(offered[0]) == action, "На этом месте больше нет следа")

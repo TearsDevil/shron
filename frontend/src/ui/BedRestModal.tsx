@@ -4,7 +4,7 @@ import { useEffect,useRef,useState } from "react";
 import { Gauge } from "./Artwork";
 import type { CharacterSelf } from "../types/game";
 
-export type BedRestState={sleepUntil:number;sleepSeconds:number;cooldown:number;interrupted:boolean;duration?:number|null};
+export type BedRestState={sleepUntil:number;sleepSeconds:number;cooldown:number;interrupted:boolean;duration?:number|null;buffyNote245?:string};
 type Props={player:CharacterSelf; warm:boolean; hearth?:{seconds:number;sleepThermal?:boolean;sleepSeconds?:number}; recovery:number; busy:boolean; result:string;bedRest?:BedRestState;
   onClose:()=>void; onRest:()=>void;onNap:()=>void;onSleep:()=>void;onCollect:()=>void};
 function clock(seconds:number){return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;}
@@ -46,6 +46,7 @@ export function BedRestModal({player,warm,hearth,recovery,busy,result,bedRest,on
         <small>Выносливость и проклятия меняют темп восстановления сил. Искры возвращаются отдельно.</small>
         {bedRest?.interrupted && <p className="bed-rest-result">Поход прервал сон.</p>}
         {result && <p className="bed-rest-result" role="status">{result}</p>}
+        {bedRest?.buffyNote245&&<p className="bed-rest-result">{bedRest.buffyNote245}</p>}
         {sleepUntil>0?<div className="bed-rest-options"><p>{wait?`До пробуждения · ${clock(wait)}. Можно закрыть окно, но выход в поход прервёт сон.`:"Сон окончен. Подтверди пробуждение."}</p>
           {!!bedRest?.duration&&<small>Назначенный отдых · {clock(bedRest.duration)}.</small>}
           {!wait&&<button className="iron-btn" type="button" disabled={busy} onClick={onCollect}>Проснуться</button>}</div>:

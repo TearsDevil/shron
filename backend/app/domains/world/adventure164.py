@@ -4,7 +4,7 @@ No new API, scheduler, wallet or commit. The current edge owns the visible
 scene and the character narrative owns durable progress/one-time claims.
 """
 from __future__ import annotations
-from app.domains.world import curse202, content232, content235236
+from app.domains.world import curse202, content232, content235236, buffy245_stories, buffy246_stories
 
 import hashlib
 import json
@@ -90,7 +90,7 @@ CUES = {
 LIGHT = {"hearth_torch", "pitch_torch", "lichen_torch"}
 
 @lru_cache(maxsize=16)
-def _catalogue(expanded, author232=False, author235236=False, marineris=False):
+def _catalogue(expanded, author232=False, author235236=False, marineris=False, buffy=False, buffy246=False):
     data = json.loads((settings.game_data_dir / "road_stories_164.json").read_text(encoding="utf-8"))
     if data["schema"] != 1:
         raise ValueError("Unsupported adventure schema")
@@ -105,7 +105,10 @@ def _catalogue(expanded, author232=False, author235236=False, marineris=False):
             entry["choices"].append(ext["entry"]["choice"])
             story["scenes"].extend(ext["scenes"])
             story["endings"].extend(ext["endings"])
-    return content232.extend(stories,author235236=author235236,marineris=marineris) if author232 else stories
+    if author232: stories=content232.extend(stories,author235236=author235236,marineris=marineris)
+    if buffy: stories=buffy245_stories.extend(stories)
+    if buffy246: stories=buffy246_stories.extend(stories)
+    return stories
 
 
 def catalogue(raw=None):
@@ -123,7 +126,7 @@ def catalogue(raw=None):
                  for story_id,row in ledger.items())
     from app.domains.world import marineris234w
     mar_saved=any(isinstance(row,dict) and marineris234w.is_story(story_id) for story_id,row in ledger.items())
-    return _catalogue(bool(settings.enable_world_stories227 or saved), bool(settings.enable_road_content232 or author), bool(settings.enable_content235236 or any(k in content235236.IDS for k in ledger)), bool(settings.enable_marineris234w or mar_saved))
+    return _catalogue(bool(settings.enable_world_stories227 or saved), bool(settings.enable_road_content232 or author), bool(settings.enable_content235236 or any(k in content235236.IDS for k in ledger)), bool(settings.enable_marineris234w or mar_saved), bool(settings.enable_buffy245 or any(buffy245_stories.is_story(k) for k in ledger)), bool(settings.enable_buffy_marineris246 or any(buffy246_stories.is_story(k) for k in ledger)))
 
 
 def enabled():
@@ -150,12 +153,14 @@ def current(raw, edge, region):
     if not story or story["region"] != region:
         return None
     saved = progress(raw, story["id"])
-    if saved.get("stage") != marker.get("stage"):
+    if saved.get("stage") != marker.get("stage") or (story.get("buffy245") and saved.get(buffy245_stories.WAIT)):
         return None
     if story.get("marineris234w"):
         from app.domains.world import marineris234w
         if interrupted:=marineris234w.interruption(raw,story,saved):
             return interrupted
+    if story.get("buffy245") and (interrupted:=buffy245_stories.interruption(raw,story,saved)):
+        return (story,saved,interrupted)
     scene = next((s for s in story["scenes"] if s["id"] == saved.get("stage")), None)
     if not scene and story["id"].startswith(content232.PREFIX) and isinstance(saved.get("pendingEnding232"),str):
         ending_id=saved["pendingEnding232"]
@@ -243,13 +248,16 @@ def refresh(items, edge):
             tags.add("CONTENT232_KNIFE")
     edge["adventureGear164"] = sorted(tags)
     edge["stock235236"] = sum(i.quantity for i in items if i.template_code=="scrap_metal" and i.category==ItemCategory.RESOURCE)
+    buffy245_stories.refresh(items,edge)
 
 
 def requirement(char, edge, saved, choice):
     flags = set(saved.get("flags", ()))
     gear = set(edge.get("adventureGear164", ()))
     for req in choice["requirements"]:
-        if req=="CONTENT235236":
+        if req=="BUFFY245":
+            if not buffy245_stories.requirement(char,edge,saved,choice):return "Условие пока не выполнено"
+        elif req=="CONTENT235236":
             if not content235236.allowed(char,edge,saved,choice):return "Условие пока не выполнено"
         elif req=="CONTENT232_NEW":
             if saved.get("content232") is not True:
@@ -293,6 +301,8 @@ def action_id(story, scene, choice):
 def public_offer(story, raw=None):
     name = story.get("cue232") or CUES.get(story["id"], "Осмотреть необычный след")
     if raw is not None:
+        if story["id"]==buffy245_stories.TRADE and (cue:=buffy245_stories.trade_cue(raw)):
+            name=cue["label"]
         saved = progress(raw,story["id"])
         if saved.get("stage"):
             name = "Продолжить: " + story["title"]
@@ -335,6 +345,16 @@ def present(char, edge, opened):
         scene_art=marineris234w.art(char,scene["id"],scene_art)
         meta["art"]=scene_art
         if "art165" in meta:meta["art165"]["src"]=scene_art
+    if story.get("buffy245") and not scene.get("buffy245_interrupted"):
+        description=buffy245_stories.description(story,saved,scene)
+    elif story.get("buffy246"):
+        description=buffy246_stories.description(story,saved,scene)
+    if (story.get("buffy245") or story.get("buffy246")) and not scene.get("buffy245_interrupted"):
+        from app.domains.world import buffy246_art
+        if portrait:=buffy246_art.portrait(story["id"],scene["id"],saved):meta["portrait245"]=portrait
+        if motif:=buffy246_art.motif(story["id"],scene["id"],saved):meta["motif245"]=motif
+        if still:=buffy246_art.scene247(story["id"],scene["id"],getattr(char,"narrative",None)):
+            meta["art165"]={"src":still,"effects":[],"roadScene":True}
     # Approved 239 picture for this exact current stage. Keep the established
     # scene art as a fallback and preserve all prose, choices and state.
     from app.domains.world import adventure_art239
@@ -354,6 +374,16 @@ def open_scene(char, raw, edge, region, action):
     from app.domains.world import survival as core
     story=offer(char,raw,edge,region)
     core.check(story is not None and action==OPEN+story["id"],"На этой тропе нет нового следа")
+    start_scene(char,raw,edge,story)
+
+
+def start_scene(char,raw,edge,story):
+    """Start/resume a server-admitted native scene, including a hut encounter."""
+    from app.domains.world import survival as core
+    if story.get("buffy245"):
+        core.check(buffy245_stories.eligible(raw,story,edge),"Встреча пока недоступна")
+    elif story.get("buffy246"):
+        core.check(buffy246_stories.eligible(raw,story,edge),"Встреча пока недоступна")
     now=int(time.time())
     rows=raw.setdefault(STATE,{})
     saved=rows.setdefault(story["id"],{"firstSeenAt":now,"endings":[]})
@@ -377,6 +407,8 @@ def open_scene(char, raw, edge, region, action):
         if (content232.enabled() and edge.get(content232.MARK)) or story["id"].startswith(content232.PREFIX):
             saved["content232"]=True
             saved["facts232"]=[]
+    if story.get("buffy245"):buffy245_stories.on_open(char,raw,story,saved)
+    elif story.get("buffy246"):buffy246_stories.on_open(char,raw,story,saved)
     saved.update(lastSeenAt=now,lastTurn=raw.get("journeys",0))
     if saved.get("content232"):
         from app.domains.world import weather130
@@ -470,7 +502,15 @@ async def _effects(db,char,raw,edge,items,saved,story,choice_key,effects):
         if authored and identity in passed:
             continue
         kind=effect["type"]
-        if kind=="marineris234w":
+        if kind=="buffy245_choice":
+            notes.extend(await buffy245_stories.choice_effect(db,char,raw,edge,items,saved,story,effect))
+        elif kind=="buffy245_ending":
+            notes.extend(buffy245_stories.ending_effect(char,raw,edge,saved,effect))
+        elif kind=="buffy246_choice":
+            notes.extend(await buffy246_stories.choice_effect(db,char,raw,edge,items,saved,story,effect))
+        elif kind=="buffy246_ending":
+            notes.extend(await buffy246_stories.ending_effect(db,char,raw,edge,saved,story,effect))
+        elif kind=="marineris234w":
             from app.domains.world import marineris234w
             notes.extend(marineris234w.effect(char,raw,edge,saved,effect,items))
         elif kind=="injury232":
@@ -635,19 +675,22 @@ async def choose(db,char,raw,edge,region,action,items):
     opened=current(raw,edge,region)
     core.check(opened is not None,"Этот рассказ уже закончился")
     story,saved,scene=opened
+    if story.get("buffy245") or story.get("buffy246"):core.check(char.hp>0,"Для этой встречи нужно быть живым")
     choice=next((c for c in scene["choices"] if action_id(story,scene,c)==action),None)
     core.check(choice is not None,"Такого решения нет")
     items=await core.inventory(db,char) if items is None else items
     refresh(curse202.suppress_weapon(char,items),edge)
     core.check(not requirement(char,edge,saved,choice),"Условие действия не выполнено")
-    if story["id"] in content235236.IDS and "source235236" in choice:
+    if story.get("buffy245"):
+        choice=buffy245_stories.resolve(raw,story,choice)
+    elif story["id"] in content235236.IDS and "source235236" in choice:
         choice=content235236.resolve(char,edge,saved,choice)
     elif saved.get("content232"):
         choice=content232.resolve_variant(char,edge,saved,choice)
     candidate_ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
     if candidate_ending and candidate_ending["outcome_type"] in FATAL:
         core.check(life153.enabled() and edge.get(life153.MARK),"Опасный исход сейчас недоступен. Можно вернуться домой.")
-    delayed=consume_deferred_poison(raw,edge)
+    delayed="" if edge.get("buffyHut245") else consume_deferred_poison(raw,edge)
     effect_notes=await _effects(db,char,raw,edge,items,saved,story,choice["id"],choice["effects"])
     saved["flags"]=choice["replaceFlags235236"] if "replaceFlags235236" in choice else sorted(set(saved.get("flags",())) | set(choice["set_flags"]))
     now=int(time.time())
@@ -657,8 +700,9 @@ async def choose(db,char,raw,edge,region,action,items):
     prose=[part for part in (delayed,choice["result_text"],*effect_notes) if part]
     ending=next((e for e in story["endings"] if e["id"]==choice["ending_id"]),None)
     if ending and story["id"] in content235236.IDS:ending=content235236.ending_view(ending,saved)
+    if ending and story.get("buffy245"):ending=buffy245_stories.ending_view(story,saved,ending)
     authored=story["id"].startswith(content232.PREFIX)
-    prose239=story["id"] in content235236.IDS or bool(story.get("marineris234w"))
+    prose239=story["id"] in content235236.IDS or bool(story.get("marineris234w")) or bool(story.get("buffy245")) or bool(story.get("buffy246"))
     end_notes=await _effects(db,char,raw,edge,items,saved,story,ending["id"],ending.get("effects",[])) if ending and (not authored or char.hp>0) else []
     if ending and authored and char.hp<=0:
         # A lethal end effect interrupts the authorial scene before the final
@@ -729,6 +773,8 @@ async def choose(db,char,raw,edge,region,action,items):
     else:
         saved["stage"]=choice["next_scene"]
         edge[SCENE]["stage"]=saved["stage"]
+        if story.get("buffy245") and (pause_note:=buffy245_stories.pause_after(story,saved,edge,scene,choice)):
+            prose.append(pause_note)
     edge[PROSE]=" ".join(part for part in prose if part)
     edge["notice"]=edge[PROSE]
     if char.hp<=0:
@@ -759,6 +805,7 @@ def chronicle(raw):
     from app.domains.world import expedition
     region_names = {r["id"]: r["name"] for r in expedition.regions}
     region_names[content232.EDGE]="Заросшая опушка"
+    region_names[buffy245_stories.HUT]="Изба"
     result=[]
     for story_id,progress_data in saved.items():
         story=catalogue(raw).get(story_id)

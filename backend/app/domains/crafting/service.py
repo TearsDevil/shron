@@ -749,7 +749,8 @@ class CraftingService:
             raise HTTPException(409, "Сначала почини предмет")
         snapshot = game_data_manager.current
         recipe = snapshot.recipes_riddles.recipes.get(target.template_code)
-        slot_name = recipe.equipped_slot if (recipe and recipe.equipped_slot) else "MAIN_HAND"
+        slot_name = ("NECK" if target.template_code=="story_buffy_swallow" and target.category==ItemCategory.ARMOR
+                     else recipe.equipped_slot if (recipe and recipe.equipped_slot) else "MAIN_HAND")
         from app.domains.world.relic209 import enforce_equip
         enforce_equip(target,char.items or [],slot_name)
         for other in char.items or []:

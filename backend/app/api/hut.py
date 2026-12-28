@@ -325,7 +325,7 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
         gain = min(15, char.max_stamina - char.stamina)
         char.stamina += gain
         note = f"Передышка · +{gain} сил"
-    elif body.code in {"fuel", "fuel_wood", "fuel_chips", "ignite", "mend_stove"}:
+    elif body.code in {"fuel", "fuel_wood", "fuel_chips", "fuel_buffy_coal", "ignite", "mend_stove"}:
         import time
         from app.domains.hut.hearth import change
         if (char.narrative or {}).get("room", "izba") != "izba":

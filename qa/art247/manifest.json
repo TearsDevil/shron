@@ -1,0 +1,146 @@
+{
+  "base": "06131e3b12392861876057de168b38c60294f6fb",
+  "approvedForPublic": false,
+  "items": [
+    {
+      "file": "BUFFY_245_COURT_BRIDGE_DRY.webp",
+      "id": "BUFFY_245_COURT_BRIDGE_DRY",
+      "scene": "b2r 4–5",
+      "width": 756,
+      "height": 504,
+      "bytes": 113516,
+      "sha256": "b37d344c1777634d3bc092d949e6061c195032ff939abbeac7dac05c3c1d9ab3"
+    },
+    {
+      "file": "BUFFY_245_COURT_SUMMONS.webp",
+      "id": "BUFFY_245_COURT_SUMMONS",
+      "scene": "b2r 0–1",
+      "width": 756,
+      "height": 504,
+      "bytes": 102408,
+      "sha256": "0e917a6b4118600823e39dc6156f1ad8039e03bbe8c2ed0dd996ac85278614ff"
+    },
+    {
+      "file": "BUFFY_245_FELIX_MARKET_NEUTRAL.webp",
+      "id": "BUFFY_245_FELIX_MARKET_NEUTRAL",
+      "scene": "b2r 23–31 only when Felix is alive and market scene is appropriate",
+      "width": 756,
+      "height": 504,
+      "bytes": 84048,
+      "sha256": "2a95c5562dd96927e90f1f5fd62ebabc130dfcd5313c868e78e9adc279d417a7"
+    },
+    {
+      "file": "BUFFY_245_ROOT_BEAM.webp",
+      "id": "BUFFY_245_ROOT_BEAM",
+      "scene": "buffy 7",
+      "width": 756,
+      "height": 504,
+      "bytes": 75698,
+      "sha256": "9f9d6cbbae10270336fcc78e5dcfeb6120911e53a3bfa383fcc58ab5b6f0c573"
+    },
+    {
+      "file": "story_buffy_coal.webp",
+      "id": "story_buffy_coal",
+      "width": 256,
+      "height": 256,
+      "bytes": 14800,
+      "sha256": "041821150eec40339fca7071f171e21b13053bc91bfb5f54b3328081d70a950a"
+    },
+    {
+      "file": "story_buffy_double_mitten.webp",
+      "id": "story_buffy_double_mitten",
+      "width": 256,
+      "height": 256,
+      "bytes": 18020,
+      "sha256": "27d1af184712cc0909c92bd01411d97900fd49132dce2b8421ea9d4d6df89aee"
+    },
+    {
+      "file": "story_buffy_fur.webp",
+      "id": "story_buffy_fur",
+      "width": 256,
+      "height": 256,
+      "bytes": 23502,
+      "sha256": "d969849039015f2367b61a5485391a912fbd63ca17d911c3e3e27d69db454747"
+    },
+    {
+      "file": "story_buffy_knot.webp",
+      "id": "story_buffy_knot",
+      "width": 256,
+      "height": 256,
+      "bytes": 23292,
+      "sha256": "b0553a391e3615b86250c426cef60749c73b0a7116e2f21136a6ec7363c6be75"
+    },
+    {
+      "file": "story_buffy_letter.webp",
+      "id": "story_buffy_letter",
+      "width": 256,
+      "height": 256,
+      "bytes": 19870,
+      "sha256": "db56770a2e4b170f91b080a6e84cec17b828b056e154688d8e1bc442d69bf2d4"
+    },
+    {
+      "file": "story_buffy_mat.webp",
+      "id": "story_buffy_mat",
+      "width": 256,
+      "height": 256,
+      "bytes": 23004,
+      "sha256": "72a8b8d35048899a066948eabf66c0a35d9ad957007de5a4cf1880aaed6c4add"
+    },
+    {
+      "file": "story_buffy_mitten.webp",
+      "id": "story_buffy_mitten",
+      "width": 256,
+      "height": 256,
+      "bytes": 17066,
+      "sha256": "494bef8b08ecdb39ffac0b561515fb2145805313220f122a35952392214445bb"
+    },
+    {
+      "file": "story_buffy_needle.webp",
+      "id": "story_buffy_needle",
+      "width": 256,
+      "height": 256,
+      "bytes": 18414,
+      "sha256": "51f118715347fc8943556f350c0d555545f14b4019e7f0ea271e56bc508417bb"
+    },
+    {
+      "file": "story_buffy_net.webp",
+      "id": "story_buffy_net",
+      "width": 256,
+      "height": 256,
+      "bytes": 20962,
+      "sha256": "7fb0c9d8fe521d3c965315d0c3637b14abdb15a627acdef518a798fc997bd371"
+    },
+    {
+      "file": "story_buffy_safe_net.webp",
+      "id": "story_buffy_safe_net",
+      "width": 256,
+      "height": 256,
+      "bytes": 22788,
+      "sha256": "2a129045304361dbecfdf2f0812f8ecf206a9a58a983f0f968b8cf1339354a6f"
+    },
+    {
+      "file": "story_buffy_seal.webp",
+      "id": "story_buffy_seal",
+      "width": 256,
+      "height": 256,
+      "bytes": 11836,
+      "sha256": "f71473bbef5c3c3bffba449ea9e72c808f0bc0283bf7664723f4c76ba3a974a0"
+    },
+    {
+      "file": "story_buffy_service.webp",
+      "id": "story_buffy_service",
+      "width": 256,
+      "height": 256,
+      "bytes": 17292,
+      "sha256": "57d69dcd78fc5408ee953a3d403616ec74522bbe8d9ae08a0d5a7969880085cc"
+    },
+    {
+      "file": "story_buffy_swallow.webp",
+      "id": "story_buffy_swallow",
+      "width": 256,
+      "height": 256,
+      "bytes": 15244,
+      "sha256": "7c94c233e281fcade3eabf7956fba37539f143712b2850f5b0c4222eb26607b1"
+    }
+  ]
+}

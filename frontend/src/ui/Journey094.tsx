@@ -1,3 +1,4 @@
+import {BuffyPortrait246,BuffyMotif246,knownBuffyPortrait246,type BuffyPortrait246 as Portrait246,type BuffyMotif246 as Motif246} from "./Buffy246Adornments";
 import {FelixRoad214} from "../felix214/Felix214";
 import {requestMemory196} from "./memoryIntent196";
 import {useGameStore} from "../store/useGameStore";
@@ -33,9 +34,10 @@ import {encounterObject225} from "./exploration225";
 import "./adventure164.css";
 
 export type JourneyEdge={trait169_notice?:string;
+ buffyHut245?:boolean;
  memoryStory196?:string;
  decisionResult163?:DecisionResult163Data;
- adventure164?:{title:string;stage:string;stageNumber?:number;art?:string;art165?:AdventureArt165Data;storyId?:string;memory196?:boolean};
+ adventure164?:{title:string;stage:string;stageNumber?:number;art?:string;art165?:AdventureArt165Data;storyId?:string;memory196?:boolean;portrait245?:Portrait246;motif245?:Motif246};
  adventureOffer164?:{id:string;name:string};
  mire?:"approach"|"pile"|"return";mireOutcome?:string;road?:boolean;regionId?:string;enemyName?:string;
  ambushChoices?:{id:"ambush_bait"|"ambush_armor";label:string;staminaCost:number;requirements:string[];mark:"bag"|"back"}[];
@@ -67,7 +69,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  edge:JourneyEdge;goal?:Objective141;campaign?:Campaign171;onCampaign?:()=>void;onGoal?:()=>void;onRecords?:()=>void;onValleyMap?:()=>void;onJourneyMap?:()=>void;quip?:string;viewerId?:string;conditions?:Conditions130;send:(id:string)=>void;busy:boolean;revision:number;maxHP:number;maxEnergy:number;
 }){
  useLayoutEffect(()=>{markTravel137("controls");},[]);
- const loreId=!e.mire&&!e.chapter&&!e.event?.clueId&&!e.enemy&&viewerId&&eventFlavor144(e.event?.id)?e.event?.id:undefined;
+ const hutStory=!!e.buffyHut245;
+ const cabinArt=contentAsset147("/assets/052/"+(e.phase?.toLowerCase()==="night"?"night":"day")+".jpg");
+ const loreId=!hutStory&&!e.mire&&!e.chapter&&!e.event?.clueId&&!e.enemy&&viewerId&&eventFlavor144(e.event?.id)?e.event?.id:undefined;
  const [drawer,setDrawer]=useState<"kit"|"map"|null>(null);
  const kitFocus=useRef<HTMLButtonElement>(null);
  const mapFocus=useRef<HTMLButtonElement>(null);
@@ -89,7 +93,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const activeArt165=validAdventureArt165(adventure?.art165)?adventure.art165:undefined;
  const resultArt165=validAdventureArt165(e.decisionResult163?.art165)?e.decisionResult163.art165:undefined;
  const outcomeArt165=!adventure&&mode!=="event"&&mode!=="enemy"&&!showRemains?resultArt165:undefined;
- const artFallback165=adventureArt164(adventure?.art)??(/^[a-z0-9_]+$/.test(e.scene??"")?contentAsset147("/assets/042/bg_"+e.scene+".webp"):"/assets/041/forest.webp");
+ const artFallback165=hutStory?cabinArt:adventureArt164(adventure?.art)??(/^[a-z0-9_]+$/.test(e.scene??"")?contentAsset147("/assets/042/bg_"+e.scene+".webp"):"/assets/041/forest.webp");
  const showReceiptArt165=!!resultArt165&&!outcomeArt165&&resultArt165.src!==activeArt165?.src;
  const sceneKey=JSON.stringify([mode,e.regionId,e.area,e.mire,e.visited.length,e.event?.id,e.event?.title,e.chapter,e.event?.description]);
  const object225=privateExplore225&&mode==="event"&&!adventure&&!e.chapter&&!showRemains&&!!e.event?.choices.length&&encounterObject225(e.event.id)?e.event.id:undefined;
@@ -120,7 +124,7 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  ].filter(h=>!receiptHazards.has(h.name));
  const loot=Object.entries(e.bag);
  const home=e.mire?"mire:return":"home";
- const homeLabel="Вернуться в избу";
+ const homeLabel=hutStory?(mode==="event"?"Отложить":"К очагу"):"Вернуться в избу";
  function action(id:string,label:string,icon:Icon,cost=0,supplies:Record<string,number>={},reason?:string,requirements?:string[],primary=false,lite=false,scenario=false){
    const entries=Object.entries(supplies);
    const missing=entries.some(([code,qty])=>(e.stock?.[code]??0)<qty);
@@ -154,30 +158,30 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
    step!==undefined?<span><TravelIcon name="road"/> Этап {step+1}/3</span>:
    <span><TravelIcon name="road"/> Осмотрено мест: {e.visited.length}</span>;
  return <section className="forest expedition-panel journey-scene travel094" data-travel081-mode="turns" data-route-scene={e.scene}
-    data-travel094-mode={mode} data-road233={roadScene165(activeArt165)||roadScene165(outcomeArt165)||undefined} data-art165={activeArt165?"scene":outcomeArt165?"outcome":undefined} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label="Путешествие">
+    data-buffy245-hut-story={hutStory||undefined} data-travel094-mode={mode} data-road233={roadScene165(activeArt165)||roadScene165(outcomeArt165)||undefined} data-art165={activeArt165?"scene":outcomeArt165?"outcome":undefined} data-adventure164={adventure?true:undefined} data-adventure164-stage={adventure?.stage} data-journey155={showRemains||undefined} aria-label={hutStory?"История у очага":"Путешествие"}>
    <div className="travel094-hud">
-     <div>{conditions?<WorldBadge130 conditions={conditions} location="route"/>:e.phase?.toLowerCase()==="night"&&<small>НОЧНАЯ ТРОПА</small>}<h2>{e.title||"Заросшая опушка"}</h2></div>
-     <nav className="travel095-tools" aria-label="Путевые инструменты">
+     <div>{hutStory?<small>У ОЧАГА</small>:conditions?<WorldBadge130 conditions={conditions} location="route"/>:e.phase?.toLowerCase()==="night"&&<small>НОЧНАЯ ТРОПА</small>}<h2>{hutStory?adventure?.title??e.title??"Баффи":e.title||"Заросшая опушка"}</h2></div>
+     <nav className="travel095-tools" aria-label={hutStory?"Записи":"Путевые инструменты"}>
        {campaign&&onCampaign&&<button type="button" className="travel094-bag travel217-quest" data-campaign171-open aria-label="Открыть книгу «Последний очаг»" onClick={onCampaign}><NavigationArt217 name="quest" fallback={<HearthSigil171/>}/></button>}
-       {onValleyMap&&<button type="button" className="travel094-bag" data-coop156-world-map onClick={onValleyMap} aria-label="Живая карта долины"><TravelIcon name="eye"/></button>}
+       {!hutStory&&onValleyMap&&<button type="button" className="travel094-bag" data-coop156-world-map onClick={onValleyMap} aria-label="Живая карта долины"><TravelIcon name="eye"/></button>}
        {e.memoryStory196&&viewerId?<button type="button" className="travel094-bag memory196-revisit" aria-label="Открыть память этой истории" onClick={()=>{requestMemory196(viewerId,e.memoryStory196!);useGameStore.getState().setActiveModal("CHRONICLE");}}><img src="/assets/041/book.webp" alt="" width={24} height={24}/></button>:onRecords&&<button type="button" className="travel094-bag" onClick={onRecords} aria-label="Найденные записи"><TravelIcon name="note"/></button>}
-       <button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>onJourneyMap?onJourneyMap():showDrawer("map")} aria-label={mapTitle}><NavigationArt217 name="map" fallback={<TravelIcon name="map"/>}/></button>
-       <button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
-         <NavigationArt217 name="backpack" fallback={<TravelIcon name="bag"/>}/>{loot.length>0&&<b>{loot.length}</b>}</button>
+       {!hutStory&&<button type="button" ref={mapFocus} className="travel094-bag" onClick={()=>onJourneyMap?onJourneyMap():showDrawer("map")} aria-label={mapTitle}><NavigationArt217 name="map" fallback={<TravelIcon name="map"/>}/></button>}
+       {!hutStory&&<button type="button" ref={kitFocus} className="travel094-bag" onClick={()=>showDrawer("kit")} aria-label={kitTitle}>
+         <NavigationArt217 name="backpack" fallback={<TravelIcon name="bag"/>}/>{loot.length>0&&<b>{loot.length}</b>}</button>}
      </nav>
      <div className="travel095-pulse">
        <div className="travel094-vitals"><Gauge type="heart" value={e.hp} max={maxHP}/><Gauge type="energy" value={e.energy} max={maxEnergy}/></div>
        <SparksHud/>
-       <div className="travel094-progress">{meter}</div>
+       {!hutStory&&<div className="travel094-progress">{meter}</div>}
      </div>
      {adventure&&adventure.title!==e.event?.title&&<div className="travel164-chapter" aria-label="Текущее приключение"><span>{readable(adventure.title)}</span>{adventure.stageNumber!==undefined&&<b aria-label={"Сцена "+adventure.stageNumber}>{adventure.stageNumber}</b>}</div>}
-     {!adventure&&goal&&onGoal&&(mode==="road"||mode==="return")&&
+     {!hutStory&&!adventure&&goal&&onGoal&&(mode==="road"||mode==="return")&&
        <p className="travel217-local" aria-label="Текущая цель маршрута">{goal.action}</p>}
-     {!adventure&&goal&&mode!=="road"&&mode!=="return"&&<p className="travel217-local" aria-label="Текущая цель маршрута">{goal.action}</p>}
+     {!hutStory&&!adventure&&goal&&mode!=="road"&&mode!=="return"&&<p className="travel217-local" aria-label="Текущая цель маршрута">{goal.action}</p>}
    </div>
    <div className="travel094-view" key={roadScene165(activeArt165)?adventure?.storyId:sceneKey}>
      {mode==="event"&&e.event&&<EventPanel081 id={e.event.id}
-       portrait={<FelixRoad214 portrait={e.event.portrait} eventId={e.event.id}/>} storyInDeck art165={activeArt165} title={e.event.title!==e.title?e.event.title:undefined} description={e.event.description} sign={e.event.sign} scene={e.event.background??e.scene} priority={adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
+       portrait={<FelixRoad214 portrait={e.event.portrait} eventId={e.event.id}/>} storyInDeck art165={activeArt165} title={e.event.title!==e.title?e.event.title:undefined} description={e.event.description} sign={e.event.sign} scene={hutStory?undefined:e.event.background??e.scene} fallbackArt={hutStory?cabinArt:undefined} priority={hutStory?adventureArt164(adventure?.art)??cabinArt:adventureArt164(adventure?.art)??mireEncounterArt(e.event.id)??event081Art(e.event.art)}>
        {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      </EventPanel081>}
      {object225&&!objectOpen225&&<ExplorationObject225 eventId={object225} busy={busy} key={sceneKey} onOpen={()=>setOpenObject225(sceneKey)}/>}
@@ -194,20 +198,20 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
          the committed result, then the newly reached scene and its choices.
          The same receipt component is used once; no independent UI reward. */}
      {adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><h3>Последнее решение</h3><DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
-     {mode==="event"&&e.event&&<section className="travel207-story" data-story220-inline aria-label="Текущая сцена"><JourneyReading153 key={sceneKey} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined}/></section>}
+     {mode==="event"&&e.event&&<section className="travel207-story" data-story220-inline data-buffy246-portrait={knownBuffyPortrait246(adventure?.portrait245)||undefined} aria-label="Текущая сцена"><BuffyPortrait246 key={adventure?.portrait245?.src} portrait={adventure?.portrait245}/><JourneyReading153 key={sceneKey} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined}/><BuffyMotif246 key={adventure?.motif245?.src} motif={adventure?.motif245}/></section>}
      {!adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><h3>Последнее решение</h3><DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
      {e.trait169_notice&&!e.decisionResult163?.text.includes(e.trait169_notice)&&(e.decisionResult163||!e.notice?.includes(e.trait169_notice))&&<p className="trait169-proc" role="status">{e.trait169_notice}</p>}
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}
        region={e.mire?"mire":"edge"} note={!e.decisionResult163&&e.notice?readable(e.notice):undefined} objective={goal?.action} compact adviceKey={"road:"+revision} adviceVitals={{hp:e.hp,maxHp:maxHP}}/>}
      {(hazards.length>0||(!e.decisionResult163&&!terminalFight&&e.notice)||quip||mode==="return"||(!e.paths?.length&&mode==="road"&&(e.road||e.exhausted)))&&<div className="travel094-notice" role="status">
-       {mode==="return"&&<h3 data-journey220-complete>{e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":e.exhausted?"Мест больше нет":"Маршрут пройден"}</h3>}
-       {e.exhausted&&mode==="return"&&<p>{e.visited.length>=5?"Все доступные места осмотрены.":"Новых следов сейчас не найти."} Пора отнести находки в избу.</p>}
-       {mode==="return"&&e.complete&&e.road&&!e.mire&&<p>Вернись в избу, чтобы завершить разведку.</p>}
+       {mode==="return"&&<h3 data-journey220-complete>{hutStory?"История завершена":e.mire==="return"?mireOutcomes[e.mireOutcome||""]||"Путь домой":e.exhausted?"Мест больше нет":"Маршрут пройден"}</h3>}
+       {!hutStory&&e.exhausted&&mode==="return"&&<p>{e.visited.length>=5?"Все доступные места осмотрены.":"Новых следов сейчас не найти."} Пора отнести находки в избу.</p>}
+       {!hutStory&&mode==="return"&&e.complete&&e.road&&!e.mire&&<p>Вернись в избу, чтобы завершить разведку.</p>}
        {!e.decisionResult163&&e.notice&&!terminalFight&&<JourneyReading153 key={revision+"-"+sceneKey} result title="Итог события" text={readable(e.notice)}/>}
-       {noPath&&<p>Дальше нет доступного пути. Можно вернуться в избу с находками.</p>}
+       {!hutStory&&noPath&&<p>Дальше нет доступного пути. Можно вернуться в избу с находками.</p>}
        {!!hazards.length&&<ul className="travel094-hazards" aria-label="Действующие состояния">{hazards.map(h=><li key={h.name}><DecisionEffectIcon kind={h.kind} name={h.name}/><span>{h.name}{h.value!==undefined&&" "+h.value}</span></li>)}</ul>}
-       {quip&&<small className="shron129-aside">«{quip}»</small>}
+       {!hutStory&&quip&&<small className="shron129-aside">«{quip}»</small>}
      </div>}
      <div className="travel095-dock">
      <div className="trail-choices travel094-actions">{!objectOpen225&&transitions}{objectOpen225&&<button type="button" className="exploration225-back" onClick={closeObject225}>Вернуться к тексту и действиям</button>}
@@ -230,11 +234,11 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        </div>
      </details>}
      <div className="travel094-exits">
-       {!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",(adventure||e.event?.id?.startsWith("EVT_131_")||e.event?.id?.startsWith("EVT_146_"))?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
-       {action(home,homeLabel,"home",0,{},undefined,undefined,readyHome,!readyHome)}
+       {!hutStory&&!e.mire&&(mode==="event"||e.road&&mode==="enemy")&&action("retreat",(adventure||e.event?.id?.startsWith("EVT_131_")||e.event?.id?.startsWith("EVT_146_"))?"Отложить":"Отступить","back",0,{},undefined,undefined,false,true)}
+       {action(home,homeLabel,"home",0,{},undefined,undefined,readyHome,!readyHome&&!hutStory)}
      </div>
    </div></div>
-   <dialog className="travel094-kit" ref={sheet} onCancel={event=>{event.preventDefault();setDrawer(null)}} aria-label={drawer==="map"?mapTitle:kitTitle}>
+   {!hutStory&&<dialog className="travel094-kit" ref={sheet} onCancel={event=>{event.preventDefault();setDrawer(null)}} aria-label={drawer==="map"?mapTitle:kitTitle}>
      <div className="travel094-kit-head"><h3>{drawer==="map"?mapTitle:kitTitle}</h3><button type="button" className="travel094-bag" autoFocus onClick={()=>setDrawer(null)} aria-label={drawer==="map"?"Закрыть карту пути":"Закрыть снаряжение"}><TravelIcon name="close"/></button></div>
      {drawer==="map"?<div className="travel094-kit-scroll travel095-map">
        <JourneyMapNotes163 journey={{currentId:e.regionId??e.area??"overgrown_edge",region:e.title??"Заросшая опушка",
@@ -249,6 +253,6 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {e.key&&<li><Goods code="starosta_key"/> ×1</li>}
        {loot.map(([id,item])=><li key={id}><Goods code={id} name={item.name} rarity={item.rarity}/> ×{item.qty}<TraitCard169 trait={item.trait169}/></li>)}</ul></>}
      </div>}
-   </dialog>
+   </dialog>}
  </section>;
 }

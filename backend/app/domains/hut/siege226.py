@@ -76,6 +76,8 @@ def summarize(book: dict) -> dict:
     for row in participants:
         paid = [w.get("personal", {}).get(row["id"]) for w in waves]
         row.update(rewards={}, xp=0, roleWaves={}, practice=0, equipment=[], events=[])
+        lines=[line for w in waves for line in w.get("buffy245",{}).get(row["id"],[])]
+        if lines:row["buffy245"]=lines
         for one in filter(None, paid):
             role=one["role"]
             row["roleWaves"][role]=row["roleWaves"].get(role,0)+1
@@ -316,10 +318,13 @@ async def public(db, hut, char, phase, day, *, clock_paused=False):
         if "personal" in wave_row:
             own=wave_row["personal"].get(mine_id)
             wave_row["personal"]={mine_id:own} if own else {}
+        if "buffy245" in wave_row:
+            own=wave_row["buffy245"].get(mine_id)
+            wave_row["buffy245"]={mine_id:own} if own else {}
     if previous:
         for participant in previous.get("participants",[]):
             if participant["id"] != mine_id:
-                for key in ("events","equipment","rewards","practice","xp"):
+                for key in ("events","equipment","rewards","practice","xp","buffy245"):
                     participant.pop(key,None)
     return {"day": day, "clockPaused":clock_paused, "nextWave":None if clock_paused else {"day":next_day,"hour":hour,"when":when.isoformat()},
             "rewardNames":names, "missedNight":missed, **night230.public(char),

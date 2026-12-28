@@ -39,6 +39,7 @@ export const App: React.FC = () => {
   const fate201Active=useGameStore(s=>s.snapshot?.me.fate201_tale_active===true);
   const fate201Viewer=useGameStore(s=>s.snapshot?.me.id);
   const resumed201=useRef<string>();
+  const [quietBuffy245,setQuietBuffy245]=React.useState(false);
   const hasSnapshot = useGameStore((s) => !!s.snapshot);
   const scouting = useGameStore((s) => s.snapshot?.me.status==="EXPEDITION"&&s.snapshot.me.onboarding_step===1);
   const isLoading = useGameStore((s) => s.isLoading);
@@ -71,7 +72,7 @@ export const App: React.FC = () => {
   if (isLoading || error || !hasSnapshot) return <NightGate error={error} retry={initGame}/>;
   return (
     <div className="tma-shell" data-ui218-art={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
-      {scouting?<ScoutTravel081/>:<MobileShell030 />}
+      {scouting?<ScoutTravel081/>:<MobileShell030 onQuietBuffy245={setQuietBuffy245}/>}
       <LinkStatus/>
       <ModalAssetBoundary><CoopHost156 /><DuoHost157 /></ModalAssetBoundary>
       <ModalAssetBoundary key={activeModal}><Suspense fallback={null}>
@@ -107,7 +108,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
-      {!scouting&&<ProgressNotices230/>}
+      {!scouting&&<ProgressNotices230 paused={quietBuffy245}/>}
       {toast && <GameNotice className="tactile-toast">{readable(toast)}</GameNotice>}
     </div>
   );

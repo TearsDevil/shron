@@ -1,0 +1,30 @@
+{
+  "anchor": [
+    64,
+    78
+  ],
+  "approvedForPublic": false,
+  "bytes": 227252,
+  "count": 2,
+  "files": [
+    {
+      "bytes": 207468,
+      "file": "buffy246/sprite.webp",
+      "height": 960,
+      "mode": "RGBA",
+      "sha256": "f1a6f1cdeb30205799c9f2c3717b4e9f5943199225fa3b7264228e8914406e83",
+      "width": 1024
+    },
+    {
+      "bytes": 19784,
+      "file": "buffy246/sprite-layout.json",
+      "sha256": "713f4b9ade1fe81ee0afbaee7a14e8f381d36ab6568f8a45e1182fdc278471fc"
+    }
+  ],
+  "frames": 80,
+  "layoutCount": 1,
+  "masterSha256": "c16e5bc765c460740a6c169f8f7cef607bc5a21ec56330d2934cf76540f1dab2",
+  "minTransparentMargin": 5,
+  "scope": "private-0.9.4-245D-atlas-review-only",
+  "webpCount": 1
+}

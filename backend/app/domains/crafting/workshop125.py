@@ -7,7 +7,7 @@ from collections import Counter
 from fastapi import HTTPException
 
 from app.core.config import settings
-from app.domains.world import hunt_trophies088
+from app.domains.world import hunt_trophies088, buffy245_rewards
 from app.models.game import CharacterStatus, Item, ItemCategory, ItemRarity
 from . import mastery, professions132
 
@@ -46,6 +46,8 @@ def endorsement(raw, who):
 
 
 def unlocked(char, entry, level):
+    if kind:=entry.get("buffy245"):
+        if not buffy245_rewards.recipe_available(char.narrative or {},kind):return "Этот рецепт пока неизвестен или уже исполнен"
     job = entry.get("profession132")
     if entry.get("night230") and level < 2:
         return "Нужен верстак 2-го уровня"
@@ -194,8 +196,8 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
     at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     forge_available = floor174.can_use_station(char, floor174_room, "forge174")
     for code, row in (RECIPES | PRACTICE_RECIPES | NIGHT230_RECIPES | (FLOOR172_RECIPES if floor_available else {}) |
-                     (FLOOR174_RECIPES if forge_available else {})).items():
-        material = cfg.get_material(row["out"]) if row.get("floor172") or row.get("floor174") or row.get("night230") else None
+                     (FLOOR174_RECIPES if forge_available else {}) | {k:v for k,v in buffy245_rewards.RECIPES.items() if buffy245_rewards.recipe_available(char.narrative or {},v["buffy245"])}).items():
+        material = cfg.get_material(row["out"]) if row.get("floor172") or row.get("floor174") or row.get("night230") or row.get("buffy245") else None
         out = material or cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)
         need = unlocked(char, row, level)
@@ -204,7 +206,7 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
             need=need or "Подойди к соответствующей лекарской станции"
         if row.get("resident") and need and not any(held[k] for k in row["cost"] if k in TROPHIES):
             continue
-        stock = counted(floor172_ingredients(char.items)) if (material and not row.get("night230")) or at_herbalist else held
+        stock = counted(floor172_ingredients(char.items)) if (material and not row.get("night230") and not row.get("buffy245")) or at_herbalist else held
         mats = [dict(code=k, name=name(cfg, k), quantity=n, have=stock[k]) for k,n in row["cost"].items()]
         receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
                              materialOutput=bool(material),
@@ -234,7 +236,7 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
 
 
 async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_room=None, floor176_room=None):
-    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or NIGHT230_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id)
+    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or NIGHT230_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id) or buffy245_rewards.RECIPES.get(recipe_id)
     from app.domains.world import floor174, floor176
     at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     if not row:
@@ -278,6 +280,15 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
         await xp203.craft(db,char,recipe_id)
         return [item]
     await spend(db, floor172_ingredients(char.items) if at_herbalist else char.items, row["cost"])
+    if kind:=row.get("buffy245"):
+        material=cfg.get_material(row["out"])
+        item=Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=row["out"],category=ItemCategory.RESOURCE,
+                  quantity=1,durability=10,max_durability=10,quality_score=40,rarity=ItemRarity.COMMON,
+                  genetics={"custom_name":material.name,"storyReward":True,"protected":True})
+        db.add(item);raw=dict(char.narrative or {});buffy245_rewards.mark_crafted(raw,kind);char.narrative=raw
+        from app.domains.world import xp203
+        await xp203.craft(db,char,recipe_id)
+        return [item]
     if row.get("night230"):
         material=cfg.get_material(row["out"])
         item=Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=row["out"],
