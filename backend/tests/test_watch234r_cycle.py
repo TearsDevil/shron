@@ -67,7 +67,7 @@ async def browser_morning(signed, day, expected_xp, expected_rewards, reward_cod
             page.on('response',lambda r:assets.append(r.url) if '/assets/' in r.url and r.status>=400 else None)
             async def open_morning():
                 await page.goto(url,wait_until='domcontentloaded')
-                await page.get_by_role('button',name='Община: утренняя сводка').click()
+                # The same community button may truthfully advertise current needs instead of the morning summary.\n                await page.locator('button.hut.nav217-entry').click()
                 await page.get_by_role('button',name='Утренняя сводка',exact=True).click()
                 await page.locator('.night226-morning').wait_for()
             try:

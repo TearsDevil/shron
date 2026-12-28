@@ -53,6 +53,9 @@ jobs:
           echo "SHRON_CI_CHROME=$chrome" >> "$GITHUB_ENV"
       - name: Directed server regression
         run: |
+          # Harness selector only: community can advertise needs instead of morning summary.
+          git show "$GITHUB_SHA:backend/tests/test_watch234r_cycle.py" > backend/tests/test_watch234r_cycle.py
+          git diff --stat HEAD -- backend/tests/test_watch234r_cycle.py
           python qa/release228/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --memory --chronicle --night-chrome "$SHRON_CI_CHROME" --night-out "$RUNNER_TEMP/night" --out "$RUNNER_TEMP/reg092.log" --junit "$RUNNER_TEMP/reg092.xml" tests/test_content234.py tests/test_road233_art.py tests/test_release234r_drain.py tests/test_watch234r_cycle.py tests/test_state223.py tests/test_talk234s.py tests/test_talk234s_browser.py tests/test_gear234s_visual.py || { tail -80 "$RUNNER_TEMP/reg092.log"; exit 1; }
           node --experimental-strip-types --test qa/road233/packaging.test.mjs qa/release234t/packing.test.mjs qa/night234t/art.test.mjs qa/icons234s/art.test.mjs qa/lifecycle136.mjs qa/sceneTextures234t.mjs qa/pixiScene139.mjs qa/departure137.mjs qa/renderer065a_warmup.mjs qa/talk234s.test.mjs qa/gear234s_projection.mjs
       - name: Real signed browser and 30-cycle stability
