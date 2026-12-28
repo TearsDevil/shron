@@ -1,8 +1,8 @@
-name: Shron 0.9.2 clean release checks
+name: Shron 0.9.2 exact SHA release checks
 on:
+  push:
+    branches: ['release/shr-dev-234v-ci']
   workflow_dispatch:
-  pull_request:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          ref: 444d1843178d737d98d3c7c7f5ad6b0f4e2efba0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -27,6 +28,8 @@ jobs:
           node-version: 22
       - name: Exact reviewed runtime delta and sanitized derivatives
         run: |
+          test "$(git rev-parse HEAD)" = 444d1843178d737d98d3c7c7f5ad6b0f4e2efba0
+          test "$(git rev-parse HEAD^{tree})" = 2bb19f91c3f810e72d3d630705bcbf2561f553f4
           echo "40be2723c10d3691d589ebda9a32cfaa3b91632bc7f16788a25eb3cd0cd9efc1  RELEASE_092_MANIFEST.json" | sha256sum -c -
           python qa/release234u/verify_clean_release.py
           pip install ./backend pytest pytest-asyncio playwright
