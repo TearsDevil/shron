@@ -34,7 +34,7 @@ assert os.environ['APP_ENV']=='development' and os.environ['BOT_TOKEN']=='123456
 # the other full scenario or loading its module-level fixtures.
 tree=ast.parse((Path(__file__).resolve().parents[1]/'release228/perf228.py').read_text())
 PROBE=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='PROBE' for t in n.targets))
-ARGS=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-sandbox','--in-process-gpu','--single-process','--no-zygote','--disable-site-isolation-trials']
+ARGS=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-gpu-sandbox','--in-process-gpu','--disable-site-isolation-trials']
 def sign(tg):
  q={'auth_date':str(int(time.time())),'user':json.dumps({'id':tg,'first_name':'Ива'},ensure_ascii=False,separators=(',',':'))}
  key=hmac.new(b'WebAppData',os.environ['BOT_TOKEN'].encode(),hashlib.sha256).digest()
