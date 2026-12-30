@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from app.domains.world import grave173
 import uuid
-from typing import Any
+from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.domains.auth.telegram import get_current_user_id
 from app.core.game_data import game_data_manager
-from app.domains.crafting import equipment160, workshop125, ridge_gear163, economy167
+from app.domains.crafting import equipment160, workshop125, ridge_gear163, economy167, cudgel266
 from app.domains.crafting.service import CraftingService, _add_resource_stack
 from app.domains.hut.service import HutService, publish_resident, serialize_item
 from app.models.game import Character
@@ -34,6 +34,15 @@ class ProvisionRequest(BaseModel):
     version: str = Field(max_length=64)
 class TranscribeRequest(BaseModel):
     recipe_code: str
+class Legacy266Request(BaseModel):
+    action: Literal["donate","upgrade","repair"]
+    itemId: uuid.UUID
+    partIds: list[uuid.UUID] = Field(default_factory=list,max_length=2)
+    version: str = Field(max_length=64)
+    requestId: uuid.UUID
+    confirm: bool = False
+    traitId: Literal["voids","true_swing","long_service"]|None = None
+
 class EquipRequest(BaseModel):
     item_id: uuid.UUID
     equip: bool = True
@@ -56,6 +65,18 @@ async def get_crafting_book(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     return await CraftingService.get_crafting_book(db, user_id)
+@router.get("/legacy266")
+async def legacy266_get(user_id: uuid.UUID=Depends(get_current_user_id), db: AsyncSession=Depends(get_db)):
+    char, rooms = await CraftingService._load_char_with_rooms(db,user_id)
+    return cudgel266.projection(char,rooms)
+
+@router.post("/legacy266")
+async def legacy266_post(body: Legacy266Request,user_id: uuid.UUID=Depends(get_current_user_id),db: AsyncSession=Depends(get_db)):
+    char,rooms=await CraftingService._load_char_with_rooms(db,user_id,lock=True)
+    result=await cudgel266.operate(db,char,rooms,body)
+    char,rooms=await CraftingService._load_char_with_rooms(db,user_id)
+    return {**cudgel266.projection(char,rooms),**await _with_hut_sync(db,user_id,result)}
+
 @router.post("/craft")
 async def craft_on_workbench(
     body: CraftRequest,
@@ -83,6 +104,7 @@ async def salvage_item(
         workshop125.require_home(char, rooms, body.version)
         target = next((item for item in char.items if item.id == body.item_id), None)
         cfg = game_data_manager.current
+        if target: cudgel266.guard_salvage(char,target)
         if target and economy167.salvage_policy(target) == "valuable" and not body.confirm_valuable:
             raise HTTPException(409, "Подтверди разбор ценной вещи")
         part = target and workshop125.recovered_component(target, cfg)
@@ -90,6 +112,8 @@ async def salvage_item(
             raise HTTPException(409, "Из этой вещи нельзя снять целую деталь")
         await _add_resource_stack(db, char, cfg, part["code"], 1)
         await db.delete(target)
+        from app.domains.world import wisdom266
+        wisdom266.mark_char(char,"salvage")
         await db.commit()
         return await _with_hut_sync(db, user_id, {"recovered_component": part})
     res = await CraftingService.salvage_item(db, user_id, body.item_id, version=body.version, confirm_valuable=body.confirm_valuable)
@@ -184,8 +208,13 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
         from app.domains.world import floor174
         if not floor174.can_use_station(char,rooms.get("smeltery_3"),"grind174") or body.patch or not body.item_id or body.version is None:
             raise HTTPException(409,"Подойди к точильному кругу и выбери полную починку")
+    item = None
+    prior_condition=0
     if body.item_id:
         item = next((i for i in char.items if i.id == body.item_id), None)
+        prior_condition=item.durability if item else 0
+        if item and cudgel266.enabled() and cudgel266.named(item):
+            raise HTTPException(409,"Выбери две разные обоймы в истории дубины")
         rec = item and cfg.recipes_riddles.recipes.get(item.template_code)
         if at_smeltery:
             if (not rec or not any(mat and mat.group == "METAL" for mat in
@@ -228,9 +257,12 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
         cost = {"dry_branch": level * 2, "rusty_nails": level}
         room.stations = {**room.stations, "workbench": level + 1}
     await workshop125.spend(db, workshop125.floor172_ingredients(char.items) if at_smeltery else char.items, cost)
+    if item: cudgel266.record_repair(item,prior_condition,source="Временная заплата" if body.patch else "Верстак")
     if at_smeltery:
         raw=char.narrative or {}
         char.narrative={**raw,"revision":raw.get("revision",0)+1}
+    from app.domains.world import wisdom266
+    if body.item_id:wisdom266.mark_char(char,"repair")
     await db.commit()
     return await _with_hut_sync(db,user_id,{"ok":True},"repair")
 
@@ -251,19 +283,14 @@ async def use_supply(body: UseRequest, user_id: uuid.UUID = Depends(get_current_
     if (raw.get("edge") or not item or item.category != ItemCategory.CONSUMABLE or item.quantity != 1
             or char.status != CharacterStatus.IDLE or char.onboarding_step < 5):
         raise HTTPException(409, "Припас недоступен")
-    old = (char.hp, char.stamina, raw.get("poison"), raw.get("fever"))
-    if item.template_code in ("field_wrap", "tonic"):
-        char.hp = min(char.max_hp, char.hp + round(stats(item)["heal"]))
-        if item.template_code == "tonic":
-            raw.pop("fever", None)
-    elif item.template_code == "antivenom" and raw.get("poison"):
-        raw.pop("poison")
-    elif item.template_code in ("trail_ration", "dried_catch"):
-        from app.domains.world import curse202
-        char.stamina = min(char.max_stamina, char.stamina + curse202.recover(char,round(stats(item)["energy"])))
-    if old == (char.hp, char.stamina, raw.get("poison"), raw.get("fever")):
-        raise HTTPException(409, "Сейчас это не поможет")
+    from app.domains.world import injuries261
+    applied,note=injuries261.apply_home_supply(char,raw,item)
+    if not applied:
+        raise HTTPException(409,"Сейчас это не поможет")
+    if note:raw["injuryNotice261"]=note
     raw["revision"] = raw.get("revision", 0) + 1
+    from app.domains.world import wisdom266
+    wisdom266.mark(raw,"consumables")
     char.narrative = raw
     await db.delete(item)
     await db.commit()

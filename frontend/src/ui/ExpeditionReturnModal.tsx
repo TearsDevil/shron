@@ -14,6 +14,7 @@ import "../styles/expedition-return.css";
 type ReturnLoot={code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string;trait169?:Trait169};
 
 export type ReturnSummary={
+  custody286?:boolean;
   decisionResult163?:DecisionResult163Data;
   consequences179?:string[];
   revision:number;

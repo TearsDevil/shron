@@ -73,6 +73,7 @@ function StageArt201({keyName,portrait,alt,artFallback}:{keyName?:string;portrai
 }
 export default function Tale201(){
  const token=useGameStore(s=>s.token),enabled=useGameStore(s=>s.snapshot?.me.fate201_enabled===true||s.snapshot?.me.fate201_tale_saved===true),setModal=useGameStore(s=>s.setActiveModal);
+ const linkedCustody=useGameStore(s=>s.snapshot?.me.fate201_custody286===true);
  const [state,setState]=useState<TaleState201>(),[busy,setBusy]=useState(true),[error,setError]=useState(""),[receiptRead,setReceiptRead]=useState(false);
  const [memory,setMemory]=useState(false),[retry,setRetry]=useState<Command201>(),[battleDismissed,dismissBattle]=useState(false),[taleMenu,setTaleMenu]=useState(false);
  const requestRef=useRef<AbortController>(),pending=useRef(false),live=useRef(true),openingOath=useRef<boolean>();
@@ -124,12 +125,13 @@ export default function Tale201(){
  const stage=state?.stage;
  const showingBattle=!!state?.battle&&!battleDismissed&&!memory;
  const terminal=!!state?.ending&&!stage&&!state.active;
+ const custodyLocked=linkedCustody&&!terminal;
  const normalizeProse=(v:string)=>v.trim().replace(/\s+/g," ").toLocaleLowerCase("ru");
  const endingAlreadyShown=!!(showResult&&result&&state?.ending?.description&&normalizeProse(result.text).includes(normalizeProse(state.ending.description)));
- return <GameWindow label={title} data-fate201-tale className="tale201 character201" data-battle-view={showingBattle||undefined} onClose={()=>setModal("NONE")} canClose={!busy||!retry}>
+ return <GameWindow label={title} data-fate201-tale className="tale201 character201" data-battle-view={showingBattle||undefined} onClose={()=>setModal("NONE")} canClose={!custodyLocked&&(!busy||!retry)}>
   {close=><section className="tale201-body">
    <GameHeading title={showingBattle?state?.battle?.enemy.name??title:title} eyebrow={showingBattle?"СХВАТКА":"ПРЕДАНИЕ"}><GameMedallion className="wax-close" aria-label="Закрыть" icon={<TravelIcon name="close"/>}
-    onClick={close} disabled={busy&&!!retry}/></GameHeading>
+    onClick={close} disabled={custodyLocked||busy&&!!retry}/></GameHeading>
    {state&&!showingBattle&&<div className="tale201-vitals"><span>Здоровье <b>{state.hp}</b></span><span>Силы <b>{state.stamina}</b></span><span>Искры <b>{state.sparks}</b></span>
     {(!state.discovery215||state.story)&&<GameButton icon={<TravelIcon name="note"/>} onClick={()=>setMemory(true)} disabled={busy||!!retry}>Память</GameButton>}</div>}
    {state&&!state.active&&!memory&&!showingBattle&&!terminal&&!!state.tales&&state.tales.length>1&&<nav className="tale209-select" aria-label="Предания">{state.tales.map(t=><GameButton key={t.id} data-tale209={t.id} disabled={busy||!!retry||t.id===state.story||!t.available} onClick={()=>void read(t.id)}>{t.title}</GameButton>)}</nav>}
@@ -179,7 +181,7 @@ export default function Tale201(){
    {error&&<div className="tale201-feedback"><GameNotice tone="danger">{error}</GameNotice>{retry&&<GameButton tone="primary" disabled={busy} onClick={()=>void perform(retry)}>Повторить команду</GameButton>}<GameButton disabled={busy} onClick={()=>void read(state?.story)}>Обновить запись</GameButton></div>}
    {!memory&&state&&!showingBattle&&<>{(!!state.wounds||state.poison||!!state.curses?.length)&&<p className="tale201-condition">{!!state.wounds&&<>Раны: {state.wounds} · </>}{state.poison&&<>Отравление · </>}{state.curses?.map(c=>c.name).join(" · ")}</p>}
       {!!state.custody?.length&&<details className="tale201-custody"><summary>Изъятое имущество</summary><ul>{state.custody.map((i,n)=><li key={n}>{i.name} ×{i.quantity} <small>{({held:"изъято",left:"оставлено",lost:"утрачено",returned:"возвращено"} as Record<string,string>)[i.state]??"недоступно"}</small></li>)}</ul></details>}</>}
-   {!memory&&state?.active&&!showingBattle&&<small className="tale201-saved">Последнее решение сохранено. Можно закрыть предание и продолжить позже.</small>}
+   {!memory&&state?.active&&!showingBattle&&<small className="tale201-saved">{custodyLocked?"Последнее решение сохранено. До освобождения оставайся в предании; можно выйти из игры и вернуться позже.":"Последнее решение сохранено. Можно закрыть предание и продолжить позже."}</small>}
   </section>}
  </GameWindow>;
 }

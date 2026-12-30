@@ -12,7 +12,7 @@ export type World093RouteArt = {
 type Area = "overgrown_edge" | "rotting_marsh" | "burnt_graveyard" | "ancient_sanctum";
 type Regular = "REG_045_BLACKWOODS" | "REG_045_ROTTEN_MIRE" | "REG_045_ABANDONED_GRAVEYARD" |
   "REG_045_DEAD_VILLAGE" | "REG_045_STONE_MEZHA" | "REG_045_DROWNED_MILL" |
-  "REG_045_SHATTERED_IDOL_SHRINE" | "REG_045_ROOT_RIFT";
+  "REG_045_SHATTERED_IDOL_SHRINE" | "REG_045_ROOT_RIFT" | "REG_268_TIKHOVODIE";
 
 const tile = (key:string) => `/assets/0510/${key}.jpg`;
 const scene = (key:string) => `/assets/042/bg_${key}.webp`;
@@ -46,6 +46,8 @@ export const world093Routes:Record<string,World093RouteArt> = {
     "Вода дошла до колеса. За покосившейся стеной ещё видны балки.","REG_045_DEAD_VILLAGE"),
   "Капище расколотого Идола":route("REG_045_SHATTERED_IDOL_SHRINE","Капище",.420,.273,"shrine","idol",scene("ancient_sanctum"),
     "На поляне уцелело каменное основание. От старого идола остались обломки.","REG_045_STONE_MEZHA"),
+  "Тиховодье":route("REG_268_TIKHOVODIE","Тиховодье",.583,.895,"village","mill",scene("rotting_marsh"),
+    "Тихие берега и уцелевшие ремесленные находки открытого города.","REG_045_ROTTEN_MIRE"),
   "Разлом под корнями":route("REG_045_ROOT_RIFT","Разлом",.252,.155,"rift","rift",tile("rift"),
     "Корни разошлись над щелью в земле. Снизу тянет сырым холодом.","REG_045_STONE_MEZHA"),
 };

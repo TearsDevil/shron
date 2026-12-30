@@ -17,7 +17,7 @@ from tests.test_package5_integration import test_client,_build_signed_init_data
 async def test_generation_chain_auth_and_ws_without_reset(test_client,monkeypatch):
     client,sessions=test_client
     owner=uuid.uuid4().int%2**52; bot="100:LOCAL_CANDIDATE"
-    for k,v in dict(bot_token=bot,app_env="development",secret_key="local-candidate-reset-test-strong",owner_reset211a_telegram_id=owner,enable_owner_reset211a=False,enable_owner_reset211b=False).items(): monkeypatch.setattr(settings,k,v)
+    for k,v in dict(bot_token=bot,app_env="development",secret_key="local-candidate-reset-test-strong",owner_reset211a_telegram_id=owner,enable_owner_reset211a=False,enable_owner_reset211b=False,five_sparks153_enabled=True,enable_decision_memory196=True).items(): monkeypatch.setattr(settings,k,v)
     monkeypatch.setattr("app.api.ws_hut.AsyncSessionLocal",sessions)
     body={"init_data":_build_signed_init_data(owner,"QA",bot)}
     async def login():

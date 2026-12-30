@@ -99,6 +99,10 @@ async def public(db,char):
         out["reason"]="Проход открыт общиной; повторная плата не нужна."
         if floor172.current_room(char)==ROOM and (char.narrative or {}).get("floor194AltarSeen") is True:
             out["altarText"]=ALTAR_TEXT
+            from app.domains.world import hearth276
+            if hearth276.admitted(char.narrative):
+                out["account276"]=hearth276.panel(char)
+                out["altarText"]=out["account276"]["text"]
         return out
     house=await db.get(Hut,char.hut_id)
     if not house:return out

@@ -182,3 +182,32 @@ frontend/public/assets/shron227-private/
 !frontend/build/release228Guard.mjs
 
 !qa/release228/publication228.json
+
+# SHR-RELEASE-096: exact proposed derivatives; local build must explicitly opt in.
+!frontend/public/assets/cudgel267-private/
+frontend/public/assets/cudgel267-private/*
+!frontend/public/assets/cudgel267-private/base.webp
+!frontend/public/assets/cudgel267-private/bound.webp
+!frontend/public/assets/cudgel267-private/donor.webp
+!frontend/public/assets/cudgel267-private/long_service.webp
+!frontend/public/assets/cudgel267-private/memory.webp
+!frontend/public/assets/cudgel267-private/true_swing.webp
+!frontend/public/assets/cudgel267-private/voids.webp
+!frontend/public/assets/cudgel267-private/wisdom.webp
+!frontend/build/release096Guard.mjs
+!qa/release096/art-manifest.json
+# Never copy private evidence, tests, authors, or snapshots into the runtime.
+docs/
+backend/tests/
+**/evidence/
+**/*.bundle
+**/*.zip
+**/*.dump
+**/*.sqlite
+
+!frontend/public/assets/road275-private/
+frontend/public/assets/road275-private/*
+!frontend/public/assets/road275-private/bannik.webp
+!frontend/public/assets/road275-private/bath.webp
+!frontend/public/assets/road275-private/goose.webp
+!frontend/public/assets/road275-private/toll.webp

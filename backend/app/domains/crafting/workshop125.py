@@ -7,7 +7,7 @@ from collections import Counter
 from fastapi import HTTPException
 
 from app.core.config import settings
-from app.domains.world import hunt_trophies088, buffy245_rewards
+from app.domains.world import hunt_trophies088, buffy245_rewards, injuries261, provisions277
 from app.models.game import CharacterStatus, Item, ItemCategory, ItemRarity
 from . import mastery, professions132
 
@@ -18,6 +18,12 @@ DATA = json.loads((settings.game_data_dir / "workshop_125.json").read_text(encod
 NIGHT230_RECIPES={code:row for code,row in DATA["recipes"].items() if row.get("night230")}
 RECIPES = {code:row for code,row in DATA["recipes"].items() if not row.get("night230")}
 PRACTICE_RECIPES = professions132.recipes(RECIPES)
+# Use existing fixed provision service; these are not equipable recipes or
+# random genetic craft patterns. Gate both book and direct make requests.
+CITY_PREP268={"rope261","ritual_salt261","smoke261"}
+INJURY261_RECIPES={code:dict(name=name,out=code,cost=injuries261.RECIPES[code],injuries261=True)
+                   for code,name in injuries261.EXTRA_SUPPLIES.items()}
+
 # No new inventory or recipe engine: the existing provision batch service
 # also supports one material conversion at the newly accessible tannery.
 FLOOR172_RECIPES = {"floor172_tan_pelt": {"name": "Выделать волчью шкуру", "out": "rawhide_strap", "qty": 2, "cost": {"hunt_trophy_wolf_pelt": 1, "ash_dust": 1}, "floor172": "vat172"}}
@@ -53,6 +59,7 @@ def learned251(char,entry):
     return bool(set(record.get("endings",()))-ADVERSE[key[len(PREFIX):]])
 
 def unlocked(char, entry, level):
+    if entry.get("injuries261") and not (settings.enable_difficulty260 or settings.enable_tikhovodie268 and entry["out"] in CITY_PREP268):return "Этот рецепт пока недоступен"
     if not learned251(char,entry):return "Этот рецепт пока неизвестен"
     if kind:=entry.get("buffy245"):
         if not buffy245_rewards.recipe_available(char.narrative or {},kind):return "Этот рецепт пока неизвестен или уже исполнен"
@@ -99,6 +106,9 @@ def patch_material(item, cfg):
 
 
 def patch_plan(char, item, cfg):
+    from . import cudgel266
+    if cudgel266.enabled() and cudgel266.named(item):
+        return None
     code = patch_material(item, cfg)
     if not code or item.quantity != 1 or not 0 < item.durability < item.max_durability:
         return None
@@ -110,7 +120,9 @@ def patch_plan(char, item, cfg):
 
 
 def recovered_component(item, cfg):
-    from . import equipment160, economy167
+    from . import equipment160, economy167, cudgel266
+    if cudgel266.enabled() and cudgel266.exact(item) and len(cudgel266.meta(item)["uses"]) >= 3:
+        return None
     if economy167.salvage_policy(item) == "protected" or equipment160.is_variant(item):
         return None  # fixed variants use the bounded scrap-only path
     recipe = cfg.recipes_riddles.recipes.get(item.template_code)
@@ -193,7 +205,10 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
     held = counted(char.items)
     legacy_uses = {}
     from .mastery import patterns
-    for _, recipe, slots in patterns(cfg):
+    from app.domains.world import tikhovodie268_region
+    for recipe_code, recipe, slots in patterns(cfg):
+        if not tikhovodie268_region.recipe_known(char,recipe_code):
+            continue
         for code in set(slots) - {None}:
             legacy_uses.setdefault(code, []).append(recipe.name)
     receipts = []
@@ -203,11 +218,15 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
     from app.domains.world import floor174, floor176
     at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     forge_available = floor174.can_use_station(char, floor174_room, "forge174")
-    for code, row in (RECIPES | PRACTICE_RECIPES | NIGHT230_RECIPES | (FLOOR172_RECIPES if floor_available else {}) |
+    for code, row in (RECIPES | PRACTICE_RECIPES | provisions277.recipes(char.narrative or {}) | NIGHT230_RECIPES | (INJURY261_RECIPES if settings.enable_difficulty260 else {k:v for k,v in INJURY261_RECIPES.items() if settings.enable_tikhovodie268 and k in CITY_PREP268}) | (FLOOR172_RECIPES if floor_available else {}) |
                      (FLOOR174_RECIPES if forge_available else {}) | {k:v for k,v in buffy245_rewards.RECIPES.items() if buffy245_rewards.recipe_available(char.narrative or {},v["buffy245"])}).items():
         if not learned251(char,row):continue
         material = cfg.get_material(row["out"]) if row.get("floor172") or row.get("floor174") or row.get("night230") or row.get("buffy245") else None
-        out = material or cfg.recipes_riddles.recipes[row["out"]]
+        if row.get("injuries261") or row.get("field277"):
+            from types import SimpleNamespace
+            out=SimpleNamespace(name=row["name"],base_stats={})
+        else:
+            out = material or cfg.recipes_riddles.recipes[row["out"]]
         qty = row.get("qty", 1)
         need = unlocked(char, row, level)
         station176=floor176.PROVISION_RECIPES.get(code)
@@ -215,7 +234,9 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
             need=need or "Подойди к соответствующей лекарской станции"
         if row.get("resident") and need and not any(held[k] for k in row["cost"] if k in TROPHIES):
             continue
-        stock = counted(floor172_ingredients(char.items)) if (material and not row.get("night230") and not row.get("buffy245")) or at_herbalist else held
+        ordinary_only = (at_herbalist or row.get("field277") or row.get("lesson277")
+                         or (material and not row.get("night230") and not row.get("buffy245")))
+        stock = counted(floor172_ingredients(char.items)) if ordinary_only else held
         mats = [dict(code=k, name=name(cfg, k), quantity=n, have=stock[k]) for k,n in row["cost"].items()]
         receipts.append(dict(id=code, name=row["name"], output=row["out"], outputName=out.name, quantity=qty,
                              materialOutput=bool(material),
@@ -236,7 +257,7 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
             source = f"Редкая добыча на охоте: {hunt087.label(TROPHIES[k][0])}."
         legacy = legacy_uses.get(k, [])
         recs = list(dict.fromkeys(hints.get(k, []) + legacy))
-        repair = any(k in r.repair_cost for r in cfg.recipes_riddles.recipes.values()) or k in PATCH.values()
+        repair = any(k in r.repair_cost and (tikhovodie268_region.recipe_known(char,c) or any(i.template_code==c for i in char.items)) for c,r in cfg.recipes_riddles.recipes.items()) or k in PATCH.values()
         if source or recs or repair:
             hints[k] = dict(source=source, uses=recs[:3], repair=repair)
     return dict(recipes=receipts, materials={k: v for k,v in hints.items() if isinstance(v,dict)},
@@ -245,7 +266,7 @@ def book(char, cfg, level, floor172_room=None, floor174_room=None, floor176_room
 
 
 async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_room=None, floor176_room=None):
-    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or NIGHT230_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id) or buffy245_rewards.RECIPES.get(recipe_id)
+    row = RECIPES.get(recipe_id) or PRACTICE_RECIPES.get(recipe_id) or NIGHT230_RECIPES.get(recipe_id) or FLOOR172_RECIPES.get(recipe_id) or FLOOR174_RECIPES.get(recipe_id) or buffy245_rewards.RECIPES.get(recipe_id) or INJURY261_RECIPES.get(recipe_id) or provisions277.recipes(char.narrative or {}).get(recipe_id)
     from app.domains.world import floor174, floor176
     at_herbalist = (char.narrative or {}).get("room",char.room_location)==floor176.ROOM or char.room_location==floor176.ROOM
     if not row:
@@ -288,7 +309,8 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
         from app.domains.world import xp203
         await xp203.craft(db,char,recipe_id)
         return [item]
-    await spend(db, floor172_ingredients(char.items) if at_herbalist else char.items, row["cost"])
+    ordinary_only = at_herbalist or row.get("field277") or row.get("lesson277")
+    await spend(db, floor172_ingredients(char.items) if ordinary_only else char.items, row["cost"])
     if kind:=row.get("buffy245"):
         material=cfg.get_material(row["out"])
         item=Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=row["out"],category=ItemCategory.RESOURCE,
@@ -298,6 +320,9 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
         from app.domains.world import xp203
         await xp203.craft(db,char,recipe_id)
         return [item]
+    if row.get("lesson277"):
+        from app.domains.world import wisdom266
+        wisdom266.mark_char(char,"craft277")
     if row.get("night230"):
         material=cfg.get_material(row["out"])
         item=Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=row["out"],
@@ -305,6 +330,17 @@ async def make(db, char, cfg, level, recipe_id, floor172_room=None, floor174_roo
                   quality_score=40,rarity=ItemRarity.COMMON,genetics={"custom_name":material.name})
         db.add(item)
         mastery.train(char,row["profession132"],professions132.PRACTICE_XP)
+        from app.domains.world import xp203
+        await xp203.craft(db,char,recipe_id)
+        return [item]
+    if row.get("injuries261") or row.get("field277"):
+        if row.get("field277"):
+            from app.domains.world import wisdom266
+            wisdom266.mark_char(char,"craft277")
+        item=Item(owner_char_id=char.id,hut_id=char.hut_id,template_code=row["out"],category=ItemCategory.CONSUMABLE,
+                  quantity=1,durability=1,max_durability=1,quality_score=40,rarity=ItemRarity.COMMON,
+                  genetics={"custom_name":row["name"],"stats":{}})
+        db.add(item)
         from app.domains.world import xp203
         await xp203.craft(db,char,recipe_id)
         return [item]

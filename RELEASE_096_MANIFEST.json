@@ -1,0 +1,1013 @@
+{
+  "version": "0.9.6",
+  "approval_for_publication": true,
+  "base": "4b2c8a3d62c098d7a26be68e79e42b45643e0cf7",
+  "base_tree": "79f5b3d1ed1bb18252bc8ff9901e4fda29db4e81",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 10801,
+      "sha256": "49e0fd2f21c2108204e010c59036ebe5a4f98b63e9dcec9c732a169e58f0af87"
+    },
+    {
+      "path": ".github/workflows/shron096-review.yml",
+      "bytes": 3172,
+      "sha256": "e10909fb8db753d458b62d46844ca3e5b147e75368ee8b23feeb784130e09166"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 6228,
+      "sha256": "83c7cfe861886c69381a8885f8b2e3039480e34e1d93ba7bda1326cd93d51a2d"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 35289,
+      "sha256": "157f9b17f35c148eb49234e7c0807268b7359c681d76db7101f692651724cf37"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 6323,
+      "sha256": "73dc0681232dc235f2a1724069101d47bfd799c37ddbdebc2b120eaa10328190"
+    },
+    {
+      "path": "Dockerfile.dockerignore",
+      "bytes": 44881,
+      "sha256": "0529da77bd413c02c6fd8feda7508aa3e7e55ef0c0be9d3d48763a0b47d6ea34"
+    },
+    {
+      "path": "backend/app/api/chronicle_158.py",
+      "bytes": 3033,
+      "sha256": "3f959f80cf65df4071a17ceb7b7dd8d96154e13fcf36a42a856b4d92f6431a68"
+    },
+    {
+      "path": "backend/app/api/crafting.py",
+      "bytes": 15310,
+      "sha256": "6b4531131ce4aabb96e959ddbb71190ee3f3232c70ec2a75f8349243b0168ab0"
+    },
+    {
+      "path": "backend/app/api/fate_201.py",
+      "bytes": 38678,
+      "sha256": "430fb05e8b7184d02f4639ca74ed66b68408412d8b095466c0e41052f381d6f7"
+    },
+    {
+      "path": "backend/app/api/grave_173.py",
+      "bytes": 33464,
+      "sha256": "8de667d4019582552f581b91bde450f523fc93bcbbe7b3001c604a658b74003b"
+    },
+    {
+      "path": "backend/app/api/hunt_087.py",
+      "bytes": 25719,
+      "sha256": "89e083900b3c2a9f8984a3e8f7e2b4a28c212595c2787420e1717b54ef51f3eb"
+    },
+    {
+      "path": "backend/app/api/hut.py",
+      "bytes": 23666,
+      "sha256": "5eedfafca83b02d079c0853b26100849241f0283c67ec08af583a0fa2bc2f678"
+    },
+    {
+      "path": "backend/app/api/preparation_261.py",
+      "bytes": 5770,
+      "sha256": "1a1b28e8842d002472e43fc6d65cc3cf9f4f74596d28fef70cf9f987b662ea0f"
+    },
+    {
+      "path": "backend/app/api/routers/shron_030_router.py",
+      "bytes": 66004,
+      "sha256": "8cba8ffb368515d73a8f4f0d9f7bdd32aff7b19a4feb04172174390b2caef30d"
+    },
+    {
+      "path": "backend/app/api/village299.py",
+      "bytes": 16242,
+      "sha256": "21816535fe52edd88c72996fc3e975e51221aef75abab9ae0311f00af9cd904d"
+    },
+    {
+      "path": "backend/app/api/wisdom_266.py",
+      "bytes": 2125,
+      "sha256": "07f2235667b3773731174628f7fec08594ab0efe6b1275a11884dee326472333"
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "bytes": 12745,
+      "sha256": "87eb0f0ad96248a5385f74ecfeb6ac1a61826c84f3eb11714b38eb74c7496ad7"
+    },
+    {
+      "path": "backend/app/domains/combat/fate201_magic.py",
+      "bytes": 16058,
+      "sha256": "38b017d8df9d3dd8512a80175fa2a3b916b3949cfc0734fba3eea7567fa91efc"
+    },
+    {
+      "path": "backend/app/domains/combat/gear_062.py",
+      "bytes": 19856,
+      "sha256": "09d157a39a49306df2394f0a362842a473a23bdabd658e307d10bc45fa6317dd"
+    },
+    {
+      "path": "backend/app/domains/combat/ridge_067.py",
+      "bytes": 38216,
+      "sha256": "830491a23f6ff0e434547d3292c20e98b02f9d78e4776d1fe02e60b9c93aec09"
+    },
+    {
+      "path": "backend/app/domains/combat/service.py",
+      "bytes": 40413,
+      "sha256": "33ddd9733ff758eaa67c6eee9c1be16a273945a5226c353f2bf1df0eb0c83d4c"
+    },
+    {
+      "path": "backend/app/domains/crafting/art267.py",
+      "bytes": 1603,
+      "sha256": "f401c8b76e9aa1ed3e7bdb5e506c26aaeb04d98f4556d2edcaee8be83b6956aa"
+    },
+    {
+      "path": "backend/app/domains/crafting/cudgel266.py",
+      "bytes": 22196,
+      "sha256": "41e5c6d668a6d429d827c071c6082545226414b565f4af08ca1b0371e24f7b73"
+    },
+    {
+      "path": "backend/app/domains/crafting/economy167.py",
+      "bytes": 2706,
+      "sha256": "828fe5d80de8c016381a7ea9ed31000b788ffeed66f39b7da7ad37aa1ae7b6cd"
+    },
+    {
+      "path": "backend/app/domains/crafting/equipment160.py",
+      "bytes": 23429,
+      "sha256": "b1ec9a5e94b28a657dddc8e00bf94b83aed949b26e66dab3cba26230050a3023"
+    },
+    {
+      "path": "backend/app/domains/crafting/held274.py",
+      "bytes": 642,
+      "sha256": "39041b6e2497904e23c7513690d2baeef616b5b36e6baa5b18becbdb7fdf1557"
+    },
+    {
+      "path": "backend/app/domains/crafting/mastery.py",
+      "bytes": 9031,
+      "sha256": "21b87a85e23b3c276a9d3f3be7e762e390584600052a14040378dd79ff3181a2"
+    },
+    {
+      "path": "backend/app/domains/crafting/service.py",
+      "bytes": 42886,
+      "sha256": "1dd66affddb851baf48d8111afcef7ef5a261f2941c6bfb8e56de73195b35879"
+    },
+    {
+      "path": "backend/app/domains/crafting/workshop125.py",
+      "bytes": 21643,
+      "sha256": "d61d9585b632443eab1e8204d186aea91ef16e503d3776ae645c87075305483e"
+    },
+    {
+      "path": "backend/app/domains/hut/hearth.py",
+      "bytes": 6039,
+      "sha256": "8385e90c2fca2c944913a5b08a1dc803cce242cb45eeaeabf6b4d597eebae794"
+    },
+    {
+      "path": "backend/app/domains/hut/maintenance261.py",
+      "bytes": 6897,
+      "sha256": "44f6eee73fe59c1dc3ef4e1d61ee0d1c0590af2ea9cc979994c9640b187b5817"
+    },
+    {
+      "path": "backend/app/domains/hut/service.py",
+      "bytes": 49941,
+      "sha256": "81aecf01c499e996ab95d2fde46dd9dc9ace3a28486eabd0ecc9610b0baf6992"
+    },
+    {
+      "path": "backend/app/domains/hut/yard335.py",
+      "bytes": 12056,
+      "sha256": "9278267a510e9c8db85b53c5ab607c78680fe8fcd9116c3d00de1c151cc93438"
+    },
+    {
+      "path": "backend/app/domains/world/adventure164.py",
+      "bytes": 74340,
+      "sha256": "0e4488e87d3a72bf4515c65be5e86c1c83b6b142563adc31c2c2ef04a9667751"
+    },
+    {
+      "path": "backend/app/domains/world/adventure_art165.py",
+      "bytes": 14573,
+      "sha256": "ce529a3b38d5741e9cafb676bd487dff608fd3bd2800b79567e81857e04cfe11"
+    },
+    {
+      "path": "backend/app/domains/world/aftermath365.py",
+      "bytes": 3916,
+      "sha256": "c98d039c3707de323300cd4aca202aadaff616fc0f144e31c2770eafb37dd5a8"
+    },
+    {
+      "path": "backend/app/domains/world/art346.py",
+      "bytes": 1486,
+      "sha256": "1214656fc32f5224b3219905cbdbafd7faee64aa78a577b714308403bd9a2dcd"
+    },
+    {
+      "path": "backend/app/domains/world/art361.py",
+      "bytes": 913,
+      "sha256": "a34adb7bfc9382797066fd244ae7af69e33a9b0eec1285e77eb9252472519c8a"
+    },
+    {
+      "path": "backend/app/domains/world/art371.py",
+      "bytes": 1049,
+      "sha256": "dbe12558057b3239290e7292f66963eb06906401fdc3b49517ee1245d23aefd3"
+    },
+    {
+      "path": "backend/app/domains/world/asides129.py",
+      "bytes": 4287,
+      "sha256": "38d4f0eff40479c17ba583d032d976d8e97b690082f9b2a48b1d09797d9286c6"
+    },
+    {
+      "path": "backend/app/domains/world/author323t.py",
+      "bytes": 11704,
+      "sha256": "5534c509934de68785d7478fa1f51f96a2305083ea28efdd2e0e4b7bf5571960"
+    },
+    {
+      "path": "backend/app/domains/world/balance275.py",
+      "bytes": 6043,
+      "sha256": "a083ab57d9430a9cdf53d349eebf3b02d91abe7846403ade4b5e1e5f2fc77739"
+    },
+    {
+      "path": "backend/app/domains/world/banks281.py",
+      "bytes": 10052,
+      "sha256": "eadda0fa011019ffc5f61cedcdd03982eb854ef65a57a6c8a5f851da877d3455"
+    },
+    {
+      "path": "backend/app/domains/world/bread336.py",
+      "bytes": 3946,
+      "sha256": "47e299280424e3936028cf587dcf63dc592878dfa0ebd8084037a2659ed049da"
+    },
+    {
+      "path": "backend/app/domains/world/buffy245_hut.py",
+      "bytes": 8582,
+      "sha256": "50009293123735d4acca0c4471d9a74e86a2f13154ed617c1d51f2a4fc33c626"
+    },
+    {
+      "path": "backend/app/domains/world/campaign171.py",
+      "bytes": 61589,
+      "sha256": "4738414191ae9e8ca2c9aa20a23b6ed8b40a764ca186d3a85eee386e77b96296"
+    },
+    {
+      "path": "backend/app/domains/world/campaign396.py",
+      "bytes": 18999,
+      "sha256": "70ae92c263e05b914bb8a08f9dd250038bc82d8cc1a85003017491d60351ba5e"
+    },
+    {
+      "path": "backend/app/domains/world/cargo350.py",
+      "bytes": 3304,
+      "sha256": "4611864c3ec724297b0b4f9f0d803da537646f3c30d292a6720772982ad77a35"
+    },
+    {
+      "path": "backend/app/domains/world/character358.py",
+      "bytes": 3169,
+      "sha256": "966b2f88ea51bd28fe7e4f711c6f7c3b3f3f4309b11812600da51ad9d041ec73"
+    },
+    {
+      "path": "backend/app/domains/world/consequences285.py",
+      "bytes": 3481,
+      "sha256": "620538ca3bae7ff5267a7957c6c12878e3778f5eb14f89df5fde93a5257218ad"
+    },
+    {
+      "path": "backend/app/domains/world/convoy333.py",
+      "bytes": 4471,
+      "sha256": "83ac16119a07cc3ac0f6bae6d479cc55a541de9757a55587b8b2ca9b376183b0"
+    },
+    {
+      "path": "backend/app/domains/world/custody201.py",
+      "bytes": 13282,
+      "sha256": "8abbcfd8c338e5a37f32543b7243c267a41c3ecf1369117c6865cc8341003f40"
+    },
+    {
+      "path": "backend/app/domains/world/custody286.py",
+      "bytes": 6272,
+      "sha256": "7782689f0176e48f309e633df6c54d1d3e0e6d8eebbcf4aaf6cdaed470a031a4"
+    },
+    {
+      "path": "backend/app/domains/world/decision_receipt163.py",
+      "bytes": 11083,
+      "sha256": "18331f28b4e9ed86a1eb4d53b7bdae9d4b93f9df60cc7e36127ebbb1a6ce1086"
+    },
+    {
+      "path": "backend/app/domains/world/difficulty260.py",
+      "bytes": 8304,
+      "sha256": "66d765a21eaceee924c9a72d7b99eead0fc49a9df0f1a7621b495b5a86f7fc6f"
+    },
+    {
+      "path": "backend/app/domains/world/edge.py",
+      "bytes": 14864,
+      "sha256": "e41a49fc662f002a5c55b85457b12a0d521af892df1c481d7a485f15616436b5"
+    },
+    {
+      "path": "backend/app/domains/world/encounters334.py",
+      "bytes": 1817,
+      "sha256": "92ecaf6ad5d92032b9cf48dc03515aae6ba0881f1f26e4c9ecabd4314a93f844"
+    },
+    {
+      "path": "backend/app/domains/world/expedition.py",
+      "bytes": 65209,
+      "sha256": "a73a194f991e29a20670e7c9e1744cd35fdf01b1fc076384888cff319838fbcc"
+    },
+    {
+      "path": "backend/app/domains/world/fate200.py",
+      "bytes": 45676,
+      "sha256": "d87bf84a72a20b810e49fe32ca3414f2bf5bf73a387ee06ce409f16c4fa7ee05"
+    },
+    {
+      "path": "backend/app/domains/world/fate200_catalog.py",
+      "bytes": 7162,
+      "sha256": "1ce807f88c3df5cde8f4a4c632977d6a199223cbd2ba15fde5a6b3dac1e264a4"
+    },
+    {
+      "path": "backend/app/domains/world/fate201.py",
+      "bytes": 42999,
+      "sha256": "137797ddf3162538aa6107ca396994711688bc2b3975b1c358c2e01a7d7633bc"
+    },
+    {
+      "path": "backend/app/domains/world/felix332.py",
+      "bytes": 7501,
+      "sha256": "e9b12c07802b533baf7a47ffe0e9c639a7f10bb580e0da671f13b26082c9b4fd"
+    },
+    {
+      "path": "backend/app/domains/world/floor194.py",
+      "bytes": 11613,
+      "sha256": "78f85561e0b7ff05f5fa8fdb63f207a20b60f8ee4b6ee67eb0cd2f37cddeed68"
+    },
+    {
+      "path": "backend/app/domains/world/hearth276.py",
+      "bytes": 17742,
+      "sha256": "1fa7c1cd4221c2649e287774aebac7526000dd80ea060e4331f9e6d700d4ba2a"
+    },
+    {
+      "path": "backend/app/domains/world/home341.py",
+      "bytes": 2949,
+      "sha256": "c1c120f132d460883452832d746a4eb86ed4a632b674537bf3fb484b19e03fea"
+    },
+    {
+      "path": "backend/app/domains/world/injuries261.py",
+      "bytes": 12579,
+      "sha256": "2c72561776ec6d2dd61ac9bc37d8747dc59f0f6c25ff19f7f69673a797acae1a"
+    },
+    {
+      "path": "backend/app/domains/world/life153.py",
+      "bytes": 11966,
+      "sha256": "4b2dd01d5204514f2e277b173b6d9c4afe3622b892b581e2724376bbe99014dd"
+    },
+    {
+      "path": "backend/app/domains/world/pack261.py",
+      "bytes": 3454,
+      "sha256": "28fea2f97d1e1fcbf33f64e1bd0f041df40d073c0e05f2fafd787937020df34f"
+    },
+    {
+      "path": "backend/app/domains/world/personal337.py",
+      "bytes": 13277,
+      "sha256": "c51f7e6b60ca701ae7f9a4e74286489be100550895265bdb3350aaf21f9dd898"
+    },
+    {
+      "path": "backend/app/domains/world/progression222.py",
+      "bytes": 11464,
+      "sha256": "e558557f212a138b4fa5b88dd26c05e9fdf1f5c0aae08b3237cec14e99e189ef"
+    },
+    {
+      "path": "backend/app/domains/world/provisions277.py",
+      "bytes": 2185,
+      "sha256": "8741ee2d0613e2d9fb247066b45eadf60abe22dc5136dc40b0644f2193e8982c"
+    },
+    {
+      "path": "backend/app/domains/world/raid340.py",
+      "bytes": 7198,
+      "sha256": "bff542505c3d64274c0ce33e296529385c5ddf9360427b01f446959babf47642"
+    },
+    {
+      "path": "backend/app/domains/world/raid366.py",
+      "bytes": 2971,
+      "sha256": "fc3e88c80cb7a3c556c5200bff5e016998fbfc074a55a132a76103d59cf3f30f"
+    },
+    {
+      "path": "backend/app/domains/world/raid367.py",
+      "bytes": 10201,
+      "sha256": "f9f2d71f9682c1f1349a37725da12fe399ba332106ec05ed9a64f0f85c10ab33"
+    },
+    {
+      "path": "backend/app/domains/world/regional364.py",
+      "bytes": 4943,
+      "sha256": "facc8a78bfc4d6ecae870f354836a0fc36796969cb159a82abbb5f44c6bb06df"
+    },
+    {
+      "path": "backend/app/domains/world/relic252.py",
+      "bytes": 18627,
+      "sha256": "0da2aa68f6b842452ed11e9d0c342cae80ae845d32bf99826d0ded95240ad299"
+    },
+    {
+      "path": "backend/app/domains/world/relic284.py",
+      "bytes": 2487,
+      "sha256": "423cb9b722b7031be0b46a5bc0b071bc370cfde64bda44dba84698b24171e1ed"
+    },
+    {
+      "path": "backend/app/domains/world/road_difficulty260.py",
+      "bytes": 8043,
+      "sha256": "7a944844b00814a0fadbe7ad58b23ad9ece7d7a0c73ea41c6a0b5c1473056df5"
+    },
+    {
+      "path": "backend/app/domains/world/secrets349.py",
+      "bytes": 943,
+      "sha256": "e44f32ae3925cd04771d2c83eeb1474e75abb4b5e295305025275afeb1536cf1"
+    },
+    {
+      "path": "backend/app/domains/world/sparks153.py",
+      "bytes": 16011,
+      "sha256": "e3819b973c30f57498b93bba1fd2d76b7c20e7548350d9309abf90123d21ee7b"
+    },
+    {
+      "path": "backend/app/domains/world/story_context279.py",
+      "bytes": 9978,
+      "sha256": "c77a33665b6d921174da22089d499fece10b9252b5358e3c5f184872a600e8fc"
+    },
+    {
+      "path": "backend/app/domains/world/story_difficulty261.py",
+      "bytes": 15509,
+      "sha256": "e27bd4ff69dd25848c866192e31195027fad80d2f196ced4fe2612ebf91cab07"
+    },
+    {
+      "path": "backend/app/domains/world/survival.py",
+      "bytes": 60906,
+      "sha256": "046f1e0720da34fb3898ffb7fb463eaca9d98cee6244a787418666dafa2ad7bc"
+    },
+    {
+      "path": "backend/app/domains/world/tikhovodie268.py",
+      "bytes": 28650,
+      "sha256": "446b08ad3a98988414a9c870469a5304dc9fe82e5c264a9a13b8ab3e02dd3bae"
+    },
+    {
+      "path": "backend/app/domains/world/tikhovodie268_combat.py",
+      "bytes": 12926,
+      "sha256": "fd7daba4bde2c93afc09a12590280efd00b0bd7f274ba947e6de7281db9a047b"
+    },
+    {
+      "path": "backend/app/domains/world/tikhovodie268_region.py",
+      "bytes": 2393,
+      "sha256": "882562fe2e198c78766e7f18adbe93b219831a90bcca144c528522a6a1305a17"
+    },
+    {
+      "path": "backend/app/domains/world/tikhovodie273_npc.py",
+      "bytes": 1770,
+      "sha256": "d4d0908d0359d42c28e4eccd7363d2759a3f507dba15d9db5ae0d33ad92ae414"
+    },
+    {
+      "path": "backend/app/domains/world/tikhovodie273_scenery.py",
+      "bytes": 2231,
+      "sha256": "a27b7256dac0cc90960c32a957ab661af82ab518dc6ed4a5daf0fb775f90db64"
+    },
+    {
+      "path": "backend/app/domains/world/village300.py",
+      "bytes": 5205,
+      "sha256": "9ff28a6d844d2df884a55bb7fbb1c8d10b8c21d940cfa3c516f5025ea610539f"
+    },
+    {
+      "path": "backend/app/domains/world/village301.py",
+      "bytes": 9424,
+      "sha256": "3ac0d32d6bd4c77f8329888fe657f30830f2b8bb729923c691c90db8c8048b69"
+    },
+    {
+      "path": "backend/app/domains/world/village312.py",
+      "bytes": 2761,
+      "sha256": "b58a260d61166093e92e8992fb92917ea8fe53e72a40ec06ab7067904126b05b"
+    },
+    {
+      "path": "backend/app/domains/world/village313.py",
+      "bytes": 1650,
+      "sha256": "4dfb5c3bb8680ea32a7910d8358e9eefcc8c04a1472cf46dc9156a6a850e0321"
+    },
+    {
+      "path": "backend/app/domains/world/village314.py",
+      "bytes": 10482,
+      "sha256": "856e3e9d311b65fcd0ddaa605ed1142da0a082d64784c9f0ede3a2454804adc5"
+    },
+    {
+      "path": "backend/app/domains/world/village315.py",
+      "bytes": 6709,
+      "sha256": "e43cba3ba88b7e13717f363319d9a5322155819fb852eae33087d044c54abd34"
+    },
+    {
+      "path": "backend/app/domains/world/village316.py",
+      "bytes": 4255,
+      "sha256": "fa8090550e94bf033e4bf0e6ae6dc72d8795d2591b584456b35033924d97d544"
+    },
+    {
+      "path": "backend/app/domains/world/village317.py",
+      "bytes": 6061,
+      "sha256": "dd0a3df91b3947440f2f2d3fc1d6846d898e5d16b60994b55792cc774af31af0"
+    },
+    {
+      "path": "backend/app/domains/world/village331.py",
+      "bytes": 9816,
+      "sha256": "a03f07256911c684f62ee4ad1a635a7e280ebd11b29f5b1305915e2a359fc9f3"
+    },
+    {
+      "path": "backend/app/domains/world/visual189.py",
+      "bytes": 3001,
+      "sha256": "3ba373b9602847a115be1447d02d6b195b0e67a59b35521e731f93b48a17a87e"
+    },
+    {
+      "path": "backend/app/domains/world/voids266.py",
+      "bytes": 5865,
+      "sha256": "c0fd0c21b7fd0e0ae474f2e3635be2196d7f5d95622e740c1f456b866ff2ad36"
+    },
+    {
+      "path": "backend/app/domains/world/wisdom266.py",
+      "bytes": 41967,
+      "sha256": "57c21efe70bdb8c4c85076029ea12c09a892802c3a9f87f03960a4f2e159659e"
+    },
+    {
+      "path": "backend/app/domains/world/wolf341.py",
+      "bytes": 957,
+      "sha256": "b0a31b77a132264d9c09156fc1671103d958ec384ec57b22645f5a0bacdd1b15"
+    },
+    {
+      "path": "backend/app/main.py",
+      "bytes": 25425,
+      "sha256": "3f68554bea81ca2059b8bc7406ba9683a4fd1a389ae2e77d6ffbdc0857758d77"
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "bytes": 743,
+      "sha256": "268bbcb32aa59e8e0132621b47f532b014b1929735f1dd5d06daf70d06598388"
+    },
+    {
+      "path": "backend/tests/test_211b_compat090.py",
+      "bytes": 6215,
+      "sha256": "70c6e66b3a3f6adcdf36e75ed1445f0414183980be9f93dd99327091cd741e23"
+    },
+    {
+      "path": "backend/tests/test_cudgel266.py",
+      "bytes": 17348,
+      "sha256": "f3a7aa733629de890246b59fd4ee0158dbfef3db8b9d3c5e8f88a8612d8e6bd7"
+    },
+    {
+      "path": "backend/tests/test_cudgel266_browser.py",
+      "bytes": 10225,
+      "sha256": "f46e03a55a8e0a48a6b9c9dc471abdfdb81995171f1a4ddb82fb363e5c894733"
+    },
+    {
+      "path": "backend/tests/test_depth284.py",
+      "bytes": 17511,
+      "sha256": "0705554a5d029636d7d74fa9c463cb9fe004e507ca5163830612e925ac76aefe"
+    },
+    {
+      "path": "backend/tests/test_links285_authored.py",
+      "bytes": 8590,
+      "sha256": "6b2c6f2b2aef983f877d0d7c50934cb0f57c01310f7e009b9287bd13bee9e751"
+    },
+    {
+      "path": "backend/tests/test_release096_natural.py",
+      "bytes": 4965,
+      "sha256": "5824948d599a78fad9ee16c2d78e85e6d29f041a1eefcbdd76033fd8edc255ca"
+    },
+    {
+      "path": "backend/tests/test_release096_tales275.py",
+      "bytes": 1620,
+      "sha256": "7ff9aa1ccbc0b4d33975a0d49959782b579665d4b77c9fc0fd95225708430ba8"
+    },
+    {
+      "path": "backend/tests/test_story_context279.py",
+      "bytes": 11645,
+      "sha256": "a5140cef97a4880b235829a8c140ab3342392ad9a2aaaeeb72ad20b2e0f496e0"
+    },
+    {
+      "path": "backend/tests/test_wisdom266.py",
+      "bytes": 3703,
+      "sha256": "1089c514596ab617fba73e89aa96e7067faebe1826a11ae25604e6cbacda5b40"
+    },
+    {
+      "path": "frontend/build/contentAssets147.mjs",
+      "bytes": 5629,
+      "sha256": "750957073c2c6ca13364843828d55bfb7ec47d02cbfc81b69ea3aa9ecc667b72"
+    },
+    {
+      "path": "frontend/build/release096Guard.mjs",
+      "bytes": 1202,
+      "sha256": "ae80cc957205eb17f4c4349f535000e3d89f86cded0f42c01a6db7eaca9950c3"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "bytes": 70964,
+      "sha256": "5917b24849e67b15d17b82ca45095e126ad5585ed8300d903cf32f89d1c76807"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 599,
+      "sha256": "5b8611f9d2c56716b1f46f9c714c9d77f5254a77dfa877a10090e32a4c2ed9bb"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/base.webp",
+      "bytes": 9804,
+      "sha256": "5d1bbe557c63efe8a31ffbb0a6fb30d222b4728463880788c7204b2133fb8558"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/bound.webp",
+      "bytes": 9810,
+      "sha256": "276af786365d2521214cdee85e3a358b2f3f4bb2c6ed6beadb65b43504caf2cc"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/donor.webp",
+      "bytes": 9660,
+      "sha256": "28d51d070c709cdc0d6afdf433ad076847a1cf73f0186ba2992e8305bccba920"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/long_service.webp",
+      "bytes": 10422,
+      "sha256": "8c586ec64ad7a672ee771a788e98f3716211ccd9a2fb39313cb9c5d5c2d49f25"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/memory.webp",
+      "bytes": 15244,
+      "sha256": "ab940848c00f16b947dd5e7253d20904fd57bbbfab3c8c5c6237f3bcecdd506a"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/true_swing.webp",
+      "bytes": 26294,
+      "sha256": "cb6b6d288ad59c07c7865575abaf729ed62c6e1dff6eaf9e099d76d2c60b4656"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/voids.webp",
+      "bytes": 18288,
+      "sha256": "66e7ecf78cb8f8f261b9be458d7bbb7e485087a771d3cc156c026d33e57ce974"
+    },
+    {
+      "path": "frontend/public/assets/cudgel267-private/wisdom.webp",
+      "bytes": 13322,
+      "sha256": "cf4035fe979617f729b084bfbddb345e389e73ffb481f47a286e784dc6c30ec5"
+    },
+    {
+      "path": "frontend/public/assets/road275-private/bannik.webp",
+      "bytes": 59396,
+      "sha256": "c5a2c6929ebf46895d101adbbb1c5892ca8a680069156a961c3ffabdbe827d39"
+    },
+    {
+      "path": "frontend/public/assets/road275-private/bath.webp",
+      "bytes": 85728,
+      "sha256": "e81e965df08851b0ac0ee176092546b235663abef300acd566de891609a90c5f"
+    },
+    {
+      "path": "frontend/public/assets/road275-private/goose.webp",
+      "bytes": 84092,
+      "sha256": "7794ff471518364f18786274548b23164d5ffb8c86541aa0988ff40b4e7119f4"
+    },
+    {
+      "path": "frontend/public/assets/road275-private/toll.webp",
+      "bytes": 65764,
+      "sha256": "fc1393b6095b35290a49dc44880f614d072e4675f83ba3d33392402889550b01"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "bytes": 7388,
+      "sha256": "f730e10a8aedfddabfad307fa7c2839324b93c9bd2caffe80ec2c3e604bc1bf8"
+    },
+    {
+      "path": "frontend/src/combat061/api.ts",
+      "bytes": 5015,
+      "sha256": "59a96d07a101850dfb354e989b2cffae9d195e0ee2d116e15d64abb04b7a6cf6"
+    },
+    {
+      "path": "frontend/src/combat061/held274.ts",
+      "bytes": 1642,
+      "sha256": "856a66f55e1442326c7b394dfb4b586e3db821119266fc3957792df705c975bc"
+    },
+    {
+      "path": "frontend/src/combat061/hero179d.tsx",
+      "bytes": 52293,
+      "sha256": "1f5b13f9cde7bce3d806b44164f623dda2878ff9aaa1592dfbec086c7a4d7750"
+    },
+    {
+      "path": "frontend/src/combat061/prop189.ts",
+      "bytes": 4470,
+      "sha256": "0c2fdbb905068e173262f14454d1c63abb48690a9e6a6b452682eb674a9f75c6"
+    },
+    {
+      "path": "frontend/src/fate201/Character201.tsx",
+      "bytes": 22820,
+      "sha256": "038188e259c63f8b540678025ae92641958906ed512ebebec1ad51764f4a5d24"
+    },
+    {
+      "path": "frontend/src/fate201/Tale201.tsx",
+      "bytes": 19881,
+      "sha256": "ba7a0c6513019366442730bc73c3f156acabaf5da30bf31f5af11ce1210e1962"
+    },
+    {
+      "path": "frontend/src/fate201/character201.css",
+      "bytes": 9963,
+      "sha256": "6e0fe234a2505fd05b99ffcdb8f54c94c9cc2b99d8720ebd2d3d3a9632838e29"
+    },
+    {
+      "path": "frontend/src/fate201/profile201.ts",
+      "bytes": 11055,
+      "sha256": "c533d5cf359a025481df13a6fb1c67a8398228ad2f352e80cc683ef0f4d30e4b"
+    },
+    {
+      "path": "frontend/src/hunt087/Hunt.tsx",
+      "bytes": 20371,
+      "sha256": "05159fd13a2fc800913a253d40453604cb8760de7cf73b9940aa67ad856db3e3"
+    },
+    {
+      "path": "frontend/src/styles/chest096.css",
+      "bytes": 7980,
+      "sha256": "3a561887efadf26064c5a417ede500e57887e7cae141ad2235786ed626556ca3"
+    },
+    {
+      "path": "frontend/src/styles/workbench.css",
+      "bytes": 25558,
+      "sha256": "33c9d0a87ad568a4eef7418c62527431a2921cfe4250126c1002cd09fbe1e709"
+    },
+    {
+      "path": "frontend/src/types/game.ts",
+      "bytes": 12017,
+      "sha256": "bd99ccdd781a8f6921569752a54a6c36c2e788576d78a2ce6452bf02a9994064"
+    },
+    {
+      "path": "frontend/src/ui/AdventureArt165.tsx",
+      "bytes": 12452,
+      "sha256": "0199a967efe762eba803d2eae8da13befcb38bf757c186e1e549dd868764778a"
+    },
+    {
+      "path": "frontend/src/ui/Artwork.tsx",
+      "bytes": 16612,
+      "sha256": "9160289a55b1137a1c692b8949e416d3a16e95c2ce184b3459a6bbf615fba0e3"
+    },
+    {
+      "path": "frontend/src/ui/BagModal148.tsx",
+      "bytes": 24252,
+      "sha256": "b244f611bbad291fa46016f522b34360f3add41099abf21d44a8a4756ff1103c"
+    },
+    {
+      "path": "frontend/src/ui/BedRestModal.tsx",
+      "bytes": 7172,
+      "sha256": "51275ac986515425264f44dfce2734eba5d71645cf2039ca84dba85f53634909"
+    },
+    {
+      "path": "frontend/src/ui/Buffy246Adornments.tsx",
+      "bytes": 2483,
+      "sha256": "f16f7fd9332c593207d86fa53e21ecfa87cbb86b5625cd1c4b37203d40d68686"
+    },
+    {
+      "path": "frontend/src/ui/Campaign171.tsx",
+      "bytes": 9427,
+      "sha256": "aca0f29057fea8088afcdd57ebae920d547df0c06ef708228888e00cb37d2ca0"
+    },
+    {
+      "path": "frontend/src/ui/Chronicle.tsx",
+      "bytes": 21558,
+      "sha256": "0123808b3635eb45910066e0e24424cd5ebb2f891648b8198b67f4fb39edd541"
+    },
+    {
+      "path": "frontend/src/ui/Community.tsx",
+      "bytes": 27216,
+      "sha256": "674ddf121aad9be9edded186686eddbfb5d267b94660bc246fc1f649540691bb"
+    },
+    {
+      "path": "frontend/src/ui/Cudgel266.tsx",
+      "bytes": 15611,
+      "sha256": "b745a01fe74235642930475eeac44be8a7d307344f53379b5054db5232d7b558"
+    },
+    {
+      "path": "frontend/src/ui/DecoArt267.tsx",
+      "bytes": 596,
+      "sha256": "c31a2a926dfab90cc505271dea21c248c16ee9933b857fde77b24f1d23dc0e63"
+    },
+    {
+      "path": "frontend/src/ui/ExpeditionReturnModal.tsx",
+      "bytes": 9867,
+      "sha256": "5b666813795185caf33a38ff43433e82f708a310ac963ed3306f510055389e7a"
+    },
+    {
+      "path": "frontend/src/ui/Journey094.tsx",
+      "bytes": 29370,
+      "sha256": "edca17abf4ffb5e283182ffbfcd74c5582c44ab029bb02b6d1a493dba32bd5b9"
+    },
+    {
+      "path": "frontend/src/ui/LivingWorldMap078.tsx",
+      "bytes": 37734,
+      "sha256": "1f1cb7c8e9bc82d5c9a0788850aac8ef717b89372fdd4e0ceaf8f044a793b074"
+    },
+    {
+      "path": "frontend/src/ui/MobileShell030.tsx",
+      "bytes": 134687,
+      "sha256": "598d6739e99b1bdb2dff5b3348e168603bc04039758813b58670f7fbd60384b6"
+    },
+    {
+      "path": "frontend/src/ui/Modals.tsx",
+      "bytes": 9180,
+      "sha256": "025fab734d66fa19afee7ec26263439043b78c28e7febd65a6727d9ecac6b9d3"
+    },
+    {
+      "path": "frontend/src/ui/Peddler168.tsx",
+      "bytes": 11444,
+      "sha256": "783705d5d5db756a752bfa22d3070ead627a5a3178af9177ed9613f997f1d330"
+    },
+    {
+      "path": "frontend/src/ui/Personal337.tsx",
+      "bytes": 2545,
+      "sha256": "c320b042087980aa6036912a020572e64efcc263bc483c4158710c2ca54fe816"
+    },
+    {
+      "path": "frontend/src/ui/Preparation261.tsx",
+      "bytes": 8191,
+      "sha256": "db32b9e4cde0b11d00d986cee28f1f510791945cebb592197440e82eccd8dc24"
+    },
+    {
+      "path": "frontend/src/ui/Provision125.tsx",
+      "bytes": 5660,
+      "sha256": "0ad4a62a80c5129f8b8286a878f73ace2a494f0e01e61d7b8940a68788e8f57d"
+    },
+    {
+      "path": "frontend/src/ui/Sanctum194.tsx",
+      "bytes": 6209,
+      "sha256": "df04836ed54b03ce67171f167cf537674225f1d15bd14ec2bd39474757920431"
+    },
+    {
+      "path": "frontend/src/ui/Skirmish098.tsx",
+      "bytes": 1240,
+      "sha256": "9ccdcfddc46eb9653fb8f0b009ff8fe76e4a64b55e0627bda76adca78afb462f"
+    },
+    {
+      "path": "frontend/src/ui/Travel081.tsx",
+      "bytes": 22664,
+      "sha256": "e7930d2460dd56135cf2ae55b0c53c9e126fc5445759046033e04e399c4e8051"
+    },
+    {
+      "path": "frontend/src/ui/Village299.tsx",
+      "bytes": 6679,
+      "sha256": "c75c2db7bbc1edd238c1b419e612f785fa886fb566e567377f100d7ae642f330"
+    },
+    {
+      "path": "frontend/src/ui/Wisdom266.tsx",
+      "bytes": 7157,
+      "sha256": "4f6e4f74193b571fbf2d3b95aee2a1a17efaafba8d390ff92a12f17f476d5f42"
+    },
+    {
+      "path": "frontend/src/ui/WorkbenchModal.tsx",
+      "bytes": 29427,
+      "sha256": "deab72b004fe24ff428eed5ab8102536443e28e71e8a882ce73292a6afdc8966"
+    },
+    {
+      "path": "frontend/src/ui/Workshop160.tsx",
+      "bytes": 32208,
+      "sha256": "ef29b7b89d6a0257db4b430e9a6cb86146d2f1648044cfc31697542e089a67f7"
+    },
+    {
+      "path": "frontend/src/ui/Yard335.tsx",
+      "bytes": 4027,
+      "sha256": "7726fb89456a2044609705aa750c0dda6d5b8e20d1896482fd9a2eb93df5511d"
+    },
+    {
+      "path": "frontend/src/ui/adventure165.css",
+      "bytes": 18306,
+      "sha256": "f9edce9042f8c6ab37560b4a1e020ff570fa932b5eed6edd8ab145d6903ab882"
+    },
+    {
+      "path": "frontend/src/ui/cudgel266.css",
+      "bytes": 3509,
+      "sha256": "acd02fe453e520c68dd44296abd4a07021638c76a85ae65a02203afc1caf5ea6"
+    },
+    {
+      "path": "frontend/src/ui/itemArt234s.ts",
+      "bytes": 9118,
+      "sha256": "7d37846dfa35d62789114c776761c922ea89d380b821c10e221b7de5af67fa1d"
+    },
+    {
+      "path": "frontend/src/ui/itemArt265.ts",
+      "bytes": 797,
+      "sha256": "6c2d5e0b5793baa75766a00fde7c99d5bf6b647ae06ddc1c3493fbe8763ec82a"
+    },
+    {
+      "path": "frontend/src/ui/itemArt267.ts",
+      "bytes": 1350,
+      "sha256": "46790cdc19d1009678e46c6e8118ecdf82704c0ea019f96583e992452ee6fc5d"
+    },
+    {
+      "path": "frontend/src/ui/itemArt273.ts",
+      "bytes": 537,
+      "sha256": "ca37bcb4b8c43dccac5c4d65a90ac8875269173c0f3825d0431ce51656c78d7e"
+    },
+    {
+      "path": "frontend/src/ui/journey094.css",
+      "bytes": 23020,
+      "sha256": "c5cf937edce32ee30266db32b103ce0d26ee1da2159f561376d26f2f1f3e497c"
+    },
+    {
+      "path": "frontend/src/ui/labels042.json",
+      "bytes": 3822,
+      "sha256": "f36fb2380cdbbb26a197c94ed310d178fcf83e654517004d11566812ded99619"
+    },
+    {
+      "path": "frontend/src/ui/objective141.ts",
+      "bytes": 10009,
+      "sha256": "2e06eeb9bbbddd866f259e2fbb79becae865cc9634409b839a284dc97f127833"
+    },
+    {
+      "path": "frontend/src/ui/preparation261.css",
+      "bytes": 2148,
+      "sha256": "5e99402a6aa0c9f5a665b21675239adba49579b847542b52c78ce2c7584d1797"
+    },
+    {
+      "path": "frontend/src/ui/sanctum194.css",
+      "bytes": 3166,
+      "sha256": "fa9580d0fa892ebec37b84f3ec4aef0e60ba7a9a48843dc041a8c5f3cf5b068a"
+    },
+    {
+      "path": "frontend/src/ui/wardrobe179e.ts",
+      "bytes": 7247,
+      "sha256": "498825f86793ae09d48793070bc36bc5ad3de0d665a493cc1cbb422e6f1b7001"
+    },
+    {
+      "path": "frontend/src/ui/wisdom266.css",
+      "bytes": 1693,
+      "sha256": "01488a7944b2ad62dfb3a90c14eeb92c3194d0eb395d59100d2b33109c162c93"
+    },
+    {
+      "path": "frontend/src/ui/world093Catalog.ts",
+      "bytes": 8242,
+      "sha256": "4cb25ecadef6cf8d5637a6255b21c6ba75d60cfa378a88f23c8137b653f12892"
+    },
+    {
+      "path": "frontend/src/workshop160/sources160.json",
+      "bytes": 71131,
+      "sha256": "b382697b0cab9974fb69ac82006770cb4f4d36d5eaa1e6450b7d9c481a131dcd"
+    },
+    {
+      "path": "game_data/expeditions_045.json",
+      "bytes": 342153,
+      "sha256": "3b5104e2bd5d204a777c4bfbd852c23618b171dc14d8a8684304a8fb7f88afee"
+    },
+    {
+      "path": "game_data/materials_genes.json",
+      "bytes": 15164,
+      "sha256": "f7803fec7c8bc0ef3b10bbc28b880daf458ca3910ac69288b877d161186cf526"
+    },
+    {
+      "path": "game_data/recipes_riddles.json",
+      "bytes": 14834,
+      "sha256": "4f786e5c48266a415f19044e7b629e2094590f918211d07fc49dc94c5d9c26ea"
+    },
+    {
+      "path": "game_data/release096_profile.json",
+      "bytes": 1634,
+      "sha256": "921465f2ab9ad7ba5ba2f61d58ed71d8c567e970737f125ee793c4fd94fc0c4c"
+    },
+    {
+      "path": "game_data/road_stories_164.json",
+      "bytes": 384613,
+      "sha256": "980c9cb1556879f09bdd724bf4625afb6da78b1e19106ffaa4baa7c7fce420da"
+    },
+    {
+      "path": "game_data/road_stories_275.json",
+      "bytes": 34044,
+      "sha256": "5238180fad83fb9ac8ed802ba3d29ad52c8522544c2de2c6709466f049d70735"
+    },
+    {
+      "path": "game_data/road_stories_284.json",
+      "bytes": 299894,
+      "sha256": "07b5ace4db4e7b9d17cfc9891c94c27da1732ad0c6ad01d910c17263a6658ab1"
+    },
+    {
+      "path": "game_data/workshop_043.json",
+      "bytes": 2328,
+      "sha256": "b5412ebbb1a8bf7318e54918b76fcdb2df03d30a0ae3e214ca361be37515210f"
+    },
+    {
+      "path": "qa/release096/art-manifest.json",
+      "bytes": 2587,
+      "sha256": "8a25db5ce531162760bbce1f08e9a29471fe276b6c5041316eb33807ddba247c"
+    },
+    {
+      "path": "qa/release096/build_frontend.sh",
+      "bytes": 284,
+      "sha256": "46f6594ab69e6689c5d3e0e571b04a15174b9fbce86dc0bbf0a9b1938d4fc732"
+    },
+    {
+      "path": "qa/release096/campaign_in_place.py",
+      "bytes": 13366,
+      "sha256": "f5f584ac583c0960769fd4cc2d00a2f27d1c8395f34a0b752d45f7e016f492bf"
+    },
+    {
+      "path": "qa/release096/container_smoke.py",
+      "bytes": 5940,
+      "sha256": "808cb8fb18b7b28455895692f5e234602e6e2ed9308d933709dbac58d205282e"
+    },
+    {
+      "path": "qa/release096/http_assets.py",
+      "bytes": 1694,
+      "sha256": "b3daafb50036be64ea2abb1289ab79268bdc4db8b602cce1d45a2d07b551819b"
+    },
+    {
+      "path": "qa/release096/release-flags.json",
+      "bytes": 1418,
+      "sha256": "1de411e04a0a68803878f265bb941f86b6ad699a21ec0ca6f0365e857feac583"
+    },
+    {
+      "path": "qa/release096/verify_clean.py",
+      "bytes": 1856,
+      "sha256": "523a91fbf60536f570137080c47b7c18cc72a2635a2ecf539aaafca4c6ab2168"
+    }
+  ],
+  "derivatives": [
+    "frontend/public/assets/cudgel267-private/base.webp",
+    "frontend/public/assets/cudgel267-private/bound.webp",
+    "frontend/public/assets/cudgel267-private/donor.webp",
+    "frontend/public/assets/cudgel267-private/long_service.webp",
+    "frontend/public/assets/cudgel267-private/memory.webp",
+    "frontend/public/assets/cudgel267-private/true_swing.webp",
+    "frontend/public/assets/cudgel267-private/voids.webp",
+    "frontend/public/assets/cudgel267-private/wisdom.webp",
+    "frontend/public/assets/road275-private/bannik.webp",
+    "frontend/public/assets/road275-private/bath.webp",
+    "frontend/public/assets/road275-private/goose.webp",
+    "frontend/public/assets/road275-private/toll.webp"
+  ],
+  "note": "Owner-authorized 096 payload. Deferred author graphs omitted, code readers retained in closed development; production readiness refuses deferred flags. No private design documents, originals, backups, logs, or new test fixture data."
+}

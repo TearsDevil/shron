@@ -25,7 +25,8 @@ def stats(item):
     from app.domains.world import relic252
     exact=relic252.exact_stats(item)
     if exact is not None:return exact
-    return (getattr(item, "genetics", None) or {}).get("stats", {})
+    from . import cudgel266
+    return cudgel266.stats_with_trait(item,(getattr(item, "genetics", None) or {}).get("stats", {}))
 
 
 def tool(char):
@@ -98,6 +99,7 @@ def exact_recipe_preview(snapshot, recipe, slots, score, altar):
 
 
 def book(char, snapshot, seer, altar):
+    from app.domains.world import tikhovodie268_region
     q = snapshot.balance.crafting.quality_formula
     general = (char.skills or {}).get("crafting", {}).get("level", 1)
     catalog = []
@@ -107,16 +109,20 @@ def book(char, snapshot, seer, altar):
         rank = level(xp)
         upcoming = sorted((n, snapshot.recipes_riddles.recipes[k].name)
                           for k, (j, n) in rules["recipes"].items()
-                          if j == job and n > rank and k not in (char.unlocked_recipes or []))
+                          if j == job and n > rank and k not in (char.unlocked_recipes or [])
+                          and tikhovodie268_region.recipe_known(char,k))
         jobs.append(dict(id=job, name=name, rank=rank, xp=xp,
                          target=thresholds[rank] if rank < len(thresholds) else None,
                          next=f"{upcoming[0][1]} · ур. {upcoming[0][0]}" if upcoming else
                          ("Качество +1" if rank < len(thresholds) else "Мастер")))
     for code, recipe, slots in patterns(snapshot):
+        if not tikhovodie268_region.recipe_known(char,code):
+            continue
         job, rank, need, bonus = mastery(char, code)
         mats = [snapshot.get_material(k) for k in slots if k]
         from app.domains.world import curse202, attributes203
-        score = sum(m.tier_value for m in mats) + general*q.skill_multiplier + rank-1 + bonus - curse202.craft_penalty(char) + attributes203.craft_bonus(char)
+        from app.domains.hut.maintenance261 import bench_bonus
+        score = bench_bonus(char) + sum(m.tier_value for m in mats) + general*q.skill_multiplier + rank-1 + bonus - curse202.craft_penalty(char) + attributes203.craft_bonus(char)
         cat = snapshot.get_material("bog_amber").tier_value + q.catalyst_rng_shift
         if seer:
             cat += q.seer_trait_catalyst_bonus
@@ -130,7 +136,7 @@ def book(char, snapshot, seer, altar):
                 return round(recipe.base_stats[key] * tier.stat_multiplier * jitter, 2)
             return dict(key=key, minimum=bound(q.rng_min,.95), maximum=bound(q.rng_max,1.05))
         catalog.append(dict(code=code, name=recipe.name, job=job, slots=slots,
-                            need=1 if code in (char.unlocked_recipes or []) else need,
+                            need=1 if code in (char.unlocked_recipes or []) and code not in tikhovodie268_region.RECIPES else need,
                             forecast=preview(0), enhanced=preview(cat),
                             preview161=exact_recipe_preview(snapshot, recipe, slots, score, altar),
                             level=recipe.required_workbench_level, parts=[m.name for m in mats],

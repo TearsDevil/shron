@@ -86,7 +86,7 @@ export function wardrobeKit179e(items:readonly InventoryItem[],preview?:{id:stri
   const exactProp=variant&&item.genetics.equipment160===id&&item.equipment160?.rarity===variant.rarity&&
     item.template_code===variant.base&&item.name===variant.name&&item.genetics.custom_name===variant.name&&
     item.category===variant.category&&actual===variant.slot&&(id!=="209_last_bank_oar"||item.genetics.relic209Binding===item.id);
-  return {code,name:garmentNames[code]??item.name,condition:item.durability,slot:actual,...(exactProp?{visualVariant189:id}: {})};
+  return {code,name:garmentNames[code]??item.name,condition:item.durability,slot:actual,...(exactProp?{visualVariant189:id}: {}),...(code==="knotted_cudgel"&&item.heldAppearance274?{heldAppearance274:item.heldAppearance274}:{})};
  };
  const armor=["BODY","BOOTS"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);
  const visualAccessories=["CLOAK","BELT","BACK","NECK","TRAP"].map(exact).filter((x):x is NonNullable<typeof x>=>!!x);

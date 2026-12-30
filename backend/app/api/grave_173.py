@@ -317,7 +317,20 @@ async def battle_step(db,char,raw,s,items,action,*,chapter=ch):
         s["magicReceipt201"]={**receipt,"text":b["lastEvent"]}
     bestiary084.observe(char,b["foe"],b,won=b["status"]=="victory")
     if weapon is not None and b.get("weaponCondition") is not None:
-        weapon.durability=min(weapon.durability,b["weaponCondition"])
+        from app.domains.crafting import cudgel266
+        foe=b["foe"]
+        encounter=((char.bestiary084 or {}).get(foe) or {}).get("encounters",0)
+        context=f"chapter:{ch.KEY}:{foe}:{encounter}"
+        prior=weapon.durability
+        if cudgel266.enabled() and b["weaponCondition"] < prior:
+            category=life153.foe_class(foe,getattr(ch,"FOE",None))
+            cudgel266.record_use(char,context,"Глава",item=weapon,
+                                 category="boss" if category=="boss" else "dangerous" if category=="elite" else "ordinary",
+                                 location=ch.KEY,opponent=foe)
+            cudgel266.record_break(weapon,prior,b["weaponCondition"],source="Сражение в главе")
+        weapon.durability=min(prior,b["weaponCondition"])
+        if cudgel266.enabled() and b["status"]!="active":
+            cudgel266.record_result(char,weapon,context,b["status"],opponent=foe)
     if b.get("gearKit"):
         gear_062.persist_ridge_armor(b,b["gearRows"],gear_rows(items),items)
     char.hp=min(char.max_hp,max(1,b["hp"]))

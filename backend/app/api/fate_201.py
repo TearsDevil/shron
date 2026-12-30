@@ -462,6 +462,8 @@ async def tale_choice(body:Choose,response:Response,user_id:uuid.UUID=UserId,db=
         localize_tale_observed(observed,items)
         run["receipt"]=result;run["observed"]=observed
         run["decisions"].append(dict(stage=s["title"],stageId=s["id"],choiceId=c["id"],choice=c["label"],result=prose))
+        from app.domains.world import village331
+        await village331.accepted(db,char,run,c,result,state["revision"]+1)
         await memory.receipt(db,char,scope="side201",location_id=cat["region"],location_label=s.get("location") or f.region_name(story),
             story_id=story,story_label=cat["title"],stage_id=s["id"],decision_id=body.action,result=result,
             source=f"{run['id']}:{state['revision']}:{c['id']}",outcome_id=o["id"]+(":"+ending if ending else ""),extra_effects=observed)

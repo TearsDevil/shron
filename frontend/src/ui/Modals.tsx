@@ -146,6 +146,7 @@ export const MapModal: React.FC = () => {
 };
 /* 4. Общий ларь и коллективный вклад в Схрон (Шаг 4 -> 5 обучения) */
 export const ChestModal: React.FC = () => {
+  const art348=useGameStore(s=>s.snapshot?.hut.art348)&&import.meta.env.VITE_SHRON346_PRIVATE_ART==="1";
   const me=useGameStore(s=>s.snapshot?.me);
   const setActiveModal=useGameStore(s=>s.setActiveModal);
   const contributeCommunity=useGameStore(s=>s.contributeCommunity);
@@ -154,7 +155,7 @@ export const ChestModal: React.FC = () => {
    onClose={()=>setActiveModal("NONE")}>
    {close=><div className="birch-card">
     <GameHeading title="Общий ларь" className="ui096-chest-heading" eyebrow="Запасы артели"
-     art={<img className="coffer-art" alt="" src="/assets/071/e2-chest-open.webp" width="72" height="60" decoding="async"/>}>
+     art={<img className="coffer-art" alt="" data-chest348={art348?"open":undefined} src={art348?"/assets/art348-private/chest-open.webp":"/assets/071/e2-chest-open.webp"} width="72" height="60" decoding="async" onError={e=>{if(e.currentTarget.getAttribute("src")!=="/assets/071/e2-chest-open.webp")e.currentTarget.src="/assets/071/e2-chest-open.webp"}}/>}>
       <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close}/>
     </GameHeading>
     <p className="room-object-purpose">Общие запасы артели: сюда можно складывать ресурсы и брать их для совместных работ.</p>

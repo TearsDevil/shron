@@ -24,10 +24,9 @@ def current_edge(raw):
     return edge if edge.get(KEY) is True else None
 
 
-def offer(char, raw):
-    from app.domains.world import buffy245_stories
+def home_ready(char, raw,rooms=("izba",)):
     if (getattr(char,"onboarding_step",0)<5 or char.hp<=0 or raw.get("edge")
-        or (raw.get("room") or char.room_location)!="izba"
+        or (raw.get("room") or char.room_location) not in rooms
         or char.status not in {CharacterStatus.IDLE,CharacterStatus.INFIRMARY}
         or not state223.at_home(char) or raw.get("arrive_at",0)>time.time()):
         return None
@@ -35,6 +34,11 @@ def offer(char, raw):
         return None
     if not (first_evening224.outing_returned(raw) or raw.get("journeys",0)>0 or raw.get("road_count",0)>0):
         return None
+    return True
+
+def offer(char,raw):
+    from app.domains.world import buffy245_stories
+    if not home_ready(char,raw):return None
     stories=adv.catalogue(raw)
     # The resumable story always takes precedence over new home encounters.
     candidates = [stories[id] for id in HUT_IDS if id in stories]
@@ -85,8 +89,9 @@ async def command(db,char,action):
     raw=deepcopy(char.narrative or {})
     edge=current_edge(raw)
     if not edge:
-        survival.check(action==OPEN,"Нет доступной встречи")
-        story=offer(char,raw)
+        from app.domains.world import home341
+        survival.check(action in (OPEN,home341.OPEN),"Нет доступной встречи")
+        story=home341.offer(char,raw) if action==home341.OPEN else offer(char,raw)
         survival.check(story is not None,"Баффи сейчас занята своими делами")
         coop=await coop156.actor_live(db,char.id) if coop156.stories() else None
         survival.check(not await coop_battle157.active(db,char.id) and not (coop and coop["status"]=="active" and coop["expires_at"]>coop156.clock()),"Сначала заверши совместное приключение")
@@ -96,6 +101,15 @@ async def command(db,char,action):
                   buffyHut245=True,stories164=True,adventureAir164=weather130.conditions().public(),wounds=0)
         adv.refresh(curse202.suppress_weapon(char,items),edge)
         adv.start_scene(char,raw,edge,story)
+        if story.get("campaign396"):
+            from app.models.game import Hut
+            from app.domains.hut import hearth
+            hut=await db.get(Hut,char.hut_id)
+            edge["campaign396Hearth"]=bool(hut and hearth.public(hut.world_flags or {},int(time.time()))["state"] in ("burning","dying"))
+            from app.models.game import HutRoom
+            from sqlalchemy import select
+            edge["campaign396Bench"]=bool(await db.scalar(select(HutRoom.id).where(HutRoom.hut_id==char.hut_id,HutRoom.room_code=="cellar_1",HutRoom.is_unlocked.is_(True)))) and (raw.get("room") or char.room_location)=="cellar_1"
+            adv.refresh(curse202.suppress_weapon(char,items),edge)
         raw["edge"]=edge
         survival.interrupt_bed_sleep(raw)
         state223.reset_anchor(raw,int(time.time()))
@@ -132,7 +146,7 @@ async def command(db,char,action):
         edge[receipts.KEY]=result
         if memory196.enabled():
             story,saved,scene=opened
-            await memory196.record(db,char,scope="buffy245",location_id="izba",location_label="Изба",story_id=story["id"],story_label=story["title"],
+            await memory196.record(db,char,scope="home341" if story["id"].startswith(("ADV_341_","ADV_349_")) else "buffy245",location_id="izba",location_label="Изба",story_id=story["id"],story_label=story["title"],
                 stage_id=scene["id"],stage_label=scene["title"],decision_id=action,decision_label=context["choice"],result=result["text"],changes=result["changes"],source=f"buffy245:{raw.get('revision',0)+1}")
     raw.update(resident=True,revision=raw.get("revision",0)+1)
     char.narrative=raw

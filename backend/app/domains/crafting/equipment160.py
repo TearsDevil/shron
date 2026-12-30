@@ -28,6 +28,8 @@ def rows(cfg):
 def canonical(code):
     # For DTO clients that know only the variant ID. Persisted equipment always
     # stores the genuine base code so previous clients can equip/repair it.
+    from app.domains.world import relic284
+    if isinstance(code,str) and code in relic284.DATA:return relic284.DATA[code][0]
     if code=="209_last_bank_oar":return "ember_brand"
     from app.domains.world import relic252
     if isinstance(code,str) and code in relic252.DATA:return relic252.DATA[code]["base"]
@@ -46,6 +48,10 @@ def metadata(item):
     if isinstance(name,str) and name in relic252.DATA:
         if relic252.state(item) is None or not isinstance(meta,dict):return None
         return {**meta,"protected":True,"id":name,"art_code":item.template_code,"properties":relic252.exact_stats(item),"relic252":relic252.card(item)}
+    from app.domains.world import relic284
+    if isinstance(name,str) and name in relic284.DATA:
+        if not isinstance(meta,dict) or not relic284.authentic(item):return None
+        return {**meta,"protected":True,"id":name,"art_code":item.template_code,"properties":dict(genetics["stats"])}
     if name=="209_last_bank_oar":
         from app.domains.world.relic209 import authentic
         if not authentic(item):return None
@@ -66,6 +72,9 @@ def metadata(item):
 
 
 def display(item):
+    from . import cudgel266
+    if cudgel266.enabled() and cudgel266.named(item):
+        return "LEGENDARY"
     meta = metadata(item)
     if meta:
         return meta["rarity"]
@@ -211,6 +220,9 @@ def _reforge250a(entry):
 
 
 def _upgradable(item, entry):
+    from . import cudgel266
+    if cudgel266.named(item):
+        return False
     genetics = item.genetics or {}
     old_stats = genetics.get("stats") or {}
     common = (item.template_code == entry.base and item.quantity == 1 and not item.equipped_slot
@@ -359,6 +371,8 @@ async def make(db, char, cfg, level, recipe_id, upgrade_item_id=None, *, confirm
                       rarity=ItemRarity(STORAGE[entry.rarity]), durability=entry.durability,
                       max_durability=entry.durability, genetics=_genetics(entry, base))
         from app.domains.combat.fate201_magic import maybe_bind_new_weapon
+        from . import cudgel266
+        cudgel266.register_craft(char,target)
         maybe_bind_new_weapon(target)
         db.add(target)
     else:

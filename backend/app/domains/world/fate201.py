@@ -76,6 +76,17 @@ def catalogue(story=STORY):
     if story==STORY:
         from app.domains.world import fate203_prison
         data=fate203_prison.extend_catalogue(data,settings.game_data_dir)
+        # A frozen release projection may omit unpublished authored graphs.
+        # Full closed development keeps every continuation and its data.
+        if not (settings.game_data_dir/"release096_profile.json").is_file():
+            from app.domains.world import village331
+            data=village331.extend(data,settings.game_data_dir)
+            from app.domains.world import bread336
+            data=bread336.extend(data)
+            from app.domains.world import raid340
+            data=raid340.extend(data)
+            from app.domains.world import raid367
+            data=raid367.extend(data)
     rules.validate(data,rules_version=VERSION)
     for e in data["endings"]:
         if e.get("category") not in CATEGORIES or type(e.get("xpEligible")) is not bool:
@@ -166,7 +177,9 @@ def public_profile(char,revision,p=None,*,run=None,items=None):
     conditions=[]
     if (char.narrative or {}).get("poison"):conditions.append({"code":"poison","name":"Отравление"})
     if (run or {}).get("wounds"):conditions.append({"code":"tale_wounds","name":"Раны предания: "+str(run["wounds"])})
-    return dict(revision=revision,level=level,xp=p["xp"],nextXp=base.THRESHOLDS[level] if level<base.MAX_LEVEL else None,
+    from app.domains.world import attributes203
+    home_benefits={"craftQuality":attributes203.craft_bonus(char),"staminaRestSeconds":attributes203.rest_period(char,int(time.time()))} if getattr(settings,"enable_cudgel266",False) else None
+    return dict(**({"homeBenefits266":home_benefits} if home_benefits is not None else {}),revision=revision,level=level,xp=p["xp"],nextXp=base.THRESHOLDS[level] if level<base.MAX_LEVEL else None,
        levelBaseXp=base.THRESHOLDS[level-1],maxLevel=base.MAX_LEVEL,maxStat=base.MAX_STAT,
        earned=earned,unspent=progress["unspent"],
        legacyCredit={"points":len(p["milestones"]),"labels":[MILESTONE_LABELS[k] for k in p["milestones"]]},
@@ -261,8 +274,36 @@ async def save_state(db,char,state,run):
         save_condition_state(char,run)
     is_active=active(run)
     raw=deepcopy(char.narrative or {})
+    from app.domains.world import bread336
+    if run:
+        from app.domains.world import raid340
+        raid340.collect(raw,run)
+        bread336.collect(raw,run)
+        from app.domains.world import raid367
+        raid367.collect(raw,run)
+    # For a DV-origin custody bridge, keep the previously completed Wolf
+    # record intact. Continue to use the same native run/revision/receipts
+    # while held; restore the prior terminal snapshot once custody ends.
+    origin=(run or {}).get("custodyOrigin286") or {}
+    prior_wolf=origin.get("savedWolf321") if origin.get("story") in ("DV","ADV_325_FELIX_DEBT","ADV_336_BREAD","ADV_366_RAID") else None
+    restore_wolf=(prior_wolf and not is_active and not active(prior_wolf)
+                  and story_id(prior_wolf)==STORY and prior_wolf.get("ending"))
+    if restore_wolf:
+        # A native prison reward may have a Wolf claim identifier. Keep the
+        # monotonic claim fence without substituting the old ending/decisions.
+        prior_wolf=deepcopy(prior_wolf)
+        prior_claims=list(prior_wolf.get("claims",[]))
+        earned=[key for key in (run or {}).get("claims",[]) if key not in prior_claims]
+        if earned:prior_wolf["claims"]=[*prior_claims,*dict.fromkeys(earned)]
     if run or PRESENCE in raw:
         raw[PRESENCE]={"active":is_active,"story":story_id(run),"saved":sorted(set(state.get("archives",{}))|({story_id(run)} if run else set()))}
+        if is_active and (run or {}).get("custodyOrigin286"):
+            raw[PRESENCE]["custody286"]=True
+            if run["custodyOrigin286"].get("story")=="DV":raw[PRESENCE]["village300"]=True
+        origin=(run or {}).get("custodyOrigin286",{})
+        mark=raw.get("village300")
+        if mark and origin.get("story")=="DV" and origin.get("choice")==mark.get("choice") and origin.get("revision")==mark.get("revision") and not is_active:
+            raw["village300"]={**mark,"ending":run.get("ending"),"released":run.get("captivity")!="held"}
         if run:
             # Native survival poison is authoritative beyond the tale. Only
             # the accepted effect can create/clear it; preserve native duration.
@@ -271,10 +312,11 @@ async def save_state(db,char,state,run):
         # Bounded read-model of actual outcomes, persisted in this existing
         # accepted transaction for synchronous personal NPC dialogue.
         from app.domains.narrative import npc_reactions215
-        npc_reactions215.record_tales(raw,state,run)
-        repair_tale_history252(raw,{**state,"run":run})
+        memory_run=prior_wolf if prior_wolf else run
+        npc_reactions215.record_tales(raw,state,memory_run)
+        repair_tale_history252(raw,{**state,"run":memory_run})
         char.narrative=raw
-    data=stored_run(run)
+    data=stored_run(prior_wolf if restore_wolf else run)
     archived=state.get("archives",{})
     if archived:
         if data is None:raise RuleError("archive without current tale")
@@ -595,6 +637,9 @@ def init_run(char,prior,custody,story=None,*,other=None):
             run["flags"]=sorted(set(run["flags"])|{fate203_prison.RETURN_GATE})
     if previous.get("captivity")=="held":
         fate203_prison.resume(run,previous,catalogue())
+        if "custodyOrigin286" in previous:run["custodyOrigin286"]=deepcopy(previous["custodyOrigin286"])
+        from app.domains.world import raid367
+        raid367.resume(run,previous)
         run["observed"]=recuperation
     return run
 
@@ -630,7 +675,8 @@ async def native_defeat(db,char,run,items,observed,revision):
     else:
         run["wounds"]=max(2 if result["severity"]=="heavy_wound" else 1,run.get("wounds",0))
         ending="END_209_26" if story_id(run)==FERRY else rules.ENDING_COLLAPSE
-        if run.get("captivity")=="held" and story_id(run) not in FELIX_STORIES:rules.capture_items(char,run,items)
+        if run.get("captivity")=="held" and story_id(run) not in FELIX_STORIES:
+            if not (run.get("custodyOrigin286") or {}).get("native331"):rules.capture_items(char,run,items)
         # Native nonlethal defeat outside prison returns safely, not a fictional
         # capture. Existing held situation remains captive.
         else:run["captivity"]="released";rules.leave_items(run)

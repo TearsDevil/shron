@@ -11,6 +11,7 @@ WEAPONS = {
     "hunter_spear": ("Копьё межи", "pierce", 3),
     "polearm_pike": ("Окованный рогатинник", "pierce", 6),
     "iron_cleaver": ("Кузнечный тесак", "slash", 4),
+    "tikh_gate_hook": ("Крюк мельничного затвора", "pierce", 6),
 }
 ARMOR = {
     "bast_lapti": ("Крепкие онучи и лапти", 1, 1),
@@ -21,6 +22,8 @@ ARMOR = {
     "bark_sign": ("Берестяной знак", 1, 0),
     "hide_coat": ("Куртка ходока", 4, 2),
     "marsh_boots": ("Болотные сапоги", 2, 1),
+    "tikh_dry_boots": ("Сапоги сухого хода", 2, 1),
+    "tikh_sluice_ward": ("Оберег переклички", 1, 0),
 }
 # Existing catalogue defaults for genuinely equipped legacy rows without genetics.
 # 160 gear variants retain their canonical template and supply real stats.
@@ -59,7 +62,8 @@ def stats_for(item):
     stats = genetics.get("stats")
     if FIXED_STATS_250A.get(genetics.get("equipment160")) == item.template_code and isinstance(stats, dict) and stats:
         return dict(stats)
-    return {**BASE_STATS.get(item.template_code, {}), **(stats if isinstance(stats, dict) else {})}
+    from app.domains.crafting import cudgel266
+    return cudgel266.stats_with_trait(item,{**BASE_STATS.get(item.template_code, {}), **(stats if isinstance(stats, dict) else {})})
 
 
 def traits_for(item):

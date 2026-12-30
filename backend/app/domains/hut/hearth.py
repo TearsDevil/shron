@@ -26,7 +26,8 @@ def sleep_duration(flags, now):
     if not settings.enable_stove222:
         return 300
     left = min(300, max(0, (flags or {}).get("stove044", {}).get("until", 0) - now))
-    return 480 - (3 * int(left)) // 5
+    from app.domains.hut.maintenance261 import roof_bonus
+    return roof_bonus(flags or {},now,480 - (3 * int(left)) // 5)
 
 
 def fuel_options(stock):
@@ -36,12 +37,16 @@ def fuel_options(stock):
             for action, (material, qty, label) in codes.items() if action!="fuel_buffy_coal" or (stock or {}).get(material,0)>0]
 
 
+def service_limit(flags):
+    # An already earned reinforcement continues to work when admissions close.
+    return LIMIT + 4 if (flags or {}).get("stove347", {}).get("reinforced") is True else LIMIT
+
 def public(flags, now, stock=None):
     stove = flags.get("stove044", {})
     left = max(0, stove.get("until", 0) - now)
     if left:
         state = "burning" if left > EMBERS else "dying"
-    elif stove.get("fires", 0) >= LIMIT:
+    elif stove.get("fires", 0) >= service_limit(flags):
         state = "damaged"
     else:
         state = "prepared" if stove.get("loaded") else "cold"
@@ -57,8 +62,10 @@ def public(flags, now, stock=None):
     result = dict(state=state, seconds=left, bonus=BONUS, cost=COST, refresh=refresh)
     if settings.enable_stove222 or settings.enable_wood226:
         result.update(intensity=intensity, sleepSeconds=sleep_duration(flags, now),
-                      sleepThermal=settings.enable_stove222, repairNeeded=stove.get("fires", 0) >= LIMIT,
-                      firesUntilRepair=max(0, LIMIT - stove.get("fires", 0)), fuelOptions=fuel_options(stock))
+                      sleepThermal=settings.enable_stove222, repairNeeded=stove.get("fires", 0) >= service_limit(flags),
+                      firesUntilRepair=max(0, service_limit(flags) - stove.get("fires", 0)), fuelOptions=fuel_options(stock))
+    if flags.get("stove347", {}).get("reinforced"):
+        result.update(reinforced347=True, firesUntilRepair=max(0, service_limit(flags)-stove.get("fires",0)))
     return result
 
 

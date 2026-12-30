@@ -59,6 +59,9 @@ export interface InventoryItem {
   rarity: ItemRarity;
   display_rarity?: DisplayRarity;
   art_code?: string;
+  /** Earned appearance from the authenticated item projection, not manufacturing rarity. */
+  cudgelAppearance267?: "base"|"bound"|"donor";
+  heldAppearance274?: "base"|"bound"|"donor";
   equipment160?: Equipment160;
   name: string;
   genetics: {
@@ -126,6 +129,8 @@ export interface CharacterSelf extends ResidentPublic {
   weapon_disabled?: boolean;
   appearance_cursed?: boolean;
   fate201_tale_active?: boolean;
+  /** Authoritative active linked road captivity, not the last return receipt. */
+  fate201_custody286?: boolean;
   fate201_tale_saved?: boolean;
   fate209_enabled?: boolean;
   fate212_enabled?: boolean;
@@ -196,6 +201,7 @@ export interface Night226 {
   community:{day:number;activeHuts:number;watchHuts:number;heldHuts:number;activePeople:number;raidVictories:number}|null;
 }
 export interface HutState {
+  art348?:boolean;
   id: string;
   name: string;
   phase: DayPhase;
@@ -204,7 +210,7 @@ export interface HutState {
   door_hp: number;
   door_max_hp: number;
   max_players: number;
-  hearth?: {state:"cold"|"prepared"|"burning"|"dying"|"damaged";intensity?:"cold"|"prepared"|"strong"|"normal"|"weak"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number;cost:number;sleepSeconds?:number;sleepThermal?:boolean;repairNeeded?:boolean;firesUntilRepair?:number;fuelOptions?:{action:string;material:string;qty:number;available:number;label:string}[]};
+  hearth?: {reinforced347?:boolean;state:"cold"|"prepared"|"burning"|"dying"|"damaged";intensity?:"cold"|"prepared"|"strong"|"normal"|"weak"|"burning"|"dying"|"damaged";seconds:number;refresh:number;bonus:number;cost:number;sleepSeconds?:number;sleepThermal?:boolean;repairNeeded?:boolean;firesUntilRepair?:number;fuelOptions?:{action:string;material:string;qty:number;available:number;label:string}[]};
   shared_storage: Record<string, number>;
   bulk_deposit_materials?: Record<string,number>;
   peddler_stock: Record<string, PeddlerOffer168>;
@@ -223,6 +229,10 @@ export interface HutState {
   world_flags: { repairs053?:Record<string,number>; ledger053?:{line:string;delta:Record<string,number>}[]; bench_parts?:number; gifts?:Record<string,number>; chronicle?:string[]; community_rev?:number; community_note?:string; raid_ready?: Record<string, number> };
 }
 export interface HutSnapshot {
+  wisdom266Enabled?: boolean;
+  wisdom266Trigger?: string;
+  cudgel266Enabled?: boolean;
+  preparation261Enabled?: boolean;
   serverTime?: number;
   hut: HutState;
   rooms: HutRoomState[];

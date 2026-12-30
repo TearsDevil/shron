@@ -9,6 +9,7 @@ import "../styles/treasures074.css";
 import {ItemInfo} from "./Practice";
 import { Goods, AtlasCell, itemName } from "./Artwork";
 import {Maintain} from "./Maintain";
+import {Cudgel266} from "./Cudgel266";
 import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
@@ -35,7 +36,7 @@ const itemCaption=(item:InventoryItem)=>itemName(item.template_code,item.genetic
 const emptyItems:InventoryItem[]=[];
 function ItemArt096({item,defer=false}:{item:InventoryItem;defer?:boolean}) {
  return isHuntTrophy(item)?<HuntTrophyMark code={item.template_code} name={itemCaption(item)}/>:
-   <Goods code={item.template_code} name={itemCaption(item)} rarity={displayRarity(item)} relicPhase={item.equipment160?.relic252?.phase} artCode={item.art_code} category={item.category} variant={item.equipment160?.id??item.genetics.equipment160} defer={defer}/>;
+   <Goods code={item.template_code} name={itemCaption(item)} rarity={displayRarity(item)} relicPhase={item.equipment160?.relic252?.phase} artCode={item.art_code} category={item.category} variant={item.equipment160?.id??item.genetics.equipment160} cudgelAppearance267={item.cudgelAppearance267} defer={defer}/>;
 }
 const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryItem;current:boolean;onPick:(id:string)=>void}){
  const wearing=equipmentTypes.has(item.category)&&item.max_durability>0;
@@ -78,6 +79,7 @@ function LegacyAppearance211a({gender,onBusy}:{gender:"MALE"|"FEMALE";onBusy:(bu
 
 /* 3. Сумка персонажа: authoritative inventory, visual inspection only. */
 export const BagModal: React.FC = () => {
+  const cudgel266Enabled=useGameStore(s=>!!s.snapshot?.cudgel266Enabled);
   const fate201Enabled=useGameStore(s=>s.snapshot?.me.fate201_enabled===true);
   const progress230=useGameStore(s=>s.snapshot?.me.fate230_progress);
   const fate201Saved=useGameStore(s=>s.snapshot?.me.fate201_tale_saved===true);
@@ -150,7 +152,9 @@ export const BagModal: React.FC = () => {
   const material=item && workshop?.materials[item.template_code];
   const part=item && workshopReady && workshop?.salvage[item.id];
   const equippable=item?Boolean(slotOf(item)):false;
-  const salvageable=!sleeping251&&!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected&&!item.expedition_item&&item.salvage_policy!=="protected";
+  const managedCudgel266=!!item&&cudgel266Enabled&&item.template_code==="knotted_cudgel";
+  const specialRepair266=managedCudgel266&&!!item?.repair_cost?.cudgel_binding266;
+  const salvageable=!managedCudgel266&&!sleeping251&&!!item&&equipmentTypes.has(item.category)&&!item.equipped_slot&&!item.equipment160?.unique&&!item.equipment160?.protected&&!item.expedition_item&&item.salvage_policy!=="protected";
   const valuable=item?.salvage_policy==="valuable";
   const art=inventoryArt("equipment_body_silhouette");
   function reset(){
@@ -253,15 +257,16 @@ export const BagModal: React.FC = () => {
           <GameMeter label="Прочность" value={item.durability} max={item.max_durability}/><small>Качество <b>{item.quality_score}</b></small>
         </div>}
         <TraitCard169 item={item}/>
+        {managedCudgel266&&<Cudgel266 key={item.id} itemId={item.id} readOnly disabled={busy}/>}
         {(!material||item.category!=="RESOURCE")&&<ItemInfo item={item} items={items}/>}
         {!!item.genetics.perks?.length&&<div className="ui096-perks">
           <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>
         </div>}
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
-          {!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
-          {!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
+          {!specialRepair266&&!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
+          {!specialRepair266&&!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
           {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
-           disabled={busy||(!item.equipped_slot&&(item.durability<=0||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
+           disabled={busy||(!item.equipped_slot&&((item.durability<=0&&!managedCudgel266)||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
           </GameButton>}
           {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</GameButton>}

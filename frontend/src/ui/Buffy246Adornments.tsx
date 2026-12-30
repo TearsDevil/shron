@@ -8,7 +8,8 @@ const portraitNames=["kuzmich","ustinya","pustodom","pelageya","savva","mouse-la
 const portraits=new Set<string>(portraitNames.map(n=>`/assets/buffy246/npc-${n}.webp`));
 const motifs=new Set<string>(["/assets/buffy246/golden-thread-r2.webp","/assets/buffy246/ninth-life.webp"]);
 const nights=new Set<string>(Array.from({length:4},(_,i)=>`/assets/buffy246/night-${i}.webp`));
-export const knownBuffyPortrait246=(p?:BuffyPortrait246):p is BuffyPortrait246=>buffy246ArtEnabled&&!!p&&portraits.has(p.src)&&typeof p.name==="string";
+const portraits346=new Set(["varvara","lavr","praskovya","aglaya","efimiya"].map(n=>"/assets/art346-private/npc/"+n+".webp"));
+export const knownBuffyPortrait246=(p?:BuffyPortrait246):p is BuffyPortrait246=>!!p&&typeof p.name==="string"&&((buffy246ArtEnabled&&portraits.has(p.src))||(import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&portraits346.has(p.src)));
 export const knownBuffyMotif246=(p?:BuffyMotif246):p is BuffyMotif246=>buffy246ArtEnabled&&!!p&&motifs.has(p.src)&&typeof p.label==="string";
 export const knownBuffyNight246=(p?:string):p is string=>buffy246ArtEnabled&&!!p&&nights.has(p);
 // IDs and names are already-known data from the native current scene/receipt.

@@ -37,6 +37,6 @@ WEAPON_FAMILIES={
  "160_grip_club":"blunt","160_marsh_crusher":"blunt",
  "iron_cleaver":"short","160_watch_cleaver":"short",
  "hunter_spear":"long","polearm_pike":"long","160_leech_spear":"long","160_boundary_pike":"long",
- "ember_brand":"staff",
+ "ember_brand":"staff","tikh_gate_hook":"long",
 }
 FINDABLE={"wire","ash_dust","bog_amber","bast","dry_branch","bone_splinters","wolf_sinew","iron_strip","eternal_ember","marsh_bone","bog_oak","bone_hook","scrap_metal","rags","tonic","antivenom","field_wrap","trail_ration"}

@@ -49,7 +49,8 @@ def stats(i):
     values.update(v.get(code,{}).get("stats") or {})
     values.update((i.genetics or {}).get("stats") or {})
     # Actual authored existing stats only; malformed genetics never inflate.
-    return {k:x for k,x in values.items() if type(x) in (int,float) and math.isfinite(x)}
+    from app.domains.crafting import cudgel266
+    return cudgel266.stats_with_trait(i,{k:x for k,x in values.items() if type(x) in (int,float) and math.isfinite(x)})
 def family(i):return WEAPON_FAMILIES.get(variant(i),WEAPON_FAMILIES.get(i.template_code,"none"))
 def available_items(char,run,items):
     blocked={k for k,v in run.get("custody",{}).items() if v["state"] in ("held","left","lost")}
@@ -291,6 +292,22 @@ def validate(story,*,rules_version=RULES):
         roots=story["continuation_roots"]
         if tuple(roots)!=ROOTS or not set(roots)<=set(scenes):raise RuleError("continuation roots")
         for root in roots:visit(root)
+    if story.get("dv331_root"):
+        from app.domains.world.village331 import ROOT
+        if story.get("id")!=STORY or story["dv331_root"]!=ROOT:raise RuleError("invalid DV root")
+        visit(ROOT)
+    if story.get("bread336_root"):
+        from app.domains.world.bread336 import ROOT
+        if story.get("id")!=STORY or story["bread336_root"]!=ROOT:raise RuleError("invalid bread root")
+        visit(ROOT)
+    if story.get("raid340_root"):
+        from app.domains.world.raid340 import ROOT
+        if story.get("id")!=STORY or story["raid340_root"]!=ROOT:raise RuleError("invalid raid root")
+        visit(ROOT)
+    if story.get("raid367_roots"):
+        from app.domains.world.raid367 import ROOTS
+        if story.get("id")!=STORY or tuple(story["raid367_roots"])!=ROOTS:raise RuleError("invalid raid367 roots")
+        for root in ROOTS:visit(root)
     if len(seen)!=len(scenes):raise RuleError("unreachable")
     if ferry or story.get("id") in {"ADV_212_FUNERAL","ADV_212_MAP"}:
         # All authored scenes and all forty endings must have structural paths.

@@ -215,6 +215,7 @@ export default function Character201(){
      </aside>}
      <section className="character201-stats" aria-label="Характеристики">
       <header><h3>Характеристики</h3><span className="character201-points"><strong data-character201-free>{remaining}</strong> {freePointForm201(remaining)}</span></header>
+      {profile.homeBenefits266&&<div className="character201-home-benefits" data-home-benefits266><strong>У очага сейчас</strong><small>Разум: качество ремесла +{profile.homeBenefits266.craftQuality} · Выносливость: +1 сила за {profile.homeBenefits266.staminaRestSeconds} с пассивного отдыха.</small><small>Это действующий вклад, до пробного распределения и без случайных бонусов изделия.</small></div>}
       {profile.stats.map(s=>{
        const n=delta[s.id]??0,des=statDescriptions201[s.id];
        return <React.Fragment key={s.id}><div className="character201-stat" data-character201-stat={s.id}>

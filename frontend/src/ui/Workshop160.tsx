@@ -280,7 +280,8 @@ export function WorkshopSalvage160({book,items,busy,lock}:{book:CraftingBook;ite
  const [confirm,setConfirm]=useState<"scrap"|"part"|null>(null);
  const [done,setDone]=useState("");
  const pending=useRef(false);
- const candidates=items.filter(i=>!i.equipped_slot&&!i.expedition_item&&i.salvage_policy!=="protected"&&!gearMetadata160(i)?.unique&&!gearMetadata160(i)?.protected&&["WEAPON","ARMOR","TOOL"].includes(i.category));
+ const cudgel266Enabled=useGameStore(s=>!!s.snapshot?.cudgel266Enabled);
+ const candidates=items.filter(i=>!(cudgel266Enabled&&i.template_code==="knotted_cudgel")&&!i.equipped_slot&&!i.expedition_item&&i.salvage_policy!=="protected"&&!gearMetadata160(i)?.unique&&!gearMetadata160(i)?.protected&&["WEAPON","ARMOR","TOOL"].includes(i.category));
  const item=candidates.find(i=>i.id===picked)??candidates.find(i=>i.salvage_policy!=="valuable");
  const valuable=item?.salvage_policy==="valuable";
  const part=item&&book.workshop125?.salvage[item.id];

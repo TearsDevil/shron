@@ -265,6 +265,14 @@ async def combat_turn(db, char, raw, saved, items, body):
                                        debit={"before":row.quantity,"after":row.quantity-1} if row else None)
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
+        from app.domains.crafting import cudgel266
+        if cudgel266.enabled() and "dailyDay" in saved and "dailyUsed" in saved and weapon is not None and recorded.get("weapon")==active.get("weapon") and (
+                (next_.get("condition") or {}).get("weapon") is not None and
+                next_["condition"]["weapon"] < (condition.get("weapon") or 0)):
+            cudgel266.record_use(char,f"hunt:{saved['dailyDay']}:{saved['dailyUsed']}","hunt",item=weapon,
+                                      category="dangerous" if life153.foe_class(saved["enemy"])=="elite" else "ordinary",
+                                      location=region,opponent=hunt.label(saved["enemy"]))
+            cudgel266.record_break(weapon,weapon.durability,next_["condition"]["weapon"],source="Охота")
         apply_wear(saved, next_, items)
         relic252.combat_finish(char,snapshot,battle,next_,action=body.action)
     else:
@@ -278,6 +286,12 @@ async def combat_turn(db, char, raw, saved, items, body):
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
         if weapon is not None:
+            from app.domains.crafting import cudgel266
+            if cudgel266.enabled() and "dailyDay" in saved and "dailyUsed" in saved and next_["weaponCondition"] < battle["weaponCondition"]:
+                cudgel266.record_use(char,f"hunt:{saved['dailyDay']}:{saved['dailyUsed']}","hunt",item=weapon,
+                                          category="dangerous" if life153.foe_class(saved["enemy"])=="elite" else "ordinary",
+                                          location=region,opponent=hunt.label(saved["enemy"]))
+                cudgel266.record_break(weapon,weapon.durability,next_["weaponCondition"],source="Охота")
             weapon.durability = min(weapon.durability, next_["weaponCondition"])
         if next_.get("gearKit"):
             gear_062.persist_ridge_armor(next_,saved["gearRows"],active,items)
@@ -291,6 +305,9 @@ async def combat_turn(db, char, raw, saved, items, body):
     saved["battle"] = next_
     status = next_["status"]
     if status in hunt.TERMINAL:
+        from app.domains.crafting import cudgel266
+        if cudgel266.enabled() and "dailyDay" in saved and "dailyUsed" in saved:
+            cudgel266.record_result(char,weapon,f"hunt:{saved['dailyDay']}:{saved['dailyUsed']}",status,opponent=hunt.label(saved["enemy"]))
         if status == "victory":
             from app.domains.world import xp203
             await xp203.award(db,char,"hunt",saved["enemy"])

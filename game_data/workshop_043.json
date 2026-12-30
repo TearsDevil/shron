@@ -108,6 +108,18 @@
     "dried_catch": [
       "fisher",
       1
+    ],
+    "tikh_gate_hook": [
+      "smith",
+      5
+    ],
+    "tikh_sluice_ward": [
+      "seer",
+      4
+    ],
+    "tikh_dry_boots": [
+      "tanner",
+      4
     ]
   },
   "thresholds": [

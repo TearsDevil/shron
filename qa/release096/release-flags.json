@@ -1,0 +1,45 @@
+{
+  "approved_for_public": true,
+  "production_mutation": false,
+  "schema": "0005_fate201",
+  "base_sha": "4b2c8a3d62c098d7a26be68e79e42b45643e0cf7",
+  "initial_install": {
+    "ENABLE_WISDOM266": "false",
+    "ENABLE_CUDGEL266": "false",
+    "ENABLE_CONTEXT279": "false",
+    "ENABLE_DEPTH284": "false",
+    "ENABLE_TALES275": "false"
+  },
+  "after_authorized_compatible_runtime": {
+    "ENABLE_WISDOM266": "true",
+    "ENABLE_CUDGEL266": "true",
+    "ENABLE_CUDGEL266_NEW_NAMING": "true",
+    "ENABLE_CONTEXT279": "true",
+    "ENABLE_DEPTH284": "true",
+    "ENABLE_TALES275": "true"
+  },
+  "must_stay_false": [
+    "ENABLE_OWNER_RESET211A",
+    "ENABLE_OWNER_RESET211B",
+    "ENABLE_FATE210_LAST_FERRY",
+    "ENABLE_FATE213_RELIC",
+    "ENABLE_RAID_DAMAGE249"
+  ],
+  "build_args_one": [
+    "SHRON_234W_ART_PRIVATE",
+    "SHRON_245_ART_PRIVATE",
+    "SHRON_246_ART_PRIVATE",
+    "VITE_SHRON246_PRIVATE_ART",
+    "SHRON_245D_ART_PRIVATE",
+    "VITE_SHRON245D_PRIVATE_ART",
+    "SHRON_250_ART_PRIVATE",
+    "VITE_SHRON250_PRIVATE_ART",
+    "SHRON_257_ART_PRIVATE",
+    "VITE_SHRON256_PRIVATE_ART",
+    "VITE_SHRON257_PRIVATE_ART",
+    "SHRON_096_ART_RELEASE",
+    "VITE_SHRON267_PRIVATE_ART",
+    "VITE_SHRON275_PRIVATE_ART"
+  ],
+  "rollback": "Close new story admission, preserve admitted state, keep cudgel reader and earned repairs; ENABLE_CUDGEL266_NEW_NAMING=false closes new upgrades. No database overwrite."
+}

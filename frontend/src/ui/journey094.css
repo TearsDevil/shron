@@ -286,3 +286,8 @@ html[data-ui220-art] .hearth .travel094 :is(.travel094-actions,.travel094-exits)
 .hearth .travel094[data-travel094-mode="return"] .travel094-actions>button.travel094-action:not([data-primary]){
  grid-column:1/-1;
 }
+/* Closed 261: explicit access to held supplies even during a story. */
+.hearth .travel094 button.travel261-kit-quick{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;background:linear-gradient(115deg,#322a1b,#211e16);border:1px solid #9a7951;border-radius:12px;color:#ffe4ae;font-size:13px;padding:3px 8px}
+.travel261-kit-quick svg,.travel261-kit-quick img{width:24px;height:24px;object-fit:contain}.travel261-pack{padding:5px 0;border-bottom:1px solid #866c465d}.travel261-pack p{font-size:13px;line-height:1.35;margin:3px 0 7px}.travel261-supply{display:flex;align-items:center;gap:5px;margin:6px 0}.travel261-supply>div{flex:1;min-width:0}.travel261-supply .goods{max-width:40%;font-size:12px}.travel261-supply .goods img,.travel261-supply .goods .socket{width:26px;height:26px}
+
+.travel094-kit .travel261-supply .goods .atlas-cell img{position:absolute;width:400%;height:500%;max-width:none;max-height:none;object-fit:fill;pointer-events:none}

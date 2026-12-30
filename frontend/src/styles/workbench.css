@@ -415,3 +415,10 @@
 .provisions125 label {display:grid; gap:4px; min-width:0}
 .provisions125 select {box-sizing:border-box; width:100%; min-width:0; max-width:100%; min-height:44px; border:1px solid #816839; border-radius:4px; background:#282019; color:#f0dfc0; padding:6px; font:inherit}
 .provisions125 p {margin:0}
+
+/* Personal supplies: one label per stack; no clipped narrow rows. */
+.bench-stock320{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:3px 0}
+.bench-stock320>div{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:3px;border-bottom:1px solid #9a6f4744}
+.bench-stock320 .goods{min-width:0;flex:1}
+.bench-stock320 .goods-label{white-space:normal;overflow-wrap:anywhere}
+.bench-stock320 b{flex:none;color:#e4c695}

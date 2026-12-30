@@ -279,6 +279,7 @@ export function Community({repair=false,stove=false,chest=false}:{repair?:boolea
    const options=fire.fuelOptions??[{action:"fuel",material:"dry_branch",qty:fire.cost,available:hut.shared_storage.dry_branch||0,label:"Сухой сук"}];
    return <div aria-live="polite" className="hearth226-status">
     <h3>{label}</h3>
+    {fire.reinforced347&&<p>Укреплённая заслонка</p>}
     <div className="hearth226-picture"><img alt="" src={picture} onError={e=>{if(e.currentTarget.getAttribute("src")!==fallback)e.currentTarget.src=fallback}}/></div>
     {fire.seconds>0 ? <><p>Тепла ещё на {Math.ceil(seconds/60)} мин. Восстановление на {bonus}% быстрее.</p>
       {fire.repairNeeded&&<small>После затухания понадобится починить заслонку.</small>}</> :

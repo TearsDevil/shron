@@ -54,8 +54,26 @@ def configured():
     ))
 
 
+CONFLICT363 = {ORDER[0]: ("ADV_364_FOREST", {"END_364_FOREST_PEACE","END_364_FOREST_WIN"}),
+               ORDER[3]: ("ADV_364_VILLAGE", {"END_364_VILLAGE_PEACE","END_364_VILLAGE_WIN"}),
+               ORDER[5]: ("ADV_364_MILL", {"END_364_MILL_PEACE","END_364_MILL_WIN"})}
+
+def pilot(raw):return enrolled(raw) and raw[KEY].get("rule363")==1
+
+def pilot_available():
+    # No new pilot enrollment in any production binding, even if a flag is accidentally set.
+    if not (settings.enable_regional363 and settings.enable_author364t):return False
+    from sqlalchemy.engine import make_url
+    from app.domains.world import mire063,author323t
+    if mire063.binding_scope(make_url(settings.database_url))!="isolated":return False
+    return all(k in author323t.load(364) for k,_ in CONFLICT363.values())
+
 def new_narrative():
-    return {KEY: {"v": 1, "explored": [], "admitted": []}} if configured() else None
+    if not configured():return None
+    state={"v":1,"explored":[],"admitted":[]}
+    if pilot_available():state["rule363"]=1
+    return {KEY:state}
+
 
 
 def enrolled(raw):
@@ -95,11 +113,16 @@ def missing_stories(raw, region):
         actual = set(adventure164.progress(raw, story_id).get("endings", ()))
         if not valid.intersection(actual):
             missing.append(story_id)
+    if pilot(raw) and len(missing)<len(LOCAL.get(region,())):return []
     return missing
 
+def conflict_done(raw,region):
+    if not pilot(raw) or region not in CONFLICT363:return True
+    sid,valid=CONFLICT363[region]
+    return bool(valid & set((raw.get("roadStories164") or {}).get(sid,{}).get("endings",())))
 
 def local_complete(raw, region):
-    return region in raw[KEY].get("explored", ()) and not missing_stories(raw, region)
+    return region in raw[KEY].get("explored", ()) and not missing_stories(raw, region) and conflict_done(raw,region)
 
 
 def chapter_requirements(raw, index):
@@ -167,12 +190,15 @@ def guaranteed_story(raw, region, candidates):
     if not active(raw):
         return None
     missing = set(missing_stories(raw, region))
+    if not missing and pilot(raw) and not conflict_done(raw,region):
+        missing={CONFLICT363[region][0]}
     return next((s for s in candidates if s["id"] in missing), None)
 
 
 def ordinary_goal(raw, region):
     if not active(raw) or region not in ORDER or local_complete(raw, region):
         return ""
+    if pilot(raw):return "Заверши полный маршрут, хотя бы одно местное предание и разберись с замеченной угрозой. К оставленной встрече можно вернуться."
     return ("Заверши полный маршрут в этой местности и доведи найденные истории до развязки. "
             "Оставленную историю можно продолжить при следующем посещении.")
 

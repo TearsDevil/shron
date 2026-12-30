@@ -42,7 +42,13 @@ def project_prop189(piece, items, slot, *, require_name=False):
     rows = [i for i in items if i.equipped_slot == slot and i.quantity > 0]
     if len(rows) != 1:
         return piece
-    variant = prop_variant189(rows[0], slot)
+    item = rows[0]
+    from app.domains.crafting import held274
+    if slot == "MAIN_HAND" and piece.get("code") == "knotted_cudgel" and item.durability > 0 and item.max_durability > 0:
+        appearance = getattr(item, "heldAppearance274", None) or held274.appearance(item)
+        if appearance in ("base", "bound", "donor"):
+            piece = {**piece, "heldAppearance274": appearance}
+    variant = prop_variant189(item, slot)
     if not variant or piece.get("code") != PROPS189[variant][0]:
         return piece
     if require_name and piece.get("name") != PROPS189[variant][1]:

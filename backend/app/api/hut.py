@@ -230,6 +230,14 @@ class CommunityAction(BaseModel):
     quantities: dict[MaterialCode, MaterialQuantity] | None = Field(default=None, min_length=1, max_length=256)
 
 
+@router.get("/yard335")
+async def yard_view(user_id: uuid.UUID=UserId,db: AsyncSession=Database):
+    from app.domains.hut import yard335
+    char=await load_character(db,user_id)
+    house=await db.get(Hut,char.hut_id)
+    return await yard335.public(db,house,char)
+
+
 @router.post("/community")
 async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncSession=Database):
     from app.domains.hut.service import floors
@@ -276,7 +284,10 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
                          or body.code in LEGACY_LABELS,"Поднимись в избу для этого действия.")
         floor172.require(floor176.chest_access(char,await floor176.load_room(db,char)) and await floor176.lower_open(db,char),
                          "Подойди к общему ларю в Знахарском чулане.")
-    if body.code == "deposit_bulk":
+    if body.code.startswith(("yard_","raid_")):
+        from app.domains.hut import yard335
+        note=await yard335.apply(db,house,char,flags,body.code)
+    elif body.code == "deposit_bulk":
         from app.domains.hut.stores import bulk_deposit_totals, depositable
 
         if not resident_location(char)[1]:

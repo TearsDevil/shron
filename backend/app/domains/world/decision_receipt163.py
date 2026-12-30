@@ -22,6 +22,8 @@ def locate(public, action):
         return dict(title=title, choice="Ударить", category="event")
     if action == "retreat" and (event or public.get("enemy")):
         return dict(title=title, choice="Отступить", eventId=event.get("id"), category="event")
+    if action=="camp_steam":
+        return dict(title="На привале",choice="Прогреть берёзовую припарку",category="event")
     if action in ("camp", "mend"):
         return dict(title="На привале", choice="Разбить лагерь" if action=="camp" else "Подлатать снаряжение", category="event")
     if action.startswith("use:"):
@@ -84,9 +86,11 @@ def capture(char, state, items, *, hp=None):
     if settings.enable_fate201:
         xp["Опыт героя"] = ((getattr(char,"skills",None) or {}).get("fate090") or {}).get("xp",0)
     weather = state.get("weather") or {}
+    from app.domains.world import curse202
+    global_curses = sorted(curse202.state(char)["curses"])
     return dict(hp=max(0, char.hp if hp is None else hp), stamina=char.stamina, gear=gear,
                 inventory=inventory, bag=bag, xp=xp,
-                heat=weather.get("heat"),
+                heat=weather.get("heat"), globalCurses=global_curses,
                 hazards={k:bool(state.get(k)) for k in ("sick", "bleed", "curse", "fever")},
                 wounds=state.get("wounds") or 0)
 
@@ -115,6 +119,12 @@ def changes(before, after, *, omit_inventory_gains=False):
         add("xp",name,before["xp"][name],after["xp"][name])
     for key,name in (("sick","Отравление"),("bleed","Кровотечение"),("curse","Проклятие"),("fever","Лихорадка")):
         add("status",name,int(before["hazards"][key]),int(after["hazards"][key]))
+    # Persistent fate201 curse state, distinct from a short expedition hazard.
+    from app.domains.world.fate200_catalog import CURSES
+    previous=set(before.get("globalCurses", ())); current=set(after.get("globalCurses", ()))
+    for code in sorted(previous ^ current):
+        if code in CURSES:
+            add("status","Проклятие: "+CURSES[code]["name"],int(code in previous),int(code in current),code)
     add("wounds","Раны",before["wounds"],after["wounds"])
     return result
 

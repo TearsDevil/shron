@@ -5,7 +5,7 @@ import "./skirmish098.css";
 
 // The Shishiga image shipped with the public Bestiary release.
 const shishigaArt="/assets/bestiary084-private/encounter_shishiga.webp";
-const portraits:Record<string,string>={"шишига":shishigaArt,"болотные пиявочники":leechArt};
+const portraits:Record<string,string>={"шишига":shishigaArt,"болотные пиявочники":leechArt,"пиявочник":leechArt};
 export function Skirmish098({name,hp,className}:{name?:string;hp:number;className?:string}){
  const [failed,setFailed]=useState<string>();
  const label=name?.trim()||"Шишига";

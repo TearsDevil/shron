@@ -202,3 +202,60 @@ async def defeat(db, char, raw, context, *, key, encounter, place, cause, event_
             {"ts": str(timestamp), "text": f"{place} · {cause}. Потеряна искра. «{epigraph}»"}]
     raw[sparks153.KEY]["last"] = {**raw[sparks153.KEY]["last"], **outcome}
     return outcome
+
+
+def city_loss(char, raw, *, attempt: int, step: int, cause: str):
+    """Apply a single trusted, authored lethal city outcome in the caller's
+    existing revision-checked transaction under the character row lock.
+
+    No legacy death publication, second roll, loot loss, equipment wear or
+    memorial here: these would repeat effects already paid by the scene.
+    The caller records the actual decision/chronicle once. For terminal
+    losses (third or zero sparks), finish(..., city_loss=(attempt, step))
+    must be called in the same transaction, without invoking defeat again.
+    """
+    if not enabled():
+        raise HTTPException(409, "Пять искр недоступны.")
+    from app.domains.world import sparks153, last_ferry210
+
+    updated, result = sparks153.resolve_city_loss(raw, now=now(), attempt=attempt, step=step)
+    terminal = result["city_terminal"]
+    response = {"applied": result["applied"], "reason": result["reason"],
+                "lost_spark": result["lost_spark"], "losses": result["city_losses"],
+                "terminal": terminal, "continue": result["applied"] and not terminal,
+                "sparks": result["state"]["sparks"]}
+    if not result["applied"]:
+        return response
+    raw.update(updated)
+    # Existing unused optional ferry preparation is canceled by a real death;
+    # already owed services remain owed. A scripted city loss cannot trigger
+    # the optional ordinary hunt rescue or Buffy last-spark override.
+    last_ferry210.on_unrescued_death(raw)
+    saved = raw[sparks153.KEY]
+    outcome = {"id": saved["last"]["id"], "severity": "death", "lost_spark": True,
+               "time": result["state"]["now"], "place": "Тиховодье", "cause": cause,
+               "eventId": None, "cityLosses": result["city_losses"],
+               "cityTerminal": terminal, "loot": [], "worn": []}
+    saved[sparks153.CITY_LOSS_KEY]["outcome"] = outcome
+    saved["last"] = {**saved["last"], **outcome}
+    char.hp = 1 if terminal else min(char.max_hp, 55)
+    # Do not retain a pre-city sleep plan that could heal the newly dead.
+    # Normal road start already cancels bed rest; this also protects
+    # transferred old saves. City's own delayed-heal queue belongs to caller.
+    if terminal:
+        from app.domains.world import survival
+        survival.interrupt_bed_sleep(raw)
+    return {**response, "outcome": outcome}
+
+
+def claim_city_terminal(raw, *, attempt: int, step: int):
+    """Consume the authoritative city terminal receipt, not a second defeat."""
+    from app.domains.world import sparks153
+
+    if not enabled():
+        raise HTTPException(409, "Пять искр недоступны.")
+    updated, outcome = sparks153.claim_city_terminal(raw, attempt=attempt, step=step)
+    if outcome is None:
+        raise HTTPException(409, "Возвращение из Тиховодья уже было принято.")
+    raw.update(updated)
+    return outcome

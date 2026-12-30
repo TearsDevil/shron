@@ -10,6 +10,14 @@ BOSS = "deaf_bellringer"
 LESHY = leshy179.ID
 KEEPER = "keeper209"
 SCRIBE = "scribe213"
+# These profiles are reached only by the admitted native Tikhovodie story.
+CITY_SHISHIGA = "city_shishiga268"
+CITY_MEASURER = "city_measurer268"
+_CITY_PHASES = (
+    ("Мера воды", ("city_probe", "thrust", "rest", "city_probe", "feint")),
+    ("Мера долга", ("city_chain", "swing", "rest", "city_chain", "brace")),
+    ("Последняя мерка", ("city_flood", "rest", "city_chain", "city_flood", "rest")),
+)
 _SCRIBE_PHASES = (
     ("Чужие имена", ("scribe_mark", "thrust", "rest", "scribe_mark", "feint")),
     ("Печать долга", ("scribe_seal", "swing", "rest", "scribe_seal", "thrust")),
@@ -33,12 +41,22 @@ PROFILES = {
     SCRIBE: ("Старый Писарь", 132, _SCRIBE_PHASES[0][1]),
     LESHY: (leshy179.NAME, leshy179.HP, leshy179.PHASES[0][1]),
 }
+# Story-only profiles never participate in the public Ridge/hunt catalogues.
+CITY_PROFILES = {
+    CITY_SHISHIGA: ("Шишига Тиховодья", 68, ("pounce", "circle", "rest", "thrust")),
+    CITY_MEASURER: ("Мерщик глубины", 108, _CITY_PHASES[0][1]),
+}
+_ALL_PROFILES = {**PROFILES, **CITY_PROFILES}
+
 _PHASES = (
     ("Поиск по звуку", ("listen", "swing", "listen", "rest")),
     ("Звон над тропой", ("bell", "swing", "bell", "rest")),
     ("Сорванный колокол", ("rampage", "rest", "swing", "rampage", "rest")),
 )
 _INTENTS = {
+    "city_probe": ("Проба глубины", "Мерщик медленно кладёт жердь поперёк кладки.", 16, "flank"),
+    "city_chain": ("Натянутая цепь", "Кольца цепи дребезжат, через них выступает вода.", 23, "cover"),
+    "city_flood": ("Последняя мерка", "Мерщик поднимает посох, за ним встаёт тёмный вал.", 28, "dodge"),
     "scribe_mark": ("Перо над именем", "Перо скребёт плиту, чернила вытягиваются к ногам.", 16, "flank"),
     "scribe_seal": ("Печать поднимается", "Каменная печать поднимается над столом, из щелей идёт пыль.", 22, "cover"),
     "scribe_due": ("Цепь долга", "Из книги вытягивается тяжёлая железная скоба.", 25, "guard"),
@@ -88,7 +106,7 @@ def _story_tell(state, foe, intent):
 
 
 def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", supplies=None, weapon_condition=None, combat_balance=None, gear_loadout=None, leshy_clues=()):
-    if foe_id not in PROFILES or route not in _ROUTES or style not in ("quick", "balanced", "heavy"):
+    if foe_id not in _ALL_PROFILES or route not in _ROUTES or style not in ("quick", "balanced", "heavy"):
         raise ValueError("Неизвестный боевой профиль, маршрут или стиль")
     if type(hp) is not int or hp <= 0 or type(stamina) is not int or stamina <= 0 or type(seed) is not int:
         raise ValueError("Недопустимое начальное состояние боя")
@@ -97,10 +115,10 @@ def start(foe_id, *, hp, stamina=40, route="main", seed=0, style="balanced", sup
     kit = {} if supplies is None else supplies
     if not isinstance(kit, dict) or any(k not in _HEALS or type(n) is not int or n < 0 for k, n in kit.items()) or sum(kit.values()) > 3:
         raise ValueError("Недопустимый набор припасов")
-    max_hp = PROFILES[foe_id][1]
+    max_hp = _ALL_PROFILES[foe_id][1]
     # New boss has no training-kit/phantom damage path. Existing opponents still
     # accept old unversioned snapshots exactly as before.
-    if foe_id in (LESHY, KEEPER, SCRIBE):
+    if foe_id in (LESHY, KEEPER, SCRIBE, CITY_MEASURER):
         if not (gear_loadout and gear.is_versioned(gear_loadout)):
             gear_loadout = gear.build_loadout([], gear160=True, preparation166=True)
             weapon_condition = 0
@@ -133,8 +151,10 @@ def _intent(state):
             pattern=("scribe_mark","feint","rest","scribe_mark","thrust")
     elif profile == KEEPER:
         pattern = _KEEPER_PHASES[state["phase"] - 1][1]
+    elif profile == CITY_MEASURER:
+        pattern = _CITY_PHASES[state["phase"] - 1][1]
     elif profile != BOSS:
-        pattern = PROFILES[profile][2]
+        pattern = _ALL_PROFILES[profile][2]
     else:
         pattern = _PHASES[state["phase"] - 1][1]
     offset = (state["seed"] + (state["route"] == "ledge")) % len(pattern)
@@ -149,8 +169,8 @@ def _cost(state, action):
             base = 8
         if action in ("dodge", "flank") and tell in leshy179.HEAVY_TELLS and "tactic_foot" in state.get("leshyClues", ()):
             base = max(1, base - 2)
-    if state["foe"] in (KEEPER,SCRIBE) and action in ("dodge","flank"):
-        attrs=state.get("keeperAttributes" if state["foe"]==KEEPER else "scribeAttributes",{})
+    if state["foe"] in (KEEPER,SCRIBE,CITY_MEASURER,CITY_SHISHIGA) and action in ("dodge","flank"):
+        attrs=state.get("cityAttributes" if state["foe"] in (CITY_MEASURER,CITY_SHISHIGA) else "keeperAttributes" if state["foe"]==KEEPER else "scribeAttributes",{})
         base=max(1,base-min(2,attrs.get("dexterity",0)//6))
     if kit := state.get("gearKit"):
         if action in ("attack", "heavy"):
@@ -172,7 +192,7 @@ def _enabled(state, action):
 
 def view(state):
     foe = state["foe"]
-    name, hp, _ = PROFILES[foe]
+    name, hp, _ = _ALL_PROFILES[foe]
     intent_id = _intent(state)
     label, tip, _, _ = _INTENTS[intent_id]
     phase = state["phase"]
@@ -209,14 +229,14 @@ def view(state):
         labels.update(flank="Освободить ногу", heavy="Разрушить корень", guard="Перетерпеть сжатие", attack="Ударить (корни мешают)")
     return {"revision": state["revision"], "status": state["status"],
             "enemy": {"id": foe, "name": name, "hp": state["enemyHp"], "maxHp": hp,
-                      "phase": {"number": phase, "label": (_PHASES if foe == BOSS else _KEEPER_PHASES if foe == KEEPER else _SCRIBE_PHASES if foe == SCRIBE else leshy179.PHASES)[phase-1][0]} if foe in (BOSS, LESHY, KEEPER, SCRIBE) else None,
+                      "phase": {"number": phase, "label": (_PHASES if foe == BOSS else _KEEPER_PHASES if foe == KEEPER else _SCRIBE_PHASES if foe == SCRIBE else _CITY_PHASES if foe == CITY_MEASURER else leshy179.PHASES)[phase-1][0]} if foe in (BOSS, LESHY, KEEPER, SCRIBE, CITY_MEASURER) else None,
                       "intent": {"id": intent_id, "label": label, "tip": tip},
                       **({"barkDamaged": phase == 3} if foe == LESHY else {})},
             "player": {**{k: state[k] for k in ("hp", "maxHp", "stamina", "maxStamina")},
                        "weaponCondition": state.get("weaponCondition"), **({"rooted":bool(state.get("rooted"))} if foe == LESHY else {})},
             "route": state["route"], "noise": state["noise"], "opening": state["opening"], "lastEvent": state["lastEvent"],
             **({traits169.NOTICE:state[traits169.NOTICE]} if state.get(traits169.NOTICE) else {}),
-            **({"loadout":gear.show(state["gearKit"],state["gearCondition"],boss166=foe in (BOSS, LESHY, KEEPER, SCRIBE))} if state.get("gearKit") else {}),
+            **({"loadout":gear.show(state["gearKit"],state["gearCondition"],boss166=foe in (BOSS, LESHY, KEEPER, SCRIBE, CITY_MEASURER))} if state.get("gearKit") else {}),
             "actions": [{"id": k, "label": label, "enabled": _enabled(state, k), "cost": _cost(state, k)} for k, label in labels.items()]}
 
 
@@ -237,7 +257,7 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
     next_.pop(traits169.NOTICE,None)
     assist=next_.pop("scribeAssist",None) if state["foe"]==SCRIBE else None
     if action == "retreat":
-        next_.update(status="retreated", lastEvent="Отступление от Капища." if state["foe"] == LESHY else "Отступление от переправы." if state["foe"] == KEEPER else "Отступление от каменной книги." if state["foe"] == SCRIBE else "Отступление с Гряды.")
+        next_.update(status="retreated", lastEvent="Отступление от Капища." if state["foe"] == LESHY else "Отступление от переправы." if state["foe"] == KEEPER else "Отступление от каменной книги." if state["foe"] == SCRIBE else "Отступление от затопленной кладки." if state["foe"] in (CITY_MEASURER,CITY_SHISHIGA) else "Отступление с Гряды.")
         return next_
 
     intent_id=intent_override or actual_intent
@@ -251,6 +271,15 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
     reaction = reaction or (action == "dodge" and intent_id in _DODGE_INTENTS)
     if foe==SCRIBE and assist in {"help","recovery","sacrifice"} and action=="guard":
         reaction=True  # real NPC creates a defensive window, never strikes for hero
+    # Knowing the spare winch lets a working shield safely brace once against
+    # the chain. No benefit on another tell, without a shield, or on repeats.
+    city_winch = (foe == CITY_MEASURER and intent_id == "city_chain" and
+                  action == "guard" and state.get("citySpareWinch") is True and
+                  not state.get("citySpareWinchSpent") and state.get("gearKit") and
+                  gear.shield_condition(state["gearKit"], state["gearCondition"]))
+    if city_winch:
+        reaction = True
+        next_["citySpareWinchSpent"] = True
     is_leshy = foe == LESHY
     rooted = is_leshy and state.get("rooted")
     if is_leshy:
@@ -273,7 +302,7 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
     kit_condition = next_.get("gearCondition")
     if kit:
         power, armor, damage_type = gear.effective(kit, kit_condition)
-        if foe in (BOSS, LESHY, KEEPER, SCRIBE) and kit.get("preparation166"):
+        if foe in (BOSS, LESHY, KEEPER, SCRIBE, CITY_MEASURER) and kit.get("preparation166"):
             armor = gear.boss_body_armor166(kit, kit_condition)
         # Keep the original damage scale near the starter weapon; prepared
         # weapons contribute bounded true power rather than the old style bonus.
@@ -313,10 +342,10 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
         if rooted and action == "heavy" and reaction and condition:
             wear = min(condition, curse202.combat_wear(curse_codes,2))
             next_["weaponCondition"] = condition - wear
-    if reaction and action in ("flank", "lure") and not is_leshy and foe not in (KEEPER,SCRIBE):
+    if reaction and action in ("flank", "lure") and not is_leshy and foe not in (KEEPER,SCRIBE,CITY_MEASURER):
         hit = 6 + (2 if route == "ledge" and action == "flank" else 0)
 
-    if ((foe == KEEPER and intent_id.startswith("keeper_")) or (foe==SCRIBE and intent_id.startswith("scribe_"))) and attack and not state["opening"]:
+    if ((foe == KEEPER and intent_id.startswith("keeper_")) or (foe==SCRIBE and intent_id.startswith("scribe_")) or (foe==CITY_MEASURER and intent_id.startswith("city_"))) and attack and not state["opening"]:
         hit=0  # a disclosed heavy wind-up interrupts blind strikes
     # A shield only witnesses the reply when its actual defensive calculation
     # participates. Guarding a real intent may block ALL hp damage.
@@ -341,6 +370,9 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
             incoming = leshy179.INTENTS[intent_id][2] if intent_id in leshy179.HEAVY_TELLS or intent_id == "leshy_root_grab" else incoming
         if foe == BOSS and kit and kit.get("preparation166") and attack:
             incoming = _INTENTS[intent_id][2]
+        if foe == CITY_MEASURER and state.get("pressure275") and attack and incoming:
+            # Countering opens a shot, but cannot cancel a new wind-up.
+            incoming = max(incoming, (4*_INTENTS[intent_id][2]+2)//5 - min(3,state["cityAttributes"]["will"]//3))
     if hunt.live(state, foe):
         hit, tactical_opening, recoil = hunt.rule(foe,intent_id,action,state["opening"],hit,
                                                   damage_type if kit else state.get("huntDamageType") if condition!=0 else "blunt")
@@ -367,13 +399,13 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
         hit = gear.scale_damage(kit,kit_condition,hit)
         if is_leshy and not kit_condition.get("weapon") and hit:
             hit = max(1, hit // 2)
-        if foe in (BOSS, KEEPER, SCRIBE) and not kit_condition.get("weapon") and hit:
+        if foe in (BOSS, KEEPER, SCRIBE, CITY_MEASURER) and not kit_condition.get("weapon") and hit:
             # Unarmed strikes against the bell and armour are particularly weak.
             # Repeated successful cover remains safe but cannot quickly damage the boss.
             hit = max(1, hit // 2)
         hit=traits169.outgoing(next_,kit,kit_condition,hit=hit,action=action,foe=foe,intent=intent_id,
                                opening=state["opening"],previous_guard=(type(state.get("trait169PreviousGuard")) is int and state.get("trait169PreviousGuard")==state["revision"]),
-                               enemy_hp=state["enemyHp"],enemy_max=PROFILES[foe][1],
+                               enemy_hp=state["enemyHp"],enemy_max=_ALL_PROFILES[foe][1],
                                hp=state["hp"],max_hp=state["maxHp"])
         if kit.get(traits169.FLAG):
             next_["trait169PreviousGuard"]=next_["revision"] if action=="guard" and intent_id!="rest" else None
@@ -381,13 +413,13 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
                 traits169.arm_guard(next_,kit,kit_condition)
         if relic_evidence is not None and assist != "sacrifice":
             passive_shield = (incoming > 0 and armor > 0
-                              and not (foe in (BOSS, LESHY, KEEPER, SCRIBE) and kit.get("preparation166"))
+                              and not (foe in (BOSS, LESHY, KEEPER, SCRIBE, CITY_MEASURER) and kit.get("preparation166"))
                               and any(p["slot"] == "OFF_HAND" and p["contribution"] > 0 for p in gear.armor_pieces(kit,kit_condition)))
             relic_evidence["shield"] = shield_guard or passive_shield
         incoming = max(0,incoming - armor)
         if foe=="slope_wolf" and intent_id=="pounce":
             incoming=traits169.reduction(next_,kit,kit_condition,"160_wolf_coat",incoming,floor=1)
-        if assist!="sacrifice" and (incoming or ((is_leshy or foe in (KEEPER,SCRIBE)) and action == "guard" and _INTENTS[intent_id][2] and gear.shield_condition(kit,kit_condition))):
+        if assist!="sacrifice" and (incoming or ((is_leshy or foe in (KEEPER,SCRIBE,CITY_MEASURER)) and action == "guard" and _INTENTS[intent_id][2] and gear.shield_condition(kit,kit_condition))):
             gear.armor_wear(kit,kit_condition,curse202.combat_wear(curse_codes,gear.wear_cost(kit,kit_condition,7 if intent_id in ("swing","bell","rampage","pounce","thrust") or (is_leshy and intent_id in leshy179.HEAVY_TELLS) or (foe==SCRIBE and intent_id in ("scribe_due","scribe_erase","scribe_seal")) else 4)))
         if wear:
             max_durability = kit.get("weaponMaxDurability") or 1
@@ -437,8 +469,8 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
     elif incantation_effect == "break" and action == "heavy":
         if rooted and reaction: stamina_delta += 4
         elif state["opening"] and hit > 0: hit += 5
-    if foe in (KEEPER,SCRIBE):
-        attrs=state.get("keeperAttributes" if foe==KEEPER else "scribeAttributes") or {}
+    if foe in (KEEPER,SCRIBE,CITY_MEASURER,CITY_SHISHIGA):
+        attrs=state.get("cityAttributes" if foe in (CITY_MEASURER,CITY_SHISHIGA) else "keeperAttributes" if foe==KEEPER else "scribeAttributes") or {}
         if attack and hit>0:hit+=min(3,attrs.get("strength",0)//6)
         if incoming and intent_id in ("keeper_claim","keeper_due","scribe_seal","scribe_due","scribe_erase"):incoming=max(0,incoming-min(3,attrs.get("will",0)//6))
         if action in ("guard","cover") and reaction:stamina_delta+=min(2,attrs.get("endurance",0)//9)
@@ -477,11 +509,29 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
                 next_.update(rooted=False, rootTurns=0)
             else:
                 next_.update(rooted=True, rootTurns=turns, opening=False)
-    if foe in (BOSS, LESHY, KEEPER, SCRIBE) and phase < 3:
-        boundary = ((84, 42) if foe in (BOSS, KEEPER) else (88,44) if foe==SCRIBE else leshy179.BOUNDARIES)[phase - 1]
+    if foe in (BOSS, LESHY, KEEPER, SCRIBE, CITY_MEASURER) and phase < 3:
+        boundary = ((84, 42) if foe in (BOSS, KEEPER) else (88,44) if foe==SCRIBE else (72,36) if foe==CITY_MEASURER else leshy179.BOUNDARIES)[phase - 1]
         if next_["enemyHp"] <= boundary:
             next_.update(enemyHp=boundary, phase=phase + 1, phaseTurn=0)
-    if bell_visual is not None and foe in (BOSS, LESHY, KEEPER, SCRIBE):
+    build_note=""
+    if foe in (CITY_SHISHIGA,CITY_MEASURER) and state.get("build275"):
+        from app.domains.world import balance275
+        floor=(72,36,0)[phase-1] if foe==CITY_MEASURER else 0
+        direct=state["enemyHp"]-next_["enemyHp"]
+        build,drain,tick,build_note=balance275.impact(state["build275"],
+            connected=bool(state.get("connected275") and attack and wear),
+            direct=direct,remaining=next_["enemyHp"]-floor,
+            missing=state["maxHp"]-state["hp"],boss=foe==CITY_MEASURER)
+        next_["build275"]=build
+        if drain:
+            healed+=drain
+            next_["hp"]=max(0,state["hp"]+healed-incoming)
+        if tick:
+            next_["enemyHp"]-=tick
+            hit+=tick
+            if floor and next_["enemyHp"]==floor:
+                next_.update(phase=phase+1,phaseTurn=0)
+    if bell_visual is not None and foe in (BOSS, LESHY, KEEPER, SCRIBE, CITY_MEASURER):
         # A transient rendering receipt, not a change to combat or saved state.
         bell_visual.update(
             intent=actual_intent, phaseBefore=phase, phaseAfter=next_["phase"],
@@ -494,11 +544,13 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
         next_.update(status="defeat", lastEvent="Сил не осталось. Бой окончен.")
     elif next_["enemyHp"] <= 0:
         next_.update(status="victory", lastEvent="Противник повержен.")
-    elif next_["revision"] >= (48 if is_leshy or foe in (KEEPER,SCRIBE) else _MAX_TURNS):
+    elif next_["revision"] >= (48 if is_leshy or foe in (KEEPER,SCRIBE,CITY_MEASURER) else _MAX_TURNS):
         next_.update(status="retreated" if kit else "defeat", lastEvent="Слишком долгий бой. Пришлось оставить тропу.")
     else:
-        dealt=state["enemyHp"]-next_["enemyHp"] if foe==SCRIBE else hit
+        dealt=state["enemyHp"]-next_["enemyHp"] if foe in (SCRIBE,CITY_MEASURER) else hit
         notes = ([f"+{healed} здоровья"] if healed else []) + ([f"Противнику −{dealt}"] if dealt else []) + ([f"Тебе −{incoming}"] if incoming else []) + (["Есть брешь"] if reaction else [])
+        if city_winch:
+            notes.append("Ты удержал щит у запасного ворота; натянувшаяся цепь дала слабину")
         if wear and next_["weaponCondition"] == 0:
             notes.append("Оружие сломано; можно продолжить без него")
         if is_leshy and next_.get("forcedBreath"):
@@ -508,6 +560,7 @@ def advance(state, action, *, bell_visual=None, incantation_effect=None, curse_c
         elif rooted and not next_.get("rooted"):
             notes.append("Корни отпустили")
         if next_["phase"] != phase:
-            notes.append((_PHASES if foe == BOSS else _KEEPER_PHASES if foe == KEEPER else _SCRIBE_PHASES if foe == SCRIBE else leshy179.PHASES)[next_["phase"]-1][0])
+            notes.append((_PHASES if foe == BOSS else _KEEPER_PHASES if foe == KEEPER else _SCRIBE_PHASES if foe == SCRIBE else _CITY_PHASES if foe == CITY_MEASURER else leshy179.PHASES)[next_["phase"]-1][0])
         next_["lastEvent"] = " · ".join(notes) if notes else "Удалось переждать опасность."
+    if build_note:next_["lastEvent"]+=" · "+build_note
     return traits169.append_notice(next_)

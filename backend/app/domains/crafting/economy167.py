@@ -14,6 +14,9 @@ def repair_quote(item, cfg):
     from . import equipment160, ridge_gear163
     if item.category not in GEAR or item.quantity <= 0 or item.max_durability <= 0 or item.durability >= item.max_durability:
         return {}
+    from . import cudgel266
+    if cudgel266.enabled() and cudgel266.named(item):
+        return {cudgel266.PART: 2, **cudgel266.REPAIR}
     recipe = cfg.recipes_riddles.recipes.get(item.template_code)
     full = dict(ridge_gear163.REPAIR) if item.template_code == ridge_gear163.CLOAK else (
         equipment160.repair_cost(item, recipe) if recipe and recipe.repair_cost else {})
@@ -42,6 +45,9 @@ def salvage_policy(item):
     """Finite/story artefacts never dismantled; valuable repeatable gear needs opt-in."""
     from . import equipment160, ridge_gear163
     raw = item.genetics or {}
+    from . import cudgel266
+    if cudgel266.named(item):
+        return "protected"
     if (equipment160.is_protected(item) or ridge_gear163.protected(item)
             or raw.get("unique") or raw.get("storyReward") or raw.get("questReward")):
         return "protected"

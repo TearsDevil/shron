@@ -12,6 +12,9 @@ import {giftIcon243,giftNames243} from "./itemArt243";
 import {buffyIcon246,buffyItemNames246} from "./itemArt246";
 import {artKeys234s,baseSilhouetteNames252,equipmentBase234s,fallbackIcon234s,nightIcon234t} from "./itemArt234s";
 import {itemBases250,itemCode250,itemIcon250} from "./itemArt250";
+import {prepIcon265} from "./itemArt265";
+import {cudgelIcon267} from "./itemArt267";
+import {itemIcon273} from "./itemArt273";
 
 const icons: Record<string,string> = names;
 const translations:Record<string,string> = {...labels,mire_gatekeeper_sign:"Знак смотрителя гати",ridge_cracked_clapper:"Расколотое било",ridge_watch_felt:"Войлок дозорного",ridge_bell_bronze:"Колокольная бронза",ridge_slate:"Сланец",ridge_wind_cloak:"Ветровая накидка",ridge_signal_mallet:"Сигнальный молоточек",ridge_trail_marker:"Путевая метка",rags:"Ветошь",wolf_sinew:"Волчья жила",...{"knotted_cudgel":"Суковатая дубина","bast_lapti":"Крепкие онучи и лапти","bone_fishing_rod":"Костяная удочка","hearth_torch":"Смоляной факел","forest_snare":"Лесной силок","whetstone_strap":"Точильный ремень с костью","rawhide_satchel":"Укреплённая перемётная сума","spiked_club":"Окованная палица","marsh_crusher":"Костолом Топи","bark_buckler":"Окованный щиток","iron_pick_axe":"Кирка-мотыга","amber_ward_talisman":"Янтарный оберег межи","polearm_pike":"Окованный рогатинник","iron_cleaver":"Кузнечный тесак","ember_brand":"Клеймёный головёшковый посох","field_wrap":"Лыковая повязка","antivenom":"Отвар от яда","tonic":"Знахарский настой","trail_ration":"Паёк дозорного","dried_catch":"Вяленый улов","bark_sign":"Берестяной знак","smith_hammer":"Молот мастера","hunter_spear":"Копьё межи","hide_coat":"Куртка ходока","marsh_boots":"Болотные сапоги","iron_strip":"Железная полоса","wild_game":"Мелкая дичь","fresh_fish":"Свежая рыба"}};
@@ -36,6 +39,7 @@ Object.assign(translations,nightMaterialNames,giftNames243,buffyItemNames246,{
  "160_leech_spear":"Копьё болотного промысловика","160_marsh_crusher":"Костолом тлеющей гати",
  "160_boundary_pike":"Рогатина каменной межи","160_watch_cleaver":"Последний караул",
  ...Object.fromEntries(Object.entries(baseSilhouetteNames252).map(([id,[label]])=>[id,label])),wire:"Проволока",
+ cudgel_binding266:"Обойма сработанной дубины",bell277:"Гусиный караул",steam277:"Берёзовая припарка",splint261:"Деревянная шина",salve261:"Лечебная мазь",rope261:"Страховочная верёвка",ritual_salt261:"Мешочек обрядовой смеси",smoke261:"Дымовая смесь",clean_water261:"Сосуд с очищенной водой",
 });
 const provisions=new Set(["fresh_fish","trail_ration"]);
 const supplies = new Set(["raw_firewood","marsh_ore","rawhide_strap"]);
@@ -101,7 +105,7 @@ function itemSources234s(key:string):string[]{
  const privateSrc=cloak??(art218Enabled&&resources218.has(key)?"/assets/shron217-private/resources/"+key+".webp":privateRidge078&&ridge078.has(key)?"/assets/ridge078-private/"+key+".webp":huntArtEnabled&&huntArt088.has(key)?"/assets/hunt088-private/"+key+".webp":null);
  return [privateSrc,cloak?"/assets/hero179r1-accessories/male-ridge_wind_cloak.webp":fallback].filter((x):x is string=>!!x);
 }
-export function Goods({code,name,rarity,artCode,variant,category,relicPhase,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;category?:string;relicPhase?:string;defer?:boolean}) {
+export function Goods({code,name,rarity,artCode,variant,category,relicPhase,cudgelAppearance267,defer=false}:{code:string;name?:string;rarity?:string;artCode?:string;variant?:string;category?:string;relicPhase?:string;cudgelAppearance267?:string;defer?:boolean}) {
   const [failed,setFailed]=useState<ReadonlySet<string>>(()=>new Set());
   const markFailed=(source:string)=>setFailed(prev=>prev.has(source)?prev:new Set([...prev,source]));
   const accepted250=itemCode250(code,variant);
@@ -115,7 +119,16 @@ export function Goods({code,name,rarity,artCode,variant,category,relicPhase,defe
   const nightExact=accepted250?undefined:nightIcon234t(canonicalNight??code,artCode,variant,true);
   const giftExact=giftIcon243(code);
   const buffyExact=buffyIcon246(code,import.meta.env.VITE_SHRON246_PRIVATE_ART==="1");
-  const candidates=[...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
+  const learned277=import.meta.env.VITE_SHRON276_PRIVATE_ART!=="1"?undefined:code==="bell277"?"/assets/hearth276-private/bell.webp":code==="steam277"?"/assets/hearth276-private/steam.webp":undefined;
+  const named286=variant??code;
+  const relic286=import.meta.env.VITE_SHRON286_PRIVATE_ART!=="1"?undefined:named286==="284_bell"?"/assets/banks286-private/bell.webp":named286==="284_blade"?"/assets/banks286-private/blade.webp":undefined;
+  const prepExact=relic286??learned277??prepIcon265(code,import.meta.env.VITE_SHRON265_PRIVATE_ART==="1");
+  const cudgelExact=cudgelIcon267(code,cudgelAppearance267,import.meta.env.VITE_SHRON267_PRIVATE_ART==="1");
+  const exact273=itemIcon273(code,import.meta.env.VITE_SHRON273_PRIVATE_ART==="1");
+  const village315=import.meta.env.VITE_SHRON299_PRIVATE==="1"&&/^story_dv315_(clasp|flute|steed|discs)$/.test(code)?"/assets/village315-private/"+code.slice(12)+".webp":undefined;
+  const exact346=import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&code==="tikh_gate_hook"?"/assets/art346-private/items/tikh_gate_hook.webp":undefined;
+  const exact342=import.meta.env.VITE_SHRON346_PRIVATE_ART!=="1"?undefined:code==="tikh_sluice_ward"?"/assets/art342-private/items/tikh_sluice_ward.webp":(actualVariant??code)==="160_night_moon_coat"?"/assets/art342-private/items/160_night_moon_coat.webp":undefined;
+  const candidates=[...(exact342?[exact342]:[]),...(exact346?[exact346]:[]),...(village315?[village315]:[]),...(exact273?[exact273]:[]),...(cudgelExact?[cudgelExact]:[]),...(prepExact?[prepExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
     ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
     ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
   ])];

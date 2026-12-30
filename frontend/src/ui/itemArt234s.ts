@@ -100,6 +100,7 @@ const inferred:Readonly<Record<string,GoodsCategory234s>>={
  bast_lapti:"ARMOR",rawhide_satchel:"BAG",hide_coat:"ARMOR",marsh_boots:"ARMOR",bark_buckler:"ARMOR",ridge_wind_cloak:"ARMOR",whetstone_strap:"ARMOR",bark_sign:"ARMOR",amber_ward_talisman:"ARMOR",
  bone_fishing_rod:"TOOL",hearth_torch:"TOOL",forest_snare:"TOOL",iron_pick_axe:"TOOL",smith_hammer:"TOOL",ridge_signal_mallet:"TOOL",ridge_trail_marker:"TOOL",
  field_wrap:"CONSUMABLE",antivenom:"CONSUMABLE",tonic:"CONSUMABLE",trail_ration:"CONSUMABLE",dried_catch:"CONSUMABLE",
+ bell277:"CONSUMABLE",steam277:"CONSUMABLE",splint261:"CONSUMABLE",salve261:"CONSUMABLE",rope261:"CONSUMABLE",ritual_salt261:"CONSUMABLE",smoke261:"CONSUMABLE",clean_water261:"CONSUMABLE",
 };
 export function fallbackCategory234s(code:string,category?:string):GoodsCategory234s{
  const base=own(equipmentBase234s,code)??code;
@@ -108,4 +109,17 @@ export function fallbackCategory234s(code:string,category?:string):GoodsCategory
 }
 const svg=(d:string)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${d}" fill="#59482e" stroke="#d5bd8d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
 const categoryIcons=Object.fromEntries(Object.entries(contours).map(([k,d])=>[k,svg(d)])) as Record<GoodsCategory234s,string>;
-export const fallbackIcon234s=(code:string,category?:string)=>categoryIcons[fallbackCategory234s(code,category)];
+// Temporary individual vector contours for the six new prototypes. They
+// communicate identity without borrowing art of a different quest object.
+const preparationContours261:Record<string,string>={
+ cudgel_binding266:"M5 5h14v14H5z M8 8h8v8H8z M5 10l3-2m8 8 3-2 M4 17l3 2",
+ bell277:"M4 17Q7 15 7 9a5 5 0 0 1 10 0Q17 15 20 17Z M10 20h4 M12 2v2",
+ steam277:"M5 11Q12 7 19 11L21 20H3Z M10 9L6 3Q12 3 12 9Q12 3 18 3L14 9",
+ splint261:"M6 3h4v18H6z M14 3h4v18h-4z M4 8h16v3H4z M4 15h16v3H4z",
+ salve261:"M5 10h14l-2 2v8H7v-8z M5 7h14v3H5z M10 15h4m-2-2v4",
+ rope261:"M12 3a9 9 0 1 1-9 9 7 7 0 1 0 7-7 5 5 0 1 1-5 5 3 3 0 1 0 3-3 M17 18l3 3 2-1",
+ ritual_salt261:"M8 3h8l-1 5 5 7v5H4v-5l5-7z M8 8h8 M10 14h.1m4 0h.1m-2 3h.1",
+ smoke261:"M5 14h14l-2 6H7z M8 12c-4-3 5-4 0-8m5 8c-4-3 5-4 0-8m5 8c-4-3 5-4 0-8",
+ clean_water261:"M10 3h4v5l5 4v7l-4 2H9l-4-2v-7l5-4z M6 16c3-3 6 3 12 0",
+};
+export const fallbackIcon234s=(code:string,category?:string)=>Object.hasOwn(preparationContours261,code)?svg(preparationContours261[code]):categoryIcons[fallbackCategory234s(code,category)];

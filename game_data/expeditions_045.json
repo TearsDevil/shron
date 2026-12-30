@@ -96,6 +96,15 @@
    "any": [],
    "enemy": "порождения разлома",
    "scene": "night_thicket"
+  },
+  {
+   "id": "REG_268_TIKHOVODIE",
+   "name": "Тиховодье",
+   "tier": 3,
+   "need": 0,
+   "any": [],
+   "enemy": "тени под затворами",
+   "scene": "rotting_marsh"
   }
  ],
  "kit": {
@@ -254,7 +263,10 @@
   "RES_045_IDOL_SHARD": "bog_amber",
   "RES_045_SOUL_EMBER": "eternal_ember",
   "RES_045_RIFT_ORE": "forged_spike",
-  "RES_045_ROOT_HEARTWOOD": "bog_oak"
+  "RES_045_ROOT_HEARTWOOD": "bog_oak",
+  "RES_268_WAX": "tikh_wax",
+  "RES_268_IRON": "tikh_iron",
+  "RES_268_ALDER": "tikh_alder"
  },
  "wounds": {
   "minor": 5,
@@ -504,7 +516,7 @@
       {
        "probability": 1,
        "stamina_cost": 5,
-       "narrative": "Ветер унёс ваш запах в сторону, и стая вас не почуяла."
+       "narrative": "Ветер тянет от выворотня к тебе. Пахнет псиной. Следом доносится громкий чих. Хорошо, что не твой."
       }
      ]
     }
@@ -585,7 +597,7 @@
       {
        "probability": 1,
        "stamina_cost": 6,
-       "narrative": "Вы обходите опасный край, сохранив силы и вещи."
+       "narrative": "До пологого склона приходится шагать ещё полверсты. Внизу с грохотом оседает край тропы, на котором только что стояли твои ноги."
       }
      ]
     }
@@ -1195,7 +1207,7 @@
       {
        "probability": 1,
        "stamina_cost": 4,
-       "narrative": "Вы перебрались на другой берег сухим, оставив старую волокушу ручью."
+       "narrative": "Выше по течению есть брод. На том берегу сухо. Волокуша остаётся у ручья, и пусть её тащит тот, кто запрягался."
       }
      ]
     }
@@ -1216,7 +1228,10 @@
      "night"
     ],
     "required_flags": [],
-    "forbidden_flags": ["FLAG_045_SAVED_MIRE_TRAVELER", "FLAG_045_TRAVELER_LOST"],
+    "forbidden_flags": [
+     "FLAG_045_SAVED_MIRE_TRAVELER",
+     "FLAG_045_TRAVELER_LOST"
+    ],
     "min_completed_expeditions": 0
    },
    "depends_on_events": [],
@@ -1366,7 +1381,7 @@
       {
        "probability": 1,
        "stamina_cost": 5,
-       "narrative": "Вы выбрали плотный кочкарник и обошли опасное окно."
+       "narrative": "За осокой одна за другой находятся твёрдые кочки. Сзади чавкает пустое окно трясины. Кажется, с досадой."
       }
      ]
     }
@@ -1621,7 +1636,7 @@
       {
        "probability": 1,
        "stamina_cost": 7,
-       "narrative": "Вы присели на кочку и переждали самый густой туман, сохранив верное направление."
+       "narrative": "С пригорка видно, как туман сползает в яму. Ещё шаг в прежнем направлении, и ждать просвета пришлось бы там."
       }
      ]
     }
@@ -1702,7 +1717,7 @@
       {
        "probability": 1,
        "stamina_cost": 4,
-       "narrative": "Вы не стали рисковать у зыбкого торфяника и продолжили путь."
+       "narrative": "Пока ты продираешься через осоку, оглобли медленно сходятся над трясиной. Торфяник прикрыл за собой ворота."
       }
      ]
     }
@@ -2039,7 +2054,7 @@
       {
        "probability": 1,
        "stamina_cost": 7,
-       "narrative": "Вы потратили лишнее время на обход, но перешли протоку по сухому."
+       "narrative": "Узкий перешеек нашёлся за третьей излучиной. На другом берегу хорошо видны собственные следы. Рукой подать. Ногами вышло куда дольше."
       }
      ]
     }
@@ -2350,7 +2365,7 @@
          "flag": "FLAG_045_R1B_CHIME_LORE"
         }
        ],
-       "narrative": "Вы не получили добычи, но поняли: этот звон звучит только тогда, когда в долине сгущается морок."
+       "narrative": "За оградой звон стихает. Стоит мороку опять спуститься в долину, гул возвращается. Теперь хоть ясно, когда здесь звонят."
       }
      ]
     }
@@ -2434,7 +2449,7 @@
       {
        "probability": 1,
        "stamina_cost": 4,
-       "narrative": "Вы не стали испытывать судьбу в темноте склепа."
+       "narrative": "У входа ещё различимы ступени. На обратном пути их на одну больше. Считать во второй раз не хочется."
       }
      ]
     }
@@ -2876,7 +2891,7 @@
          "flag": "FLAG_045_R1B_AG06_RESOLVED"
         }
        ],
-       "narrative": "Вы сохранили силы и не ввязались в нечистый торг, но телега осталась неразобранной."
+       "narrative": "За оградой стихает скрип телеги. Долго же пришлось пятиться. Зато ни в одном уговоре твоего имени теперь нет."
       }
      ]
     }
@@ -3274,7 +3289,7 @@
          "flag": "FLAG_045_R1B_AG09_RESOLVED"
         }
        ],
-       "narrative": "Вы оставили подозрительную находку на плите и пошли дальше по погосту."
+       "narrative": "Ларец остаётся на плите. Вслед тебе сухо щёлкает замок. Дважды, точно зубами."
       }
      ]
     }
@@ -3396,7 +3411,7 @@
          "flag": "FLAG_045_R1B_AG10_RESOLVED"
         }
        ],
-       "narrative": "Вы миновали перекопанный участок без происшествий."
+       "narrative": "Между стеной и свежими ямами едва хватает места для ног. Дальше земля плотная, и лопаты здесь давно не гостили."
       }
      ]
     }
@@ -3602,7 +3617,7 @@
          "flag": "FLAG_045_R1B_DV02_RESOLVED"
         }
        ],
-       "narrative": "Смотритель проводил вас пустым взглядом, продолжая бросать камни в темноту."
+       "narrative": "Смотритель роняет ещё один камень. Пока ты огибаешь колодец, он успевает достать следующий. Всплеска всё нет."
       }
      ]
     }
@@ -4673,7 +4688,7 @@
          "flag": "FLAG_045_R1B_DV10_RESOLVED"
         }
        ],
-       "narrative": "Вы обошли открытое место по краю дворов без потерь."
+       "narrative": "Крайними дворами путь длиннее. Зато из всех здешних сторожей голос подала одна калитка."
       }
      ]
     }
@@ -4883,7 +4898,7 @@
        "set_flags": [
         "FLAG_045_R1C_SM02_RESOLVED"
        ],
-       "narrative": "Вы обошли вал по колючему сланцу, потратив лишние силы и время, но так и не потревожив молчаливого стража."
+       "narrative": "Сланец крошится под ногами до самого поворота. Страж так и стоит на колене. У тебя после осыпи дрожат оба."
       }
      ]
     }
@@ -6293,7 +6308,7 @@
        "set_flags": [
         "FLAG_045_R1C_DM06_RESOLVED"
        ],
-       "narrative": "Вы ушли незамеченным, сохранив свободу от чужих тёмных дел."
+       "narrative": "Туман глотает шаги. За спиной ещё долго спорят, сколько человек только что прошло по запруде."
       }
      ]
     }
@@ -6497,7 +6512,7 @@
        "set_flags": [
         "FLAG_045_R1C_DM08_RESOLVED"
        ],
-       "narrative": "Вы обошли опасный берег по высокой насыпи, не поддавшись на приманку брошенной лодки."
+       "narrative": "С насыпи хорошо видно, как лодка без вёсел разворачивается носом вслед за тобой. Придётся ей поискать другого гребца."
       }
      ]
     }
@@ -6797,7 +6812,7 @@
       {
        "probability": 1,
        "stamina_cost": 8,
-       "narrative": "Вы вышли из круга, сохранив рассудок и припасы."
+       "narrative": "На последнем шаге из круга тень дёргается, словно упрямый пёс на привязи. За камнями она снова идёт за тобой."
       }
      ]
     }
@@ -7215,7 +7230,7 @@
       {
        "probability": 1,
        "stamina_cost": 10,
-       "narrative": "Вы миновали странный луч стороной, сохранив снаряжение и рассудок."
+       "narrative": "За краем прогалины солнце уходит за тучу. Столб света остаётся на месте."
       }
      ]
     }
@@ -7971,7 +7986,7 @@
       {
        "probability": 1,
        "stamina_cost": 8,
-       "narrative": "Вы не стали спускаться вглубь разлома, поберёгши силы для возвращения."
+       "narrative": "Верхний уступ выводит к узкой полке. Здесь можно перевести дух, если дышать через рукав."
       }
      ]
     }
@@ -8066,7 +8081,7 @@
       {
        "probability": 1,
        "stamina_cost": 12,
-       "narrative": "Обходной спуск занял много сил, но избавил от риска сорваться над горячим провалом."
+       "narrative": "По боковой лестнице приходится спускаться почти на ощупь. Внизу слышно, как над горячим провалом лопается один из корней моста."
       }
      ]
     }
@@ -8670,7 +8685,7 @@
       {
        "probability": 1,
        "stamina_cost": 8,
-       "narrative": "Вы не стали тревожить старую работу Хранителей и сохранили силы."
+       "narrative": "Под корневым сводом приходится идти согнувшись. Кладка Хранителей остаётся цела. Спина об этом пока помалкивает."
       }
      ]
     }
@@ -9108,6 +9123,553 @@
        "set_flags": [
         "FLAG_122_MIRE_CACHE_SEEN"
        ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_01",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Решётка у мельничной пристани",
+   "description": "Из-под решётки выглядывают ржавые скобы. Вода отступает и возвращается рывками.",
+   "environment_threat": "Подвижные пластины дрожат; за скобы нельзя хвататься вслепую.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Снять свободную скобу",
+     "outcomes": [
+      {
+       "probability": 0.72,
+       "narrative": "Освободилась полоска клёпаного железа; на стенке заметны насечки затворщика.",
+       "stamina_cost": 6,
+       "loot_gain": [
+        "RES_268_IRON"
+       ]
+      },
+      {
+       "probability": 0.28,
+       "narrative": "Решётка дёрнулась: пришлось бросить скобу, чтобы уберечь пальцы.",
+       "stamina_cost": 6,
+       "injury": "minor"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Отойти по сухому парапету",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "С парапета видно, как вода разом накрывает все скобы. Из-под решётки будто кто-то пробует запор.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_02",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Вощёные швы лодок",
+   "description": "На старой пристани лежат рассохшиеся лодки. В уцелевшем шве блестит плотный воск.",
+   "environment_threat": "Края досок хрупкие, между ними темнеет стоячая вода.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Отделить воск от сухого шва",
+     "outcomes": [
+      {
+       "probability": 0.78,
+       "narrative": "Воск затвора остался сухим даже в рассохшейся лодке.",
+       "stamina_cost": 5,
+       "loot_gain": [
+        "RES_268_WAX"
+       ]
+      },
+      {
+       "probability": 0.22,
+       "narrative": "Шов рассыпался, а рукав зацепился за гвоздь.",
+       "stamina_cost": 5,
+       "injury": "minor"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Осмотреть лодки с берега",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Волна проходит под лодками. Из всех щелей тонкими струйками бьёт вода. Зато с берега отлично видно, какую лодку брать последней.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_03",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Ольховая сушка",
+   "description": "Над водой ещё держится кладка сушильни. Под крышей — короткие тёмные поленья.",
+   "environment_threat": "Доски провисли у самого пролома.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Вынести сухую ольху",
+     "outcomes": [
+      {
+       "probability": 0.78,
+       "narrative": "Одно полено оказалось крепким и годным для рукояти.",
+       "stamina_cost": 7,
+       "loot_gain": [
+        "RES_268_ALDER"
+       ]
+      },
+      {
+       "probability": 0.22,
+       "narrative": "Кладка просела. Удалось выбраться, но полено ушло в воду.",
+       "stamina_cost": 7,
+       "injury": "minor"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Не входить под навес",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Уже за сушильней слышно, как одно за другим поленья с плеском падают в воду. Тёмная крыша держится ещё немного.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_04",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Колокольные бирки",
+   "description": "Под щелями часовой клетки лежат пустые бирки. На одной ещё сохранился восковой край.",
+   "environment_threat": "Шнур натянут через проржавевший гвоздь.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Срезать незанятую бирку",
+     "outcomes": [
+      {
+       "probability": 0.65,
+       "narrative": "Воск отделился целой пластинкой; обратная сторона подписана ремесленником.",
+       "stamina_cost": 7,
+       "loot_gain": [
+        "RES_268_WAX"
+       ]
+      },
+      {
+       "probability": 0.35,
+       "narrative": "Клетка звякнула, и холод пробежал от пальцев до локтя.",
+       "stamina_cost": 7,
+       "injury": "medium"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Пройти, не трогая бирки",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Бирки остаются на месте. На повороте за спиной тихо скрипит воск, будто в него вдавили ноготь.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_05",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Складной помост",
+   "description": "Выдвижной помост упирается в гнилую балку. На берегу лежат запасные ольховые рейки.",
+   "environment_threat": "Пока настил неподвижен, можно достать крайнюю рейку.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Подобрать свободную рейку",
+     "outcomes": [
+      {
+       "probability": 0.85,
+       "narrative": "Сухая рейка крепкая, без трещин.",
+       "stamina_cost": 5,
+       "loot_gain": [
+        "RES_268_ALDER"
+       ]
+      },
+      {
+       "probability": 0.15,
+       "narrative": "Рейку заклинило; выдернуть её не получилось.",
+       "stamina_cost": 5
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Обойти по булыжникам",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "По булыжникам удаётся обогнуть помост. На середине пути гнилая балка проседает как раз на высоту сапога.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_06",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Заклёпки у ворот",
+   "description": "После разлива из-под ворот виден ржавый ящик с железной полосой.",
+   "environment_threat": "У края ящика острый заусенец; вода подступает к сапогам.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Вытащить железо за целый край",
+     "outcomes": [
+      {
+       "probability": 0.77,
+       "narrative": "Полоса оказалась целой. Её можно пустить на крюк.",
+       "stamina_cost": 6,
+       "loot_gain": [
+        "RES_268_IRON"
+       ]
+      },
+      {
+       "probability": 0.23,
+       "narrative": "Полоса ушла под воду, острый край оставил царапину.",
+       "stamina_cost": 6,
+       "injury": "minor"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Оставить ящик",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Ящик остаётся под воротами. Изнутри раздаётся звон. Похоже, железную полосу уже кто-то примеряет.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_07",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Шаги на глиняном спуске",
+   "description": "В осыпи торчит деревянная колодка, с которой сорвало ремень.",
+   "environment_threat": "На мокрой глине свежие скользящие следы.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Поднять колодку с края",
+     "outcomes": [
+      {
+       "probability": 0.7,
+       "narrative": "Колодка из просушенной ольхи; на торце зарубки сапожника.",
+       "stamina_cost": 8,
+       "loot_gain": [
+        "RES_268_ALDER"
+       ]
+      },
+      {
+       "probability": 0.3,
+       "narrative": "Глина поползла вниз, пришлось отскочить.",
+       "stamina_cost": 8,
+       "injury": "minor"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Вернуться на камни",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "На камнях шаги звучат отчётливо. Твои стихают первыми. По глине ещё пару раз шаркает одинокая колодка.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_08",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Пустая мастерская печатника",
+   "description": "В опустевшей мастерской лежат две печати без оттисков. У одной в чаше восковые остатки.",
+   "environment_threat": "На полу рассыпались ломкие дощечки.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Собрать остаток воска",
+     "outcomes": [
+      {
+       "probability": 0.86,
+       "narrative": "Воск уцелел, на стене видна схема оберега.",
+       "stamina_cost": 4,
+       "loot_gain": [
+        "RES_268_WAX"
+       ]
+      },
+      {
+       "probability": 0.14,
+       "narrative": "Дощечки осыпались вместе с чашей, ничего не осталось.",
+       "stamina_cost": 4
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Не тревожить пустую мастерскую",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "На выходе рука сама тянется прикрыть дверь. В щели у косяка блестит старый воск. Здесь уже пытались запечатать всю мастерскую.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_09",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Железный уступ",
+   "description": "В канале заметен отломанный держатель запора. Вода обтекает железо по краям.",
+   "environment_threat": "Скоба держится на одной петле, под ней глубокая промоина.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Достать отломанный держатель",
+     "outcomes": [
+      {
+       "probability": 0.64,
+       "narrative": "Скоба отделилась, на берегу её удалось очистить от ила.",
+       "stamina_cost": 8,
+       "loot_gain": [
+        "RES_268_IRON"
+       ]
+      },
+      {
+       "probability": 0.36,
+       "narrative": "Держатель с шумом сорвался, а тропа промокла.",
+       "stamina_cost": 8,
+       "injury": "medium"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Свернуть на берег",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "С берега кажется, будто вода завязана вокруг железки узлом. В петле кружится щепка. С каждым оборотом она всё короче.",
+       "stamina_cost": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EVT_268_TIKH_10",
+   "category": "regional_exploration",
+   "region_id": "REG_268_TIKHOVODIE",
+   "title": "Срезанная подошва",
+   "description": "На сухой части дамбы валяется подошва с вдавленным восковым швом.",
+   "environment_threat": "Под обрывком старой обуви вода скрывает камни.",
+   "spawn_conditions": {
+    "time_of_day": [
+     "day",
+     "dusk",
+     "night"
+    ],
+    "required_flags": [],
+    "forbidden_flags": [],
+    "min_completed_expeditions": 0
+   },
+   "depends_on_events": [],
+   "linked_events": [],
+   "chain_id": null,
+   "stage": null,
+   "choices": [
+    {
+     "id": "c1",
+     "text": "Снять уцелевший воск",
+     "outcomes": [
+      {
+       "probability": 0.83,
+       "narrative": "Воск годится для новой вещи. На подмётке остался особый способ крепления шва.",
+       "stamina_cost": 4,
+       "loot_gain": [
+        "RES_268_WAX"
+       ]
+      },
+      {
+       "probability": 0.17,
+       "narrative": "Шов распался на мокрые куски.",
+       "stamina_cost": 4
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "text": "Оставить чужую находку",
+     "outcomes": [
+      {
+       "probability": 1,
+       "narrative": "Чуть дальше на дамбе виден след босой ноги. Второй отпечаток есть только на воде.",
+       "stamina_cost": 1
       }
      ]
     }

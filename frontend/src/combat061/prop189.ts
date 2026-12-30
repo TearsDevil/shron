@@ -1,3 +1,4 @@
+import {isHeld274} from "./held274";
 /** Exact read-only variant art; gameplay code remains the canonical template. */
 export const propVariants189 = {
   "209_last_bank_oar": {
@@ -140,4 +141,4 @@ export function visualProp189(piece:{code?:string;condition?:number|null;visualV
  const spec=propVariants189[v];
  if(piece.code===spec.base&&spec.slot===(shield?"OFF_HAND":"MAIN_HAND"))return v;
 }
-export function baseProp189(code:string){return isProp189(code)?propVariants189[code].base:code;}
+export function baseProp189(code:string){return isHeld274(code)?"knotted_cudgel":isProp189(code)?propVariants189[code].base:code;}

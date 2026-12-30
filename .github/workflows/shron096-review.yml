@@ -1,0 +1,58 @@
+name: Shron 0.9.6 closed release review
+on:
+  push:
+    branches: ['release/shr-dev-096-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exact closed candidate delta and fences
+        run: python qa/release096/verify_clean.py
+      - name: Client build and direct/hash assets
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+      - name: PostgreSQL 17 exact version
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version | grep -E '17\.12([[:space:]]|$)'
+      - name: Directed native API and fresh extension
+        run: |
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55460 --memory --chronicle --out "$RUNNER_TEMP/096-native.log" tests/test_first_evening224.py tests/test_wisdom266.py tests/test_cudgel266.py tests/test_story_context279.py tests/test_depth284.py tests/test_links285_authored.py tests/test_release096_natural.py tests/test_release096_tales275.py tests/test_workshop249_quote.py tests/test_sleep252.py tests/test_relic252.py tests/test_buffy247_acceptance.py tests/test_211b_compat090.py || { tail -100 "$RUNNER_TEMP/096-native.log"; exit 1; }
+      - name: Actual old runtime campaign compatibility and independent restore
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/shron095" 4b2c8a3d62c098d7a26be68e79e42b45643e0cf7
+          python qa/release096/campaign_in_place.py --baseline "$RUNNER_TEMP/shron095" --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/096-restore.json"
+      - name: Docker real build and synthetic container smoke
+        run: |
+          mkdir "$RUNNER_TEMP/shron096-context"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/shron096-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron096:ci "${opts[@]}" "$RUNNER_TEMP/shron096-context"
+          python qa/release096/container_smoke.py --image shron096:ci --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/096-container-smoke.json"

@@ -55,7 +55,7 @@ def _state(raw: dict | None, now: int | float) -> tuple[dict, int]:
     saved = deepcopy((raw or {}).get(KEY) or {})
     if saved.get("version") not in (None, cfg["version"]):
         raise ValueError("Unknown Five Sparks save version")
-    now = max(int(now), saved.get("updated_at", 0))
+    now = max(int(now), int(saved.get("updated_at", 0)))
     saved.setdefault("version", cfg["version"])
     saved.setdefault("sparks", cfg["max_sparks"])
     if saved["sparks"] and saved["sparks"] < cfg["natural_regen_cap"] and (due := saved.get("regen_at")):
@@ -108,7 +108,12 @@ def _return(raw, saved, now, reason, *, applied=False, **fields):
     if not applied:
         return dict(raw or {}), result
     saved["updated_at"] = now
-    return {**(raw or {}), KEY: saved}, result
+    updated={**(raw or {}), KEY: saved}
+    if settings.enable_author356t:
+        from app.domains.world import wisdom266
+        if fields.get("lost_spark"):wisdom266.mark(updated,"spark_loss396")
+        if reason in ("ritual_done","story_restored","returned"):wisdom266.mark(updated,"spark_restore396")
+    return updated, result
 
 
 def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, deep_wound=False, preserve_by_ferry=False, preserve_by_buffy=False):
@@ -167,6 +172,87 @@ def resolve_defeat(raw, *, now, outcome_id, encounter, roll, tutorial=False, dee
     }
     return _return(raw, saved, now, severity, applied=True, severity=severity, lost_spark=severity == "death")
 
+
+
+CITY_LOSS_KEY = "city268"
+
+
+def _city_key(attempt, step):
+    # Identities are minted from the server's admission and accepted
+    # decision sequence, never a client-supplied arbitrary receipt.
+    if (type(attempt) is not int or type(step) is not int
+            or not 1 <= attempt <= 2**63-1 or not 0 <= step <= 2**63-1):
+        raise ValueError("Expected monotonic city attempt and step")
+    return f"city268:{attempt}:{step}"
+
+
+def resolve_city_loss(raw, *, now, attempt, step):
+    """One authored lethal city outcome, already revision-checked by caller.
+
+    Reuse the native Five Sparks death and regeneration transition, not a
+    second roll. The latest-attempt watermark is durable independently of
+    the bounded legacy outcome display. Caller must provide monotonically
+    increasing admission IDs for the character (including after re-entry).
+    A fresh attempt may follow any accepted closure, but stale old attempts
+    cannot debit even after resurrection, regeneration or receipt eviction.
+    """
+    key = _city_key(attempt, step)
+    saved, stamp = _state(raw, now)
+    ledger = saved.get(CITY_LOSS_KEY, {})
+    previous_attempt = ledger.get("attempt", 0)
+    previous_step = ledger.get("step", -1)
+    same = attempt == previous_attempt
+    losses = ledger.get("losses", 0) if same else 0
+    if attempt < previous_attempt or (same and step <= previous_step):
+        return _return(raw, saved, stamp, "duplicate", lost_spark=False,
+                       city_losses=losses, city_terminal=bool(ledger.get("terminal")))
+    if same and ledger.get("terminal"):
+        return _return(raw, saved, stamp, "city_terminal", lost_spark=False,
+                       city_losses=losses, city_terminal=True)
+    if not saved["sparks"]:
+        return _return(raw, saved, stamp, "spirit", lost_spark=False,
+                       city_losses=losses, city_terminal=True)
+    # An authored fatal outcome has already resolved all uncertain checks.
+    # A fixed deep-wound transition is the native guaranteed fatal branch;
+    # no Buffy/Ferry save or second combat roll is permitted from this adapter.
+    updated, result = resolve_defeat(raw, now=stamp, outcome_id=key,
+                                    encounter="story", roll=0, deep_wound=True)
+    if not result["applied"] or not result["lost_spark"]:
+        return {**updated}, {**result, "city_losses": losses,
+                             "city_terminal": bool(ledger.get("terminal"))}
+    losses += 1
+    terminal = result["state"]["sparks"] == 0 or losses >= 3
+    saved = updated[KEY]
+    saved[CITY_LOSS_KEY] = {"attempt": attempt, "step": step, "losses": losses,
+                           "terminal": terminal, "returned": False, "id": key}
+    if not terminal:
+        saved["last"]["message"] = "Одна искра угасла. Ты выжил и можешь продолжить путь."
+    saved["last"]["cityLosses"] = losses
+    saved["last"]["cityTerminal"] = terminal
+    return updated, {**result, "state": _public(saved, stamp),
+                     "city_losses": losses, "city_terminal": terminal}
+
+
+def claim_city_terminal(raw, *, attempt, step):
+    """Claim the one return after a committed city loss, without a debit.
+
+    Return a copied raw state only once. The caller commits journey finish
+    in the same transaction; on rollback the claim rolls back with it.
+    """
+    key = _city_key(attempt, step)
+    saved = deepcopy((raw or {}).get(KEY) or {})
+    ledger = saved.get(CITY_LOSS_KEY, {})
+    if not (ledger.get("terminal") and not ledger.get("returned")
+            and ledger.get("id") == key and ledger.get("attempt") == attempt
+            and ledger.get("step") == step):
+        return dict(raw or {}), None
+    ledger["returned"] = True
+    # Stored adapter outcome is ideal. The native last death is safe fallback
+    # for the direct pure-state transition (no separate UI or clock advance).
+    outcome = deepcopy(ledger.get("outcome") or saved.get("last") or {})
+    if outcome.get("id") != key:
+        return dict(raw or {}), None
+    return {**(raw or {}), KEY: saved}, outcome
 
 def spirit_action(raw, *, now, action):
     saved, now = _state(raw, now)

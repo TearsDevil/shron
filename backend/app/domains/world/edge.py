@@ -144,6 +144,11 @@ async def advance(db,char,action,first):
         require(edge.get("event"))
         if edge.get("enemy"):
             bestiary084.observe(char, "shishiga", edge)
+            from app.domains.crafting import cudgel266
+            if cudgel266.enabled():
+                item=await db.scalar(select(Item).where(Item.owner_char_id==char.id,Item.equipped_slot=="MAIN_HAND").limit(1).with_for_update())
+                encounter=((char.bestiary084 or {}).get("shishiga") or {}).get("encounters",0)
+                cudgel266.record_result(char,item,f"shishiga:{encounter}","retreated",opponent="Шишига")
             if first:
                 edge["shishigaOutcome143"]="retreat"
         edge.update(event=None,enemy=0,retreated=True,
@@ -156,12 +161,19 @@ async def advance(db,char,action,first):
         weapon=await db.scalar(select(Item).where(Item.owner_char_id==char.id,Item.equipped_slot=="MAIN_HAND",Item.durability>0).limit(1).with_for_update())
         damage=random.randint(6,10)+(5 if weapon else 0)
         if weapon:
+            from app.domains.crafting import cudgel266
+            encounter=((char.bestiary084 or {}).get("shishiga") or {}).get("encounters",0)
+            cudgel266.record_use(char,f"shishiga:{encounter}","shishiga",item=weapon,category="dangerous",location="Опушка",opponent="Шишига")
+            before_wear=weapon.durability
             weapon.durability-=1
+            cudgel266.record_break(weapon,before_wear,weapon.durability,source="Шишига")
             if first:
                 edge["shishigaWear143"]={"code":weapon.template_code,"condition":weapon.durability}
         edge["enemy"]=max(0,edge["enemy"]-damage)
         bestiary084.observe(char, "shishiga", edge, won=not edge["enemy"])
         if not edge["enemy"]:
+            if weapon:
+                cudgel266.record_result(char,weapon,f"shishiga:{encounter}","victory",opponent="Шишига")
             reward("shishiga_cart_key_loot")
             if first:
                 edge["shishigaOutcome143"]="victory"
@@ -170,6 +182,8 @@ async def advance(db,char,action,first):
             char.hp=max(1,char.hp-9)
             edge["notice"]="Удар достиг цели, но Шишига успела оцарапать руку."
             if char.hp==1:
+                if weapon:
+                    cudgel266.record_result(char,weapon,f"shishiga:{encounter}","retreated",opponent="Шишига")
                 if first:
                     edge["shishigaOutcome143"]="escape"
                 edge.update(event=None,enemy=0,retreated=True,

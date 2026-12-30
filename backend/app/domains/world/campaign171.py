@@ -786,14 +786,15 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
     done_count = len(checks) if (chapter==1 and mire_done or chapter==2 and ridge_done) else sum(checks)
     result=dict(chapter=CHAPTERS[chapter],goal=active,progress={"done":done_count,"total":len(checks)},
                 recap=recap,steps=steps,clues=clues,characters=[dict(name=c["title"],text=c["text"]) for c in characters],decisions=decisions,complete=complete)
-    from app.domains.world import known227
-    result["investigation227"]=known227.investigation(raw,clues,result["characters"],steps,active,biography)
     if destination:
         result["destination"]=destination
     if blocked:
         result["blocked"]=blocked
     if memory_relic:
         result["relic"]=memory_relic
+    from app.domains.world import known227, hearth276
+    hearth276.project(raw,view,result)
+    result["investigation227"]=known227.investigation(raw,clues,result["characters"],steps,result.get("goal"),biography)
     return result
 
 

@@ -1,10 +1,11 @@
+import {held274,isHeld274,visualHeld274,type HeldCode274} from "./held274";
 import {releaseImage136} from "./releaseImage136";
 import {roadBones232,pace232,routeWalk232,type RoadWalk232} from "./roadGait232";
 import {routes} from "../game/Stride";
 import {supportOar209,oarFallAngle209} from "./relic209Grip";
 import {useEffect,useRef,useState,useMemo,type ReactNode} from "react";
 import {contentAsset147} from "../art/contentAssets147";
-import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
+import {isForeground136,subscribeForeground136,useForeground136} from "../lifecycle/foreground136";
 import {awaitCombatForeground138,combatFrameBudget138,shedCombat138,useLightCombat138} from "./combatBudget138";
 import {held118,buckler118} from "./equipment118";
 import {staff183,staffFallAngle183} from "./staff183";
@@ -20,7 +21,7 @@ import "./hero179d.css";
 export type {Hero179dTarget};
 export {rigModel179d};
 export type {Hero179dCue,Hero179dPose};
-export type Hero179dKit={weapon?:{code?:string;condition?:number|null;visualVariant189?:string}|null;shield?:{code?:string;condition?:number|null;visualVariant189?:string}|null;armor?:ReadonlyArray<CoatArmor179d>|null;visualAccessories?:ReadonlyArray<AccessoryProjection179d>|null;wardrobeProps?:{main?:{code?:string;condition?:number|null}|null;off?:{code?:string;condition?:number|null}|null}};
+export type Hero179dKit={weapon?:{code?:string;condition?:number|null;visualVariant189?:string;heldAppearance274?:string}|null;shield?:{code?:string;condition?:number|null;visualVariant189?:string}|null;armor?:ReadonlyArray<CoatArmor179d>|null;visualAccessories?:ReadonlyArray<AccessoryProjection179d>|null;wardrobeProps?:{main?:{code?:string;condition?:number|null}|null;off?:{code?:string;condition?:number|null}|null}};
 type ImagePage={image:CanvasImageSource;width:number;height:number;dispose:()=>void};
 type RigPage={rig:Rig179d;page:ImagePage;contactMeasured?:boolean};
 function ensureContacts(pack:RigPage){if(!pack.contactMeasured){pack.contactMeasured=true;try{measureContact179d(pack.rig,pack.page.image);}catch{/* Existing sole fallback. */}}}
@@ -83,10 +84,12 @@ const wardrobeTools180={
 } as const;
 type ToolCode180=keyof typeof wardrobeTools180;
 type RigWeapon=keyof typeof held118|"ember_brand";
-type PropCode=RigWeapon|"bark_buckler"|ToolCode180|PropVariant189;
+type PropCode=RigWeapon|"bark_buckler"|ToolCode180|PropVariant189|HeldCode274;
 type PropArt={url:string;x:number;y:number;angle:number;length:number;kind:"weapon"|"shield"|"tool";rest?:number;tip?:[number,number];contactLength?:number};
 const lengths:Record<keyof typeof held118,number>={knotted_cudgel:510,spiked_club:510,iron_cleaver:500,marsh_crusher:460,hunter_spear:940,polearm_pike:520};
 function propArt(code:PropCode):PropArt {
+ if(isHeld274(code)){const spec=held274[code],base=propArt("knotted_cudgel");return {...base,url:spec.url,x:spec.grip[0]/spec.width,y:spec.grip[1]/spec.height,tip:[spec.tip[0]/spec.width,spec.tip[1]/spec.height],contactLength:spec.contactLength};}
+
  if(isProp189(code)){const spec=propVariants189[code],base=propArt(spec.base);
   if("grip" in spec)return {...base,url:spec.url,x:spec.grip[0]/spec.width,y:spec.grip[1]/spec.height,
    tip:[spec.tip[0]/spec.width,spec.tip[1]/spec.height],contactLength:spec.contactLength};
@@ -100,6 +103,7 @@ function propArt(code:PropCode):PropArt {
 function activeCode(piece:Hero179dKit["weapon"],shield=false):PropCode|undefined{
  if(!piece||!(typeof piece.condition==="number"&&piece.condition>0)||!piece.code)return;
  const variant=visualProp189(piece,shield);if(variant)return variant;
+ if(!shield){const held=visualHeld274(piece);if(held)return held;}
  if(shield)return piece.code==="bark_buckler"?piece.code:undefined;
  return piece.code==="ember_brand"||Object.hasOwn(held118,piece.code)?piece.code as RigWeapon:undefined;
 }
@@ -125,20 +129,20 @@ function propLease(code:PropCode){
    try{
     const res=await fetch(contentAsset147(art.url),{signal:attempt.signal});if(!res.ok||!res.headers.get("content-type")?.startsWith("image/webp"))throw Error("prop unavailable");
     const blob=await res.blob();if(blob.size>512*1024||!await awaitCombatForeground138(attempt.signal))throw Error("prop budget");
-    if(isProp189(code)||code==="ember_brand"){
+    if(isProp189(code)||isHeld274(code)||code==="ember_brand"){
      const hash=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer());
-     if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")!==(isProp189(code)?propVariants189[code].sha256:staff183.sha256))throw Error("prop checksum");
+     if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("")!==(isHeld274(code)?held274[code].sha256:isProp189(code)?propVariants189[code].sha256:staff183.sha256))throw Error("prop checksum");
     }
     const page=await decode(blob);
-    if(attempt.signal.aborted||page.width>512||page.height>512||isProp189(code)&&(page.width!==propVariants189[code].width||page.height!==propVariants189[code].height)||code==="ember_brand"&&(page.width!==staff183.width||page.height!==staff183.height)){page.dispose();throw Error("prop bounds");}
+    if(attempt.signal.aborted||page.width>512||page.height>512||isProp189(code)&&(page.width!==propVariants189[code].width||page.height!==propVariants189[code].height)||isHeld274(code)&&(page.width!==held274[code].width||page.height!==held274[code].height)||code==="ember_brand"&&(page.width!==staff183.width||page.height!==staff183.height)){page.dispose();throw Error("prop bounds");}
     return mine.loaded={code,art,page};
    }catch(error){
     // A verified rare variant must never replace a missing/corrupt prop with
     // an unrelated texture. Share the canonical base lease, and report which
     // artwork actually rendered. The failed owner never disposes shared pixels.
-    if(!isProp189(code)||signal.aborted||!await awaitCombatForeground138(signal))throw error;
+    if((!isProp189(code)&&!isHeld274(code))||signal.aborted||!await awaitCombatForeground138(signal))throw error;
     if(signal.aborted)throw error;
-    const fallback=propLease(propVariants189[code].base);
+    const fallback=propLease(isHeld274(code)?"knotted_cudgel":propVariants189[code].base);
     mine.fallback=fallback;
     try{
      const base=await fallback.promise;if(signal.aborted)throw error;
@@ -414,7 +418,15 @@ export function paintHero179d(ctx:CanvasRenderingContext2D,rig:Rig179d,page:Canv
  if(support){const fingers=rig.parts.find(p=>p.id==="hand_far_grip_front");if(fingers)drawPart(fingers);}
  return frame;
 }
+/** Combat leaves the native state/UI mounted while hidden. Release the rig's
+ * decoded leases instead of only stopping RAF; suppress replay of a stale hit
+ * on remount (terminal result still paints its final pose). */
 export function HeroRig179d(props:Props){
+ const foreground=useForeground136();
+ if(!foreground&&!props.world&&!props.wardrobe)return null;
+ return <HeroRig179dMounted {...props}/>;
+}
+function HeroRig179dMounted(props:Props){
  const model=rigModel179d(props.model,props.preset),light=useLightCombat138()||Boolean(props.light);
  const [readyModel,setReadyModel]=useState<RigModel179d>(),[renderedKit,setRenderedKit]=useState("separate");
  const ready=Boolean(model&&readyModel===model);
@@ -608,7 +620,7 @@ export function HeroRig179d(props:Props){
  if(!model)return <>{props.fallback}</>;
  return <>
   {!ready&&props.fallback}
-  <div className={"hero179d "+(props.className??"")} style={{left:props.left,top:props.ground,visibility:ready?"visible":"hidden"}} data-hero-preset={props.preset} data-hero-render={ready?"skeletal179d":"loading"} data-hero-equipment={renderedKit} data-hero-coat={renderedCoat===wearCoat?renderedCoat:undefined} data-hero-shoes={renderedShoe===wearShoe?renderedShoe:undefined} data-hero-accessories={renderedAccessories.split(",").filter(x=>wanted.includes(x as AccessoryCode179d)).join(",")||undefined} data-hero-quality={light?"light":"full"} data-hero-world={props.world?props.world.moving?"moving":"idle":undefined} data-hero-height={props.height.toFixed(2)} data-hero-ground={props.ground.toFixed(2)} aria-label={props.wardrobe?props.name+" в полный рост":props.name+": "+(renderedKit==="separate"?"основной облик; экипировка отдельно":"облик с подтверждёнными предметами")}>
+  <div className={"hero179d "+(props.className??"")} style={{left:props.left,top:props.ground,visibility:ready?"visible":"hidden"}} data-hero-preset={props.preset} data-hero-render={ready?"skeletal179d":"loading"} data-hero-equipment={renderedKit} data-hero-appearance274={renderedKit.split(",").find(isHeld274)?.split("_").at(-1)} data-hero-coat={renderedCoat===wearCoat?renderedCoat:undefined} data-hero-shoes={renderedShoe===wearShoe?renderedShoe:undefined} data-hero-accessories={renderedAccessories.split(",").filter(x=>wanted.includes(x as AccessoryCode179d)).join(",")||undefined} data-hero-quality={light?"light":"full"} data-hero-world={props.world?props.world.moving?"moving":"idle":undefined} data-hero-height={props.height.toFixed(2)} data-hero-ground={props.ground.toFixed(2)} aria-label={props.wardrobe?props.name+" в полный рост":props.name+": "+(renderedKit==="separate"?"основной облик; экипировка отдельно":"облик с подтверждёнными предметами")}>
 
    <canvas ref={canvas} className="hero179d-canvas" aria-hidden="true" style={{width:props.wardrobeWidth??(props.height*2.3+Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0)*2),height:props.height*1.35,left:props.wardrobeWidth!==undefined?-props.wardrobeWidth/2:-props.height*1.15-Math.max(props.height*.2,props.target?.maxAdvance??0,props.target?.bare?.maxAdvance??0),top:-props.height*1.35/1.12}}/>
   </div>

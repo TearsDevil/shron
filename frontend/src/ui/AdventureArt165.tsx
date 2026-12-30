@@ -12,6 +12,8 @@ export type AdventureArt165Data={src:string;effects:string[];roadScene?:boolean}
 // Exact existing neutral/locale illustrations usable in the authored-road
 // layout. A flag alone never authorizes arbitrary URL or future art.
 const roadBackdrops=new Set([
+ "01_izba_day.jpg",
+ "shron217-private/backgrounds/01_cellar.webp",
  "069-adventures/069_01_01_FOREST_HUT.webp",
  "195-adventures/195_10_01_REEDS.webp",
  "195-adventures/195_11_01_WOODCUTTER.webp",
@@ -32,10 +34,18 @@ const buffyArt245=(src:string)=>/^\/assets\/buffy245\/(?:buffy|b2r|b3)-[0-3]\.we
 export const roadScene165=(art?:AdventureArt165Data)=>!!art&&(art.roadScene===true||art.src.startsWith("/assets/road233/")||buffyArt245(art.src));
 // Only the checked derivative filenames, not arbitrary 253/255 uploads.
 export const relicArt257=(src?:string)=>import.meta.env.VITE_SHRON257_PRIVATE_ART==="1"&&!!src&&/^\/assets\/relic-story257-private\/(?:253_(?:amber_home|boots_causeway|cemetery_gate|dead_queue|domovoi_family|last_supper|letter_road|sleeping_postman|widow_yard)|255_(?:empty_hearth|last_guest|postman_return))\.webp$/.test(src);
+const postArt276=(src:string)=>import.meta.env.VITE_SHRON276_PRIVATE_ART==="1"&&/^\/assets\/hearth276-private\/post\.webp$/.test(src);
+const taleArt275=(src:string)=>import.meta.env.VITE_SHRON275_PRIVATE_ART==="1"&&/^\/assets\/road275-private\/(?:goose|toll|bath|bannik)\.webp$/.test(src);
+export const tikhovodieArt273=(src?:string)=>import.meta.env.VITE_SHRON273_PRIVATE_ART==="1"&&!!src&&/^\/assets\/tikhovodie273-private\/(?:scenes\/(?:city_panorama|boat_route|outskirts|city_gate|flooded_street|inn|catacombs|prison|measurement_hall)|npc\/(?:measurer|boatman))\.webp$/.test(src);
+const approved346=new Set(["last_street","praskovya_under_deck","felix_notice","ferry_assembly","storehouse"].map(n=>"/assets/art346-private/scenes/"+n+".webp"));
+const approved342=new Set(["aglaya_well","aglaya_weight","bread_cart"].map(n=>"/assets/art342-private/scenes/"+n+".webp"));
+const approved361=new Set(["avdotya_inspects","carpenter_saw","gardener_cuttings","gate_mechanism","last_carts","paired_clay_shards","pear_courtyard","pear_iron_ring","pot_roots","two_channels","watermeter_hut"].map(n=>"/assets/art361-private/"+n+".webp"));
+const approved371=new Set(["birch_guard","bowl_at_threshold","disclosed_mill_weighing","mill_interior","prisoner_under_floor","rift_chains","rift_people_rescued","turned_bench","wood_after_victory"].map(n=>"/assets/art371-private/"+n+".webp"));
+export const art346=(src:string)=>import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&(approved346.has(src)||approved342.has(src)||approved361.has(src)||approved371.has(src));
 const aliases={candle:"candle",flame:"candle",stove:"stove",warmth:"stove",warm:"stove",fire:"stove",fog:"fog",mist:"fog",dust:"dust",water:"water",ripple:"water",apparition:"apparition",ghost:"apparition",snow:"snow"} as const;
 type Effect=typeof aliases[keyof typeof aliases];
 export function validAdventureArt165(art?:AdventureArt165Data):art is AdventureArt165Data{
- return !!art&&typeof art.src==="string"&&(relicArt257(art.src)||buffyArt245(art.src)||art.roadScene===true&&art.src.startsWith("/assets/")&&roadBackdrops.has(art.src.slice(8))||/^\/assets\/marineris234w\/(?:beach|child|couple|crab|fair|goat|guard|hares|hat|heir|holiday|keeper|mare|mill|portrait|protect|puppy|rain|rooster|seal|shadows|stable|stitch|token|trip)\.webp$/.test(art.src)||/^\/assets\/storyaudit234w-private\/(?:L227_02_01|L227_09_01|L227_12_02|L227_13_03)\.webp$/.test(art.src)||/^\/assets\/road235236\/(?:0[1-9]|1[0-5]|stump|devil|house|hag)\.webp$/.test(art.src)||/^\/assets\/art243-scenes-private\/(?:devils_02_buran_door_r2|devils_05_yerofey_contract_r2|devils_07_kuzma_inspection_r2|devils_09_broken_seal_r2|devils_11_speaking_shard_r2|devils_13_felix_treasure_r2|devils_16_puppy_boot_r2)\.webp$/.test(art.src)||/^\/assets\/art239-private\/(?:devils_01_osip_two_fires|devils_03_third_mitten|devils_04_dunyasha_mitka|devils_06_kuzma_dog_tag|devils_08_avdotya_ambush|devils_10_avdotya_oles_spoons|devils_12_oles_testimony|devils_14_devil_guest|devils_15_wooden_horse|cuckoo_02|cuckoo_04|roof_02|roof_03|milk_02|milk_03|l227_04_01)\.webp$/.test(art.src)||/^\/assets\/road233\/[a-z]+_\d{2}\.webp$/.test(art.src)||/^\/assets\/(069-adventures\/069_\d{2}_\d{2}|070-adventures\/070_0[3-8]_0[123]|195-adventures\/195_(09|10|11|12|13)_(0[12]|END))_[a-z0-9_]+\.webp$/i.test(art.src));
+ return !!art&&typeof art.src==="string"&&(art346(art.src)||(taleArt275(art.src)||postArt276(art.src))||tikhovodieArt273(art.src)||relicArt257(art.src)||buffyArt245(art.src)||art.roadScene===true&&art.src.startsWith("/assets/")&&roadBackdrops.has(art.src.slice(8))||/^\/assets\/marineris234w\/(?:beach|child|couple|crab|fair|goat|guard|hares|hat|heir|holiday|keeper|mare|mill|portrait|protect|puppy|rain|rooster|seal|shadows|stable|stitch|token|trip)\.webp$/.test(art.src)||/^\/assets\/storyaudit234w-private\/(?:L227_02_01|L227_09_01|L227_12_02|L227_13_03)\.webp$/.test(art.src)||/^\/assets\/road235236\/(?:0[1-9]|1[0-5]|stump|devil|house|hag)\.webp$/.test(art.src)||/^\/assets\/art243-scenes-private\/(?:devils_02_buran_door_r2|devils_05_yerofey_contract_r2|devils_07_kuzma_inspection_r2|devils_09_broken_seal_r2|devils_11_speaking_shard_r2|devils_13_felix_treasure_r2|devils_16_puppy_boot_r2)\.webp$/.test(art.src)||/^\/assets\/art239-private\/(?:devils_01_osip_two_fires|devils_03_third_mitten|devils_04_dunyasha_mitka|devils_06_kuzma_dog_tag|devils_08_avdotya_ambush|devils_10_avdotya_oles_spoons|devils_12_oles_testimony|devils_14_devil_guest|devils_15_wooden_horse|cuckoo_02|cuckoo_04|roof_02|roof_03|milk_02|milk_03|l227_04_01)\.webp$/.test(art.src)||/^\/assets\/road233\/[a-z]+_\d{2}\.webp$/.test(art.src)||/^\/assets\/(069-adventures\/069_\d{2}_\d{2}|070-adventures\/070_0[3-8]_0[123]|195-adventures\/195_(09|10|11|12|13)_(0[12]|END))_[a-z0-9_]+\.webp$/i.test(art.src));
 }
 function permittedEffects(art:AdventureArt165Data):Effect[]{
  return [...new Set((Array.isArray(art.effects)?art.effects:[]).filter((effect):effect is keyof typeof aliases=>typeof effect==="string"&&Object.hasOwn(aliases,effect)).map(effect=>aliases[effect]))].slice(0,3);
@@ -69,8 +79,11 @@ export function AdventureArt165({art,fallback,secondary,title,compact=false,defe
  const newer=!art.src.startsWith("/assets/069-adventures/");
  const panorama=buffy&&/b2r-[23]\.webp$/.test(art.src);
  const court=buffy&&(buffyArt246(art.src)||/b2r-[01]\.webp$/.test(art.src));
- const width=relic?639:buffyArt247(art.src)?756:panorama?1008:court?758:buffy?760:newer?1344:1440;
- const height=relic?800:buffyArt247(art.src)?504:panorama?501:court?502:buffy?504:newer?756:810;
+ const tale=(taleArt275(art.src)||postArt276(art.src));
+ const city=tikhovodieArt273(art.src);
+ const cityNpc=city&&art.src.includes("/npc/");
+ const width=tale?619:cityNpc?600:city?800:relic?639:buffyArt247(art.src)?756:panorama?1008:court?758:buffy?760:newer?1344:1440;
+ const height=tale?619:cityNpc?800:city?1001:relic?800:buffyArt247(art.src)?504:panorama?501:court?502:buffy?504:newer?756:810;
  const src=[primary,fallback,secondary].find((path):path is string=>!!path&&!failed.includes(path));
  const display=!!src;
  const ready=display&&loaded===src;
@@ -87,6 +100,14 @@ export function AdventureArt165({art,fallback,secondary,title,compact=false,defe
  const mode=!foreground?"paused":light?"light":"full";
  const caption="Иллюстрация: "+title;
  function error(){if(src)fail(previous=>previous.includes(src)?previous:[...previous,src])}
+ function imageLoaded(node:HTMLImageElement){
+  if(!city||!node.decode){setLoaded(src);return;}
+  // In the short mobile viewport onLoad may precede the first decoded frame.
+  // Keep the current-scene fallback/loading status until actual decode, never
+  // show an older scene while waiting for a new image.
+  const current=()=>node.isConnected&&node.getAttribute("src")===src;
+  void node.decode().then(()=>{if(current())setLoaded(src)},()=>{if(current())error()});
+ }
  function close(){dialog.current?.close();setExpanded(false);opener.current?.focus({preventScroll:true})}
  useLayoutEffect(()=>{
   const node=dialog.current;if(!expanded||!node)return;
@@ -94,17 +115,17 @@ export function AdventureArt165({art,fallback,secondary,title,compact=false,defe
   return()=>{if(node.open)node.close()};
  },[expanded]);
  return <div className="art165" data-art165-src={art.src} data-art165-motion={mode} data-art165-ready={ready||undefined}
-  data-buffy245-art={buffy||undefined} data-relic-story257-art={relic||undefined} data-art165-fallback={failed.includes(primary)||undefined} data-art165-compact={compact||undefined} data-road233={road233||undefined} data-road-portrait={portrait||undefined}>
+  data-city273-art={city||undefined} data-buffy245-art={buffy||undefined} data-tale275-art={tale||undefined} data-relic-story257-art={relic||undefined} data-art165-fallback={failed.includes(primary)||undefined} data-art165-compact={compact||undefined} data-road233={road233||undefined} data-road-portrait={portrait||undefined}>
   <button type="button" className="art165-open" ref={opener} aria-label="Увеличить иллюстрацию" disabled={!display} onClick={()=>setExpanded(true)}>
    <span className="art165-frame"><span className="art165-picture" style={placeholder?{backgroundImage:`url("${placeholder}")`}:undefined}>
     {road233&&!ready&&<span className="road233-loading" role="status">{display?"Иллюстрация загружается…":"Иллюстрация недоступна"}</span>}
-    {display&&<img key={src} src={src} alt={caption} width={width} height={height} loading={compact||deferred?"lazy":"eager"} decoding="async" onLoad={()=>setLoaded(src)} onError={error}/>}
+    {display&&<img key={src} src={src} alt={caption} width={width} height={height} loading={compact||deferred?"lazy":"eager"} decoding="async" onLoad={e=>imageLoaded(e.currentTarget)} onError={error}/>}
     {!expanded&&!compact&&effects.length>0&&<Layers effects={effects}/>}
     {liquid&&liquidStarted&&ready&&src===primary&&!compact&&!deferred&&<RisingLiquid234 kind={liquid}/>}
    </span></span>
    <span aria-hidden="true" className="art165-enlarge"><TravelIcon name="eye"/>{!compact&&<span>Рассмотреть</span>}</span>
   </button>
-  {expanded&&<dialog className="art165-reader" data-buffy245-art={buffy||undefined} data-relic-story257-art={relic||undefined} ref={dialog} aria-label={caption} onCancel={e=>{e.preventDefault();close()}}
+  {expanded&&<dialog className="art165-reader" data-buffy245-art={buffy||undefined} data-tale275-art={tale||undefined} data-relic-story257-art={relic||undefined} ref={dialog} aria-label={caption} onCancel={e=>{e.preventDefault();close()}}
     onClick={e=>{if(e.target===e.currentTarget)close()}}>
    <div className="art165-reader-inner">
     <header><h2>{title}</h2><button type="button" autoFocus aria-label="Закрыть иллюстрацию" onClick={close}><TravelIcon name="close"/></button></header>

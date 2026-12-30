@@ -191,7 +191,33 @@ LONG227 = {
 }
 
 
+# 285T visual continuity: establishing frames were already witnessed in
+# the S01 encounter. No finale, revealing hands/dog or newly found item.
+DEPTH284_ART = {
+    (FIVE, "X284_FIRE_01"): CAMP,
+    (REEDS195, "X284_REEDS_01"): "195_10_01_REEDS",
+    (ECHO195, "X284_ECHO_01"): "195_12_01_WINCH",
+    (THAW195, "X284_THAW_01"): "195_13_01_SUMMER_SNOW",
+}
+
+
+# 288: only already witnessed setting or object, never an ending-specific
+# frame. Funeral at the bench is intentionally left to the old neutral art.
+DEPTH288_ART = {
+    (ONE, "X288_SEAT_01"): SUPPER,
+    (SIX, "X288_HONEY_01"): APIARY,
+    (SIX, "X288_HONEY_06"): DIARY,
+    (FOUR, "X288_MERCH_01"): MERCHANT,
+    (SEVEN, "X288_DOUBLE_01"): DOUBLE,
+    (EIGHT, "X288_HOARD_01"): CROSSROADS,
+}
+
+
 def scene_key(story_id, stage, flags=(), decisions=()):
+    if key:=DEPTH288_ART.get((story_id,stage)):
+        return key
+    if key:=DEPTH284_ART.get((story_id,stage)):
+        return key
     if isinstance(stage, str) and stage.startswith("L227_"):
         return LONG227.get(story_id, {}).get(stage)
     if story_id == ONE:

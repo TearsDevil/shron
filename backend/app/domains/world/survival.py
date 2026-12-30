@@ -210,6 +210,8 @@ def bed_rest_action(char, raw, now, action, *, hearth_flags=None):
     if action == "bed_collect":
         check(bed["sleepUntil"] and not bed["sleepSeconds"] and not recovery(raw, now), "Сон ещё не закончен")
         char.hp, char.stamina = char.max_hp, min(char.max_stamina,char.stamina+curse202.recover(char,char.max_stamina-char.stamina))
+        from app.domains.world import injuries261
+        injuries261.sleep(raw,char)
         raw.pop("bed_sleep_until", None)
         raw.pop("bed_sleep_duration226", None)
         raw["bed_cooldown_until"] = now + BED_COOLDOWN
@@ -218,7 +220,8 @@ def bed_rest_action(char, raw, now, action, *, hearth_flags=None):
     else:
         check(not bed["sleepUntil"], "Сначала закончи сон")
         check(not bed["cooldown"], "До следующего сна ещё немного времени")
-        check(char.hp < char.max_hp or char.stamina < char.max_stamina, "Здоровье и силы уже полные")
+        from app.domains.world import injuries261
+        check(char.hp < char.max_hp or char.stamina < char.max_stamina or (action=="bed_sleep" and bool({"fear","exhaustion"} & set(injuries261.present_codes(raw,char=char)))), "Здоровье и силы уже полные")
         raw.pop("bed_interrupted", None)
         raw["bed_cooldown_until"] = now + BED_COOLDOWN
         if action == "bed_sleep":
@@ -435,11 +438,17 @@ def journey_vitals(edge, before, char, *, defeated=False):
     return totals
 
 
-async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_house=None):
+async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_house=None, city_loss=None):
     now = int(time.time())
     consequence = None
+    if city_loss is not None:
+        # Only a server-owned terminal receipt can skip the native defeat.
+        # A stale repeat fails before any journey rewards/bookkeeping.
+        check(defeated and isinstance(city_loss, tuple) and len(city_loss) == 2,
+              "Неверное возвращение из Тиховодья")
+        consequence = life153.claim_city_terminal(raw, attempt=city_loss[0], step=city_loss[1])
     if defeated:
-        if risk := edge.get("defeatContext153"):
+        if consequence is None and (risk := edge.get("defeatContext153")):
             place = areas.get(edge["area"], "Долина")
             loc155 = "trail:" + edge["area"]
             if "region" in edge:
@@ -474,8 +483,13 @@ async def finish(db, char, raw, edge, defeated=False, *, lost_on_return=0, mire_
         raw["recent"] = [*raw.get("recent", []), edge["visited"]][-3:]
         raw["journeys"] = raw.get("journeys", 0) + 1
         raw["poison"] = max(edge.get("poison", 0), raw.get("poison", 0) - 1, 0)
+    from app.domains.world import injuries261
+    injuries261.settle(raw,edge)
     notes = after_trip(raw, edge) if edge["visited"] else []
     consequences = list(notes)
+    if edge.get("raid366Defeat"):
+        from app.domains.world import raid366
+        if note:=raid366.defeat(raw,edge,consequence):notes.append(note);consequences.append(note)
     if order_note := await orders252.finish_road(db,char,raw,edge):
         notes.append(order_note)
         consequences.append(order_note)
@@ -820,6 +834,10 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
             if action in {"bed_nap","bed_collect"}:
                 from app.domains.world import buffy245_stories
                 buffy245_stories.rest_ready(raw)
+        elif action.startswith("injury261:"):
+            from app.domains.world import injuries261
+            life153.ensure_alive(raw)
+            await injuries261.home_treatment(db,char,raw,action,now,await inventory(db,char))
         elif action=="rest":
             # At full vitals a resident may still sit on the bed; that is
             # a real rest visit, never a request to manufacture healing.
@@ -907,6 +925,12 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
         expedition.restore_scene(edge)
         was_fighting = bool(edge.get("foe"))
         await expedition.advance(db,char,raw,edge,action,items=selected_items)
+        if raw.get("edge") and action.startswith("path:"):
+            from app.domains.world import injuries261
+            if trauma_note:=injuries261.movement(char,raw,edge):
+                edge[receipts.PROSE]=" ".join(filter(None,(edge.get(receipts.PROSE),trauma_note)))
+                edge["notice"]=" · ".join(filter(None,(edge.get("notice"),trauma_note)))
+                edge["noticeWithinEvent153"]=True
         if raw.get("edge"):
             if not edge.get("foe") and not edge.get(relic252.SCENE) and (action.startswith("path:") or (was_fighting and action == "strike")):
                 loc = "road:" + expedition.regions[edge["region"]]["id"]
@@ -991,7 +1015,9 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
     if context and before_result is not None:
         returned = not raw.get("edge")
         defeated = returned and raw.get("return_summary", {}).get("defeated")
-        after_result = receipts.capture(char, edge, receipts.rows_after(db,char,selected_items), hp=0 if defeated else None)
+        after_rows = (await inventory(db,char) if returned and raw.get("return_summary",{}).get("custody286")
+                      else receipts.rows_after(db,char,selected_items))
+        after_result = receipts.capture(char, edge, after_rows, hp=0 if defeated else None)
         text = edge.pop(receipts.PROSE, None)
         if text is None:
             current_notice = edge.get("notice") or ""
@@ -1055,6 +1081,17 @@ async def advance(db, char, action, *, story_flags=(), mire_house=None, public_b
                     await memory196.record(db,char,scope="road-delayed",**ident,stage_label="Возвращение",
                         decision_label="Наступило последствие",result=effect["description"],
                         source=f"{raw.get('revision',0)+1}:{key}")
+    from app.domains.world import wisdom266
+    if wisdom266.enabled():
+        topics=[]
+        if action in BED_ACTIONS:topics.append("sleep")
+        if action.startswith("use:") or action.startswith("injury261:"):topics.append("consumables")
+        if edge and before is None and raw.get("edge"):topics.append("preparation")
+        if context:topics.append("consequences")
+        if context and edge and (edge.get("roadDifficulty260") or action.startswith("c266_")):
+            topics.append("checks")
+        if context and edge and edge.get(adventure164.ENDING_RECEIPT):topics.append("endings")
+        wisdom266.mark(raw,*topics)
     raw.update(resident=True, revision=raw.get("revision",0)+1)
     char.narrative = raw
     await db.commit()

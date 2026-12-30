@@ -1,3 +1,6 @@
+import {Personal337} from "./Personal337";
+import {Village299} from "./Village299";
+import {openWisdom266} from "./Wisdom266";
 import {telegramWebApp} from "../telegram";
 import {ChapterGoal145,ChapterNotes145} from "../mire063/MireChapter145";
 import {lazy,Suspense,useEffect,useRef,useState} from "react";
@@ -135,6 +138,7 @@ function ChapterLeaf({rows,finished=false}:{rows:ChronicleProjection097["chapter
 }
 
 export function ChronicleBookModal(){
+ const wisdom266Enabled=useGameStore(s=>!!s.snapshot?.wisdom266Enabled);
  const token=useGameStore(s=>s.token);
  const me=useGameStore(s=>s.snapshot?.me);
  const book=useGameStore(s=>s.craftingBook);
@@ -198,6 +202,7 @@ export function ChronicleBookModal(){
    <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
     {facts?.intro224&&rescueReplay224&&<RescueReplay224 intro={facts.intro224} onClose={()=>setRescueReplay224(false)}/>}
     {chapter==="goal"?<>
+      {token&&import.meta.env.VITE_SHRON299_PRIVATE==="1"&&<Village299 key={me.id} token={token}/>}
       {facts?.campaign171?<CampaignBook171 campaign={facts.campaign171} away={facts.campaignAway171??!!facts.place} follow={facts.followGoal?()=>{close();facts.followGoal?.();}:undefined}/>:<section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
        <div><small>Сейчас</small>{facts?.navigation&&facts.followGoal
@@ -228,6 +233,7 @@ export function ChronicleBookModal(){
       <h3 className="chron097-section-title">Сюжетные главы</h3><ChapterLeaf rows={known}/>
     </>:chapter==="memory"?token&&<DecisionMemory196 key={me.id+"-"+(memoryStory??"all")} token={token} story={memoryStory}
       back={()=>{setMemoryStory(undefined);turn("records");}} all={()=>setMemoryStory(undefined)}/>:chapter==="records"?<>
+      {token&&<Personal337 token={token} viewer={me.id}/>}
       {!!facts?.intro224?.pages.length&&<GameButton data-rescue224-replay icon={<Sigil kind="story"/>} onClick={()=>setRescueReplay224(true)}>Пролог · Первый вечер</GameButton>}
       {facts?.projection.memory196Enabled&&<GameButton className="memory196-access" data-memory196-open icon={<Sigil kind="story"/>} onClick={()=>{setMemoryStory(undefined);turn("memory");}}>Память решений</GameButton>}
       {!!facts?.projection.voicesRead217?.length&&<details className="chron097-latest-fate" data-voices-read217><summary>Разговоры у очага</summary>{facts.projection.voicesRead217.map(note=><div key={note.id}><h4>{note.title}</h4><p>{note.choice}</p><p>{note.response}</p></div>)}</details>}
@@ -264,6 +270,7 @@ export function ChronicleBookModal(){
       <p className="chronicle-empty">Разгаданных чертежей пока нет.</p>}
    </section>
    <nav className="chron097-tools" aria-label="Приложения к летописи">
+    {wisdom266Enabled&&<GameButton data-wisdom266-open icon={<Sigil kind="story"/>} onClick={openWisdom266}>Правила мира</GameButton>}
     {tools.map(([id,label,icon])=><GameButton key={id} aria-pressed={chapter===id} icon={<Sigil kind={icon}/>} onClick={()=>turn(id)}>{label}</GameButton>)}
    </nav>
   </article>}

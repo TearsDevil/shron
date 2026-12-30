@@ -1,3 +1,4 @@
+import {Wisdom266Host} from "./ui/Wisdom266";
 import {DuoHost157} from "./coop157/DuoHost157";
 import {CoopHost156} from "./coop156/CoopHost";
 import {ProgressNotices230} from "./fate201/Progress230";
@@ -34,9 +35,12 @@ class ModalAssetBoundary extends React.Component<{children:React.ReactNode},{fai
   render(){return this.state.failed?null:this.props.children;}
 }
 export const App: React.FC = () => {
+  const wisdom266Enabled=useGameStore(s=>!!s.snapshot?.wisdom266Enabled);
   const fate201Enabled=useGameStore(s=>s.snapshot?.me.fate201_enabled===true);
   const fate201Saved=useGameStore(s=>s.snapshot?.me.fate201_tale_saved===true);
   const fate201Active=useGameStore(s=>s.snapshot?.me.fate201_tale_active===true);
+  const linkedCustody=useGameStore(s=>s.snapshot?.me.fate201_custody286===true);
+  const resumedCustody=useRef<string>();
   const fate201Viewer=useGameStore(s=>s.snapshot?.me.id);
   const resumed201=useRef<string>();
   const [quietBuffy245,setQuietBuffy245]=React.useState(false);
@@ -70,6 +74,16 @@ export const App: React.FC = () => {
       if(activeModal==="NONE")setActiveModal("TALE201");
     }
   },[fate201Viewer,fate201Enabled,fate201Active,scouting,activeModal,setActiveModal]);
+  useEffect(()=>{
+    // A linked capture can follow a previous ordinary tale on the same hero.
+    // Reconnect must reopen the actual custody run once, not the cabin.
+    if(!linkedCustody){resumedCustody.current=undefined;return;}
+    if(fate201Viewer&&!scouting&&resumedCustody.current!==fate201Viewer){
+      resumedCustody.current=fate201Viewer;
+      resumed201.current=fate201Viewer;
+      setActiveModal("TALE201");
+    }
+  },[linkedCustody,fate201Viewer,scouting,setActiveModal]);
   if (isLoading || error || !hasSnapshot) return <NightGate error={error} retry={initGame}/>;
   return (
     <div className="tma-shell" data-ui218-art={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
@@ -109,6 +123,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+      {wisdom266Enabled&&!scouting&&<Wisdom266Host key={fate201Viewer} paused={quietBuffy245||sleeping251}/>}
       {!scouting&&<ProgressNotices230 paused={quietBuffy245||sleeping251}/>}
       {toast && <GameNotice className="tactile-toast">{readable(toast)}</GameNotice>}
     </div>

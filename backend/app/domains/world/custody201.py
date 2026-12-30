@@ -154,7 +154,7 @@ def _payload(source: Any) -> dict:
         "capture_step": _step(source.get("capture_step"), "capture step"),
         "holder": source.get("holder", "stockade"),
     }
-    if payload["holder"] not in {"stockade","ferry","felix_funeral","felix_map"}:
+    if payload["holder"] not in {"stockade","ferry","felix_funeral","felix_map","felix_debt"}:
         raise CustodyError("unknown holder")
     for field in ("return_step", "loss_step"):
         if field in source:

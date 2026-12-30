@@ -38,7 +38,7 @@ export function RelicRecord175({relic}:{relic:NonNullable<Campaign171["relic"]>}
    {relic.restoration==="unavailable"&&<p>Восстановление станет доступно только в следующих главах.</p>}
    {decision&&<p><b>Решение:</b> {decision}</p>}</section>;
 }
-const roman=["","I","II","III","IV","V","VI","VII","VIII","IX"];
+const roman=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII"];
 const roomChapterLabels:Partial<Record<Campaign171["chapter"]["id"],string>>={
  butchery:"Подземелье · Мясницкий погреб",
  smeltery:"Подземелье · Старая плавильня",
@@ -47,6 +47,8 @@ const roomChapterLabels:Partial<Record<Campaign171["chapter"]["id"],string>>={
 export function campaignChapterLabel217(chapter:Campaign171["chapter"]){
  return roomChapterLabels[chapter.id]??("Глава "+(roman[chapter.number]??chapter.number)+(chapter.id==="hearth"?"":". "+chapter.title));
 }
+declare const __DV_REVIEW_309__: boolean;
+declare const __DV_REVIEW_298__: boolean;
 export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;follow?:()=>void;away?:boolean}){
  const c=campaign;
  // Shared chapter numbers (II/IV/V) intentionally also contain room chapters.
@@ -59,6 +61,8 @@ export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;fol
      <NavigationArt217 name="quest" fallback={<HearthSigil171/>}/><div><h2>Последний очаг</h2></div>
    </header>
    <h3 className="campaign217-chapter">{campaignChapterLabel217(c.chapter)}</h3>
+   {typeof __DV_REVIEW_298__!=="undefined"&&__DV_REVIEW_298__&&<a href={typeof __DV_REVIEW_309__!=="undefined"&&__DV_REVIEW_309__?"/review/dv309.html":"/review/dv298.html"} target="_blank" rel="noopener noreferrer" style={{color:"#efce93"}}>Деревня, которой не было · Отдельная сюжетная проба</a>}
+   {c.purpose276&&<p className="purpose276">{c.purpose276}</p>}
    {roomChapterLabels[c.chapter.id]&&<p className="campaign217-branch">{c.chapter.id!=="herbalist"?c.chapter.title+" · ":""}Связь с главой {roman[c.chapter.number]??c.chapter.number}</p>}
    <div className="campaign217-progress"><small>Этапы задания</small><CampaignProgress171 campaign={c}/></div>
    <section className="campaign171-task" aria-labelledby="campaign171-task-title">

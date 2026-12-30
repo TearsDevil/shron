@@ -25,6 +25,9 @@ from app.api.buffy_245 import router as buffy_245_router
 from app.api.buffy_246 import router as buffy_246_router
 from app.api.needs_170 import router as needs_170_router
 from app.api.orders_252 import router as orders_252_router
+from app.api.preparation_261 import router as preparation_261_router
+from app.api.village299 import router as village299_router
+from app.api.wisdom_266 import router as wisdom_266_router
 from app.domains.hut import needs170
 from app.api.crafting import router as crafting_router
 from app.api.combat_061 import router as combat_061_router
@@ -118,7 +121,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.5",
+    version="0.9.6",
     lifespan=lifespan,
 )
 
@@ -144,6 +147,9 @@ app.include_router(buffy_245_router)
 app.include_router(buffy_246_router)
 app.include_router(needs_170_router)
 app.include_router(orders_252_router)
+app.include_router(preparation_261_router)
+app.include_router(wisdom_266_router)
+app.include_router(village299_router)
 app.include_router(crafting_router)
 if settings.app_env.lower() in {"development","test"}:
     app.include_router(combat_061_router)
@@ -175,6 +181,12 @@ def mire_readiness() -> dict[str, str | bool]:
 
 
 def fate_release_readiness():
+    profile=settings.game_data_dir/"release096_profile.json"
+    if profile.is_file() and settings.app_env.lower()=="production":
+        import json
+        blocked=json.loads(profile.read_text(encoding="utf-8"))["deferred_flags"]
+        if any(getattr(settings,k,False) for k in blocked):
+            raise HTTPException(503,"Незавершённый модуль не входит в состав релиза")
     if settings.app_env.lower() == "production" and (settings.enable_owner_reset211a or settings.enable_owner_reset211b):
         raise HTTPException(503,"Личный сброс 0.8 несовместим с закрытыми журналами 0.9")
     if settings.app_env.lower() == "production" and settings.enable_fate213_relic:
@@ -314,6 +326,18 @@ async def health_check() -> dict[str, str | bool | int]:
         "buffy245": adventure164.enabled() and settings.enable_road_content232 and settings.enable_buffy245,
         "buffyNights246": adventure164.enabled() and settings.enable_road_content232 and settings.enable_buffy245 and settings.enable_buffy_nights246,
         "buffyMarineris246": adventure164.enabled() and settings.enable_road_content232 and settings.enable_buffy245 and settings.enable_marineris234w and settings.enable_buffy_marineris246,
+        "difficulty260": settings.enable_difficulty260,
+        "wisdom266": settings.enable_wisdom266,
+        "tales275": settings.enable_tales275,
+        "cudgel266": settings.enable_cudgel266,
+        "cudgel266NewNaming": settings.enable_cudgel266 and settings.enable_cudgel266_new_naming,
+        "tikhovodie268": settings.enable_tikhovodie268,
+        "regional363": settings.enable_regional363,
+        "custody286": adventure164.enabled() and settings.enable_custody286 and settings.enable_fate201,
+        "depth288": adventure164.enabled() and settings.enable_depth288,
+        "depth284": adventure164.enabled() and settings.enable_depth284,
+        "context279": settings.enable_context279,
+        "economy280": settings.enable_economy280,
         "raidDamage249Experimental": settings.enable_raid_damage249,
         "relic252": settings.enable_relic252,
         "commit": os.getenv("RENDER_GIT_COMMIT", ""),

@@ -486,6 +486,71 @@
         "bast": 1,
         "dry_branch": 1
       }
+    },
+    "tikh_gate_hook": {
+      "name": "Крюк мельничного затвора",
+      "slots": {
+        "base": "tikh_alder",
+        "binding": "rawhide_strap",
+        "working_part": "tikh_iron"
+      },
+      "category": "WEAPON",
+      "equipped_slot": "MAIN_HAND",
+      "required_workbench_level": 3,
+      "base_durability": 62,
+      "base_stats": {
+        "dmg_min": 11,
+        "dmg_max": 19,
+        "speed_bonus": -0.02
+      },
+      "repair_cost": {
+        "tikh_iron": 1,
+        "tikh_alder": 1
+      },
+      "active_skills_pool": [
+        "armor_crack"
+      ]
+    },
+    "tikh_sluice_ward": {
+      "name": "Оберег переклички",
+      "slots": {
+        "base": "tikh_alder",
+        "binding": "wolf_sinew",
+        "working_part": "tikh_wax"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "NECK",
+      "required_workbench_level": 2,
+      "base_durability": 54,
+      "base_stats": {
+        "morok_resist_pct": 24,
+        "chill_resist_pct": 18
+      },
+      "repair_cost": {
+        "tikh_wax": 1,
+        "bast": 1
+      }
+    },
+    "tikh_dry_boots": {
+      "name": "Сапоги сухого хода",
+      "slots": {
+        "base": "rawhide_strap",
+        "binding": "wolf_sinew",
+        "working_part": "tikh_wax"
+      },
+      "category": "ARMOR",
+      "equipped_slot": "BOOTS",
+      "required_workbench_level": 2,
+      "base_durability": 38,
+      "base_stats": {
+        "armor": 3,
+        "stamina_save_pct": 12,
+        "chill_resist_pct": 20
+      },
+      "repair_cost": {
+        "tikh_wax": 1,
+        "rags": 1
+      }
     }
   },
   "riddles": {

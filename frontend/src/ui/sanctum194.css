@@ -26,3 +26,11 @@
 .herbalist176 [data-floor194-object=lower_hatch194] .floor172-object-name{bottom:94%;font-size:11px;min-width:100px}
 .herbalist176 [data-floor194-object=lower_hatch194] .floor172-pin{bottom:64%}
 .sanctum194 .dusk,.sanctum194.night .dusk{background:radial-gradient(ellipse at 48% 66%,transparent 42%,#0a151625);box-shadow:none}
+
+.account276{overflow-y:auto;max-height:64dvh;min-height:0;padding:0 5px 12px;overscroll-behavior:contain}
+.account276 img{width:min(33%,115px);float:right;margin:0 0 8px 9px;border-radius:5px}
+.account276 p{white-space:pre-line;line-height:1.4}
+.account276 .earlier276,.purpose276{font-style:italic;font-size:.92em}
+.account276 .floor194-options{clear:both}
+.account276 button{height:auto;min-height:44px;white-space:normal}
+.account276 .speaker286{color:#e8c185;font-size:.87em;letter-spacing:.05em;margin:4px 0 8px}

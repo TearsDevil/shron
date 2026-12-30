@@ -1,3 +1,5 @@
+import {contentAsset147} from "../art/contentAssets147";
+import {signalWisdom266} from "./Wisdom266";
 import {roadVitals227} from "./vitals227";
 import {roadAmbient227,homeAmbient227} from "../audio/context227";
 import {roomWalkDuration227} from "../combat061/elderWalk227";
@@ -129,6 +131,7 @@ type Resident124={id:Resident124Id;name:string;marker:boolean;relation:string;ta
   practice132?:{id:string;name:string;topic:string;text:string}[];
   scene:{id:string;title:string;speaker:string;text:string;status:"available"|"completed";choices:{id:string;label:string}[];response?:string}};
 type Story = {
+  wisdom266Trigger?:string;
   serverTime?:number; selfVitals?:SelfVitals223;
   heroMax217?:{hp:number;energy:number};
   sparks153?:SparksState153;
@@ -144,7 +147,12 @@ type Story = {
   starostaStory?:{canOpen:boolean;mustResume:boolean;location?:string};
   mireStory?:{canOpen:boolean;mustResume:boolean};
   bedRest?:BedRestState;
+  injuries261?:import("./BedRestModal").Injury261[];
+  injuryCare261?:import("./BedRestModal").InjuryCare261[];
+  injuryWait261?:number;
+  injuryNotice261?:string;
   buffy245Offer?:BuffyOffer245;
+  home341Offer?:BuffyOffer245;
   campaign171?:Campaign171;
   butchery172?:ButcheryState172;
   smeltery174?:SmelteryState174;
@@ -163,6 +171,7 @@ type Story = {
 export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boolean)=>void}={}) {
   const token = useGameStore(s=>s.token)!;
   const player = useGameStore(s=>s.snapshot!.me);
+  const preparation261Enabled=useGameStore(s=>!!s.snapshot?.preparation261Enabled);
   const spirit153=player.sparks153?.enabled&&player.sparks153.spirit===true;
   const postBattle161=useBattleAdvice161(player.id);
   const duoBusy161=useCoop157(s=>isCoopOpen157(s.session)||s.visible);
@@ -353,6 +362,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     const previous=lastState.current;
     lastState.current=state;
     const summary=state?.returnSummary;
+    if(summary?.custody286){showReturned(undefined);return;}
     if(previous?.done && previous.edge && !state?.edge && summary && summary.revision>previous.revision)
       showReturned(summary);
     else if(!previous&&state?.done&&!state.edge&&summary?.decisionResult163&&summary.revision===state.revision&&
@@ -426,6 +436,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     if(s.selfVitals)store().publishVitals223(s);
     else publishSparks153(s.sparks153,s);
     set(s);
+    if(s.wisdom266Trigger)signalWisdom266(s.wisdom266Trigger);
     return true;
   };
   async function sync(){
@@ -538,6 +549,20 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
         departureFeedback.current={before:state,after:next,action};
         walk(false);apply(next);closeWorldMap();
         channel.current?.postMessage(next.revision);
+        return;
+      }
+      if(next.returnSummary?.custody286 && next.returnSummary.revision===next.revision && !next.edge && next.revision===state.revision+1){
+        // The committed capture is not a return to the hut. Open the existing
+        // prison/tale surface immediately while re-reading the authoritative profile.
+        walk(false);apply(next);showReturned(undefined);closeWorldMap();
+        useGameStore.setState(({snapshot})=>snapshot?{snapshot:{...snapshot,me:{...snapshot.me,
+          fate201_tale_active:true,fate201_tale_saved:true,fate201_custody286:true}}}:{});
+        store().setActiveModal("TALE201");channel.current?.postMessage(next.revision);
+        if(isForeground136()){
+          try{const snapshot=await gameApi.getSnapshot(token,controller.signal);
+            if(ticket===seq.current&&!controller.signal.aborted)store().publishSnapshot223(snapshot);
+          }catch{pending.current=true;}
+        }else pending.current=true;
         return;
       }
       if(next.revision===state.revision+1){
@@ -1249,6 +1274,8 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const buffyAtHome245=!!atResidents&&!resident&&!journal&&!kitView&&!firstBenchLesson220&&!hearthBeat225&&foreground;
   const buffy245=buffyAtHome245?house.buffy245:undefined;
   const buffyOffer245=buffyAtHome245?state?.buffy245Offer:undefined;
+  // One generic, non-spoiler home backdrop, only when a genuine offer is visible.
+  React.useEffect(()=>{if(!buffyAtHome245||!state?.home341Offer)return;const image=new Image();image.src=contentAsset147("/assets/01_izba_day.jpg");},[buffyAtHome245,state?.home341Offer?.id]);
   const showBuffyWindow245=buffyOpen245&&!!buffy245;
   const quietBuffy245=!!state?.edge?.buffyHut245||showBuffyWindow245;
   React.useLayoutEffect(()=>{onQuietBuffy245?.(quietBuffy245);return()=>onQuietBuffy245?.(false)},[quietBuffy245,onQuietBuffy245]);
@@ -1297,7 +1324,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   // One bounded renderer per player shell. Park it across both road and hunt;
   // rebuilding the context during each trip can block the same UI thread.
   const withMap=(screen:React.ReactNode)=><>{worldMapMounted&&<Suspense fallback={mapVisible?<div className="story-error" role="status">Открываем карту…</div>:null}>
-      <ParkedWorldMap key={player.id} visible={mapVisible} browseRegion={journeyMap?.currentId??fieldRegion} journey={journeyMap} firstRoute={firstRoad||!!state?.initialRoute224&&!state.edge} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
+      <ParkedWorldMap key={player.id} preparation261Enabled={preparation261Enabled&&!sleeping251} visible={mapVisible} browseRegion={journeyMap?.currentId??fieldRegion} journey={journeyMap} firstRoute={firstRoad||!!state?.initialRoute224&&!state.edge} token={token} home={closeWorldMap} busy={busy} conditions={conditions}
         storyGoal={storyMapId} storyObjective={goal} destinations={destinations} selected={worldSelection} onSelect={selectWorld}
         departureNotice={mapDepartureError065?.stop===worldSelection?mapDepartureError065?.text:undefined}
         trackedStops={gathering160.stops}
@@ -1391,6 +1418,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       elderQuest={Boolean(state.mire && (state.mire.stage!=="goal" || state.mireStory?.canOpen || state.ridgeStory?.canOpen))}
       meetElder={state.done&&state.room==="izba"&&state.mire&&!worldMapOpen&&!returned&&panel==="NONE"&&!bedOpen&&!busy
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
+    {(buffyAtHome245||state?.done&&state.room==="cellar_1"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!journal&&!kitView&&foreground&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194)&&state?.home341Offer&&!sleeping251&&<button type="button" className="fate215-hearth-entry" style={{position:"absolute",zIndex:12,left:"12px",bottom:"180px",maxWidth:"55%",whiteSpace:"normal"}} disabled={busy||walking} onClick={()=>void command(state.home341Offer!.id)}>{state.home341Offer.name}</button>}
     {!(state?.edge&&state.done)&&<header className="hud218-header">
       <SoundSettings/>{state?.done&&!sleeping251&&<Talk key={player.id}/>}
       <div><small>{state?.done?(player.fate201_enabled===true?<button type="button" className="fate201-open-hero" aria-label="Персонаж" aria-description={player.fate230_progress?.unspent?("Очки развития: "+player.fate230_progress.unspent):undefined} onClick={()=>store().setActiveModal("CHARACTER201")}><span className="hero230-name">Герой: {player.name}</span><FreePoints230 progress={player.fate230_progress}/></button>:player.name):"ПОСЛЕДНИЙ ОЧАГ"}
@@ -1468,11 +1496,11 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       community={()=>{showMireTalk(false);store().setActiveModal("COMMUNITY")}}
       investigate={state.mireStory?.canOpen?enterMire:undefined} ridge={state.ridgeStory?.canOpen?enterRidge:undefined}/>}
     {showBuffyWindow245&&buffy245&&<Buffy245Window key={player.id} cat={buffy245} offer={buffyOffer245} close={()=>setBuffyOpen245(false)} start={startBuffy245} refreshStory={()=>{void sync();channel.current?.postMessage("sync");}}/>}
-    {returned && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
+    {returned && !returned.custody286 && !state?.edge && <ExpeditionReturnModal summary={returned} quip={returned.revision===travelQuip?.revision?travelQuip.line:undefined}
       onClose={closeReturn163} onOpenBackpack={openReturnBackpack} postBattleAdvice={postBattlePanel161}/>}
     {bedOpen && panel==="NONE" && state?.room==="izba" && !state.edge &&
       <BedRestModal received251={sleepOrigin251.current.start} player={player} warm={Boolean(house.hearth?.seconds)} hearth={house.hearth} recovery={state.recover}
-        busy={busy} result={bedRestResult} bedRest={state.bedRest} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
+        busy={busy} result={bedRestResult} bedRest={state.bedRest} injuries261={state.injuries261} care261={state.injuryCare261} careWait261={state.injuryWait261} notice261={state.injuryNotice261} onCare261={id=>void command(id)} onClose={()=>showBed(false)} onRest={()=>void command("rest")} onNap={()=>void command("bed_nap")} onSleep={()=>void command("bed_sleep")} onCollect={()=>void command("bed_collect")}/>}
     {error && !resident && <div className="story-error">{error} <button onClick={()=>void sync()}>Сверить</button></div>}
     {player.status==="EXPEDITION" && player.onboarding_step===1 && <div className="story-error"><button onClick={()=>store().setActiveModal("MAP")}>Завершить начатую разведку</button></div>}
     {notesMount && state?.done && !state.edge && state.roads && createPortal(

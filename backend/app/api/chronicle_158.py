@@ -53,3 +53,14 @@ async def memory(response: Response,
     if not decision_memory196.enabled():
         raise HTTPException(404, "Память пока закрыта")
     return await decision_memory196.page(db, await load_character(db,user_id), before=before,limit=limit,story=story)
+
+
+@router.get("/personal337")
+async def personal337_book(response:Response,user_id:UUID=UserId,db:AsyncSession=Database):
+    from app.domains.world import personal337,custody201
+    response.headers["Cache-Control"]="private, no-store"
+    if not personal337.enabled():return {"enabled":False}
+    char=await load_character(db,user_id)
+    items=await custody201.owned_items_for_custody(db,char,lock=False)
+    held=await custody201.load_custody(db,char,lock=False)
+    return personal337.project(char,items,held)

@@ -1,0 +1,91 @@
+{
+  "scope": "Owner-authorized 0.9.6 release derivatives only",
+  "approvedForPublic": true,
+  "count": 12,
+  "files": [
+    {
+      "file": "cudgel267-private/base.webp",
+      "bytes": 9804,
+      "sha256": "5d1bbe557c63efe8a31ffbb0a6fb30d222b4728463880788c7204b2133fb8558",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "cudgel267-private/bound.webp",
+      "bytes": 9810,
+      "sha256": "276af786365d2521214cdee85e3a358b2f3f4bb2c6ed6beadb65b43504caf2cc",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "cudgel267-private/donor.webp",
+      "bytes": 9660,
+      "sha256": "28d51d070c709cdc0d6afdf433ad076847a1cf73f0186ba2992e8305bccba920",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "cudgel267-private/long_service.webp",
+      "bytes": 10422,
+      "sha256": "8c586ec64ad7a672ee771a788e98f3716211ccd9a2fb39313cb9c5d5c2d49f25",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "cudgel267-private/memory.webp",
+      "bytes": 15244,
+      "sha256": "ab940848c00f16b947dd5e7253d20904fd57bbbfab3c8c5c6237f3bcecdd506a",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "cudgel267-private/true_swing.webp",
+      "bytes": 26294,
+      "sha256": "cb6b6d288ad59c07c7865575abaf729ed62c6e1dff6eaf9e099d76d2c60b4656",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "cudgel267-private/voids.webp",
+      "bytes": 18288,
+      "sha256": "66e7ecf78cb8f8f261b9be458d7bbb7e485087a771d3cc156c026d33e57ce974",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "cudgel267-private/wisdom.webp",
+      "bytes": 13322,
+      "sha256": "cf4035fe979617f729b084bfbddb345e389e73ffb481f47a286e784dc6c30ec5",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "road275-private/bannik.webp",
+      "bytes": 59396,
+      "sha256": "c5a2c6929ebf46895d101adbbb1c5892ca8a680069156a961c3ffabdbe827d39",
+      "width": 619,
+      "height": 619
+    },
+    {
+      "file": "road275-private/bath.webp",
+      "bytes": 85728,
+      "sha256": "e81e965df08851b0ac0ee176092546b235663abef300acd566de891609a90c5f",
+      "width": 619,
+      "height": 619
+    },
+    {
+      "file": "road275-private/goose.webp",
+      "bytes": 84092,
+      "sha256": "7794ff471518364f18786274548b23164d5ffb8c86541aa0988ff40b4e7119f4",
+      "width": 619,
+      "height": 619
+    },
+    {
+      "file": "road275-private/toll.webp",
+      "bytes": 65764,
+      "sha256": "fc1393b6095b35290a49dc44880f614d072e4675f83ba3d33392402889550b01",
+      "width": 619,
+      "height": 619
+    }
+  ]
+}

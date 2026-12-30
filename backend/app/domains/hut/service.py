@@ -1,4 +1,5 @@
 from __future__ import annotations
+from app.domains.world import wisdom266
 
 from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179, rune193
 import uuid
@@ -8,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, text, cast, String
+from sqlalchemy import case, func, select, text, cast, String, literal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.core.config import settings
@@ -113,8 +114,14 @@ def buffy245_needle_available(char,item):
 
 
 def serialize_item(item: Item) -> dict[str, Any]:
-    from app.domains.crafting import equipment160, ridge_gear163, economy167
+    from app.domains.crafting import equipment160, ridge_gear163, economy167, cudgel266
+    from app.domains.crafting.art267 import appearance267
+    from app.domains.crafting import held274
     genetics = dict(item.genetics or {})
+    cudgel_art = appearance267(genetics.get("cudgel266")) if cudgel266.enabled() and cudgel266.exact(item) else None
+    if isinstance(genetics.get("cudgel266"),dict):
+        # Per-instance authoritative biography stays behind the dedicated, lazy projection.
+        genetics["cudgel266"]={k:v for k,v in genetics["cudgel266"].items() if k in {"schema","trait","origin","author","repairs","breaks"}}
     from app.domains.world import relic252
     if relic252.code_of(item):
         genetics.pop(relic252.META,None)  # internal binding/seq are not wire fields
@@ -141,6 +148,8 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "rarity": item.rarity.value,
         "display_rarity": equipment160.display(item),
         "art_code": item.template_code,
+        **({"cudgelAppearance267": cudgel_art} if cudgel_art else {}),
+        **({"heldAppearance274": held} if (held:=held274.appearance(item)) else {}),
         "equipment160": equipment160.metadata(item),
         "genetics": genetics,
     }
@@ -242,6 +251,9 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
             func.jsonb_typeof(Item.genetics["equipment160Meta"]),
             Item.genetics["equipment160Meta"]["rarity"].astext,
             (Item.genetics["relic209Binding"].astext == cast(Item.id,String)),
+            # Only an equipped club biography is needed to derive its bounded visual enum.
+            (case((Item.template_code == "knotted_cudgel", Item.genetics["cudgel266"]), else_=None)
+             if settings.enable_equip274_visual and settings.enable_cudgel266 else literal(None)),
         )
         .where(Item.owner_char_id.in_(char_ids), Item.equipped_slot.is_not(None), Item.quantity > 0)
         .order_by(Item.equipped_slot, Item.template_code)
@@ -249,16 +261,19 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
     # A verified empty kit is distinct from an omitted/legacy packet.
     result = {char_id: ResidentEquipment182() for char_id in char_ids}
     for (char_id, slot, template_code, category, quantity, durability, maximum,
-         genetics_type, custom_name, name, variant, variant_meta_type, variant_rarity, relic_verified) in rows:
+         genetics_type, custom_name, name, variant, variant_meta_type, variant_rarity, relic_verified, cudgel_meta) in rows:
         record = result[char_id]
         record.public.append({"slot": slot, "template_code": template_code})
-        record.visual_rows.append(SimpleNamespace(
+        visual = SimpleNamespace(
             equipped_slot=slot, template_code=template_code, category=category,
             quantity=quantity, durability=durability, max_durability=maximum, relic209_verified=relic_verified,
             genetics={"custom_name": custom_name, "name": name, "equipment160": variant,
                       **({"equipment160Meta": {"rarity": variant_rarity}} if variant_meta_type == "object" else {})}
             if genetics_type == "object" else None,
-        ))
+        )
+        from app.domains.crafting import held274
+        visual.heldAppearance274 = held274.appearance(visual, cudgel_meta)
+        record.visual_rows.append(visual)
     return result
 
 
@@ -398,19 +413,21 @@ def serialize_character_private(char: Character, online_ids: set[str] | list[str
             "fate209_enabled": fate201.ferry_enabled(),
             "fate212_enabled": fate201.felix_enabled(),
             "fate201_tale_active": fate201.away(char.narrative),
+            "fate201_custody286": bool(fate201.away(char.narrative) and ((char.narrative or {}).get(fate201.PRESENCE) or {}).get("custody286")),
             "fate201_tale_saved": fate201.saved_tale(char.narrative),
             **({"fate215_discovery": True,
                 "fate215_known": len(known),
                 "fate230_knownTales": [{"id": key, "title": fate201.tale_title(key)} for key in known]}
                if tale_discovery215.enabled() else {}),
             **({"weapon_disabled":True} if curse202.no_weapon(char) else {}),
-            "skills": dict(char.skills or {}),
+            "skills": {k:v for k,v in (char.skills or {}).items() if k != "cudgel266"},
             "professions132": professions132.progress(char),
             "sparks153": life153.public(char.narrative),
             "traits": dict(char.traits or {}),
             "unlocked_recipes": list(char.unlocked_recipes or []),
             "expedition_ends_at": char.expedition_ends_at.isoformat() if char.expedition_ends_at else None,
             "biography_log": list(char.biography_log or []),
+            "cudgel266Enabled": settings.enable_cudgel266,
             "inventory": [serialize_item(it) | ({"buffyNeedle245":True} if buffy245_needle_available(char,it) else {}) for it in items],
         }
     )
@@ -635,6 +652,7 @@ class HutService:
                 row["night_duty"]=choices.get(row["id"],{}).get("role","SLEEP")
         result = {
             "serverTime": sampled_at,
+            "preparation261Enabled": bool(settings.enable_pack261 or settings.enable_maintenance261 or settings.enable_tikhovodie268),
             "hut": {
                 "id": str(hut.id),
                 "name": hut.name,
@@ -653,6 +671,7 @@ class HutService:
                 "door_max_hp": hut.door_max_hp,
                 "tunnel_level": hut.tunnel_level,
                 "shared_storage": dict(hut.shared_storage or {}),
+                "art348":bool(settings.enable_art346),
                 "peddler_stock": public_stock(merged_stock(hut), char) if (
                     not clock_paused and server_phase == HutPhase.DAY and hut.phase == server_phase and hut.day_number == server_day
                 ) else {},
@@ -678,6 +697,9 @@ class HutService:
                 for r in rooms
             ],
             "residents": public_residents,
+            "cudgel266Enabled": settings.enable_cudgel266,
+            "wisdom266Enabled": settings.enable_wisdom266,
+            "wisdom266Trigger": wisdom266.trigger(char,char.items),
             "me": serialize_character_private(char, online_ids),
             "onboarding_narrative": narrative,
         }

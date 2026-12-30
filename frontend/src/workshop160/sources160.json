@@ -22,6 +22,40 @@
     "raw_firewood": "Дрова",
     "wild_game": "Мелкая дичь",
     "fresh_fish": "Свежая рыба",
+    "watch_black_pin": "Чёрная закалённая шпилька",
+    "watch_spring": "Пружина старого засова",
+    "watch_burnt_cord": "Обугленная тетива",
+    "watch_hort_tendon": "Крепкая жила хорта",
+    "watch_moon_hide": "Серебристый лоскут шкуры",
+    "watch_black_fang": "Чёрный зуб ночного зверя",
+    "watch_bitter_root": "Горький корень",
+    "watch_field_resin": "Живица с медовым запахом",
+    "watch_silver_moss": "Серебристый лекарский мох",
+    "story_marineris_spool": "Веретено с седой прядью",
+    "story_marineris_thread": "Вощёная нить",
+    "story_marineris_fur": "Заячий пух",
+    "story_marineris_flower": "Белый цветок",
+    "story_marineris_brooch": "Бронзовая лошадка",
+    "story_marineris_saltgift": "Морская соль",
+    "story_buffy_yarn": "Лунная пряжа",
+    "story_buffy_knot": "Узел Устиньи",
+    "story_buffy_fur": "Клочок серой шерсти",
+    "story_buffy_coal": "Древесный уголь",
+    "story_buffy_service": "Знак прислуги",
+    "story_buffy_seal": "Медная судебная печать",
+    "story_buffy_mitten": "Рукавица Феди",
+    "story_buffy_mat": "Сухая подстилка",
+    "story_buffy_net": "Рыбацкая сеть",
+    "story_buffy_letter": "Письмо Устиньи",
+    "story_buffy_knife": "Нож Велеса",
+    "story_buffy_needle": "Игла Пелагеи",
+    "story_buffy_warmer": "Грелка Борислава",
+    "story_buffy_safe_net": "Безопасная рыбацкая сеть",
+    "story_buffy_whistle": "Медный свисток",
+    "story_buffy_double_mitten": "Двойная рукавица",
+    "tikh_wax": "Воск затвора",
+    "tikh_iron": "Клёпаное железо Тиховодья",
+    "tikh_alder": "Сухая ольха Тиховодья",
     "hunt_trophy_wolf_pelt": "Шкура крутового волка",
     "hunt_trophy_leech_gland": "Железа Пиявочника",
     "hunt_trophy_bell_raven_feather": "Перо колокольного ворона",
@@ -41,6 +75,7 @@
     "REG_045_DROWNED_MILL": "Затопленная мельница",
     "REG_045_SHATTERED_IDOL_SHRINE": "Капище расколотого Идола",
     "REG_045_ROOT_RIFT": "Разлом под корнями",
+    "REG_268_TIKHOVODIE": "Тиховодье",
     "overgrown_edge": "Заросшая опушка",
     "rotting_marsh": "Гнилая топь",
     "burnt_graveyard": "Горелый погост",
@@ -468,20 +503,6 @@
       }
     ],
     "bog_amber": [
-      {
-        "location": "REG_045_ROTTEN_MIRE",
-        "kind": "road",
-        "title": "Ослабевший путник у топкой гати",
-        "time": [
-          "day",
-          "dusk",
-          "night"
-        ],
-        "completed": 0,
-        "cost": {
-          "bast": 2
-        }
-      },
       {
         "location": "REG_045_ROTTEN_MIRE",
         "kind": "road",
@@ -2483,6 +2504,132 @@
         "foe": "boundary_guard"
       }
     ],
+    "tikh_alder": [
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Ольховая сушка",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Складной помост",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Шаги на глиняном спуске",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      }
+    ],
+    "tikh_iron": [
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Решётка у мельничной пристани",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Заклёпки у ворот",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Железный уступ",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      }
+    ],
+    "tikh_wax": [
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Вощёные швы лодок",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Колокольные бирки",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Пустая мастерская печатника",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      },
+      {
+        "location": "REG_268_TIKHOVODIE",
+        "kind": "road",
+        "title": "Срезанная подошва",
+        "time": [
+          "day",
+          "dusk",
+          "night"
+        ],
+        "completed": 0,
+        "cost": {}
+      }
+    ],
     "wild_game": [
       {
         "location": "overgrown_edge",
@@ -2752,6 +2899,16 @@
     "wood_chips": true,
     "scrap_metal": true,
     "rags": true,
-    "bone_splinters": true
+    "bone_splinters": true,
+    "watch_black_pin": false,
+    "watch_spring": false,
+    "watch_burnt_cord": false,
+    "watch_hort_tendon": false,
+    "watch_moon_hide": false,
+    "watch_black_fang": false,
+    "watch_bitter_root": false,
+    "watch_field_resin": false,
+    "watch_silver_moss": false,
+    "tikh_iron": false
   }
 }

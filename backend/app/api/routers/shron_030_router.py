@@ -2,7 +2,7 @@
 from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179, rune193, origin222, first_evening224
 from app.domains.crafting import professions132
 from app.domains.narrative import residents124
-from app.domains.world import floor172, floor174, floor176, floor194, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130, state223, buffy245_hut
+from app.domains.world import floor172, floor174, floor176, floor194, hearth276, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130, state223, buffy245_hut
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
@@ -197,6 +197,8 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
         result["campaign171"] = campaign()
         if buffy_offer := buffy245_hut.public_offer(char,raw):
             result["buffy245Offer"] = buffy_offer
+        from app.domains.world import home341
+        if home_offer:=home341.public_offer(char,raw):result["home341Offer"]=home_offer
         return result
     if room=="cellar_1" and not cellar.is_point_walkable(tuple(result["position"])):
         result["position"]=list(cellar.waypoints["wp_stairs"])
@@ -280,9 +282,22 @@ async def first_evening_projection(db,char,response):
 
 async def travel_visual182(db, char, response):
     response=await first_evening_projection(db,char,response)
+    from app.domains.world import wisdom266
+    response["wisdom266Enabled"]=wisdom266.enabled()
+    if wisdom266.enabled():response["wisdom266Trigger"]=wisdom266.trigger(char,getattr(char,"_relic252_items",()) or char.__dict__.get("items",()))
     # The story state deliberately retains a compact durability receipt only.
     # Project actual equipped rows after the command, not into the save.
     if not response.get("edge") or not response.get("done"):
+        from app.domains.world import injuries261
+        raw=char.narrative or {}
+        if response.get("done") and response.get("room")=="izba" and injuries261.active(raw):
+            rows=injuries261.public(raw,char=char)
+            if rows:
+                inventory=(await db.scalars(select(Item).where(Item.owner_char_id==char.id,Item.category==ItemCategory.CONSUMABLE))).all()
+                response["injuries261"]=rows
+                response["injuryCare261"]=injuries261.home_options(raw,char,inventory,int(time.time()))
+                response["injuryWait261"]=max(0,raw.get(injuries261.CARE,0)-int(time.time()))
+            if note:=raw.get("injuryNotice261"):response["injuryNotice261"]=note
         return response
     if memory196.enabled():
         public_edge=response["edge"]
@@ -432,7 +447,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return result
     st = restore(char)
     action = body.action
-    if action == buffy245_hut.OPEN or buffy245_hut.current_edge(char.narrative):
+    if action in (buffy245_hut.OPEN,"home341:story") or buffy245_hut.current_edge(char.narrative):
         await buffy245_hut.command(db,char,action)
         await publish_resident(db,char)
         return await projection()
@@ -485,9 +500,14 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             floor172.require(await floor176.permitted_here(db,char),"Проход закрыт.")
             floor172.require(floor5_action or action in {*floor176.MOVES,"walk","up4","floor176:survey","floor176:restore","floor176:archive","floor176:clue","floor176:treat"} or action.startswith("floor176:decision:"),"Сначала поднимись из чулана.")
         if current["room"]==floor194.ROOM:
-            floor172.require(await floor194.permitted_here(db,char) and action in {*floor194.MOVES,"walk","up5"},"Сначала поднимись из капища.")
+            floor172.require(await floor194.permitted_here(db,char) and (action in {*floor194.MOVES,"walk","up5"} or action.startswith(hearth276.PREFIX)),"Сначала поднимись из капища.")
         if floor5_action:
             floor172.require(floor194.enabled() and floor194.entitlement(char.narrative) and floor172.idle(char),"Сначала закончи расследование ключа.")
+            if action.startswith(hearth276.PREFIX):
+                floor172.require(current["room"]==floor194.ROOM and await floor194.permitted_here(db,char),"Сначала спустись в капище.")
+                await hearth276.choose(db,char,action)
+                await db.commit()
+                return {**(await projection()),"arrived":action}
             if action.startswith("floor194:open:"):
                 room=await floor194.load_room(db,char,lock=True)
                 if await floor194.unlock(db,char,house,room,action.removeprefix("floor194:open:"),body.floorQuote,body.floorDebitConfirm):
@@ -585,7 +605,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
             source=f"residents124:{body.revision}:{action}")
         await db.commit()
         return await projection()
-    if current["done"] and action in survival.BED_ACTIONS:
+    if current["done"] and (action in survival.BED_ACTIONS or action.startswith("injury261:")):
         # Reservations and bed activation share the character row lock. Pending
         # invitations can expire; active companions cannot be left in battle.
         if action != "bed_collect":
@@ -728,7 +748,7 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
                 story_id="floor194",story_label="Запечатанное капище",stage_id="gate" if gate else "altar",
                 stage_label="Древняя печать" if gate else "Каменный алтарь",decision_id="inspect" if gate else "altar",
                 decision_label="Осмотреть печать" if gate else "Осмотреть алтарь",
-                result="Под резьбой печати виден знакомый узор из Разлома." if gate else floor194.ALTAR_TEXT,
+                result="Под резьбой печати виден знакомый узор из Разлома." if gate else (hearth276.panel(char)["text"] if hearth276.admitted(char.narrative) else floor194.ALTAR_TEXT),
                 source=f"{body.revision}:{action}")
         await db.commit()
         await moved()

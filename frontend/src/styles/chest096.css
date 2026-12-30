@@ -137,3 +137,9 @@
 
 .chest179ux-selection{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .chest096-collection summary{min-height:44px;display:flex;align-items:center;font:700 14px/1.2 Georgia,serif;cursor:pointer}
+
+/* Private V01 is an independent modal illustration, not a physical lid layer.
+   Constrain the image to the existing heading, including tall mobile windows. */
+.tma-shell .ui096-chest[data-inventory101=chest] .ui096-chest-heading img[data-chest348="open"]{
+ width:72px!important;height:52px!important;max-width:100%;max-height:100%;object-fit:contain;margin:auto;
+}

@@ -142,7 +142,8 @@ def _calc_character_combat_power(char: Character, equipped_items: list[Item], *,
         genetics = item.genetics or {}
         exact=relic252.exact_stats(item)
         if exact is not None and not exact:continue
-        stats = exact if exact is not None else genetics.get("stats") or {}
+        from app.domains.crafting import cudgel266
+        stats = exact if exact is not None else cudgel266.stats_with_trait(item,genetics.get("stats") or {})
         # A non-damaging accessory is not another weapon. Legacy weapon rows
         # without genetics retain their historical 4–8 fallback; explicit
         # damage on a tool/accessory (e.g. a torch) remains meaningful.

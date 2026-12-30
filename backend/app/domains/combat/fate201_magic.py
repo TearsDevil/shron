@@ -15,7 +15,7 @@ FLAG="fate201Magic"
 # No forced strike through native blocked/suspended attacks. Experimental caps.
 ACTIONS={"force":"heavy","guard":"guard","quiet":"flank","escape":"flank",
          "ward":"cover","rally":"guard","break":"heavy"}
-SUPERNATURAL={"freeze","screech","bell","rampage","leshy_root_grab","leshy_shatter","keeper_claim","keeper_due","scribe_mark","scribe_seal","scribe_due","scribe_erase"}
+SUPERNATURAL={"freeze","screech","bell","rampage","leshy_root_grab","leshy_shatter","keeper_claim","keeper_due","scribe_mark","scribe_seal","scribe_due","scribe_erase","city_chain","city_flood"}
 
 
 def bind_new_weapon(item, secret):

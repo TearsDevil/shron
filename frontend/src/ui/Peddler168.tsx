@@ -77,6 +77,14 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
  const actualCategory=meta?.category??offer?.reward_category;
  const visible=offers.filter(([,row])=>group==="all"||fallbackKind(row)===group).sort((a,b)=>Number(!!b[1].rare)-Number(!!a[1].rare));
  const special=offers.filter(([,row])=>row.rare&&row.stock>0&&!row.locked_reason).length;
+ // Suggest only an actual visible, affordable current-day offer and keep
+ // a small emergency reserve; this is advice, never an automatic purchase.
+ const shortages=["bast","rags"].filter(code=>{
+   const row=hut.peddler_stock[code];
+   return !!hut.bulk_deposit_materials&&!!row&&row.stock>0&&!row.locked_reason&&row.price_code==="dry_branch"&&
+     (row.owned??hut.bulk_deposit_materials?.dry_branch??0)>=row.price_qty+5&&
+     (hut.bulk_deposit_materials?.[code]??0)<2;
+ });
  const selectedId=selected?"trade168:"+selected:null;
  const pendingTitle=selectedId&&tracked?.recipeId===selectedId;
  useEffect(()=>{if(meta?.slot)void loadBook();},[meta?.slot,loadBook]);
@@ -92,6 +100,7 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
    <GameHeading title="Бродячий коробейник" eyebrow={`День ${hut.day_number} · ${offers.length} предложений`} art={<img alt="" src="/assets/042/basket.webp"/>}/>
    <div className="peddler168-time"><span>{countdown}</span>{special>0&&<span className="peddler168-rare-mark">Редкое в продаже · {special}</span>}</div>
    {feedback&&!offer&&<GameNotice className="peddler168-reaction">Коробейник: {feedback.startsWith("Получено:")?`«По рукам. ${feedback}»`:feedback}</GameNotice>}
+   {!offer&&shortages.length>0&&<GameNotice>«Вижу, хвороста у тебя хватает. Не обязательно идти за каждым клочком снова». {shortages.map(code=><GameButton key={code} tone="quiet" disabled={busy} onClick={()=>{select(code);setLastPurchase(null);}}>Посмотреть обмен: {itemName(code)}</GameButton>)}</GameNotice>}
    {!offer||!selected?<><details className="peddler168-filter"><summary>Раздел · {groups.find(([id])=>id===group)?.[1]}</summary><div role="group" aria-label="Разделы лавки">{groups.map(([id,label])=><GameButton key={id} aria-pressed={id===group} onClick={e=>{chooseGroup(id);const d=e.currentTarget.closest("details");if(d)d.open=false;}}>{label} · {id==="all"?offers.length:offers.filter(([,row])=>fallbackKind(row)===id).length}</GameButton>)}</div></details>
     {!visible.length&&<p>В этом разделе сегодня ничего нет.</p>}
     <div className="peddler168-list">{visible.map(([code,row])=>{

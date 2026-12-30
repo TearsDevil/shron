@@ -20,7 +20,11 @@ def safe(edge):
 
 
 def offer(raw, edge, region, char=None):
-    from app.domains.world import felix212, tale_discovery215
+    from app.domains.world import felix212, tale_discovery215, village316, village317
+    if event:=village317.offer(raw,edge,region,char):
+        return event
+    if event:=village316.offer(raw,edge,region,char):
+        return event
     if event:=tale_discovery215.offer(raw,edge,region,char):
         return event
     if event:=felix212.offer(char,raw,edge,region):
@@ -32,7 +36,11 @@ def offer(raw, edge, region, char=None):
 
 
 def current(raw, edge, region):
-    from app.domains.world import felix212, tale_discovery215
+    from app.domains.world import felix212, tale_discovery215, village316, village317
+    if isinstance(edge.get(SCENE),str) and edge[SCENE].startswith(village317.PREFIX):
+        return village317.current(raw,edge,region)
+    if isinstance(edge.get(SCENE),str) and edge[SCENE].startswith(village316.PREFIX):
+        return village316.current(raw,edge,region)
     if isinstance(edge.get(SCENE),str) and edge[SCENE].startswith(tale_discovery215.PREFIX):
         return tale_discovery215.current(raw,edge,region)
     if isinstance(edge.get(SCENE),str) and edge[SCENE].startswith(felix212.PREFIX):
@@ -48,7 +56,11 @@ def action_id(scene, choice):
 
 
 def present(scene,raw=None,edge=None):
-    from app.domains.world import felix212, tale_discovery215
+    from app.domains.world import felix212, tale_discovery215, village316, village317
+    if scene["id"].startswith(village317.PREFIX):
+        return village317.present(scene,edge)
+    if scene["id"].startswith(village316.PREFIX):
+        return village316.present(scene)
     if scene["id"].startswith(tale_discovery215.PREFIX):
         return tale_discovery215.present(scene,raw)
     if scene["id"].startswith(felix212.PREFIX):
@@ -60,7 +72,11 @@ def present(scene,raw=None,edge=None):
 
 
 def choose(raw, edge, scene, action, char=None):
-    from app.domains.world import felix212, tale_discovery215
+    from app.domains.world import felix212, tale_discovery215, village316, village317
+    if scene["id"].startswith(village317.PREFIX):
+        return village317.choose(char,raw,edge,scene,action)
+    if scene["id"].startswith(village316.PREFIX):
+        return village316.choose(raw,edge,scene,action)
     if scene["id"].startswith(tale_discovery215.PREFIX):
         return tale_discovery215.choose(raw,edge,scene,action)
     if scene["id"].startswith(felix212.PREFIX):

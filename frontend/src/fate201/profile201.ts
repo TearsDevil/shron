@@ -23,6 +23,7 @@ export type CharacterProfile201={
  curses:Curse201[];magic?:Magic201;conditions?:{name:string;code:string}[];
  appearance?:{gender?:"MALE"|"FEMALE";preset?:string;appearance?:{preset?:string};changed?:boolean};
  lastFerry210?:LastFerry210;
+ homeBenefits266?:{craftQuality:number;staminaRestSeconds:number};
  weaponDisabled?:boolean;legacyCredit?:{points:number;labels:string[]};
 };
 export type AllocationPreview201={
@@ -69,6 +70,7 @@ export function publicProfile201(raw:CharacterProfile201):CharacterProfile201{
  return {revision:raw.revision,level:raw.level,xp:raw.xp,levelBaseXp:raw.levelBaseXp,nextXp:raw.nextXp,
  maxLevel:raw.maxLevel,maxStat:raw.maxStat,earned:raw.earned,unspent:raw.unspent,stats,curses,magic,...(ferry?{lastFerry210:ferry}:{}),
  conditions:Array.isArray(raw.conditions)?raw.conditions.filter(s=>typeof s?.name==="string"&&typeof s?.code==="string").map(s=>({name:s.name,code:s.code})):undefined,
+ ...(raw.homeBenefits266&&integer(raw.homeBenefits266.craftQuality)&&integer(raw.homeBenefits266.staminaRestSeconds)?{homeBenefits266:{craftQuality:raw.homeBenefits266.craftQuality,staminaRestSeconds:raw.homeBenefits266.staminaRestSeconds}}:{}),
  weaponDisabled:raw.weaponDisabled===true,
  ...(raw.legacyCredit&&integer(raw.legacyCredit.points)&&Array.isArray(raw.legacyCredit.labels)?{legacyCredit:{points:raw.legacyCredit.points,labels:raw.legacyCredit.labels.filter(x=>typeof x==="string")}}:{}),
  ...(a?{appearance:{gender:a.gender,preset:a.preset,appearance:a.appearance?.preset?{preset:a.appearance.preset}:undefined,changed:a.changed}}:{})};

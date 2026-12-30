@@ -27,6 +27,7 @@ import {knownJourneyStops163,observedLinks163,type JourneyMap163} from "./journe
 import {visibleMapStops220,visibleMapLinks220} from "./worldDiscovery220";
 import { world093Routes, world093Trails, world093StoryArt, world093BossArt } from "./world093Catalog";
 import { request } from "../api/client";
+import {Preparation261} from "./Preparation261";
 import type { Mire } from "../mire063/api";
 import "./world078.css";
 import type { VisualWeather130 } from "./weather130";
@@ -45,7 +46,7 @@ export type MapAction={label:string;action:()=>void;disabled?:boolean;id?:string
 export type MapDestination={id:string;discovered?:boolean;title:string;label?:string;point?:{x:number;y:number;marker?:string;object?:string};
  image?:string;danger?:string;intro?:string;enemy?:string;loot?:{code:string;name:string}[];locked?:string;
  details?:string[];marshPoints?:MarshPoint146[];requirements?:{label:string;met:boolean}[];goal?:boolean;side?:boolean;via?:string;primary?:MapAction;storyAction?:MapAction;alternatives?:MapAction[];gatherAction?:MapAction;travelDurations?:RoadDuration065[]};
-type Props={departureNotice?:string;journey?:JourneyMap163;prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
+type Props={preparation261Enabled?:boolean;departureNotice?:string;journey?:JourneyMap163;prepareGear?:(warning:GearWarning)=>void;browseRegion?:string;visible?:boolean;firstRoute?:boolean;token:string;home:()=>void;trails?:()=>void;mire:Entry;ridge:Entry;busy:boolean;hunt?:Partial<Record<HuntRegion,()=>void>>;
  conditions?:VisualWeather130; storyGoal?:string; storyObjective?:Objective141; trackedStops?:string[]; destinations?:MapDestination[];selected?:string|null;onSelect?:(id:string|undefined)=>void;extraActions?:MapAction[]};
 type ScreenPoint=MapDestination & {point:NonNullable<MapDestination["point"]>;cx:number;cy:number};
 type Rect={x:number;y:number;w:number;h:number};
@@ -64,11 +65,13 @@ function labelLayout(stops:ScreenPoint[],width:number,height:number,top:number,b
  return result;
 }
 
-export default function LivingWorldMap({departureNotice,prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,storyObjective,trackedStops=[],destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion,journey}:Props){
+export default function LivingWorldMap({preparation261Enabled=false,departureNotice,prepareGear,token,home,trails,mire,ridge,busy,hunt,conditions,storyGoal,storyObjective,trackedStops=[],destinations=[],selected,onSelect,extraActions=[],visible=true,firstRoute=false,browseRegion,journey}:Props){
  const inventory=useGameStore(s=>visible&&!firstRoute&&!browseRegion?s.snapshot?.me.inventory:undefined);
  const roster=useGameStore(state=>visible&&!firstRoute&&!journey?state.mapPresence:absentPresence);
  const [profileId,openProfile]=useState<string>();
  const [material,setMaterial]=useState<{code:string;name:string}>();
+ const [prepOpen261,setPrepOpen261]=useState(false);
+ useEffect(()=>{if(!visible||!preparation261Enabled||browseRegion)setPrepOpen261(false);},[visible,preparation261Enabled,browseRegion]);
  const readOnly=!!journey;
  const [loadedLandmarks,setLoadedLandmarks]=useState(new Set<string>());
  const profileEquipment=useGameStore(state=>visible&&profileId?
@@ -361,6 +364,7 @@ export default function LivingWorldMap({departureNotice,prepareGear,token,home,t
     <button type="button" onClick={()=>{closeSheet();map.center(points[0].x*W,points[0].y*H);}} aria-label="Центрировать на избе">⌂</button>}
    {!readOnly&&trails&&<button type="button" onClick={trails}>Ближние тропы</button>}
    {!readOnly&&!browseRegion&&extraActions.map(a=><button type="button" key={a.id??a.label} data-map-action={a.id} data-world-action={a.id} onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
+   {!readOnly&&!browseRegion&&preparation261Enabled&&!current&&<button type="button" data-map-action="preparation261" disabled={busy} onClick={()=>setPrepOpen261(true)}>Припасы и изба</button>}
   </div>
   {current&&<section className="world079__sheet world078-sheet world093__sheet" data-area-sheet={current.id}
    style={{"--drag":sheetDrag+"px"} as CSSProperties} aria-label={current.title}>
@@ -426,6 +430,7 @@ export default function LivingWorldMap({departureNotice,prepareGear,token,home,t
     {current.alternatives?.filter(a=>a.id?.startsWith("hunt:")).map(a=><button type="button" key={a.id} className="world079__action" data-hunt-region={a.id!.slice(5)} data-map-action={a.id} data-world-action={a.id}
      onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
    </div>
+   {visible&&!readOnly&&!browseRegion&&preparation261Enabled&&<button type="button" className="world065__duration-toggle" data-map-action="preparation261" disabled={busy} onClick={()=>setPrepOpen261(true)}>Подготовить припасы</button>}
    {(travelDurations.length>1||complete>0||!!current.marshPoints?.length||!!current.details?.length||current.alternatives?.some(a=>!a.id?.startsWith("hunt:")))&&
     <div className="world065__settings">
      {travelDurations.length>1&&<button className="world065__duration-toggle" type="button" data-map-action="duration065" aria-expanded={durationOpen} disabled={busy}
@@ -435,6 +440,7 @@ export default function LivingWorldMap({departureNotice,prepareGear,token,home,t
        onClick={()=>{setDetails(!details);setDurationOpen(false);if(brief.current)brief.current.scrollTop=0;}}>{details?"Скрыть":"Подробности"}</button>}
     </div>}
   </section>}
+  {visible&&!readOnly&&!browseRegion&&preparation261Enabled&&prepOpen261&&<Preparation261 token={token} close={()=>setPrepOpen261(false)}/>}
   {visible&&current&&material&&<MapMaterialCard163 key={material.code} item={material} location={current.title} bagQty={journey?journey.bag?.[material.code]?.qty??0:undefined} close={()=>setMaterial(undefined)}/>}
   {profile&&!readOnly&&<ResidentProfile key={profile.id} r={{...profile,equipment:profileEquipment}} preset={residentPreset(profile)}
     statusLabel={[activityLabel154(profile.activity),current?.title].filter(Boolean).join(" · ")}

@@ -263,8 +263,12 @@ export function EventPanel081({id,title,description,sign,children,scene,priority
  useEffect(()=>setFailed(false),[primary]);
  const fallbackSafe=fallbackArt??background(scene);
  const illustrated=validAdventureArt165(art165);
+ const currentImage=!failed&&primary?primary:fallbackSafe;
+ const [loadedImage,setLoadedImage]=useState<string>();
+ const [missingImage,setMissingImage]=useState<string>();
+ const home341=id?.startsWith("ADV_341_")&&!illustrated;
  return <section className="event081-panel event095" data-event-id={id} data-art165={illustrated||undefined} data-road233={illustrated&&roadScene165(art165)||undefined} aria-label={title||"Событие в пути"}>
-  <figure>{illustrated?<AdventureArt165 key={art165.src} art={art165} fallback={primary??fallbackSafe} secondary={fallbackSafe} title={title||"Событие в пути"}/>:<img src={!failed&&primary?primary:fallbackSafe} alt="" width={1152} height={864} decoding="async" onError={e=>{if(primary&&!failed)setFailed(true);else e.currentTarget.hidden=true}}/>}</figure>
+  <figure>{illustrated?<AdventureArt165 key={art165.src} art={art165} fallback={primary??fallbackSafe} secondary={fallbackSafe} title={title||"Событие в пути"}/>:<><img key={currentImage} src={currentImage} alt="" width={1152} height={864} decoding="async" onLoad={()=>setLoadedImage(currentImage)} onError={e=>{if(primary&&!failed)setFailed(true);else {e.currentTarget.hidden=true;setMissingImage(currentImage)}}}/>{home341&&loadedImage!==currentImage&&<span role="status" style={{position:"absolute",left:"12px",bottom:"12px",padding:"6px 10px",background:"#211a13",color:"#e3cfa3"}}>{missingImage===currentImage?"Иллюстрация недоступна":"У очага… иллюстрация загружается"}</span>}</>}</figure>
   <div className="event095-story" data-story220-in-deck={storyInDeck||undefined}>
    <div>{title&&<h2>{title}</h2>}{portrait}{!storyInDeck&&<JourneyReading153 title={title||"Событие в пути"} text={description} sign={sign} onReadFlavor={onReadFlavor}/>} {children}</div>
   </div>

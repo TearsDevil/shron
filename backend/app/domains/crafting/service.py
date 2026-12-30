@@ -41,17 +41,15 @@ async def _add_resource_stack(
         return
     mat_def = snapshot.get_material(template_code)
     display_name = mat_def.name if mat_def else template_code
-    existing = (
-        await db.execute(
-            select(Item)
-            .where(
-                Item.owner_char_id == char.id,
-                Item.template_code == template_code,
-                Item.category == ItemCategory.RESOURCE,
-            )
-            .order_by(Item.id).limit(1).with_for_update()
-        )
-    ).scalar_one_or_none()
+    from app.domains.hut.stores import depositable
+    # An ordinary product never becomes part of a personally bound stack.
+    # Match the same ownership, hut and ordinary-stack policy as the merchant.
+    candidates = (await db.scalars(
+        select(Item).where(Item.owner_char_id == char.id, Item.hut_id == char.hut_id,
+                           Item.template_code == template_code, Item.category == ItemCategory.RESOURCE,
+                           Item.quantity > 0).order_by(Item.id).with_for_update()
+    )).all()
+    existing = next((row for row in candidates if depositable(row)), None)
     if existing is not None:
         existing.quantity += quantity
     else:
@@ -111,8 +109,11 @@ class CraftingService:
         sanctum = rooms_map.get("sanctum_5")
         workbench_level = int((cellar.stations or {}).get("workbench", 1)) if (cellar and cellar.is_unlocked) else 0
         altar_unlocked = bool(sanctum and sanctum.is_unlocked and int((sanctum.stations or {}).get("altar", 0)) >= 1)
+        from app.domains.world import tikhovodie268_region
         unlocked_details: list[dict[str, Any]] = []
         for recipe_code in char.unlocked_recipes or []:
+            if not tikhovodie268_region.recipe_known(char,recipe_code):
+                continue
             recipe = snapshot.recipes_riddles.recipes.get(recipe_code)
             if recipe is None:
                 continue
@@ -264,6 +265,9 @@ class CraftingService:
             if uid is None:
                 continue
             inv_item = items_by_id[uid]
+            from app.domains.world import tikhovodie268_region
+            if inv_item.template_code in tikhovodie268_region.MATERIALS and not tikhovodie268_region.available(char.narrative or {}):
+                raise HTTPException(409,"Способ работы с этим материалом пока неизвестен")
             mat_def = snapshot.get_material(inv_item.template_code)
             if mat_def is None or mat_def.is_scrap:
                 raise HTTPException(
@@ -315,8 +319,10 @@ class CraftingService:
         recipe_valid = False
         if matched is not None:
             code, recipe = matched
+            if not tikhovodie268_region.recipe_known(char,code):
+                raise HTTPException(409,"Этот рецепт пока неизвестен")
             job, rank, need, bonus = mastery.mastery(char, code)
-            if rank < need and code not in (char.unlocked_recipes or []):
+            if rank < need and (code not in (char.unlocked_recipes or []) or code in tikhovodie268_region.RECIPES):
                 raise HTTPException(409, f"{mastery.rules['names'][job]} · нужен уровень {need}")
             if workbench_lvl >= recipe.required_workbench_level and (not recipe.requires_altar or at_altar):
                 recipe_valid = True
@@ -356,6 +362,8 @@ class CraftingService:
                 char.room_location = "cellar_1"
                 char.pos_x = 0.34
                 char.pos_y = 0.72
+            from app.domains.world import wisdom266
+            wisdom266.mark_char(char,"quality")
             await db.commit()
             if not lost_names:
                 return {"outcome": "FAILED", "message": "Материалы сохранены. Проверь сочетание."}
@@ -402,7 +410,9 @@ class CraftingService:
             if dominant_trait == "SEER":
                 catalyst_bonus += qf.seer_trait_catalyst_bonus
         from app.domains.world import curse202, attributes203
-        quality_score = round(b_mat + (s_craft * qf.skill_multiplier) + r_rng + catalyst_bonus + rank - 1 + bonus - curse202.craft_penalty(char) + attributes203.craft_bonus(char))
+        from app.domains.hut.maintenance261 import consume_bench
+        upkeep = consume_bench(char) if not _first_evening else 0
+        quality_score = round(upkeep + b_mat + (s_craft * qf.skill_multiplier) + r_rng + catalyst_bonus + rank - 1 + bonus - curse202.craft_penalty(char) + attributes203.craft_bonus(char))
         rarity_code, tier_cfg = snapshot.resolve_rarity_tier(
             quality_score=quality_score,
             has_catalyst=cat_mat is not None,
@@ -470,6 +480,8 @@ class CraftingService:
                 "active_skill": active_skill_obj,
             },
         )
+        from . import cudgel266
+        cudgel266.register_craft(char, crafted_item, catalyst=cat_mat is not None)
         hammer = mastery.tool(char)
         if hammer:
             hammer.durability = max(0, hammer.durability - curse202.wear(char,1))
@@ -505,6 +517,8 @@ class CraftingService:
             await chronicle158.record(db, "craft", [char], f"craft:{char.id}:{recipe_code}")
         from app.domains.world import xp203
         await xp203.craft(db,char,recipe_code,rarity_code)
+        from app.domains.world import wisdom266
+        wisdom266.mark_char(char,"quality","rarity")
         if _first_evening:
             # The receipt, inventory debit, resulting UUID and both XP systems
             # must commit together with the 030 story revision. The ordinary
@@ -565,6 +579,8 @@ class CraftingService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Сначала снимите вещь с персонажа перед разбором",
             )
+        from . import cudgel266
+        cudgel266.guard_salvage(char,target)
         policy = economy167.salvage_policy(target)
         if policy == "protected":
             raise HTTPException(409, "Уникальную или однажды найденную вещь нельзя разобрать")
@@ -628,6 +644,8 @@ class CraftingService:
             target.quantity -= 1
         else:
             await db.delete(target)
+        from app.domains.world import wisdom266
+        wisdom266.mark_char(char,"salvage")
         await db.commit()
         await event_bus.publish(
             ItemSalvaged(
@@ -749,7 +767,8 @@ class CraftingService:
             raise HTTPException(409,"Мёртвая кисть не держит оружие")
         if target.category not in {ItemCategory.WEAPON, ItemCategory.ARMOR, ItemCategory.TOOL}:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Этот предмет нельзя экипировать")
-        if target.durability <= 0:
+        from . import cudgel266
+        if target.durability <= 0 and not (cudgel266.enabled() and cudgel266.exact(target)):
             raise HTTPException(409, "Сначала почини предмет")
         snapshot = game_data_manager.current
         recipe = snapshot.recipes_riddles.recipes.get(target.template_code)

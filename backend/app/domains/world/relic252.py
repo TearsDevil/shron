@@ -239,6 +239,13 @@ def present(char,edge):
     opened=current(char,edge)
     if opened is None:return None
     marker,d,item,choices,text=opened
+    # The resolver already binds the authoritative inventory for the view.
+    # Full bag is a visible physical limitation, not a hidden story condition.
+    if marker["kind"]=="offer" and "_relic252_items" in vars(char):
+        from app.domains.world.mire063 import CARRY_LIMIT
+        if sum(i.quantity>0 and not i.equipped_slot for i in vars(char)["_relic252_items"])>=CARRY_LIMIT:
+            choices=[(k,label) for k,label in choices if k!="take"]
+            text+=" Сумка полна. Можно оставить находку на месте или вернуться к очагу."
     from app.domains.world import relic_art257
     st=state(item) if item is not None else {}
     art=relic_art257.scene(marker["code"],marker["kind"],st.get("phase"),st.get("branch"))
