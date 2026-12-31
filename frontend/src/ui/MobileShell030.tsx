@@ -1362,7 +1362,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     const context={edge,busy,send:command,guidance:firstSteps&&!guideOff};
     // Keep the old functional controls if the lazy scene bundle is still loading.
     return withMap(<Suspense fallback={<main className="tma-shell hearth woodland"><Forest {...context}/></main>}>
-      <FirstSkirmish {...context} onTrail={()=>dismissDuel143(state.revision)}
+      <FirstSkirmish {...context} onSync={()=>void sync()} onTrail={()=>dismissDuel143(state.revision)}
         exchange={skirmishExchange143?.revision===state.revision?skirmishExchange143:undefined}
         maxHP={roadVitals.max_hp} maxEnergy={roadVitals.max_stamina} inventory={player.inventory}
         model={preset.startsWith("preset_f_")?"female":"male"} preset={preset}/>

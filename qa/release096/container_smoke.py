@@ -10,6 +10,7 @@ import asyncpg, httpx
 ROOT=Path(__file__).resolve().parents[2]
 p=argparse.ArgumentParser()
 p.add_argument('--image',default='shron096:ci')
+p.add_argument('--expected-version',default='0.9.6')
 p.add_argument('--pg-bin',type=Path,required=True)
 p.add_argument('--out',type=Path,required=True)
 p.add_argument('--include-night234t',action='store_true',default=True)
@@ -47,7 +48,7 @@ def verify_http():
         else:raise RuntimeError('Container did not reach /ready')
         assert r.json()['database_revision']=='0005_fate201'
         health=client.get(url+'/health').json()
-        assert health['version']=='0.9.6' and health['night230'] and health['roadContent232'] and health['content235236'] and health['marineris234w']
+        assert health['version']==a.expected_version and health['night230'] and health['roadContent232'] and health['content235236'] and health['marineris234w']
         assert health['buffy245'] and health['buffyNights246'] and health['buffyMarineris246']
         assert health['ownerReset211a'] is False and health['ownerReset211b'] is False
         assert client.get(url+'/').status_code==200
@@ -65,7 +66,7 @@ def verify_http():
             assert len(asset.content)==row['bytes'] and hashlib.sha256(asset.content).hexdigest()==row['sha256']
         for bad in ('relic-story257-private/master.jpg','ui257-private/source.png','items250-private/original.zip','art371-private/mill_interior.webp','tikhovodie273-private/scenes/city_gate.webp'):
             assert client.get(url+'/assets/'+bad).status_code==404
-        return {'version':'0.9.6','schema':'0005_fate201','new_assets':len(rows),'night230':True,'roadContent232':True,'buffy245':True,'relic252':True,'ownerReset':False,'ready':200}
+        return {'version':a.expected_version,'schema':'0005_fate201','new_assets':len(rows),'night230':True,'roadContent232':True,'buffy245':True,'relic252':True,'ownerReset':False,'ready':200}
 
 with tempfile.TemporaryDirectory(prefix='shron257-oci-') as temp:
     folder=Path(temp);data=folder/'pg';pw=folder/'pw';pw.write_text(password);pw.chmod(0o600)

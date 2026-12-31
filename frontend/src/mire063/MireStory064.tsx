@@ -80,7 +80,7 @@ function StorySignal({pulse}:{pulse:StoryPulse}){
    <img src={pulse.icon} alt=""/><span>{pulse.title}{pulse.clue&&<small>{clues[pulse.clue]}</small>}</span>
  </aside>;
 }
-const actions:ActionId[]=["attack","heavy","guard","dodge","use","retreat"];
+const actionOrder=["attack","heavy","guard","dodge","use","retreat"];
 const mireIcons:Partial<Record<string,TrailIconName>>={follow:"road",resume:"road",investigate:"hand",inspect_patrol:"eye",read_tracks:"eye",read_marks:"note",examine_order:"note",use_torch:"fire",listen_mavka:"ear",fight:"blade",prepare_boss:"blade",home:"home",cancel:"back",burn:"fire",claim:"hand",report:"note"};
 function mireIcon(id:string,label:string){return mireIcons[id]??travelVerb(id,label);}
 function ChoiceButtons({choices,busy,send}:{choices:Choice[];busy:boolean;send:(action:string)=>void}){
@@ -97,7 +97,7 @@ function Goal({story,pulse,hideNote=false}:{story:Mire;pulse?:StoryPulse;hideNot
    {story.campaign171&&<><CampaignProgress171 campaign={story.campaign171}/><details className="campaign171-native-book"><summary>Книга «Последний очаг»</summary><div className="campaign171-story-pocket"><CampaignBook171 campaign={story.campaign171}/></div></details></>}</div>
  </section>;
 }
-function Combat({story,battle,blocked,send,command,pending,reaction,pulse,livingCue,finishing}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse;livingCue?:LivingCue;finishing?:"victory"|"defeat"}){
+function Combat({story,battle,blocked,send,command,pending,reaction,pulse,livingCue,finishing,onSync,syncing,error}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse;livingCue?:LivingCue;finishing?:"victory"|"defeat";onSync:()=>void;syncing:boolean;error?:string}){
  const [pouch,open]=useState(false);
  const supplies=battle.supplies?.filter(i=>i.selected>0)??[];
  const art=enemyArt(story.activeEnemy??battle.enemy.id);
@@ -116,12 +116,13 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse,living
   return ()=>window.clearTimeout(deadline);
  },[]);
  useEffect(()=>{open(false)},[story.revision]);
- const controls=actions.flatMap<BattleAction098>(id=>{
-  const action=battle.actions.find(x=>x.id===id);
-  if(!action&&id!=="use")return [];
+ const controls:BattleAction098[]=battle.actions.map(action=>{
+  const id=action.id as string;
   const art=id==="attack"||id==="heavy"?battle.loadout?.weapon?.code:id==="guard"?battle.loadout?.armor?.find(i=>i.code==="bark_buckler")?.code:id==="use"?supplies[0]?.code:undefined;
-  return [{...action,id,label:action?.label??"Припасы",enabled:id==="use"?supplies.length>0:action?.enabled,art,reason:id==="use"&&!supplies.length?"Нет взятых припасов":action?.reason}];
+  return {...action,id,art,enabled:id==="use"?supplies.length>0&&action.enabled!==false:action.enabled};
  });
+ if(!controls.some(a=>a.id==="use"))controls.push({id:"use",label:"Припасы",enabled:supplies.length>0,art:supplies[0]?.code,reason:!supplies.length?"Нет взятых припасов":undefined});
+ controls.sort((a,b)=>(actionOrder.includes(a.id)?actionOrder.indexOf(a.id):actionOrder.length)-(actionOrder.includes(b.id)?actionOrder.indexOf(b.id):actionOrder.length));
  const signal=battlePulse(reaction);
  const identity=heroIdentity(battle);
  return <Battle098 backdrop={<Stage fullScene enemy={art} pose={artPose} bossPhase={story.bossPhase?.number} enemyIntent={battle.enemy.intent.id} warning={battle.enemy.intent.id==="heavy"} revision={battle.revision}
@@ -131,7 +132,7 @@ function Combat({story,battle,blocked,send,command,pending,reaction,pulse,living
   phase={story.bossPhase?`Фаза ${story.bossPhase.number} · ${story.bossPhase.label}`:undefined} opening={battle.enemy.opening}
   effects={battle.player.effects} pulses={signal?[signal]:undefined} condition={battle.player.condition?.weapon}
   magicNotice={battle.magicReceipt201?.text} magicVisual={livingCue&&battle.magicReceipt201?{key:livingCue.key,code:battle.magicReceipt201.code}:undefined} feedback={pulse?.kind==="phase"?pulse.title:battle.lastEvent??story.note} traitNotice={battle.trait169_notice} details={story.knowledge&&<p>{story.knowledge}</p>}
-  actions={controls} locked={blocked} working={!!pending} hook="data-action"
+  actions={controls} locked={blocked} working={!!pending} hook="data-action" onSync={onSync} syncing={syncing} error={error&&<p role="alert">{error}</p>}
   drawerOpen={pouch} onAction={id=>id==="use"?open(v=>!v):send(id)}
   drawer={pouch&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}
    reason={item.reason} disabled={blocked||!item.enabled} onClick={()=>send("use",{itemId:item.id})}/>)}</BattleSupplies098>}/>;
@@ -180,11 +181,12 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const current=useRef<Mire>(),running=useRef<AbortController>(),live=useRef(true);
  const root=useRef<HTMLElement>(null);
  const reaction=events[0];
+ const [syncing,setSyncing]=useState(false);
  async function refresh(action?:string,opts:CommandOptions={}){
   if(!live.current||running.current||action&&resync)return;
   const controller=new AbortController();running.current=controller;
   const timer=window.setTimeout(()=>controller.abort(),12000);
-  wait(true);fail("");
+  wait(true);setSyncing(!action);fail("");
   const last=current.current;
   if(action&&last?.status==="combat")pend(action as ActionId);
   try{
@@ -219,7 +221,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    window.clearTimeout(timer);
    if(running.current===controller){
     running.current=undefined;
-    if(live.current){wait(false);pend(undefined);}
+    if(live.current){wait(false);setSyncing(false);pend(undefined);}
    }
   }
  }
@@ -249,6 +251,12 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const mayWarmCombat=story?.status==="prepare"&&!!story.combat&&story.choices.some(c=>c.id==="fight");
  useEffect(()=>mayWarmCombat&&battleRendererWarmPolicy()==="prepare" ? prewarmBattleRenderer() : undefined,[mayWarmCombat]);
  // Visual feedback never holds input once the authoritative request finished.
+ const syncBattle=()=>{
+  // Cancel only the local transport, never re-send the command. The server
+  // revision and row lock remain authoritative; ignore any late response.
+  running.current?.abort();running.current=undefined;pend(undefined);
+  requireSync(true);void refresh();
+ };
  const blocked=busy||resync;
  const send=(action:string,options?:CommandOptions)=>void refresh(action,options);
  const finishing=finishCue!==undefined&&story?.revision===finishCue&&(story.combat?.status==="victory"||story.combat?.status==="defeat")?story.combat.status:undefined;
@@ -293,10 +301,10 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   {landscape&&<JourneyStage land={landscape} scene="rotting_marsh" preset={heroPreset} move={busy} kit={story?.travelKit182} hp={story?.vitals?.hp} revision={story?.revision} walkKey={JSON.stringify([story?.episode,story?.visited])}/>}
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
   {pulse&&!combat&&<StorySignal pulse={pulse}/>}
-  {(error||resync)&&<div className={combat?"mire-sync battle098-external-sync":"mire-sync"}><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
+  {!combat&&(error||resync)&&<div className="mire-sync"><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
   {!story&&!error&&<p className="mire-loading" role="status"><img src="/assets/055/crest.png" alt=""/>Сверяем записи у гати…</p>}
-  {story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse}/>:
+  {story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse} onSync={syncBattle} syncing={syncing} error={error}/> :
   story&&prepare?<div className="mire-preparing">{story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}
     {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}<Goal story={story} pulse={pulse} hideNote={!!story.decisionResult163}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{

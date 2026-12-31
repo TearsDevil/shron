@@ -20,9 +20,9 @@ const arena="/assets/travel081-private/event_broken_cart.webp";
 const outline="M173 129 177 118 186 112 192 102 204 100 210 97 226 102 232 109 244 111 255 118 265 117 278 123 287 133 291 145 300 148 303 162 310 168 313 185 322 193 323 213 330 225 343 239 328 236 334 243 326 244 332 252 318 248 318 257 307 248 308 262 295 251 294 257 282 250 270 263 267 249 258 255 258 239 249 249 247 232 240 233 237 243 232 253 226 256 227 266 223 265 218 257 214 271 209 264 212 251 220 234 231 216 234 206 222 206 213 220 199 226 187 237 178 239 174 249 169 245 170 235 178 227 187 222 198 205 198 191 191 188 188 201 185 197 187 179 180 167 181 156 176 149 175 140Z M288 239 310 235 319 250 333 263 340 276 345 288 342 300 336 303 326 302 325 297 331 292 331 282 319 272 306 266 296 254Z";
 type Outcome=NonNullable<JourneyEdge["shishigaOutcome143"]>;
 const resultTitle:Record<Outcome,string>={victory:"Шишига повержена",retreat:"Отступление",escape:"Удалось вырваться"};
-export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guidance,maxHP,maxEnergy,send,onTrail}:{
+export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guidance,maxHP,maxEnergy,send,onTrail,onSync}:{
  edge:JourneyEdge;exchange?:Exchange143;preset:string;model:"male"|"female";inventory:InventoryItem[];
- busy:boolean;guidance:boolean;maxHP:number;maxEnergy:number;send:(id:string)=>void;onTrail:()=>void;
+ busy:boolean;guidance:boolean;maxHP:number;maxEnergy:number;send:(id:string)=>void;onTrail:()=>void;onSync?:()=>void;
 }){
  const foreground=useForeground136(),light=useLightCombat138(),clip=useId();
  const stageRef=useRef<HTMLDivElement>(null),[arenaSize,setArenaSize]=useState({width:0,height:0});
@@ -75,7 +75,7 @@ export function FirstSkirmish143({edge,exchange,preset,model,inventory,busy,guid
     intent:{label:active?"Ответит на удар":resultTitle[outcome!],tip:tutorial??undefined}}}
   phase={active?"Первое столкновение":"Исход боя"}
   player={{hp:edge.hp,maxHp:maxHP,stamina:edge.energy,maxStamina:maxEnergy}}
-  actions={actions} locked={busy} working={busy}
+  actions={actions} locked={busy} working={busy} onSync={onSync} syncing={busy}
   details={edge.decisionResult163?<DecisionResult163 result={edge.decisionResult163}/>:outcome&&<p>{edge.notice}</p>}
   pulses={active?pulses:undefined}
   feedback={outcome?undefined:edge.decisionResult163?.text??tutorial}

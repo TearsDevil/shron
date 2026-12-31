@@ -1,0 +1,80 @@
+name: Shron 0.9.6.1 P0 closed hotfix
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/shr-hotfix-0961']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: development
+      GAME_DATA_DIR: ${{ github.workspace }}/game_data
+      GAME_DATA_AUTO_WATCH: 'false'
+      PYTHONPATH: ${{ github.workspace }}/backend
+      SHRON_EXPECTED_VERSION: '0.9.6.1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Clean exact hotfix delta
+        run: python qa/hotfix0961/verify_delta.py
+      - name: Production flags and client build
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+      - name: Native synthetic old battle and engine regression
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55460 --database shron_mire063_hotfix --out "$RUNNER_TEMP/0961-native.log" tests/test_hotfix0961.py tests/test_gatekeeper_063.py tests/test_combat_061.py tests/test_combat_063_enemies.py tests/test_ridge_067_battle.py tests/test_leshy179_solo.py || { tail -100 "$RUNNER_TEMP/0961-native.log"; exit 1; }
+      - name: Mobile combat geometry and resync
+        run: |
+          mkdir -p "$RUNNER_TEMP/hotfix-browser"
+          npm --prefix "$RUNNER_TEMP/hotfix-browser" install --no-audit --no-fund --no-save playwright-core@1.66.1
+          cp qa/hotfix0961/{families,matrix,mire,textscale}.mjs "$RUNNER_TEMP/hotfix-browser/"
+          cp qa/hotfix0961/harness.html frontend/hf0961.html
+          cp qa/hotfix0961/harness.tsx frontend/hf0961.tsx
+          cd "$RUNNER_TEMP/hotfix-browser"
+          ./node_modules/.bin/playwright-core install chromium --with-deps
+          export CHROME="$(node -e 'console.log(require("playwright-core").chromium.executablePath())')"
+          cd "$GITHUB_WORKSPACE/frontend"
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5187 > "$RUNNER_TEMP/0961-vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; rm -f hf0961.html hf0961.tsx' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:5187/hf0961.html >/dev/null 2>&1 && break; sleep 1; done
+          node "$RUNNER_TEMP/hotfix-browser/families.mjs"
+          node "$RUNNER_TEMP/hotfix-browser/matrix.mjs"
+          node "$RUNNER_TEMP/hotfix-browser/mire.mjs"
+          node "$RUNNER_TEMP/hotfix-browser/textscale.mjs"
+      - name: Docker real build and synthetic smoke
+        run: |
+          mkdir "$RUNNER_TEMP/shron0961-context"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/shron0961-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron0961:ci "${opts[@]}" "$RUNNER_TEMP/shron0961-context"
+          python qa/release096/container_smoke.py --image shron0961:ci --expected-version 0.9.6.1 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0961-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron0961-synthetic-evidence
+          path: |
+            /tmp/hf-shots
+            ${{ runner.temp }}/0961-native.log
+            ${{ runner.temp }}/0961-container-smoke.json
+          if-no-files-found: warn

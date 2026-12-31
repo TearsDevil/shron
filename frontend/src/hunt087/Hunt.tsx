@@ -83,8 +83,10 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   if(outstanding.current||!isForeground136()||!navigator.onLine)return;
   work.current?.abort();
   const controller=work.current=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),12000);
   try{const response=await readHunt(token,controller.signal);if(!controller.signal.aborted&&!outstanding.current){showMove(undefined);setWolfCue(undefined);setRigCue(undefined);setFinishCue(undefined);sync(response);setError("");}}
-  catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Не удалось сверить охоту.");}
+  catch(e){if(work.current===controller&&isForeground136())setError(controller.signal.aborted?"Сверка не завершилась. Попробуйте снова.":e instanceof Error?e.message:"Не удалось сверить охоту.");}
+  finally{clearTimeout(timeout);if(work.current===controller)work.current=undefined;}
  }
  useEffect(()=>{
   void refresh();
@@ -93,10 +95,11 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
   return()=>{work.current?.abort();dispose();window.removeEventListener("online",resume);};
  },[token]);
  async function send(action:string,options:Parameters<typeof actHunt>[3]={}){
-  if(!state||outstanding.current)return;
+  if(!state||outstanding.current||error)return;
   outstanding.current=true;wait(true);setError("");
   work.current?.abort();
   const controller=work.current=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),12000);
   try{
    const next=await actHunt(token,state.revision,action,options,controller.signal);
    if(controller.signal.aborted)return;
@@ -119,8 +122,8 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
     if(state.status==="active"&&["victory","defeat"].includes(next.status)&&(liveEnemyReady119(next.enemyId)||(isRidgeLive134(next.enemyId)&&next.status==="victory"&&ridgeAtlasReady134(next.enemyId))||!!next.combat.heroKit186))setFinishCue(next.revision);
    }else{showMove(undefined);setFinishCue(undefined);}
    if(action==="dismiss"&&next.status==="idle")onClose();
-  }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Команда не подтверждена.");}
-  finally{outstanding.current=false;if(!controller.signal.aborted)wait(false);}
+  }catch(e){if(work.current===controller)setError(controller.signal.aborted?"Ответ не получен. Сверь бой перед повтором.":e instanceof Error?e.message:"Команда не подтверждена.");}
+  finally{clearTimeout(timeout);outstanding.current=false;if(work.current===controller){work.current=undefined;wait(false);}}
  }
  const status=state?.status;
  const kitPreset=heroGender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
@@ -175,7 +178,7 @@ export default function Hunt({token,region:selectedRegion,preset,initial,onChang
    </div>} region={"Охота · "+huntRegions[region]} round={battle.round} player={battle.player}
      wornGear={battle.loadout?.armor} enemy={{...battle.enemy,intent:{...battle.enemy.intent,tip}}} opening={battle.opening??battle.enemy.opening} effects={battle.player.effects}
      condition={weaponCondition} details={status==="active"&&spoken?<p className="shron129-aside">«{spoken}»</p>:undefined} pulses={move?.pulses} magicNotice={state.magicReceipt201?.text} magicVisual={move&&state.magicReceipt201?{key:"hunt:"+state.revision,code:state.magicReceipt201.code}:undefined} feedback={battle.lastEvent} traitNotice={battle.trait169_notice} hook="data-hunt-action" working={busy} locked={locked||!!finishing}
-     error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
+     onSync={()=>void refresh()} syncing={busy} error={error&&<p role="alert">{error}</p>}
      actions={controls} drawerOpen={drawer} onAction={id=>id==="use"?open(v=>!v):void send(id)}
      drawer={drawer&&<BattleSupplies098>{supplies.map(item=><BattleSupply098 key={item.id} code={item.code} name={item.name} count={item.selected}
        reason={item.reason} disabled={locked||!item.enabled} onClick={()=>void send("use",{itemId:item.id})}/>)}</BattleSupplies098>}/>

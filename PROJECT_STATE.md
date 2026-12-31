@@ -1,3 +1,11 @@
+# SHR-HOTFIX-0961-R2 — короткий экран и крупный шрифт
+
+При 320×420 и 200% текст не должен лишать боевого управления. На коротком экране панель действий становится прокручиваемым списком, здоровье и силы остаются сверху, все 6 коротких размеров и 4 проверки 150/200% пройдены в Chromium. Production не изменялась.
+
+# SHR-HOTFIX-0961 candidate 0.9.6.1 (not installed)
+
+P0 fix: combat controls and both vitals stay within viewport even under long receipts; native action list kept; read-only synchronization without a repeated turn. No gameplay, migration, assets, flag or campaign changes. Separate hotfix from exact Production 0.9.6.
+
 # Схрон — закрытый кандидат 0.9.3 (SHR-DEV-243)
 
 Production 0.9.2: runtime/main 444d1843178d737d98d3c7c7f5ad6b0f4e2efba0; tree 2bb19f91c3f810e72d3d630705bcbf2561f553f4. 0.9.3 не опубликована и не установлена.

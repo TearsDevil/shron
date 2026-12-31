@@ -302,7 +302,7 @@ export default function GraveyardEntry173({token,onClose,forced,heroPreset,chapt
    notice={artLoading?"Леший выходит из тумана…":artText?"Не удалось загрузить сцену. Доступен текстовый режим боя.":leshy&&!leshyPainted?"Графика кандидата отключена.":undefined}
    statusNotice={leshy&&!!battle.player.rooted?"Корни удерживают героя":undefined} condition={battle.player.weaponCondition}
    traitNotice={battle.trait169_notice} magicNotice={state?.magicReceipt201?.text} magicVisual={confirmedMove&&state.magicReceipt201?{key:chapterKey+":"+state.revision,code:state.magicReceipt201.code}:undefined} feedback={battle.lastEvent} pulses={confirmedMove?.pulses}
-   error={error||artText?<>{error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void refresh()}>Сверить с сервером</button></>}
+   onSync={()=>void refresh()} syncing={busy} error={error||artText?<>{error&&<p role="alert">{error}</p>}
     {artText&&<div className="leshy179-text-retry"><p>{battle.enemy.intent.tip??"Следи за намерением противника."} Можно продолжить или отступить.</p><button disabled={busy||!!final} onClick={retryArt}>Повторить загрузку сцены</button></div>}
    </>:undefined}
    actions={battle.actions.map(a=>({...a,art:a.id==="attack"||a.id==="heavy"?weaponCode??undefined:a.id==="guard"?identity.shield??undefined:["field_wrap","tonic"].includes(a.id)?a.id:undefined}))}

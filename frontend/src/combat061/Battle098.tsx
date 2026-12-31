@@ -82,12 +82,19 @@ type P={
  actions:BattleAction098[];onAction:(id:string)=>void;locked?:boolean;working?:boolean;
  notice?:string;statusNotice?:string;phase?:string;round?:number;opening?:boolean;details?:ReactNode;error?:ReactNode;feedback?:string|null;traitNotice?:string|null;magicNotice?:string|null;magicVisual?:{key:string;code?:string};
  effects?:{id:string;label:string;turnsRemaining:number}[];pulses?:Pulse098[];condition?:number|null;drawer?:ReactNode;
- drawerOpen?:boolean;wornGear?:readonly Gear[];hook?:"data-action"|"data-hunt-action"|"data-ridge-action";
+ onSync?:()=>void;syncing?:boolean;drawerOpen?:boolean;wornGear?:readonly Gear[];hook?:"data-action"|"data-hunt-action"|"data-ridge-action";
 };
-export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,notice,statusNotice,phase,round,opening,details,error,feedback,traitNotice,magicNotice,magicVisual,effects,pulses,condition,drawer,drawerOpen,wornGear,hook="data-action"}:P){
- const [info,showInfo]=useState(false),id=useId();
+export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,working,notice,statusNotice,phase,round,opening,details,error,feedback,traitNotice,magicNotice,magicVisual,effects,pulses,condition,drawer,onSync,syncing,drawerOpen,wornGear,hook="data-action"}:P){
+ const [info,showInfo]=useState(false),[scrollNeeded,setScrollNeeded]=useState(false),id=useId();
  const leshy=enemy.id==="leshy_bonebreaker";
- const root=useRef<HTMLElement>(null),top=useRef<HTMLDivElement>(null),bottom=useRef<HTMLDivElement>(null);
+ const root=useRef<HTMLElement>(null),top=useRef<HTMLDivElement>(null),bottom=useRef<HTMLDivElement>(null),scroll=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{
+  const panel=scroll.current;if(!panel)return;
+  const measure=()=>setScrollNeeded(panel.scrollHeight>panel.clientHeight+1);measure();
+  if(typeof ResizeObserver==="undefined")return;
+  const observer=new ResizeObserver(measure);observer.observe(panel);for(const child of panel.children)observer.observe(child);
+  return()=>observer.disconnect();
+ },[actions.length,drawerOpen,info,error,drawer!=null]);
  // Measure the actual free field after all warnings, sparks, safe-area
  // insets and action rows are laid out. One observer, no animation timer.
  useLayoutEffect(()=>{
@@ -137,7 +144,7 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
    </div>
    {notice&&<p className="leshy179-art-note" role="status">{notice}</p>} {statusNotice&&<p className="leshy179-root-note" role="status">{statusNotice}</p>}
   </div>
-  {error&&<div className="battle098-error">{error}</div>}
+
   {info&&<aside id={id} className="battle098-sheet" aria-label="Сведения о бое">
    <strong>{enemy.intent.label}</strong>{enemy.intent.tip&&<p>{enemy.intent.tip}</p>}
    {details}{feedback&&<p>{feedback}</p>}
@@ -152,29 +159,35 @@ export function Battle098({backdrop,region,enemy,player,actions,onAction,locked,
     {a.cost!=null&&<small>{a.cost} сил</small>}</li>)}</ul>
   </aside>}
   <div ref={bottom} className="battle098-bottom">
-   <div className="battle098-signals" aria-live="polite">
-    {(magicNotice||paidPrice)&&<span className="magic202-price" title={magicNotice??paidPrice}>{magicNotice??paidPrice}</span>}
-    {traitNotice?<span className="battle098-feedback battle169-feedback" data-trait169-proc title={traitNotice}>{traitNotice}</span>:pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback&&!magicNotice?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
-   </div>
-   {!!effects?.length&&<div className="battle098-effects" aria-label="Действующие эффекты">{effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
    <div className="battle100-instruments">
    <div className="battle098-vitals">
     {([["Здоровье",player.hp,player.maxHp,"health","life"],["Силы",player.stamina,player.maxStamina,"energy","energy"]] as const).map(([label,hp,max,kind,icon])=>
      <div key={label} data-stat={kind}><span className="battle098-glyph">{kind==="energy"?<EnergyIcon220 size={22}/>:<BattleGlyph id={icon}/>}</span><span><b>{label} {hp}/{max}</b><BattleMeter100 label={label} value={hp} max={max} kind={kind}/></span></div>)}
    </div>
    <SparksHud/>
-   {drawer}
+   {error&&<div className="battle098-error battle098-inline-error">{error}</div>}
+   <div className="battle098-log" tabIndex={0} aria-label="Последствия и эффекты">
+   <div className="battle098-signals" aria-live="polite">
+    {(magicNotice||paidPrice)&&<span className="magic202-price" title={magicNotice??paidPrice}>{magicNotice??paidPrice}</span>}
+    {traitNotice?<span className="battle098-feedback battle169-feedback" data-trait169-proc title={traitNotice}>{traitNotice}</span>:pulses?.length?pulses.slice(0,3).map(p=><span className="battle098-pulse" key={p.id} data-side={p.side} data-reaction={p.kind}>{p.label}</span>):feedback&&!magicNotice?<span title={feedback} className="battle098-feedback">{feedback}</span>:null}
+   </div>
+   {!!effects?.length&&<div className="battle098-effects" aria-label="Действующие эффекты">{effects.map(e=><span key={e.id} data-effect={e.id}>{e.label} · {e.turnsRemaining}</span>)}</div>}
+   </div>
+   <div ref={scroll} className="battle098-scroll" tabIndex={0} aria-label="Панель боевых действий; прокрутите при необходимости">
    <div className="battle098-actions" aria-label="Действия в бою" aria-busy={working} data-count={actions.length}>
     {actions.map(a=>{
      const actionTitle=[a.label,a.cost!=null?`${a.cost} сил`:null,why(a)].filter(Boolean).join(" · ");
      return <GameButton key={a.id} {...{[hook]:a.id}} data-battle-action={a.id}
       tone={a.id==="retreat"?"danger":a.id==="attack"||a.id==="heavy"?"primary":"quiet"} className="battle098-action"
-      icon={<BattleGlyph id={a.id} code={["use","field_wrap","tonic"].includes(a.id)?a.art:undefined}/>} disabled={locked||a.enabled===false}
+      icon={<BattleGlyph id={a.id} code={["use","field_wrap","tonic"].includes(a.id)?a.art:undefined}/>} disabled={locked||working||a.enabled===false}
       aria-expanded={a.id==="use"?drawerOpen:undefined} aria-label={actionTitle} title={actionTitle} onClick={()=>onAction(a.id)}>
       <span>{(a.id==="rest"?"Отдых":leshy&&a.id==="retreat"?"Отход":leshy&&a.id==="field_wrap"?"Бинт":leshy&&a.id==="lure"?"Отвлечь":undefined)??(a.id==="incantation"?"Наговор":smallLabel[a.id]??a.label)}</span>{a.cost!=null&&a.cost>0&&<small><EnergyIcon220 size={13}/> {a.cost} сил</small>}
      </GameButton>;
     })}
    </div>
+   {drawer}
+   </div>
+   {(onSync||scrollNeeded)&&<div className="battle098-footer">{onSync&&<button type="button" className="battle098-resync" onClick={onSync} disabled={syncing} aria-label="Сверить бой с сервером без хода">{syncing?"Сверка…":"Сверить бой"}</button>}{scrollNeeded&&<small aria-label="Прокрутите панель действий">⇅<span> Действия</span></small>}</div>}
    </div>
   </div>
  </section>;

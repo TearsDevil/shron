@@ -132,10 +132,11 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
     return()=>{reading.current?.abort();dispose();window.removeEventListener("online",resync);};
   },[load]);
   async function send(action:string){
-    if(lock.current||!s||wolfEnding||bellEnding)return;
+    if(lock.current||!s||error||wolfEnding||bellEnding)return;
     reading.current?.abort();lock.current=true;setBusy(true);setError("");
+    const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),12000);
     try{
-      const updated=await request<Ridge>("/v067/ridge/command",token,{action,revision:s.revision});
+      const updated=await request<Ridge>("/v067/ridge/command",token,{action,revision:s.revision},controller.signal);
       if(updated.revision>=revision.current){
    if(action==="incantation"&&updated.applied===true)action=(updated as {magicReceipt201?:{nativeAction?:string}}).magicReceipt201?.nativeAction??action;
        if(updated.applied&&updated.revision===s.revision+1&&updated.battle&&s.battle){
@@ -163,9 +164,10 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
         :undefined);
        revision.current=updated.revision;publishSparks153(updated.sparks153,updated);set(updated);
       }
-    }catch(e){setError(e instanceof Error?e.message:"Команда не подтверждена.");}
-    finally{lock.current=false;setBusy(false);}
+    }catch(e){setError(controller.signal.aborted?"Ответ не получен. Сверь бой перед повтором.":e instanceof Error?e.message:"Команда не подтверждена.");}
+    finally{clearTimeout(timeout);lock.current=false;setBusy(false);}
   }
+  const syncBattle=()=>{if(lock.current)return;reading.current?.abort();const controller=reading.current=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),12000);void load(controller.signal).finally(()=>{clearTimeout(timeout);if(reading.current===controller)reading.current=undefined;});};
   const wolfAftermath=wolfEnding?.revision===s?.revision?wolfEnding?.battle:undefined;
   const bellAftermath=bellEnding?.revision===s?.revision?bellEnding?.battle:undefined;
   const b=s?.battle??wolfAftermath??bellAftermath;
@@ -196,8 +198,8 @@ export default function RidgeEntry({token,onClose,forced,heroPreset}:{token:stri
        fallback={<RidgeActor098 key={cue?.revision??"idle"} identity={body} action={cue?.action} pulse={cue?.pulses.find(x=>x.side==="hero")}/>}/>}/>}</>}
      region="Сухой Кряж" enemy={b.enemy} player={b.player} phase={phase} opening={b.opening} pulses={cue?.pulses} magicNotice={s.magicReceipt201?.text} magicVisual={cue&&s.magicReceipt201?{key:"ridge:"+s.revision,code:s.magicReceipt201.code}:undefined} feedback={b.lastEvent} traitNotice={b.trait169_notice}
      condition={b.player.weaponCondition} details={<p>Тепло {s.weather.heat}/{s.weather.maxHeat} · {s.weather.windLabel}</p>}
-     hook="data-ridge-action" locked={busy||!!wolfAftermath||!!bellAftermath} working={busy}
-     error={error&&<><p role="alert">{error}</p><button disabled={busy} onClick={()=>void load()}>Сверить</button></>}
+     hook="data-ridge-action" locked={busy||!!error||!!wolfAftermath||!!bellAftermath} working={busy}
+     onSync={syncBattle} syncing={busy} error={error&&<p role="alert">{error}</p>}
      actions={b.actions.map(a=>({...a,art:a.id==="attack"||a.id==="heavy"?body.weapon??undefined:a.id==="guard"?body.shield??undefined:["field_wrap","tonic"].includes(a.id)?a.id:undefined}))} onAction={id=>void send(id)}/>
    </main>;
   }
