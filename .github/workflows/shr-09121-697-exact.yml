@@ -170,16 +170,16 @@ jobs:
           s=p.read_text()
           old="for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files)):"
           assert s.count(old)==1
-          s=s.replace(old,"frame_files = ('birch.webp','blades.webp','iron.webp','rope.webp','wax_seals.webp')\\n        card_files += ('c454_101.webp','heal_wisps_687.webp')\\n        hearth_files = ('fire-loop.webp',)\\n        for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files),('card681-frames', frame_files),('hearth683', hearth_files)):")
+          s=s.replace(old,"frame_files = ('birch.webp','blades.webp','iron.webp','rope.webp','wax_seals.webp')\n        card_files += ('c454_101.webp','heal_wisps_687.webp')\n        hearth_files = ('fire-loop.webp',)\n        for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files),('card681-frames', frame_files),('hearth683', hearth_files)):")
           old="assert client.get(url+'/assets/card097/original.zip').status_code == 404"
           assert s.count(old)==1
-          s=s.replace(old,old+"\\n        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404\\n        assert client.get(url+'/assets/card681-frames/original.zip').status_code == 404\\n        assert client.get(url+'/assets/hearth683/master.png').status_code == 404\\n        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404")
+          s=s.replace(old,old+"\n        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404\n        assert client.get(url+'/assets/card681-frames/original.zip').status_code == 404\n        assert client.get(url+'/assets/hearth683/master.png').status_code == 404\n        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404")
           old="'new_assets':len(rows)+len(village_files)+len(workshop_files)+len(card_files)"
           assert s.count(old)==1
           s=s.replace(old,old+"+len(frame_files)+len(hearth_files)")
           old="        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404"
           assert s.count(old)==1
-          s=s.replace(old,"        assert len(rows)+len(village_files)+len(workshop_files)+len(card_files)+len(frame_files)+len(hearth_files)==76\\n"+old)
+          s=s.replace(old,"        assert len(rows)+len(village_files)+len(workshop_files)+len(card_files)+len(frame_files)+len(hearth_files)==76\n"+old)
           p.write_text(s)
           PY2
           python qa/release096/container_smoke.py --image shron697art:ci --expected-version 0.9.12.1 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0971-container-smoke.json"
