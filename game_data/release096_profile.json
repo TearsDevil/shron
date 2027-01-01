@@ -43,7 +43,6 @@
     "enable_personal337",
     "enable_raid340",
     "enable_regional363",
-    "enable_tikhovodie268",
     "enable_tikhovodie273_art",
     "enable_village299",
     "enable_village300",
@@ -64,6 +63,7 @@
     "enable_depth284",
     "enable_depth288",
     "enable_tales275",
+    "enable_tikhovodie268",
     "enable_wisdom266"
   ]
 }

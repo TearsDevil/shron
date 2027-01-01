@@ -1,0 +1,5579 @@
+{
+  "schema": 1,
+  "stories": [
+    {
+      "id": "ADV_268_TIKHOVODIE",
+      "title": "Город, взятый в долг",
+      "description": "Тиховодье: пустые лодки, мокрая записка и город, который тридцать лет считает чужие вдохи.",
+      "cue232": "Осмотреть причал с пустыми лодками",
+      "region": "REG_045_ROTTEN_MIRE",
+      "start_scene": "a",
+      "art": "/assets/042/bg_rotting_marsh.webp",
+      "city268": true,
+      "scenes": [
+        {
+          "id": "a",
+          "title": "Кто дома?",
+          "text": "У причала нет ни одной лодки с двумя вёслами. На каждой скамье вырезано одно слово — «Дома».\nИз-под воды доносится стук. Два коротких, один долгий. В кармане у тебя мокрая записка, хотя дождя не было с воскресенья. «Если позовут по имени, не отвечай. Веда».",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Ответить каблуком в том же ритме",
+              "result_text": "Под досками раздались три ответных удара. Лодки перестали качаться.",
+              "set_flags": [
+                "FLAG_268_TOLL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "waterline",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "a:01"
+            },
+            {
+              "id": "02",
+              "label": "Поднять записку к свету",
+              "result_text": "Записка расправилась: в разводах чернил проступило имя Дуни.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "waterline",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "a:02"
+            },
+            {
+              "id": "03",
+              "label": "Проверить лодки",
+              "result_text": "Под скамьёй висит свёрнутая страховочная верёвка.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "waterline",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "rope261": 1
+                }
+              },
+              "sourceId": "a:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "fork",
+          "title": "Три дороги",
+          "text": "Ветер выдувает воду от берега. Под обрывом показались старые вешки.\nЗа рекой бьёт колокол. В такт ему с прибрежных ольх срываются вороны. На берегу кто-то бросил телегу, полную детских башмаков.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Отвязать лодку",
+              "result_text": "Лодка повернулась носом к пристани.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r1",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "fork:01"
+            },
+            {
+              "id": "02",
+              "label": "Пойти за колеёй через слободу",
+              "result_text": "По колее проступают следы детских башмаков.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v1",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "fork:02"
+            },
+            {
+              "id": "03",
+              "label": "Спуститься к вешкам под обрывом",
+              "result_text": "Вешки уходят вниз по обрыву.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d1",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "fork:03"
+            }
+          ],
+          "city268": {
+            "textWhen": {
+              "flag": "mist",
+              "whenTrue": "Ветер с воды. Туман стелется поперёк речной струи.\nЗа рекой бьёт колокол. В такт ему с прибрежных ольх срываются вороны. На берегу кто-то бросил телегу, полную детских башмаков.",
+              "whenFalse": "Ветер выдувает воду от берега. Под обрывом показались старые вешки.\nЗа рекой бьёт колокол. В такт ему с прибрежных ольх срываются вороны. На берегу кто-то бросил телегу, полную детских башмаков."
+            }
+          }
+        },
+        {
+          "id": "r1",
+          "title": "Левое весло",
+          "text": "В рукоять вбиты рыбьи зубы. На воде ни круга, но лодку разворачивает поперёк течения. Пустая уключина справа шевелится.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Привязаться к кормовому кольцу",
+              "result_text": "Петля держит лодку у берега; виден рисунок отмелей.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r_bridge",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              },
+              "sourceId": "r1:01"
+            },
+            {
+              "id": "02",
+              "label": "Оттолкнуться палкой от дна",
+              "result_text": "Нащупалась твёрдая отмель.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r_bridge",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 11,
+                  "damage": 16,
+                  "sourceDamage": 43,
+                  "hint": "Дно у самого берега уже не прощупать.",
+                  "failScene": "r_bridge",
+                  "failEnding": null,
+                  "dcWhen": {
+                    "flag": "mist",
+                    "whenTrue": 16,
+                    "whenFalse": 11
+                  },
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "r1:02"
+            },
+            {
+              "id": "03",
+              "label": "Отстучать лодочный знак",
+              "result_text": "Вода расступается вдоль отмеченной полосы.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r_bridge",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_TOLL"
+                  ]
+                }
+              },
+              "sourceId": "r1:03"
+            },
+            {
+              "id": "99",
+              "label": "Отойти к сухой стороне",
+              "result_text": "Ты отказался от силового действия и прошёл дальше, не прибавив улики.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r_bridge",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "r2",
+          "title": "Лицом к воде",
+          "text": "Человек плывёт вниз лицом. На спине у него пришита дощечка «Степан, перевозчик». Когда ты наклоняешься, он говорит совершенно сухим голосом.\n— Переверни. Тридцать лет уже на дно гляжу.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Повернуть Степана за пояс",
+              "result_text": "Цепь отлипла. Степан наконец увидел солнце.",
+              "set_flags": [
+                "FLAG_268_WITNESS"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r3",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 13,
+                  "damage": 15,
+                  "sourceDamage": 39,
+                  "hint": "За поясом тянулась цепь.",
+                  "failScene": "r3",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "r2:01"
+            },
+            {
+              "id": "02",
+              "label": "Поднять его петлёй",
+              "result_text": "Петля подняла перевозчика и цепь на поверхность.",
+              "set_flags": [
+                "FLAG_268_WITNESS"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r3",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              },
+              "sourceId": "r2:02"
+            },
+            {
+              "id": "03",
+              "label": "Спросить о дороге, не трогая его",
+              "result_text": "Перевозчик показывает сухую заводь.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r3",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "r2:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "r3",
+          "title": "Мытная будка",
+          "text": "Мальчишка с промокшей книгой берёт плату за въезд. У него в графе «выехали» гнездятся стрижи. Чужую фамилию он предлагает дешевле.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Попросить Степана поручиться",
+              "result_text": "Степан ставит знак на медной бирке.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r_names",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_WITNESS"
+                  ]
+                }
+              },
+              "sourceId": "r3:01"
+            },
+            {
+              "id": "02",
+              "label": "Назваться проверяющим",
+              "result_text": "Мальчик пропускает тебя и вручает медный знак.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r_names",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "charisma",
+                  "dc": 13,
+                  "damage": 14,
+                  "sourceDamage": 37,
+                  "hint": "Книга захлопнулась на пальцах.",
+                  "failScene": "r_names",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "r3:02"
+            },
+            {
+              "id": "03",
+              "label": "Сойти у рыбных садков",
+              "result_text": "Рыбаки оставили сухой свёрток с едой.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r_names",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "trail_ration": 1
+                }
+              },
+              "sourceId": "r3:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "r4",
+          "title": "Ловушка для звука",
+          "text": "Вместо рыбы в сетке серебрятся колокольчики. Под самым малым спит лягушка. Глотка её дрожит в такт далёкому колоколу.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Взять самый маленький",
+              "result_text": "На ладони затих маленький колокольчик.",
+              "set_flags": [
+                "FLAG_268_BELL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "r4:01"
+            },
+            {
+              "id": "02",
+              "label": "Проследить нити до ворота и снять стопор",
+              "result_text": "Нить привела к запасному вороту. Стопор освобождён.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "r4:02"
+            },
+            {
+              "id": "03",
+              "label": "Развязать мешочек рыбака",
+              "result_text": "В мешочке уцелела лечебная перевязь.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "field_wrap": 1
+                }
+              },
+              "sourceId": "r4:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "v1",
+          "title": "Дом с тремя крыльцами",
+          "text": "На одном крыльце сухие валенки, на втором босые следы. Третье заканчивается посреди стены. За ней кто-то убаюкивает полено.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Пойти за босыми следами",
+              "result_text": "Следы приводят к имени, нацарапанному у двери.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v_threshold",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "v1:01"
+            },
+            {
+              "id": "02",
+              "label": "Отжать стену палкой",
+              "result_text": "Стена подалась; обнаружилась запасная цепь.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v_threshold",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 12,
+                  "damage": 16,
+                  "sourceDamage": 42,
+                  "hint": "Доски подпирали потолок.",
+                  "failScene": "v_threshold",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "v1:02"
+            },
+            {
+              "id": "03",
+              "label": "Забрать из валенка свёрток",
+              "result_text": "В свёртке сухая дымовая смесь для проверки тяги.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v_threshold",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "smoke261": 1
+                }
+              },
+              "sourceId": "v1:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "v2",
+          "title": "Веда",
+          "text": "— Ты письмо получил? Я его ещё только надумала писать.\nСтаруха берёт с лавки полено и прижимает к груди. Полено пахнет ольхой. С другого конца избы доносится детское дыхание.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Назвать Дуню по имени",
+              "result_text": "Веда узнаёт имя дочери и обещает прийти.",
+              "set_flags": [
+                "FLAG_268_MOTHER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v3",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHILD"
+                  ]
+                }
+              },
+              "sourceId": "v2:01"
+            },
+            {
+              "id": "02",
+              "label": "Спросить, когда воды стало много",
+              "result_text": "Веда поведала, почему взималась плата за дыхание.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v3",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "charisma",
+                  "dc": 12,
+                  "damage": 13,
+                  "sourceDamage": 33,
+                  "hint": "Голос из печи оглушил тебя.",
+                  "failScene": "v3",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "v2:02"
+            },
+            {
+              "id": "03",
+              "label": "Разглядеть щепу на полу",
+              "result_text": "На щепе липнет пахучая ольховая смола.",
+              "set_flags": [
+                "FLAG_268_SAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v3",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "v2:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "v3",
+          "title": "Чужая печь",
+          "text": "У заслонки сидит Феликс с кочергой.\n— Я сюда погреться. А она мне с той стороны суёт раскалённые деньги. Нет, я, конечно, беру. Через рукав.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Выменять у Феликса гнутый гвоздь",
+              "result_text": "Гнутый гвоздь оказался нужного изгиба.",
+              "set_flags": [
+                "FLAG_268_KEY"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v_yard",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "wolf_fang": 1
+                },
+                "felixLabelAbsent": "Искать гвоздь в мешке по записке",
+                "felixResultAbsent": "Записка указала гнутый гвоздь, спрятанный под мешком. Феликса здесь не было.",
+                "felixCostAbsent": {},
+                "felixOnLive": [
+                  "felix212_trusted:268_stove_trade"
+                ]
+              },
+              "sourceId": "v3:01"
+            },
+            {
+              "id": "02",
+              "label": "Поймать монету в рукав",
+              "result_text": "Медная монета раскрылась биркой с пустым оборотом.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v_yard",
+              "ending_id": null,
+              "city268": {
+                "felixResultAbsent": "Из печи выпала медная монета, больше никто к ней не прикасался.",
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 13,
+                  "damage": 15,
+                  "sourceDamage": 40,
+                  "hint": "Медь прожгла рукав.",
+                  "failScene": "v_yard",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "v3:02"
+            },
+            {
+              "id": "03",
+              "label": "Взять забытый у печи сухой свёрток",
+              "result_text": "У заслонки сохранилась сухая дымовая смесь.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v_yard",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "smoke261": 1
+                }
+              },
+              "sourceId": "v3:03"
+            }
+          ],
+          "city268": {
+            "felixTextAbsent": "У заслонки лежит старый мешок. На нём записка, подписанная Феликсом: «Если найдёшь гнутый гвоздь — не суй его в горящую печь». Пустое место у печи осталось холодным.",
+            "felixTextUnknown": "У заслонки сидит незнакомый путник с кочергой. Он назвался Феликсом и шутит над раскалёнными деньгами из печи."
+          }
+        },
+        {
+          "id": "v4",
+          "title": "Вешала",
+          "text": "Под навесом сушится детская сорочка. Капли падают с неё вверх. На заборе под слоем глины проступает план старого водосброса.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Снять оттиск плана на бересту",
+              "result_text": "На бересте отпечаталось направление старого водосброса.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "v4:01"
+            },
+            {
+              "id": "02",
+              "label": "Собрать поленья под навесом",
+              "result_text": "Под навесом нашлось годное сухое дерево.",
+              "set_flags": [
+                "FLAG_268_BUNDLE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "dry_branch": 1
+                }
+              },
+              "sourceId": "v4:02"
+            },
+            {
+              "id": "03",
+              "label": "Снять сорочку и позвать девочку",
+              "result_text": "Обещание произнесено; Дуня едва слышно ответила.",
+              "set_flags": [
+                "FLAG_268_DEBT"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "v4:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "d1",
+          "title": "Глиняный спуск",
+          "text": "Ветер обнажил белые зарубки у самой земли. Из берега торчат обломки лестницы. Две ступени присыпаны свежей глиной.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Спуститься по ступеням",
+              "result_text": "Белые зарубки обозначают непросевшую тропу.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d_steps",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 10,
+                  "damage": 18,
+                  "sourceDamage": 48,
+                  "hint": "Пустые пазы прятались под глиной.",
+                  "failScene": "d_steps",
+                  "failEnding": null,
+                  "dcWhen": {
+                    "flag": "mist",
+                    "whenTrue": 15,
+                    "whenFalse": 10
+                  },
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "d1:01"
+            },
+            {
+              "id": "02",
+              "label": "Спуститься на верёвке",
+              "result_text": "Верёвка держится на запасном вороте.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d_steps",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              },
+              "sourceId": "d1:02"
+            },
+            {
+              "id": "03",
+              "label": "Пройти по пояс в воде",
+              "result_text": "Вода холодит ноги, но старое русло видно.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d_steps",
+              "ending_id": null,
+              "city268": {
+                "hurt": 7,
+                "sourceDamage": 18
+              },
+              "sourceId": "d1:03"
+            }
+          ],
+          "city268": {
+            "textWhen": {
+              "flag": "mist",
+              "whenTrue": "Вода подбирается к первой вешке. Из берега торчат обломки лестницы. Две ступени присыпаны свежей глиной.",
+              "whenFalse": "Ветер обнажил белые зарубки у самой земли. Из берега торчат обломки лестницы. Две ступени присыпаны свежей глиной."
+            }
+          }
+        },
+        {
+          "id": "d2",
+          "title": "Костяные вешки",
+          "text": "На каждой кости — детский рост и год половодья. Последние тридцать вешек одинаковой длины. Вдоль одной тянется ряд крошечных букв.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Соскрести глину и прочесть",
+              "result_text": "На кости прочитано имя Дуни.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d3",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "d2:01"
+            },
+            {
+              "id": "02",
+              "label": "Вынуть костяную шпильку",
+              "result_text": "Костяной ключ подходит к узкой скважине.",
+              "set_flags": [
+                "FLAG_268_KEY"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d3",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "d2:02"
+            },
+            {
+              "id": "03",
+              "label": "Собрать траву из трещины",
+              "result_text": "В закупоренной склянке сохранился целебный отвар.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d3",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "tonic": 1
+                }
+              },
+              "sourceId": "d2:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "d3",
+          "title": "Под корнями",
+          "text": "Впереди дышит темнота. Над головой то и дело звякает железо. В воде плавают клочья чьей-то шапки.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Проверить тягу дымовой смесью",
+              "result_text": "Дым потянуло к металлическому крюку: теперь ясно, где пригнуться.",
+              "set_flags": [
+                "FLAG_268_HOOK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d_earthen",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "smoke261": 1
+                }
+              },
+              "sourceId": "d3:01"
+            },
+            {
+              "id": "02",
+              "label": "Нырнуть под корни",
+              "result_text": "За корнями сохранился воздушный карман.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d_earthen",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 12,
+                  "damage": 17,
+                  "sourceDamage": 46,
+                  "hint": "Воздух кончился у второго поворота.",
+                  "failScene": "d_earthen",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              },
+              "sourceId": "d3:02"
+            },
+            {
+              "id": "03",
+              "label": "Ощупать свод палкой",
+              "result_text": "Дубина нащупала железо над сводом.",
+              "set_flags": [
+                "FLAG_268_HOOK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d_earthen",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "intellect",
+                  "dc": 12,
+                  "damage": 16,
+                  "sourceDamage": 42,
+                  "hint": "Крюк качнулся с потолка.",
+                  "failScene": "d_earthen",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              },
+              "sourceId": "d3:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "d4",
+          "title": "Подводный погост",
+          "text": "На каждой могиле лежит вёсельная лопасть. Между ними проложен жёлоб. На дне одного углубления блестит медь.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Снять бирку с весла",
+              "result_text": "С весла снята медная бирка.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "d4:01"
+            },
+            {
+              "id": "02",
+              "label": "Проследить уклон жёлоба",
+              "result_text": "Уклон желоба указал на сухой лаз.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "d4:02"
+            },
+            {
+              "id": "03",
+              "label": "Выкрутить сухую ось",
+              "result_text": "Ось вышла из паза: открылась запасная цепь.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "d4:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "square",
+          "title": "Улица без эха",
+          "text": "В Тиховодье торгуют молча. Хозяйка рыбного ряда на весах отмеряет пустоту. Чаша с каждой секундой становится тяжелее.\nКто-то берёт тебя за локоть. Рот у девочки зашит белой ниткой. Она протягивает пустой напёрсток.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Пообещать вернуть ей голос",
+              "result_text": "Рыбница беззвучно соглашается ждать.",
+              "set_flags": [
+                "FLAG_268_DEBT"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square_clay",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "square:01"
+            },
+            {
+              "id": "02",
+              "label": "Попросить нацарапать имя",
+              "result_text": "Она выводит на весах имя Дуни.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square_clay",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "square:02"
+            },
+            {
+              "id": "03",
+              "label": "Спрятать в напёрстке смолу",
+              "result_text": "В напёрстке осталась пахучая смола.",
+              "set_flags": [
+                "FLAG_268_SAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "square_clay",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "square:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "girl",
+          "title": "Напёрсток",
+          "text": "Девочка накрывает напёрстком муху. Шум площади вдруг возвращается. До тебя доносится фраза, оборванная ровно тридцать лет назад.\n— …закроем затвор, пока они на том берегу!",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Искать писцов в соляном дворе",
+              "result_text": "Дуня указала на двор с книгами.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "ledger",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "girl:01"
+            },
+            {
+              "id": "02",
+              "label": "Пойти за девочкой в баню",
+              "result_text": "Девочка ведёт к остывшему пару.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "steam",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "girl:02"
+            },
+            {
+              "id": "03",
+              "label": "Выйти к мельничному колесу",
+              "result_text": "Звук колеса оказался близок.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "wheel",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "girl:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "ledger",
+          "title": "Соляной двор",
+          "text": "В книге налога вместо рублей указаны вдохи. Писец спит, положив щёку на открытый разворот. Его борода вросла в лист.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Посыпать сгиб солью",
+              "result_text": "Соль освободила строки. Список можно прочесть.",
+              "set_flags": [
+                "FLAG_268_NAMES"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "ledger_hidden",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                }
+              },
+              "sourceId": "ledger:01"
+            },
+            {
+              "id": "02",
+              "label": "Переписать имена, не трогая книгу",
+              "result_text": "Имена переписаны до того, как книга закрылась.",
+              "set_flags": [
+                "FLAG_268_NAMES"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "ledger_hidden",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 13,
+                  "damage": 13,
+                  "sourceDamage": 34,
+                  "hint": "С последней буквой перо дёрнуло жилу на запястье.",
+                  "failScene": "ledger_hidden",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              },
+              "sourceId": "ledger:02"
+            },
+            {
+              "id": "03",
+              "label": "Прижать медную бирку к листу",
+              "result_text": "Бирка удержала лист, имена сохранились.",
+              "set_flags": [
+                "FLAG_268_NAMES"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "ledger_hidden",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_SEAL"
+                  ]
+                }
+              },
+              "sourceId": "ledger:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "steam",
+          "title": "Холодная баня",
+          "text": "Девочка указывает на дырку в стене. Сквозь неё Веда передаёт куски мыла на пустую лавку. Каждый кусок пропадает у тебя на глазах.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Позвать Веду от имени дочери",
+              "result_text": "Веда узнаёт голос дочери и выходит.",
+              "set_flags": [
+                "FLAG_268_MOTHER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "steam_wall",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHILD"
+                  ]
+                }
+              },
+              "sourceId": "steam:01"
+            },
+            {
+              "id": "02",
+              "label": "Попросить Веду о помощи",
+              "result_text": "Веда согласилась быть свидетелем.",
+              "set_flags": [
+                "FLAG_268_MOTHER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "steam_wall",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "charisma",
+                  "dc": 11,
+                  "damage": 11,
+                  "sourceDamage": 30,
+                  "hint": "Вместо неё отозвалась печь.",
+                  "failScene": "steam_wall",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "steam:02"
+            },
+            {
+              "id": "03",
+              "label": "Выбраться через остывшую каменку",
+              "result_text": "За каменкой нашёлся мешочек соли.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "steam_wall",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "ritual_salt261": 1
+                }
+              },
+              "sourceId": "steam:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "wheel",
+          "title": "Мельничное колесо",
+          "text": "Колесо крутится против струи. В пазах вместо клиньев — гвозди с головками в форме уха. На валу чернеет слипшаяся стружка.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Провернуть вал палкой",
+              "result_text": "Вал провернулся, освободив запасную цепь.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "wheel_spindle",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 14,
+                  "damage": 18,
+                  "sourceDamage": 48,
+                  "hint": "Вал рванулся в обратную сторону.",
+                  "failScene": "wheel_spindle",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "contribution": "adventure"
+              },
+              "sourceId": "wheel:01"
+            },
+            {
+              "id": "02",
+              "label": "Намотать верёвку на ось",
+              "result_text": "Верёвка остановила вал у нужного паза.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "wheel_spindle",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              },
+              "sourceId": "wheel:02"
+            },
+            {
+              "id": "03",
+              "label": "Взять стружку с оси",
+              "result_text": "У оси пахнет сухой ольховой стружкой.",
+              "set_flags": [
+                "FLAG_268_SAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "wheel_spindle",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "wheel:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "market",
+          "title": "До вечернего звона",
+          "text": "Петух кричит под водой. Ставни захлопываются разом. Из раскрытого ларя можно успеть достать что-нибудь одно.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Свёрток с алой ниткой",
+              "result_text": "В свёртке настоящая лечебная перевязь.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_guard",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "field_wrap": 1
+                }
+              },
+              "sourceId": "market:01"
+            },
+            {
+              "id": "02",
+              "label": "Промасленный жгут",
+              "result_text": "В жгуте уцелела дымовая смесь.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_guard",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "smoke261": 1
+                }
+              },
+              "sourceId": "market:02"
+            },
+            {
+              "id": "03",
+              "label": "Горсть серой соли",
+              "result_text": "На дне ларя сухая обрядовая соль.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_guard",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "ritual_salt261": 1
+                }
+              },
+              "sourceId": "market:03"
+            },
+            {
+              "id": "04",
+              "label": "Осмотреть след чёрной смолы на крышке",
+              "result_text": "Чёрная смола на крышке пахнет чужой кровью. Ты запомнил знак, не отравляя оружия.",
+              "set_flags": [
+                "FLAG_268_POISON"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_guard",
+              "ending_id": null,
+              "city268": {
+                "requires": {}
+              },
+              "sourceId": "market:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "hunt",
+          "title": "Зов из камыша",
+          "text": "Камыш шуршит вдали, а за тобой, на камнях, шлёпают мокрые пятки. Колокол пробил первый раз.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Повернуться к дороге",
+              "result_text": "Ты повернул к дороге. Мокрый след направляется следом.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "shish",
+              "ending_id": null,
+              "city268": {
+                "dynamic": {
+                  "flag": "mist",
+                  "whenTrue": "rest_bank",
+                  "whenFalse": "shish"
+                }
+              },
+              "sourceId": "hunt:01"
+            },
+            {
+              "id": "02",
+              "label": "Броситься в камыш",
+              "result_text": "Камыш зашуршал за плечом.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_bank",
+              "ending_id": null,
+              "city268": {
+                "dynamic": {
+                  "flag": "mist",
+                  "whenTrue": "shish",
+                  "whenFalse": "rest_bank"
+                }
+              },
+              "sourceId": "hunt:02"
+            },
+            {
+              "id": "03",
+              "label": "Пересидеть за соляным кругом",
+              "result_text": "За обрядовой чертой шаги затихли.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_bank",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                }
+              },
+              "sourceId": "hunt:03"
+            }
+          ],
+          "city268": {
+            "textWhen": {
+              "flag": "mist",
+              "whenTrue": "Голос Веды просит подойти к камышам. Рот у Веды на том берегу закрыт. Колокол пробил первый раз.",
+              "whenFalse": "Камыш шуршит вдали, а за тобой, на камнях, шлёпают мокрые пятки. Колокол пробил первый раз."
+            }
+          }
+        },
+        {
+          "id": "shish",
+          "title": "Шишига",
+          "text": "Старая знакомая выходит на четвереньках, но следы у неё от сапог. Тонкие пальцы уже вплелись в ремень сумы.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Ударить по рукам",
+              "result_text": "Шишига тянет ремень к себе. Ты готовишься принять настоящий бой.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_bank",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "workingWeapon": true
+                },
+                "fight": "shishiga",
+                "fightVictory": "rest_bank",
+                "fightDefeat": "rest_bank",
+                "victoryFlags": [
+                  "FLAG_268_BELL"
+                ]
+              },
+              "sourceId": "shish:01"
+            },
+            {
+              "id": "02",
+              "label": "Перекатиться через плечо",
+              "result_text": "Перекат удался; ты вырвался к тёплой лавке.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_bank",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 14,
+                  "damage": 16,
+                  "sourceDamage": 43,
+                  "hint": "Ремень не дал уйти в сторону.",
+                  "failScene": "rest_bank",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "shish:02"
+            },
+            {
+              "id": "03",
+              "label": "Бросить ей свёрток с едой",
+              "result_text": "Шишига схватила свёрток, оставив ремень.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_bank",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "trail_ration": 1
+                }
+              },
+              "sourceId": "shish:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "rest",
+          "title": "Одно место у огня",
+          "text": "На лавке лежит связка ключей. Под лавкой человек, насквозь мокрый. На твой вопрос, кто он, человек раскалывает уголь. В каждой половинке слышится разный голос.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Отогреть его и дослушать",
+              "result_text": "Человек согрелся и рассказал о Мерщике.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_story",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "trail_ration": 1
+                }
+              },
+              "sourceId": "rest:01"
+            },
+            {
+              "id": "02",
+              "label": "Взять самый тонкий ключ",
+              "result_text": "Тонкий ключ подходит к узкой скважине.",
+              "set_flags": [
+                "FLAG_268_KEY"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_story",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "rest:02"
+            },
+            {
+              "id": "03",
+              "label": "Попросить показать дорогу под город",
+              "result_text": "На бересте появилась дорога под город.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_story",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "rest:03"
+            },
+            {
+              "id": "04",
+              "label": "Показать щепу и спросить о смоле",
+              "result_text": "Человек узнал смолу и рассказал о договоре.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_story",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_SAP"
+                  ]
+                }
+              },
+              "sourceId": "rest:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "road",
+          "title": "Лестница в воду",
+          "text": "Девять ступеней уходят в затопленный подвал. Кто-то туго обмотал ручку люка детским волосом. От стены идёт знакомый запах смолы.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Найти лаз на бересте",
+              "result_text": "Береста указывает сухую сторону люка.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_entry",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MAP"
+                  ]
+                }
+              },
+              "sourceId": "road:01"
+            },
+            {
+              "id": "02",
+              "label": "Провести гвоздём вдоль волос",
+              "result_text": "Гвоздь освободил узкую скважину, показалась бирка.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_entry",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_KEY"
+                  ]
+                }
+              },
+              "sourceId": "road:02"
+            },
+            {
+              "id": "03",
+              "label": "Рвануть люк на себя",
+              "result_text": "Люк оторвался с нужным гвоздём.",
+              "set_flags": [
+                "FLAG_268_KEY"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_entry",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 13,
+                  "damage": 16,
+                  "sourceDamage": 43,
+                  "hint": "Волос оказался струной.",
+                  "failScene": "cat_entry",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "road:03"
+            },
+            {
+              "id": "04",
+              "label": "Спуститься в подвал",
+              "result_text": "Дыхание удалось сохранить в воздушном кармане.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_entry",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 11,
+                  "damage": 14,
+                  "sourceDamage": 38,
+                  "hint": "У стены оставался воздушный карман.",
+                  "failScene": "cat_entry",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              },
+              "sourceId": "road:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "crawl",
+          "title": "Потерянная шапка",
+          "text": "У стены валяется шапка. На тулье — ровный надрыв. Из темноты над лбом доносится тонкое «дзинь».",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Пригнуться у обеих зарубок",
+              "result_text": "Крюк остался над головой; запасной ворот виден.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_listen",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_HOOK"
+                  ]
+                }
+              },
+              "sourceId": "crawl:01"
+            },
+            {
+              "id": "02",
+              "label": "Выпустить дым к своду и найти крюк",
+              "result_text": "Дым вывел к железному крюку.",
+              "set_flags": [
+                "FLAG_268_HOOK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_listen",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "smoke261": 1
+                }
+              },
+              "sourceId": "crawl:02"
+            },
+            {
+              "id": "03",
+              "label": "Идти по следам в полный рост",
+              "result_text": "Низкий крюк рассёк плечо.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_listen",
+              "ending_id": null,
+              "city268": {
+                "hurt": 19,
+                "sourceDamage": 49
+              },
+              "sourceId": "crawl:03"
+            },
+            {
+              "id": "04",
+              "label": "Проползти по дну канавы",
+              "result_text": "Канава вывела к воздушному карману.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_listen",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 12,
+                  "damage": 13,
+                  "sourceDamage": 34,
+                  "hint": "Вода поднялась выше рта.",
+                  "failScene": "cat_listen",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              },
+              "sourceId": "crawl:04"
+            }
+          ],
+          "city268": {
+            "textWhen": {
+              "flag": "FLAG_268_HOOK",
+              "whenTrue": "Ты узнаёшь царапины на потолке. Ещё один крюк. Ниже, чем первый.",
+              "whenFalse": "У стены валяется шапка. На тулье — ровный надрыв. Из темноты над лбом доносится тонкое «дзинь»."
+            }
+          }
+        },
+        {
+          "id": "echo",
+          "title": "Собственный голос",
+          "text": "— Обернись, — говоришь ты сам себе из-за стены. — Там застрял человек.\nТы ещё ничего не сказал. А в горле уже першит.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Слушать голос с той стороны",
+              "result_text": "Теперь ясно, как голос связан с договором.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_cross",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_GHOST"
+                  ]
+                }
+              },
+              "sourceId": "echo:01"
+            },
+            {
+              "id": "02",
+              "label": "Спросить, как его зовут",
+              "result_text": "Ты удержал своё имя и услышал правду о вдохах.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_cross",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "will",
+                  "dc": 13,
+                  "damage": 16,
+                  "sourceDamage": 42,
+                  "hint": "Ответить вслух — одолжить ему дыхание.",
+                  "failScene": "cat_cross",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "echo:02"
+            },
+            {
+              "id": "03",
+              "label": "Закрыть рот ладонью и пройти",
+              "result_text": "Стена осталась позади; собственный голос затих.",
+              "set_flags": [
+                "FLAG_268_WHISPER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_cross",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "echo:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "archive",
+          "title": "Сход дворов",
+          "text": "На столе тридцать одинаковых прошений. Горожане разрешили Мерщику брать по одному вдоху с каждого до окончания паводка. Даты окончания нет. Рядом два ларца. Дно стола трещит.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Спасти поимённую ведомость",
+              "result_text": "Поимённая ведомость осталась сухой.",
+              "set_flags": [
+                "FLAG_268_NAMES"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive_witness",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "archive:01"
+            },
+            {
+              "id": "02",
+              "label": "Забрать железо с защёлки",
+              "result_text": "Из защёлки выходит запасная цепь.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive_witness",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "archive:02"
+            },
+            {
+              "id": "03",
+              "label": "Вынести бурдюк лекаря",
+              "result_text": "У лекаря сохранился отвар.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive_witness",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "tonic": 1
+                }
+              },
+              "sourceId": "archive:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "gate",
+          "title": "Второй затвор",
+          "text": "Три сваи встали поперёк ручья. Правая звонко гудит, на средней качается ветка. У левой течение неожиданно замирает.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Приложить легендарную палку к левой свае",
+              "result_text": "Своим отзывом дубина выдала полую сваю.",
+              "set_flags": [
+                "FLAG_268_POST"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate_watch",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "trait": "voids",
+                  "workingWeapon": true
+                },
+                "weaponUse": true,
+                "contribution": "adventure"
+              },
+              "sourceId": "gate:01"
+            },
+            {
+              "id": "02",
+              "label": "Проверить опоры ударами палки",
+              "result_text": "По разному звуку найден полый ствол.",
+              "set_flags": [
+                "FLAG_268_POST"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate_watch",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "intellect",
+                  "dc": 14,
+                  "damage": 17,
+                  "sourceDamage": 44,
+                  "hint": "Гнилая свая звучала звонче прочих.",
+                  "failScene": "gate_watch",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                },
+                "contribution": "adventure"
+              },
+              "sourceId": "gate:02"
+            },
+            {
+              "id": "03",
+              "label": "Войти с плана в старый водосброс",
+              "result_text": "Старое русло подводит к той же полой опоре.",
+              "set_flags": [
+                "FLAG_268_POST"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate_watch",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MARK"
+                  ]
+                }
+              },
+              "sourceId": "gate:03"
+            },
+            {
+              "id": "04",
+              "label": "Стянуть все три петлёй",
+              "result_text": "Петля удержала сваи: запасной ворот доступен.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate_watch",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              },
+              "sourceId": "gate:04"
+            },
+            {
+              "id": "99",
+              "label": "Отойти к сухой стороне",
+              "result_text": "Ты отказался от силового действия и прошёл дальше, не прибавив улики.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate_watch",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "pool",
+          "title": "Глубина в один вздох",
+          "text": "Впереди затопленная арка. Кладка вымыта. По краям растут маленькие белые ракушки, похожие на зубы.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Пройти по дну молча",
+              "result_text": "Молчание позволило пройти под аркой и взять бирку.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool_roof",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_BREATH"
+                  ]
+                }
+              },
+              "sourceId": "pool:01"
+            },
+            {
+              "id": "02",
+              "label": "Перекусить и дождаться отлива",
+              "result_text": "Припасы помогли переждать воду.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool_roof",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "trail_ration": 1
+                }
+              },
+              "sourceId": "pool:02"
+            },
+            {
+              "id": "03",
+              "label": "Нырнуть под арку",
+              "result_text": "Под аркой обнаружена медная бирка.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool_roof",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 14,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "В теснине не хватает воздуха.",
+                  "failScene": "pool_roof",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              },
+              "sourceId": "pool:03"
+            },
+            {
+              "id": "04",
+              "label": "Перебраться поверх арки",
+              "result_text": "По верхнему шву удалось найти старое русло.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool_roof",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 14,
+                  "damage": 17,
+                  "sourceDamage": 46,
+                  "hint": "Камни рассыпались под каблуком.",
+                  "failScene": "pool_roof",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "pool:04"
+            }
+          ],
+          "city268": {
+            "textWhen": {
+              "flag": "FLAG_268_BREATH",
+              "whenTrue": "Ты знаешь секрет. Под водой можно дышать, пока молчишь.",
+              "whenFalse": "Впереди затопленная арка. Кладка вымыта. По краям растут маленькие белые ракушки, похожие на зубы."
+            }
+          }
+        },
+        {
+          "id": "cell",
+          "title": "Девочка под колоколом",
+          "text": "Дуня сидит на перевёрнутом ведре и пришивает собственную тень к пяткам.\n— Не зови меня домой. Я здесь держу воду.\nРот её всё ещё зашит. Голос доносится из твоего кармана.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Прочесть её имя по ведомости",
+              "result_text": "Дуня услышала своё настоящее имя.",
+              "set_flags": [
+                "FLAG_268_FREE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "child_promise",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHILD",
+                    "FLAG_268_NAMES"
+                  ]
+                }
+              },
+              "sourceId": "cell:01"
+            },
+            {
+              "id": "02",
+              "label": "Передать ей стук Степана",
+              "result_text": "Дуня узнала знакомый стук.",
+              "set_flags": [
+                "FLAG_268_FREE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "child_promise",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "any": [
+                    "FLAG_268_TOLL",
+                    "FLAG_268_WITNESS"
+                  ]
+                }
+              },
+              "sourceId": "cell:02"
+            },
+            {
+              "id": "03",
+              "label": "Вспомнить слова записки Веды",
+              "result_text": "Дуня наконец услышала голос Веды.",
+              "set_flags": [
+                "FLAG_268_FREE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "child_promise",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "charisma",
+                  "dc": 14,
+                  "damage": 15,
+                  "sourceDamage": 39,
+                  "hint": "Она услышала чужую интонацию.",
+                  "failScene": "child_promise",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "cell:03"
+            },
+            {
+              "id": "04",
+              "label": "Отдать ей колокольчик из сетей",
+              "result_text": "Звонок вернул девочке собственный голос.",
+              "set_flags": [
+                "FLAG_268_FREE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "child_promise",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_BELL"
+                  ]
+                }
+              },
+              "sourceId": "cell:04"
+            },
+            {
+              "id": "05",
+              "label": "Отдать ей свою тень",
+              "result_text": "Тень перешла к Дуне, дыхание стало тяжелее.",
+              "set_flags": [
+                "FLAG_268_DEBT"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "child_promise",
+              "ending_id": null,
+              "city268": {
+                "hurt": 8,
+                "sourceDamage": 22
+              },
+              "sourceId": "cell:05"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "boss",
+          "title": "Мерщик глубины",
+          "text": "Сперва поднимается шест. На нём вырезаны деления в рост человека. Следом из колодца встаёт человек в тяжёлом глиняном тулупе. Высотой он ровно до последней зарубки.\n— Дворов тридцать. Голосов двадцать девять. Кто за недостающий?",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Поставить вопрос о сроке долга",
+              "result_text": "Мерщик потребовал показать договор.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "court",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_TRUTH",
+                    "FLAG_268_NAMES"
+                  ]
+                }
+              },
+              "sourceId": "boss:01"
+            },
+            {
+              "id": "02",
+              "label": "Вызвать поручителя",
+              "result_text": "Мерщик согласился выслушать поручителя.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "court",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "any": [
+                    "FLAG_268_MOTHER",
+                    "FLAG_268_WITNESS"
+                  ]
+                }
+              },
+              "sourceId": "boss:02"
+            },
+            {
+              "id": "03",
+              "label": "Шагнуть под замах шеста",
+              "result_text": "Он поднял шест; договор остался лежать.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "fight",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "boss:03"
+            },
+            {
+              "id": "04",
+              "label": "Назвать себя",
+              "result_text": "Твоё имя записано в счёт долга.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_DEBT",
+              "city268": {},
+              "sourceId": "boss:04"
+            },
+            {
+              "id": "05",
+              "label": "Притвориться спящим",
+              "result_text": "Мерщик опустил шест: город оставлен во сне.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_SLEEP",
+              "city268": {},
+              "sourceId": "boss:05"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "court",
+          "title": "Свидетель из ила",
+          "text": "— Слово у вас лёгкое, — говорит Мерщик. — Камень на дно уходит. А слово?\nНа пустой чаше весов появляется детский напёрсток.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Бросить к напёрстку медную бирку",
+              "result_text": "Бирку положили рядом с напёрстком, и Мерщик разжал пальцы.",
+              "set_flags": [
+                "FLAG_268_OATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "court_after",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_SEAL"
+                  ]
+                }
+              },
+              "sourceId": "court:01"
+            },
+            {
+              "id": "02",
+              "label": "Позвать обоих свидетелей",
+              "result_text": "Два голоса заставили чашу отступить.",
+              "set_flags": [
+                "FLAG_268_OATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "court_after",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MOTHER",
+                    "FLAG_268_FREE"
+                  ]
+                }
+              },
+              "sourceId": "court:02"
+            },
+            {
+              "id": "03",
+              "label": "Прочесть договор без последней строки",
+              "result_text": "Последнюю строку удалось опустить: договор больше не держит город.",
+              "set_flags": [
+                "FLAG_268_OATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "court_after",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "charisma",
+                  "dc": 14,
+                  "damage": 15,
+                  "sourceDamage": 40,
+                  "hint": "Мерщик потребовал вещественный залог.",
+                  "failScene": "fight",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "court:03"
+            },
+            {
+              "id": "04",
+              "label": "Заставить его услышать город",
+              "result_text": "Мерщик услышал все дворы и отступил.",
+              "set_flags": [
+                "FLAG_268_OATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "court_after",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "will",
+                  "dc": 14,
+                  "damage": 14,
+                  "sourceDamage": 38,
+                  "hint": "Ты сбился на двадцать девятом голосе.",
+                  "failScene": "fight",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "court:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "fight",
+          "title": "Первый взмах",
+          "text": "Мерщик бьёт по воде. Движение идёт от плеча. Под левым локтем глина белая и сухая. Внизу шест обит железом.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Ударить в сухой шов",
+              "result_text": "Ты шагнул к сухому шву. Мерщик опускает шест — бой начался.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "turn",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "workingWeapon": true
+                },
+                "fight": "measurer",
+                "fightVictory": "turn",
+                "fightDefeat": "cage",
+                "victoryFlags": [
+                  "FLAG_268_BEAT"
+                ]
+              },
+              "sourceId": "fight:01"
+            },
+            {
+              "id": "02",
+              "label": "Проскочить под локоть",
+              "result_text": "Ты вырвался из-под локтя и нарушил его ритм.",
+              "set_flags": [
+                "FLAG_268_BEAT"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "turn",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 14,
+                  "damage": 19,
+                  "sourceDamage": 50,
+                  "hint": "Второй рукой он держит петлю.",
+                  "failScene": "turn",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "fight:02"
+            },
+            {
+              "id": "03",
+              "label": "Бросить соль на мокрую глину",
+              "result_text": "Соль раскрыла глиняный шов.",
+              "set_flags": [
+                "FLAG_268_BEAT"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "turn",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                }
+              },
+              "sourceId": "fight:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "turn",
+          "title": "Второй взмах",
+          "text": "Шест придавил запорную цепь. Чаша весов на миг коснулась пола. Чтобы пройти к сердцу плотины, нужно освободить зажатую створку.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Перекусить нить на сгибе",
+              "result_text": "Нить оборвалась: Мерщик ослабил хват.",
+              "set_flags": [
+                "FLAG_268_OATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "fight_after",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_BEAT",
+                    "FLAG_268_HOOK"
+                  ]
+                }
+              },
+              "sourceId": "turn:01"
+            },
+            {
+              "id": "02",
+              "label": "Поднять шест с запорной цепи",
+              "result_text": "Шест освобождён от цепи, створка свободна.",
+              "set_flags": [
+                "FLAG_268_OATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "fight_after",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 16,
+                  "damage": 21,
+                  "sourceDamage": 54,
+                  "hint": "Ещё один рывок — и створки захлопнулись.",
+                  "failScene": "cage",
+                  "failEnding": null,
+                  "dcWhen": {
+                    "flag": "FLAG_268_BEAT",
+                    "whenTrue": 11,
+                    "whenFalse": 16
+                  },
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "turn:02"
+            },
+            {
+              "id": "03",
+              "label": "Попросить воду пропустить за створку",
+              "result_text": "Вода под ногами затихла, запор больше не держит.",
+              "set_flags": [
+                "FLAG_268_OATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "fight_after",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "will",
+                  "dc": 16,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "Слова утонули в грохоте затвора.",
+                  "failScene": "cage",
+                  "failEnding": null,
+                  "dcWhen": {
+                    "flag": "FLAG_268_BEAT",
+                    "whenTrue": 12,
+                    "whenFalse": 16
+                  },
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "turn:03"
+            }
+          ],
+          "city268": {
+            "textWhen": {
+              "flag": "FLAG_268_BEAT",
+              "whenTrue": "Глиняная оболочка разошлась. Из трещины тянется тонкая нить, а упавший шест удерживает запорную цепь.",
+              "whenFalse": "Шест придавил запорную цепь. Чаша весов на миг коснулась пола. Чтобы пройти к сердцу плотины, нужно освободить зажатую створку."
+            }
+          }
+        },
+        {
+          "id": "cage",
+          "title": "В рыбной клети",
+          "text": "Через прутья видно, как шевелится на дне связка волос. У двери одна скважина. Из неё вверх идёт цепочка пузырьков.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Провернуть гнутый гвоздь",
+              "result_text": "Гвоздь провернул механизм; скважина открылась.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cage_after",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_KEY"
+                  ]
+                }
+              },
+              "sourceId": "cage:01"
+            },
+            {
+              "id": "02",
+              "label": "Протиснуться за собственной тенью",
+              "result_text": "Твоя тень проскользнула сквозь запор, оставив боль.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cage_after",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_GHOST"
+                  ]
+                },
+                "hurt": 8,
+                "sourceDamage": 22
+              },
+              "sourceId": "cage:02"
+            },
+            {
+              "id": "03",
+              "label": "Вывернуться между прутьями",
+              "result_text": "Прутья разошлись: ты снаружи.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cage_after",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 15,
+                  "damage": 17,
+                  "sourceDamage": 44,
+                  "hint": "Широкой скважина казалась только под водой.",
+                  "failScene": null,
+                  "failEnding": "END_268_PRISON",
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "cage:03"
+            },
+            {
+              "id": "04",
+              "label": "Ждать смены караула",
+              "result_text": "Ты остался в клети до смены караула.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_PRISON",
+              "city268": {},
+              "sourceId": "cage:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "heart",
+          "title": "Три борозды",
+          "text": "Сердце плотины оказалось обыкновенным поленом. На торце три борозды. Одна ведёт к мельнице, другая к площади, третья под дорогу. Из каждой слышно чьё-то «дома».",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Направить воду на колесо",
+              "result_text": "Полено отзывается движением колеса.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endMill",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "heart:01"
+            },
+            {
+              "id": "02",
+              "label": "Вынести полено на площадь",
+              "result_text": "Из полена донёсся шум площади.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endNames",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "heart:02"
+            },
+            {
+              "id": "03",
+              "label": "Разбудить старое русло",
+              "result_text": "Полено повернулось к старому руслу.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endDry",
+              "ending_id": null,
+              "city268": {},
+              "sourceId": "heart:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "endMill",
+          "title": "Зубья",
+          "text": "Колесо вцепилось в край плотины. Без запасной цепи его сорвёт. Глухой стук идёт снизу, из полости в свае.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Поднять ворот и открыть полую сваю",
+              "result_text": "Ворот удержан. В полой свае появился проход.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "mill_prepare",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHAIN",
+                    "FLAG_268_POST"
+                  ]
+                }
+              },
+              "sourceId": "endMill:01"
+            },
+            {
+              "id": "02",
+              "label": "Заменить зуб палкой и заклинить ворот",
+              "result_text": "Дубина держит ворот на месте.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "mill_prepare",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHAIN"
+                  ],
+                  "workingWeapon": true
+                },
+                "weaponUse": true,
+                "contribution": "adventure"
+              },
+              "sourceId": "endMill:02"
+            },
+            {
+              "id": "03",
+              "label": "Удержать колесо, пока оно не схватит воду",
+              "result_text": "Колесо схватило воду.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "mill_prepare",
+              "ending_id": null,
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 19,
+                  "damage": 20,
+                  "sourceDamage": 53,
+                  "hint": "Колесо закрутилось насухо.",
+                  "failScene": null,
+                  "failEnding": "END_268_HOLLOW",
+                  "dcWhen": {
+                    "flag": "FLAG_268_CHAIN",
+                    "whenTrue": 14,
+                    "whenFalse": 19
+                  },
+                  "prep": "rope261"
+                },
+                "contribution": "adventure"
+              },
+              "sourceId": "endMill:03"
+            },
+            {
+              "id": "04",
+              "label": "Сломать ось",
+              "result_text": "Ось сломалась; колесо остановилось.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_HOLLOW",
+              "city268": {},
+              "sourceId": "endMill:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "endNames",
+          "title": "Двор за двором",
+          "text": "Люди выходят на крыльца. У каждого во рту вместо языка медная монета. В первом ряду стоит Дуня. Она поднимает руку.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Передать ведомость Дуне",
+              "result_text": "Дуня взяла список и поднялась над площадью.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "names_prepare",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_FREE",
+                    "FLAG_268_NAMES"
+                  ],
+                  "any": [
+                    "FLAG_268_MOTHER",
+                    "FLAG_268_DEBT"
+                  ]
+                }
+              },
+              "sourceId": "endNames:01"
+            },
+            {
+              "id": "02",
+              "label": "Позвать людей по памяти голосом Веды",
+              "result_text": "Веда вспоминает голос каждого двора.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "names_prepare",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MOTHER",
+                    "FLAG_268_CHILD",
+                    "FLAG_268_TRUTH"
+                  ]
+                }
+              },
+              "sourceId": "endNames:02"
+            },
+            {
+              "id": "03",
+              "label": "Начать перекличку с собственного двора",
+              "result_text": "Первый двор откликнулся.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "names_prepare",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "charisma",
+                  "dc": 20,
+                  "damage": 19,
+                  "sourceDamage": 49,
+                  "hint": "Последнее имя оказалось твоим.",
+                  "failScene": null,
+                  "failEnding": "END_268_DEBT",
+                  "dcWhen": {
+                    "all": [
+                      "FLAG_268_FREE",
+                      "FLAG_268_NAMES"
+                    ],
+                    "whenTrue": 14,
+                    "whenFalse": 20
+                  },
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "endNames:03"
+            },
+            {
+              "id": "04",
+              "label": "Расплатиться за девочку",
+              "result_text": "Ты назвал себя вместо Дуни.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_DEBT",
+              "city268": {},
+              "sourceId": "endNames:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "endDry",
+          "title": "Под дорогой",
+          "text": "По старому руслу давно проложили дорогу. Камень под ногами теплится. Створке хватит одного толчка. Тому, кто будет её держать, придётся остаться.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Показать Мерщику старое русло и его печать",
+              "result_text": "Мерщик признал печать и указал русло.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "dry_prepare",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MARK",
+                    "FLAG_268_OATH",
+                    "FLAG_268_SEAL"
+                  ]
+                }
+              },
+              "sourceId": "endDry:01"
+            },
+            {
+              "id": "02",
+              "label": "Забить клин в полую сваю с сухого берега",
+              "result_text": "Клин удерживает сваю с сухой стороны.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "dry_prepare",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_POST",
+                    "FLAG_268_MAP",
+                    "FLAG_268_KEY"
+                  ]
+                }
+              },
+              "sourceId": "endDry:02"
+            },
+            {
+              "id": "03",
+              "label": "Уйти по дну за первой волной",
+              "result_text": "Первая волна вынесла к сухому берегу.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "dry_prepare",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 20,
+                  "damage": 20,
+                  "sourceDamage": 53,
+                  "hint": "Водоворот утащил тебя вниз по реке.",
+                  "failScene": null,
+                  "failEnding": "END_268_BARGE",
+                  "dcWhen": {
+                    "flag": "FLAG_268_BREATH",
+                    "whenTrue": 15,
+                    "whenFalse": 20
+                  },
+                  "prep": "trail_ration"
+                }
+              },
+              "sourceId": "endDry:03"
+            },
+            {
+              "id": "04",
+              "label": "Увидеть, куда вынесет полено",
+              "result_text": "Полено унесло вниз по реке.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_BARGE",
+              "city268": {},
+              "sourceId": "endDry:04"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "lever",
+          "title": "Чья рука на рычаге?",
+          "text": "У створки два рычага. Левый движется в такт воде. Поперёк правого тянется целая паутина. Под ней видно колечко натянутого троса.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Потянуть за левый",
+              "result_text": "Левый рычаг двинул створку.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool",
+              "ending_id": null,
+              "city268": {
+                "dynamic": {
+                  "flag": "rust",
+                  "whenTrue": "jet",
+                  "whenFalse": "pool"
+                },
+                "dynamicResult": {
+                  "jet": "В створке хрустнуло: рванувшая вода забила проход.",
+                  "pool": "Створка поднялась ровно; проход открылся."
+                }
+              },
+              "sourceId": "lever:01"
+            },
+            {
+              "id": "02",
+              "label": "Потянуть за правый",
+              "result_text": "Правый рычаг двинул створку.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "jet",
+              "ending_id": null,
+              "city268": {
+                "dynamic": {
+                  "flag": "rust",
+                  "whenTrue": "pool",
+                  "whenFalse": "jet"
+                },
+                "dynamicResult": {
+                  "jet": "В створке хрустнуло: рванувшая вода забила проход.",
+                  "pool": "Створка поднялась ровно; проход открылся."
+                }
+              },
+              "sourceId": "lever:02"
+            },
+            {
+              "id": "03",
+              "label": "Отойти за стену и дёрнуть оба",
+              "result_text": "Два троса перенесли усилие на створку.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              },
+              "sourceId": "lever:03"
+            }
+          ],
+          "city268": {
+            "textWhen": {
+              "flag": "rust",
+              "whenTrue": "У створки два рычага. Весь левый в рыжей корке. Под правым мокрая дорожка. Пальцы покойника застыли на левом.",
+              "whenFalse": "У створки два рычага. Левый движется в такт воде. Поперёк правого тянется целая паутина. Под ней видно колечко натянутого троса."
+            }
+          }
+        },
+        {
+          "id": "jet",
+          "title": "Лопнувший затвор",
+          "text": "Струя сорвала дверь с петель. Пенная вода поднимает тебя к своду. В кирпичной кладке темнеет скоба.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Ухватиться за скобу",
+              "result_text": "Скоба удержала над потоком.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 15,
+                  "damage": 19,
+                  "sourceDamage": 50,
+                  "hint": "На рабочей рукояти остались бы следы рук.",
+                  "failScene": "pool",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "jet:01"
+            },
+            {
+              "id": "02",
+              "label": "Вытянуться по течению",
+              "result_text": "По течению удалось выйти из-под свода.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "pool",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 14,
+                  "damage": 17,
+                  "sourceDamage": 44,
+                  "hint": "Давно не тронутый рычаг был ловушкой.",
+                  "failScene": "pool",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              },
+              "sourceId": "jet:02"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "endMill2",
+          "title": "Последнее усилие",
+          "text": "На оси нет стопора. Придётся удерживать колесо на весу, пока в паз не войдёт первый зуб.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Удержать вал",
+              "result_text": "Первый зуб вошёл в паз.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_MILL",
+              "city268": {
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 14,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "Для такого рычага пригодилась бы страховочная петля.",
+                  "failScene": null,
+                  "failEnding": "END_268_HOLLOW",
+                  "prep": "rope261"
+                },
+                "contribution": "adventure"
+              },
+              "sourceId": "endMill2:01"
+            },
+            {
+              "id": "02",
+              "label": "Обвязать вал и тянуть по течению",
+              "result_text": "Петля помогла удержать вал.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_MILL",
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                },
+                "weaponUse": true,
+                "requires": {
+                  "workingWeapon": true
+                },
+                "check": {
+                  "stat": "strength",
+                  "dc": 10,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "Запас помог, но сил всё же не хватило.",
+                  "failScene": null,
+                  "failEnding": "END_268_HOLLOW"
+                },
+                "contribution": "adventure"
+              },
+              "sourceId": "endMill2:02"
+            },
+            {
+              "id": "03",
+              "label": "Отпустить город",
+              "result_text": "Ты отпустил колесо.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_HOLLOW",
+              "city268": {},
+              "sourceId": "endMill2:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "endNames2",
+          "title": "Последнее усилие",
+          "text": "Люди привыкли читать по губам. Теперь каждый слышит дюжину голосов. Твой должен оказаться громче.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Созвать дворы по старшинству",
+              "result_text": "Последний двор откликнулся по имени.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_NAMES",
+              "city268": {
+                "check": {
+                  "stat": "charisma",
+                  "dc": 14,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "Соляная черта приглушила бы эхо.",
+                  "failScene": null,
+                  "failEnding": "END_268_DEBT",
+                  "dcWhen": {
+                    "flag": "FLAG_268_MOTHER",
+                    "whenTrue": 13,
+                    "whenFalse": 14
+                  },
+                  "prep": "ritual_salt261"
+                }
+              },
+              "sourceId": "endNames2:01"
+            },
+            {
+              "id": "02",
+              "label": "Провести соляную черту и звать по одному",
+              "result_text": "Соль отделила голоса друг от друга.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_NAMES",
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                },
+                "check": {
+                  "stat": "charisma",
+                  "dc": 10,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "Запас помог, но сил всё же не хватило.",
+                  "failScene": null,
+                  "failEnding": "END_268_DEBT",
+                  "dcWhen": {
+                    "flag": "FLAG_268_MOTHER",
+                    "whenTrue": 9,
+                    "whenFalse": 10
+                  }
+                }
+              },
+              "sourceId": "endNames2:02"
+            },
+            {
+              "id": "03",
+              "label": "Отпустить город",
+              "result_text": "Ты оборвал перекличку.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_DEBT",
+              "city268": {},
+              "sourceId": "endNames2:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "endDry2",
+          "title": "Последнее усилие",
+          "text": "Грудную клетку стискивает, будто под рубаху насыпали камней. До берега нужно пройти шагов пятьдесят, ни разу не вдохнув.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Идти до самого берега",
+              "result_text": "Ты увидел сухую землю за последней волной.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_DRY",
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 14,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "Сытым легче переждать длинную волну.",
+                  "failScene": null,
+                  "failEnding": "END_268_BARGE",
+                  "dcWhen": {
+                    "flag": "FLAG_268_BREATH",
+                    "whenTrue": 12,
+                    "whenFalse": 14
+                  },
+                  "prep": "trail_ration"
+                }
+              },
+              "sourceId": "endDry2:01"
+            },
+            {
+              "id": "02",
+              "label": "Поесть перед переходом и идти размеренно",
+              "result_text": "Еда помогла выдержать переход.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_DRY",
+              "city268": {
+                "cost": {
+                  "trail_ration": 1
+                },
+                "check": {
+                  "stat": "endurance",
+                  "dc": 10,
+                  "damage": 18,
+                  "sourceDamage": 47,
+                  "hint": "Запас помог, но сил всё же не хватило.",
+                  "failScene": null,
+                  "failEnding": "END_268_BARGE",
+                  "dcWhen": {
+                    "flag": "FLAG_268_BREATH",
+                    "whenTrue": 8,
+                    "whenFalse": 10
+                  }
+                }
+              },
+              "sourceId": "endDry2:02"
+            },
+            {
+              "id": "03",
+              "label": "Отпустить город",
+              "result_text": "Ты отпустил створку.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_BARGE",
+              "city268": {},
+              "sourceId": "endDry2:03"
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "waterline",
+          "title": "Водяная межа",
+          "text": "Отмоченный пограничный столб размечен царапинами. Вода проходит по старым зарубкам, хотя прилива здесь никто не ждёт. Над ними приколота сухая береста с двумя незавершёнными буквами.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Сверить зарубки и бересту",
+              "result_text": "Вешки совпадают с линией отмелей. На бересте отмечен сухой лаз.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "fork",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Проверить, какой столб держится крепче",
+              "result_text": "По ударам слышна живая опора; старое русло проходит рядом.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "fork",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 11,
+                  "damage": 8,
+                  "hint": "Гнилой столб осел: прочность дна не удаётся определить.",
+                  "failScene": "fork",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true
+              }
+            },
+            {
+              "id": "03",
+              "label": "Унести бересту в неприкосновенности",
+              "result_text": "Береста осталась в кармане, зарубки пришлось запомнить.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "fork",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "r_bridge",
+          "title": "Наклонный причал",
+          "text": "Справа от лодки — наклонная доска, по ней скатываются капли не вниз, а в сторону колокола. На концах два пустых крюка.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Закрепить страховочную петлю за крюком",
+              "result_text": "Петля удержала на настиле; видна запасная тяга.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r2",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Отыскать сухой стык и ступить по нему",
+              "result_text": "Стык держит. За ним заметно старое русло.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r2",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 11,
+                  "damage": 12,
+                  "hint": "Доска ушла в воду; открытая опора не выдержала.",
+                  "failScene": "r2",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Переждать обратное течение в лодке",
+              "result_text": "Лодка прошла мимо причала, не касаясь досок.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r2",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "r_names",
+          "title": "Список перевозчика",
+          "text": "В будке на гвозде висят бирки. В одной графе нарисованы живые дворы, в другой — лодки, не вернувшиеся с переправы.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Переписать имена с бирок",
+              "result_text": "В списке тридцать живых дворов.",
+              "set_flags": [
+                "FLAG_268_NAMES"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r4",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 11,
+                  "damage": 8,
+                  "hint": "Перо зацепилось за мокрую строку: имена смазались.",
+                  "failScene": "r4",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Спросить Степана о лишней графе",
+              "result_text": "Он подтвердил: вторая графа — долг, не список умерших.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r4",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_WITNESS"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Найти свёрток под книгой",
+              "result_text": "Под книгой лежала одна сухая перевязь.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "r4",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "field_wrap": 1
+                }
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "v_threshold",
+          "title": "Четвёртый угол",
+          "text": "За дверью пахнет свежим мёдом, но в комнате нет ни одного улья. На печи лежат два обугленных лоскутка. В углу чья-то зарубка — ровно в рост ребёнка.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Сверить зарубку с запиской",
+              "result_text": "Записка совпала с зарубкой на стене.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v2",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Рассмотреть обгорелый лоскут",
+              "result_text": "В ткани осталось живое ольховое волокно.",
+              "set_flags": [
+                "FLAG_268_SAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v2",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 11,
+                  "damage": 8,
+                  "hint": "Сажа забила глаза; узор на ткани прочесть не удалось.",
+                  "failScene": "v2",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Позвать хозяйку не по имени",
+              "result_text": "В ответ раздались два коротких удара.",
+              "set_flags": [
+                "FLAG_268_TOLL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v2",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "v_yard",
+          "title": "Тихий двор",
+          "text": "За печью двор выходит к крытому жёлобу. В его сетке мелкие ольховые ветки. На стене подвешен безъязыкий колокольчик.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Выпрямить запасную тягу",
+              "result_text": "Тяга свободна, она ведёт к мельничной оси.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v4",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 12,
+                  "damage": 14,
+                  "hint": "Погнутая тяга рванулась. Трудно удержать её без петли.",
+                  "failScene": "v4",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true
+              }
+            },
+            {
+              "id": "02",
+              "label": "Снять колокольчик с гвоздя",
+              "result_text": "Колокольчик без языка остался цел.",
+              "set_flags": [
+                "FLAG_268_BELL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v4",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "03",
+              "label": "Отыскать хозяина двора",
+              "result_text": "Веда оставила обещание встретить у затвора.",
+              "set_flags": [
+                "FLAG_268_MOTHER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "v4",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHILD"
+                  ]
+                }
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "d_steps",
+          "title": "Лестница задом наперёд",
+          "text": "Первые ступени идут вверх, последние уходят вниз. Сверху сыплется белая глина. В нескольких пазах застряла сухая солома.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Ступить по участку с сухой соломой",
+              "result_text": "Здесь вода не поднимается: найдена граница русла.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d2",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 11,
+                  "damage": 12,
+                  "hint": "Глина треснула. Опора оказалась не такой прочной, как выглядела.",
+                  "failScene": "d2",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Обвязать боковую стойку верёвкой",
+              "result_text": "Стойка выдержала; у неё есть свободная тяга.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d2",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Прислушаться к стуку из-под ступеней",
+              "result_text": "Запомнились два коротких и один долгий удар.",
+              "set_flags": [
+                "FLAG_268_TOLL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d2",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "d_earthen",
+          "title": "Каменные лёгкие",
+          "text": "В толще глины раскрываются пустые ниши. В одной подсохший налёт, в другой тёмный след, как от железного кольца.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Держаться под сухой нишей",
+              "result_text": "Удалось найти второй воздушный карман.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d4",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 12,
+                  "damage": 11,
+                  "hint": "Вода зашла под нишу: подготовка к нырку помогла бы.",
+                  "failScene": "d4",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Простучать каменную арку",
+              "result_text": "По глухому звону проступило место железного крюка.",
+              "set_flags": [
+                "FLAG_268_HOOK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d4",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 12,
+                  "damage": 10,
+                  "hint": "Крюк качнулся над головой. Дым мог бы показать его заранее.",
+                  "failScene": "d4",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true
+              }
+            },
+            {
+              "id": "03",
+              "label": "Искать след кольца, не трогая глину",
+              "result_text": "Старый след указал, где кладка свободна.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "d4",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "square_clay",
+          "title": "Весы торговки",
+          "text": "Хозяйка рыбного ряда двигает гирю без числа. Чаша опустилась, когда мимо пробежала Дуня. На дощечке рядом перечёркнуты даты половодья.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Разобрать счёт по датам",
+              "result_text": "По датам стало ясно, что срок обещания вышел.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "girl",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 12,
+                  "damage": 8,
+                  "hint": "Счёт меняется при каждом вдохе; прежнюю дату не прочесть.",
+                  "failScene": "girl",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Пообещать спросить Дуню о долге",
+              "result_text": "Торговка кивнула и указала на ребёнка.",
+              "set_flags": [
+                "FLAG_268_DEBT"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "girl",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "03",
+              "label": "Не вмешиваться в чужой торг",
+              "result_text": "Хозяйка убрала гирю. За прилавком уже ждала девочка.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "girl",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "ledger_hidden",
+          "title": "Оборот ведомости",
+          "text": "На обороте листа проступают пустые столбцы. Одна строка пахнет свечным воском. Сбоку нарисованы две подпорки.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Сопоставить колонки с уже прочитанными именами",
+              "result_text": "Пустые строки оказались не смертью, а неуплаченным долгом.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_NAMES"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Разобрать знак подпорки, как мастер",
+              "result_text": "Ремесленный знак обозначает запасной ворот.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "profession": "carpenter"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Унести сухой мешочек с подоконника",
+              "result_text": "В мешочке сохранилась обрядовая соль.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "ritual_salt261": 1
+                }
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "steam_wall",
+          "title": "Память парной",
+          "text": "На стене исчезают написанные пальцем слова. Вода под каменкой отражает не тебя, а лицо Веды.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Попросить Веду записать обещание",
+              "result_text": "Веда произнесла имя поручителя и вышла из пара.",
+              "set_flags": [
+                "FLAG_268_WITNESS"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MOTHER"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Прижать заготовку бересты к стене",
+              "result_text": "Удалось снять направление старого водосброса.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 12,
+                  "damage": 10,
+                  "hint": "Письмо смылось раньше, чем береста впитала его.",
+                  "failScene": "market",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Проверить сухой шкаф у двери",
+              "result_text": "В шкафу найден свёрток сухого пайка.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "trail_ration": 1
+                }
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "wheel_spindle",
+          "title": "Запасная шпонка",
+          "text": "Под осью лежит деревянная шпонка. Её форма годится только для одного положения. Ниже из опоры тянется тонкая верёвочка.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Вставить шпонку по ремесленной метке",
+              "result_text": "Шпонка удержалась: запасная тяга стала доступна.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "profession": "carpenter"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Удержать вал рабочей дубиной",
+              "result_text": "Рабочий клин показал полость в опоре.",
+              "set_flags": [
+                "FLAG_268_POST"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 12,
+                  "damage": 16,
+                  "hint": "Вал ведёт обратно. Петля помогла бы держать его из безопасного места.",
+                  "failScene": "market",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true,
+                "contribution": "adventure"
+              }
+            },
+            {
+              "id": "03",
+              "label": "Снять смолу с деревянной шпонки",
+              "result_text": "Пахучий след совпал с древесиной полой сваи.",
+              "set_flags": [
+                "FLAG_268_SAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "market_guard",
+          "title": "Стража без ртов",
+          "text": "Двое стражников в мокрой одежде стоят спиной к рынку. Они не разговаривают: вместо приветствия показывают медный знак. Между ними сухая дверь со старым запором.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Показать медную бирку",
+              "result_text": "Бирку приняли, дверь осталась открытой.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_missing",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_SEAL"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Обогнуть их по сухой стене",
+              "result_text": "Стражники остались позади.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_missing",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 13,
+                  "damage": 14,
+                  "hint": "Доска под ногой скрипнула. Стража отвела тебя в караульную.",
+                  "failScene": "guard_cell",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Сесть возле запора и слушать",
+              "result_text": "Стража пропустила вперёд пустую телегу. Следом удалось пройти.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_missing",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "market_missing",
+          "title": "Пустая корзина",
+          "text": "У стены стоит корзина с хлебной крошкой. Детский след идёт от неё к камышу, а над дверью кто-то нарисовал рыбу.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Оставить еду у детского следа",
+              "result_text": "Из-за двери раздалось «дома» — так отвечает Дуня.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "hunt",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "trail_ration": 1
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Осмотреть дно корзины",
+              "result_text": "В корзине была сухая перевязь.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "hunt",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "field_wrap": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Следовать за следом, не трогая корзину",
+              "result_text": "Детский след привёл к камышу.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "hunt",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "guard_cell",
+          "title": "Караульная под рынком",
+          "text": "Запор щёлкнул. В окне два прута, на полу ольховая стружка. Сосед за перегородкой царапает один и тот же знак. Вода поднимается до ступни.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Показать соседу гнутый ключ",
+              "result_text": "Сосед указал, с какой стороны повернуть запор.",
+              "set_flags": [
+                "FLAG_268_KEY"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "guard_tunnel",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_KEY"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Поднять над дверью перекладину",
+              "result_text": "Перекладина подалась.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "guard_tunnel",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 13,
+                  "damage": 16,
+                  "hint": "Перекладина уходит в мокрую стену. Не хватило прочной опоры.",
+                  "failScene": "guard_bargain",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true
+              }
+            },
+            {
+              "id": "03",
+              "label": "Позвать стражника на разговор",
+              "result_text": "Стражник присел узнать, чей долг записан.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "guard_bargain",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "guard_bargain",
+          "title": "Плата за выход",
+          "text": "В щели между прутьями появилась медная чашка. Стражник считает вдохи. Перед запором лежит свободный трос. Сосед молча показывает на мокрый свод.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Показать запись о сроке договора",
+              "result_text": "Стражник зачеркнул лишний вдох и выпустил тебя.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "guard_tunnel",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_TRUTH"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Дёрнуть запор страховочной петлёй",
+              "result_text": "Петля довела запор до сухого паза.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "guard_tunnel",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Выбить прут, пока стражник считает",
+              "result_text": "Прут выскочил наружу.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "guard_tunnel",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 13,
+                  "damage": 17,
+                  "hint": "Второй прут держится на камне. Дверь осталась закрыта.",
+                  "failScene": null,
+                  "failEnding": "END_268_PRISON",
+                  "prep": "rope261"
+                }
+              }
+            },
+            {
+              "id": "04",
+              "label": "Перестать сопротивляться",
+              "result_text": "Стража увела к дальней стене.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": null,
+              "ending_id": "END_268_PRISON",
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "guard_tunnel",
+          "title": "Служебный лаз",
+          "text": "Из караульной идёт низкий лаз под рынком. По мокрой кладке можно выйти к корзине или узнать, куда стража уносит ведомости.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Запомнить путь к рынку",
+              "result_text": "Лаз совпал с сухим направлением под городом.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_missing",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Проследить знак счётчика",
+              "result_text": "Знак оказался гвоздём в форме уха.",
+              "set_flags": [
+                "FLAG_268_KEY"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_missing",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "03",
+              "label": "Выбраться через ближнюю отдушину",
+              "result_text": "Ты выбрался к корзине на рынке.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "market_missing",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "rest_bank",
+          "title": "Камень у воды",
+          "text": "Старый круглый камень ещё тёплый. На берегу след от волочившейся сумы. Из-под камня торчит промокшая верёвочка.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Разобрать следы у камня",
+              "result_text": "По следам выяснилось, где живые выходят к огню.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 11,
+                  "damage": 8,
+                  "hint": "Вода смыла края следов. Дальше придётся идти на ощупь.",
+                  "failScene": "rest",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Подобрать привязанный свёрток",
+              "result_text": "Внутри нашёлся сухой паёк.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "trail_ration": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Не касаться находок и идти к теплу",
+              "result_text": "След остался позади.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "rest_story",
+          "title": "Человек с угольком",
+          "text": "Над огнём сушится дощечка со знаком ровного вдоха. Человек рассказывает, что последний свободный голос так и не назвал своего имени.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Спросить, кому принадлежит пустой голос",
+              "result_text": "Человек указал на Дуню: её имя ещё можно вернуть.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_exit",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_TRUTH"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Запомнить угольный знак",
+              "result_text": "Знак совпал с известным водосбросом.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_exit",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "03",
+              "label": "Разделить с человеком паёк",
+              "result_text": "Он согласился сообщить всю правду о долге.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "rest_exit",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "trail_ration": 1
+                }
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "rest_exit",
+          "title": "Запор за печью",
+          "text": "За печной трубой скрыт железный крюк, а внизу кто-то оставил запечатанную склянку. От двери тянет холодом.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Запомнить расположение крюка",
+              "result_text": "Крюк виден при входе в катакомбы.",
+              "set_flags": [
+                "FLAG_268_HOOK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "road",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Проверить, что в склянке",
+              "result_text": "Печать цела: внутри настоящий целебный отвар.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "road",
+              "ending_id": null,
+              "city268": {
+                "gain": {
+                  "tonic": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Поспешить к лестнице",
+              "result_text": "Остывшая печь осталась позади.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "road",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "cat_entry",
+          "title": "Подполье счетов",
+          "text": "За люком три низкие ниши. На дверцах дата паводка. В первой чей-то сапог, во второй полоска света, третья подпёрта мокрой палкой.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Проверить тягу у полоски света",
+              "result_text": "Дым повёл к сухой нише, виден крюк.",
+              "set_flags": [
+                "FLAG_268_HOOK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "crawl",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "smoke261": 1
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Простучать подпорку исправной дубиной",
+              "result_text": "Подпорка оказалась полой, под ней спрятан паз.",
+              "set_flags": [
+                "FLAG_268_POST"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "crawl",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 12,
+                  "damage": 14,
+                  "hint": "Сырая подпорка прогнулась. Слишком сильный удар разбудил кладку.",
+                  "failScene": "crawl",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true,
+                "contribution": "adventure"
+              }
+            },
+            {
+              "id": "03",
+              "label": "Пройти мимо ниш по сухому шву",
+              "result_text": "Сухой шов вывел в коридор.",
+              "set_flags": [
+                "FLAG_268_MAP"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "crawl",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "cat_listen",
+          "title": "Две стены",
+          "text": "На одной стене слышно течение, на другой — скребущий ноготь. За низким выступом лежат обрывки ведомостей: некоторые строки уже смыл поток.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Сопоставить услышанный ритм с зарубкой",
+              "result_text": "Ритм совпал с двумя короткими ударами.",
+              "set_flags": [
+                "FLAG_268_TOLL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_cistern",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Перенести сухие обрывки на бересту",
+              "result_text": "Несколько строк сохранилось в памяти.",
+              "set_flags": [
+                "FLAG_268_NAMES"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_cistern",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 13,
+                  "damage": 12,
+                  "hint": "Обрывок развалился; список остался неполным.",
+                  "failScene": "cat_cistern",
+                  "failEnding": null,
+                  "prep": "smoke261"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Поднырнуть под сухим выступом",
+              "result_text": "Снизу сохранился воздушный карман.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cat_cistern",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 12,
+                  "damage": 13,
+                  "hint": "Выступ оказался глубже; пришлось быстро вынырнуть.",
+                  "failScene": "cat_cistern",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "cat_cistern",
+          "title": "Старая цистерна",
+          "text": "Сырой круглый зал. В воде плавает запертая шкатулка, за решёткой повис тряпичный свёрток. Под потолком железная тяга.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Отпереть шкатулку гнутым ключом",
+              "result_text": "Внутри сохранился сухой мешочек соли.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "echo",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_KEY"
+                  ]
+                },
+                "gain": {
+                  "ritual_salt261": 1
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Достать свёрток петлёй",
+              "result_text": "Свёрток спасён от воды: сухая перевязь.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "echo",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                },
+                "gain": {
+                  "field_wrap": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Пройти по сухому карнизу",
+              "result_text": "Тягу видно вдоль кладки: свободный ворот близко.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "echo",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "dexterity",
+                  "dc": 12,
+                  "damage": 13,
+                  "hint": "Карниз скользкий. Без страховки пришлось спрыгнуть в холодную воду.",
+                  "failScene": "echo",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "cat_cross",
+          "title": "Палата отзвуков",
+          "text": "В нишах голоса выходят из воды и снова исчезают. Под одной нишей — ольховое полено с бороздой. На стене человеческий отпечаток ладони.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Сверить отпечаток со своей рукой",
+              "result_text": "Чужая ладонь не совпадает. Голоса принадлежат живым, не теням.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "will",
+                  "dc": 13,
+                  "damage": 12,
+                  "hint": "Чужой отголосок сбил твоё дыхание; соль могла бы приглушить его.",
+                  "failScene": "archive",
+                  "failEnding": null,
+                  "prep": "ritual_salt261"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Оставить голос за соляной чертой",
+              "result_text": "Соль изолировала нишу: удалось пройти.",
+              "set_flags": [
+                "FLAG_268_WHISPER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Пройти молча по дальнему краю",
+              "result_text": "Ты не стал спорить с чужими голосами.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "archive_witness",
+          "title": "Сбитая печать",
+          "text": "В архиве на последней странице нет числа. Сбоку печать с пустым оборотом. Под переплётом видно, какой двор поручился за остальных.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Приложить медную бирку к печати",
+              "result_text": "Печать подтверждает: договор уже просрочен.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive_locks",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_SEAL"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Найти подпись поручителя в ведомости",
+              "result_text": "Список подтвердил, кто имеет право говорить за Дуню.",
+              "set_flags": [
+                "FLAG_268_WITNESS"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive_locks",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_NAMES"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Осмотреть переплёт",
+              "result_text": "Шнур переплёта идёт к запасной тяге.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "archive_locks",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "archive_locks",
+          "title": "Железная полка",
+          "text": "На полке лежат три книги под общей железной дугой. Когда одна открывается, остальные захлопываются. Под полкой сухая отдушина.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Разобрать механизм, не открывая книги",
+              "result_text": "Порядок работы механизма напоминает запасной ворот.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 13,
+                  "damage": 12,
+                  "hint": "Дуга хлопнула. Остановить её можно было отдельной петлёй.",
+                  "failScene": "gate",
+                  "failEnding": null,
+                  "prep": "rope261"
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Подвязать железную дугу",
+              "result_text": "Петля удержала рукоять, показалась медная бирка.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "rope261": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Запомнить сухую отдушину",
+              "result_text": "Отдушина совпала со старым руслом.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "gate",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "gate_watch",
+          "title": "Сухой мостик",
+          "text": "Перед рычагами висит узкий мостик. На новой зарубке сырая глина, на старой — смола. Грохот воды скрывает даже собственные шаги.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Осмотреть следы на рычагах из укрытия",
+              "result_text": "Видно, почему один рычаг опаснее другого: на рабочей стороне свежие следы.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "lever",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Подвязать мостик за запасную тягу",
+              "result_text": "Тяга закреплена у свободного ворота.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "lever",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHAIN"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Простучать опоры перед переходом",
+              "result_text": "Полая опора отозвалась под рабочей дубиной.",
+              "set_flags": [
+                "FLAG_268_POST"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "lever",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "intellect",
+                  "dc": 12,
+                  "damage": 14,
+                  "hint": "Под опорой скрывалась рыхлая глина. Тяжёлый удар был бесполезен.",
+                  "failScene": "lever",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true
+              }
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "pool_roof",
+          "title": "Воздушный карман",
+          "text": "Над аркой сухая выемка. В её глубине отпечаток человеческой руки, ниже узкий путь к катакомбам под колоколом.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Провести черту по сухой выемке",
+              "result_text": "Черта сохранила путь даже в поднявшейся воде.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "prison_corridor",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Найти воздушный карман без лишнего шума",
+              "result_text": "Дыхание здесь не сбивается эхом.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "prison_corridor",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 13,
+                  "damage": 13,
+                  "hint": "Выемку закрыла волна. Нужно было сперва набраться сил.",
+                  "failScene": "prison_corridor",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Идти к узкому проходу",
+              "result_text": "Выемка осталась позади.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "prison_corridor",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "prison_corridor",
+          "title": "Камеры под колоколом",
+          "text": "В коридоре клети стоят пустые, кроме одной. Человек держит решётку, за ним видны ольховые ладони на стене. Между прутьями просунута полоска бересты.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Освободить пленника, используя запасной ключ",
+              "result_text": "Ключ подошёл; пленник указал дорогу к Дуне.",
+              "set_flags": [
+                "FLAG_268_WITNESS"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cell",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_KEY"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Поднять решётку рабочей дубиной",
+              "result_text": "Пленник выбрался с твоей помощью.",
+              "set_flags": [
+                "FLAG_268_WITNESS"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cell",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 14,
+                  "damage": 16,
+                  "hint": "Решётка заклинила: петля помогла бы распределить вес.",
+                  "failScene": "cell",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true,
+                "contribution": "rescue"
+              }
+            },
+            {
+              "id": "03",
+              "label": "Поговорить через решётку",
+              "result_text": "Пленник рассказал имя, но не решился выйти.",
+              "set_flags": [
+                "FLAG_268_CHILD"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cell",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "04",
+              "label": "Обойти пустые клети сзади",
+              "result_text": "Ты вышел к колоколу, не трогая решётки.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "cell",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "child_promise",
+          "title": "Пальцы Дуни",
+          "text": "Дуня кладёт напёрсток на край воды. Внутри слышно чужое дыхание. На лице у неё ещё нет страха, но детская тень уже готова уйти.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Удержать её имя в памяти",
+              "result_text": "Дуня вспомнила, как зовут её дома.",
+              "set_flags": [
+                "FLAG_268_FREE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "debt_balance",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHILD"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Оставить вокруг напёрстка соляную черту",
+              "result_text": "Эхо затихло ненадолго, Дуня услышала свой голос.",
+              "set_flags": [
+                "FLAG_268_FREE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "debt_balance",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Не давать новых обещаний",
+              "result_text": "Дуня забрала напёрсток и ждёт твоего ответа.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "debt_balance",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "debt_balance",
+          "title": "Последняя строка",
+          "text": "У порога колодца висит дощечка: «Кто за недостающий?» Внизу три слова, не дописанные до конца. Мерщик пока не поднялся.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Сверить строку с известным сроком",
+              "result_text": "Ты запомнил, где договор перестаёт быть законным.",
+              "set_flags": [
+                "FLAG_268_TRUTH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "boss",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_NAMES"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Попросить свидетеля не уходить",
+              "result_text": "Поручитель остался рядом у колодца.",
+              "set_flags": [
+                "FLAG_268_WITNESS"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "boss",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "any": [
+                    "FLAG_268_MOTHER",
+                    "FLAG_268_WITNESS"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Подойти к колодцу без обещаний",
+              "result_text": "Вода поднялась к камням. За ней появился шест.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "boss",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "court_after",
+          "title": "Разжатая ладонь",
+          "text": "Мерщик разжал пальцы. В одной из ладоней застыли старые зарубки, другая прижата к стене. Договор теперь можно вынести к сердцу плотины.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Запомнить его печать",
+              "result_text": "Печать подтверждает, кто отвечал за договор.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Переспросить про голос Дуни",
+              "result_text": "Мерщик больше не берёт вдох с девочки.",
+              "set_flags": [
+                "FLAG_268_FREE"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_OATH"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Не требовать нового обещания",
+              "result_text": "Он молча указал направление к сердцу плотины.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "fight_after",
+          "title": "Шест на воде",
+          "text": "Шест лежит возле трещины. Пока Мерщик отвлечён или обездвижен, видно, с какой стороны отвор затвора держится свободно. Город по-прежнему считает вдохи.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Проверить свободу запорной цепи",
+              "result_text": "Запасная тяга вышла из паза.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Снять медную бирку с шеста",
+              "result_text": "Бирка осталась на ладони.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "03",
+              "label": "Отступить к сердцу плотины",
+              "result_text": "Шест остался в воде.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "cage_after",
+          "title": "Прутья позади",
+          "text": "Решётка за спиной качается в воде. За последним прутом застрял дощатый ключ, а выше видна расписка Мерщика.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Взять расписку и узнать печать",
+              "result_text": "Расписка подтверждает происхождение долга.",
+              "set_flags": [
+                "FLAG_268_SEAL"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "02",
+              "label": "Запомнить место старого водосброса",
+              "result_text": "По сухим отметинам удалось найти старое русло.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            },
+            {
+              "id": "03",
+              "label": "Уйти прежде чем прутья захлопнутся",
+              "result_text": "Ты выбрался к сердцу плотины.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "heart",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "mill_prepare",
+          "title": "Малый ворот",
+          "text": "Плечо большого ворота перекошено. В пазу свободно болтается щепа. Если вал сорвётся сейчас, вода пойдёт поверх мельничного канала.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Разложить усилие по двум опорам",
+              "result_text": "Запасная опора удержала малый ворот.",
+              "set_flags": [
+                "FLAG_268_CHAIN"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endMill2",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_CHAIN"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Подтянуть клин исправной дубиной",
+              "result_text": "Клин встал в полую опору.",
+              "set_flags": [
+                "FLAG_268_POST"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endMill2",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "strength",
+                  "dc": 12,
+                  "damage": 13,
+                  "hint": "Клин не удержался, вал качнулся. Нужна прочная страховочная петля.",
+                  "failScene": "endMill2",
+                  "failEnding": null,
+                  "prep": "rope261"
+                },
+                "requires": {
+                  "workingWeapon": true
+                },
+                "weaponUse": true,
+                "contribution": "adventure"
+              }
+            },
+            {
+              "id": "03",
+              "label": "Обойти вал к другой стороне",
+              "result_text": "Ты занял место перед последним усилием.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endMill2",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "names_prepare",
+          "title": "Список перед площадью",
+          "text": "У каждого двора одна дверь. Дверь с перечёркнутым именем не открывается. Дуня прислушивается к шагам, а Веда стоит у края площади.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Передать Дуне сохранённые имена",
+              "result_text": "Девочка запомнила те дворы, которые ещё живут.",
+              "set_flags": [
+                "FLAG_268_NAMES"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endNames2",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_FREE"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Позвать Веду к первому двору",
+              "result_text": "Веда произнесла имя и приготовилась отвечать.",
+              "set_flags": [
+                "FLAG_268_MOTHER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endNames2",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MOTHER"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Оставить соль у дверей",
+              "result_text": "Эхо за дверями разделилось.",
+              "set_flags": [
+                "FLAG_268_WHISPER"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endNames2",
+              "ending_id": null,
+              "city268": {
+                "cost": {
+                  "ritual_salt261": 1
+                }
+              }
+            },
+            {
+              "id": "04",
+              "label": "Не трогать записи и ждать знака",
+              "result_text": "Дворы остались закрыты до начала переклички.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endNames2",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        },
+        {
+          "id": "dry_prepare",
+          "title": "Доски над старым руслом",
+          "text": "На дорожных досках видна белая линия старого половодья. Под ними глухо бьёт вода. Вдали несколько человек ждут, когда створка будет свободна.",
+          "choices": [
+            {
+              "id": "01",
+              "label": "Сверить старое русло и отметки",
+              "result_text": "Тропа совпала с уже найденным сухим направлением.",
+              "set_flags": [
+                "FLAG_268_MARK"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endDry2",
+              "ending_id": null,
+              "city268": {
+                "requires": {
+                  "all": [
+                    "FLAG_268_MAP"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "02",
+              "label": "Проверить воздух под досками",
+              "result_text": "Под сухой линией сохранилась выемка для дыхания.",
+              "set_flags": [
+                "FLAG_268_BREATH"
+              ],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endDry2",
+              "ending_id": null,
+              "city268": {
+                "check": {
+                  "stat": "endurance",
+                  "dc": 12,
+                  "damage": 12,
+                  "hint": "Вода забила выемку. До следующего кармана ещё далеко.",
+                  "failScene": "endDry2",
+                  "failEnding": null,
+                  "prep": "trail_ration"
+                }
+              }
+            },
+            {
+              "id": "03",
+              "label": "Переждать первый толчок у дорожного столба",
+              "result_text": "Столб удержал тебя до последнего перехода.",
+              "set_flags": [],
+              "requirements": [],
+              "effects": [],
+              "next_scene": "endDry2",
+              "ending_id": null,
+              "city268": {}
+            }
+          ],
+          "city268": {}
+        }
+      ],
+      "endings": [
+        {
+          "id": "END_268_MILL",
+          "title": "Мельница на голосах",
+          "description": "Колесо сделало оборот. Город впервые за тридцать лет вздохнул сам. С верхней улицы уже катят мешки. В первом оказалась мука. Во втором кто-то тихо чихнул.",
+          "chronicle_text": "Колесо сделало оборот. Город впервые за тридцать лет вздохнул сам. С верхней улицы уже катят мешки. В первом оказалась мука. Во втором кто-то тихо чихнул.",
+          "outcome_type": "good",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": true,
+            "endingKey": "mill",
+            "system": false
+          }
+        },
+        {
+          "id": "END_268_NAMES",
+          "title": "Перекличка",
+          "description": "С последним именем осела вода. Дуня прокричала «Мама!» так сердито, что Веда рассмеялась. К вечеру все говорили шёпотом — от непривычки болело горло.",
+          "chronicle_text": "С последним именем осела вода. Дуня прокричала «Мама!» так сердито, что Веда рассмеялась. К вечеру все говорили шёпотом — от непривычки болело горло.",
+          "outcome_type": "good",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": true,
+            "endingKey": "names",
+            "system": false
+          }
+        },
+        {
+          "id": "END_268_DRY",
+          "title": "Сухой ход",
+          "description": "Люди вышли по дну, след в след. Мерщик держал створку до последнего. Утром на сухих досках остались только две ладони из речной глины.",
+          "chronicle_text": "Люди вышли по дну, след в след. Мерщик держал створку до последнего. Утром на сухих досках остались только две ладони из речной глины.",
+          "outcome_type": "good",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": true,
+            "endingKey": "dry",
+            "system": false
+          }
+        },
+        {
+          "id": "END_268_DEBT",
+          "title": "Вместо девочки",
+          "description": "Веда уводит Дуню. Твой голос остаётся считать до следующего половодья. Дома из пустого ведра слышится твой смех.",
+          "chronicle_text": "Веда уводит Дуню. Твой голос остаётся считать до следующего половодья. Дома из пустого ведра слышится твой смех.",
+          "outcome_type": "bittersweet",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": false,
+            "endingKey": "debt",
+            "system": false
+          }
+        },
+        {
+          "id": "END_268_HOLLOW",
+          "title": "Пустой город",
+          "description": "Рынок сух. За прилавками стоят рубахи, набитые осокой. Ты спас дома. Кто теперь будет в них жить?",
+          "chronicle_text": "Рынок сух. За прилавками стоят рубахи, набитые осокой. Ты спас дома. Кто теперь будет в них жить?",
+          "outcome_type": "bittersweet",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": false,
+            "endingKey": "hollow",
+            "system": false
+          }
+        },
+        {
+          "id": "END_268_BARGE",
+          "title": "Чужой берег",
+          "description": "Перевозчик выходит из воды и благодарит тебя твоим голосом. На рассвете лодка выбрасывает тебя в трёх вёрстах от дома.",
+          "chronicle_text": "Перевозчик выходит из воды и благодарит тебя твоим голосом. На рассвете лодка выбрасывает тебя в трёх вёрстах от дома.",
+          "outcome_type": "costly",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": false,
+            "endingKey": "barge",
+            "system": false
+          }
+        },
+        {
+          "id": "END_268_PRISON",
+          "title": "Глиняная мера",
+          "description": "Два дня ты вытаскиваешь из ила чужие имена. На третьи сутки Степан подсовывает в окно напильник. Тебе ещё долго будет сниться звук железа.",
+          "chronicle_text": "Два дня ты вытаскиваешь из ила чужие имена. На третьи сутки Степан подсовывает в окно напильник. Тебе ещё долго будет сниться звук железа.",
+          "outcome_type": "costly",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": false,
+            "endingKey": "prison",
+            "system": false
+          }
+        },
+        {
+          "id": "END_268_LOST",
+          "title": "Вода сомкнулась",
+          "description": "Течение вынесло тебя за город. Летопись сохранила путь. За эту попытку больше искр не заберут.",
+          "chronicle_text": "Течение вынесло тебя за город. Летопись сохранила путь. За эту попытку больше искр не заберут.",
+          "outcome_type": "costly",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": false,
+            "endingKey": "lost",
+            "system": true
+          }
+        },
+        {
+          "id": "END_268_ESCAPE",
+          "title": "Домой до темноты",
+          "description": "Мокрые следы обрываются у самого порога. Ты запомнил, где повернул назад.",
+          "chronicle_text": "Мокрые следы обрываются у самого порога. Ты запомнил, где повернул назад.",
+          "outcome_type": "costly",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": false,
+            "endingKey": "escape",
+            "system": true
+          }
+        },
+        {
+          "id": "END_268_SLEEP",
+          "title": "Не будить",
+          "description": "Сторож перестал кричать. Город спит, как спал тридцать лет. На следующий день под подушкой ты находишь тёплый речной камень.",
+          "chronicle_text": "Сторож перестал кричать. Город спит, как спал тридцать лет. На следующий день под подушкой ты находишь тёплый речной камень.",
+          "outcome_type": "bittersweet",
+          "reward": {},
+          "effects": [],
+          "city268": {
+            "unlock": false,
+            "endingKey": "sleep",
+            "system": false
+          }
+        }
+      ]
+    }
+  ]
+}
