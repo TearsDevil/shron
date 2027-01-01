@@ -1,0 +1,48 @@
+import {Indicator452} from "./CombatIndicators452";
+import {cardArt405} from "./art";
+export type Preview497={label:string;value?:number|string;condition?:string;detail?:string};
+export type CardPreview497={id:string;code:string;name:string;cost:number;staminaCost?:number;description:string;enabled:boolean;sourceRole?:string;sourceTemplate?:string;sourceName?:string;preview?:Preview497[];previewReasons?:string[]};
+const roles:Record<string,string>={weapon:"оружие",shield:"щит",armor:"броня",boots:"обувь",body:"тело",skill:"умение",supply:"припас",magic:"наговор",memory:"память вещи"};
+const categories:Record<string,keyof typeof cardArt405.frameCategories>={c454_001:"attack",c454_002:"attack",c454_003:"attack",c454_021:"attack",c454_022:"attack",c454_026:"attack",c454_031:"attack",c454_038:"attack",c454_053:"defense",c454_081:"dodge",c454_101:"tactical",c454_103:"tactical",memory457_stone:"defense",memory515_shield:"defense",memory489_service:"attack",memory489_grip:"defense",memory489_survivor:"armor",memory489_mud:"dodge",memory489_far:"dodge",jab:"attack",finish:"attack",rush:"attack",cut:"attack",chop:"attack",nick:"attack",club:"weapon",knock:"weapon",oak:"weapon",stab:"attack",thrust:"attack",aim:"tactical",guard:"defense",ward:"defense",rip:"counter",counter:"counter",parry:"defense",sidestep:"dodge",duck:"dodge",band:"consumable",tonic440:"consumable",breath439:"tactical",blood:"spell",hex:"spell",frost:"spell",spark:"spell",spell_force:"spell",spell_guard:"spell"};
+const category=(c:CardPreview497)=>Object.prototype.hasOwnProperty.call(categories,c.code)?categories[c.code]:c.sourceRole==="magic"?"spell":c.sourceRole==="supply"?"consumable":"tactical";
+const marks667:Record<keyof typeof cardArt405.frameCategories,string>={attack:"⚔",defense:"⬡",dodge:"↶",counter:"↻",tactical:"◈",weapon:"⚔",armor:"⬡",spell:"✧",curse:"✧",consumable:"✚"};
+const labels523:Record<keyof typeof cardArt405.frameCategories,string>={attack:"Атака",defense:"Защита",dodge:"Манёвр",counter:"Ответ",tactical:"Тактика",weapon:"Атака",armor:"Защита",spell:"Наговор",curse:"Проклятие",consumable:"Припас"};
+const costAlreadyShown523=(effect:Preview497,card:CardPreview497,six:boolean)=>
+ effect.label==="Усилие (расход)"&&six&&effect.value===card.cost||
+ effect.label==="Силы (расход)"&&six&&card.staminaCost!=null&&effect.value===card.staminaCost||
+ effect.label==="Розыгрыш (расход)"&&six&&effect.value===1;
+export function faceRows523(card:CardPreview497,six:boolean){
+ const rows=(card.preview??[]).filter(row=>!costAlreadyShown523(row,card,six));
+ return {visible:rows.slice(0,2),more:Math.max(0,rows.length-2)};
+}
+const glyph523:Readonly<Record<string,string>>={"Урон":"⚔","Защита":"⬡","Здоровье (восстановление)":"✚","Лечение":"✚","Дополнительная защита":"⬡","Дополнительная защита повязки":"⬡","Уклон":"↶","Возврат усилия":"↻","Передышка":"↻","Смена позиции":"↶","Прикрытие":"⬡","Метка":"◈","Припас (расход)":"◉","Износ оружия":"◇","Память вещи":"◇"};
+const value=(v:Preview497["value"])=>v===undefined||v===null||v===""?null:v;
+function Effect497({effect,extended=false,primary=false}:{effect:Preview497;extended?:boolean;primary?:boolean}){
+ const glyph=Object.prototype.hasOwnProperty.call(glyph523,effect.label)?glyph523[effect.label]:undefined;
+ return <li className={"card497-effect"+(primary?" card523-primary":"")}><span>{glyph&&<span className="card523-glyph" aria-hidden="true">{glyph} </span>}{effect.label}{value(effect.value)!==null&&<> <b>{effect.value}</b></>}</span>{effect.condition&&<small title={effect.condition}>{!extended&&effect.condition.length>32?"Условно · подробнее":effect.condition}</small>}{extended&&effect.detail&&<small>{effect.detail}</small>}</li>;
+}
+export function CardFace497({card,art,selected,disabled,six,onChoose}:{card:CardPreview497;art?:string;selected:boolean;disabled:boolean;six:boolean;onChoose:()=>void}){
+ const kind=category(card),frame=cardArt405.frames[cardArt405.frameCategories[kind]],rows=faceRows523(card,six);
+ const blockedReason=!card.enabled?card.previewReasons?.[0]:undefined;
+ return <button type="button" className="card405-card card497-face" data-card-category={kind} data-card-available={card.enabled} aria-pressed={selected} disabled={disabled} onClick={onChoose}>
+  <span className="card497-picture" style={frame?{backgroundImage:`url("${import.meta.env.BASE_URL+frame}")`}:undefined}>{art?<img src={import.meta.env.BASE_URL+art} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>:<span className="card497-noart" aria-hidden="true">{marks667[kind]}</span>}<span className="card523-category">{labels523[kind]}</span><span className="card497-cost" aria-label={(six?"Усилие: ":"Силы: ")+card.cost}>{card.cost}<small>{six?"усил.":"сил" }</small></span></span>
+  <span className="card497-title">{card.name}</span>
+
+  {six&&card.staminaCost!=null&&<span className="card497-actualcost">Силы: {card.staminaCost}</span>}
+  {blockedReason?<span className="card497-unavailable card667-blocked-reason">{blockedReason}</span>:!!card.preview?.length?<><ul className="card497-effects">{rows.visible.map((effect,i)=><Effect497 key={i} effect={effect} primary={i===0}/>)}</ul>{rows.more>0&&<span className="card523-more">+{rows.more} · подробнее</span>}</>:<span className="card497-legacy">Эффект в описании</span>}
+  {!card.enabled&&!blockedReason&&<span className="card497-unavailable">Недоступно · подробнее</span>}
+ </button>
+}
+export function CardPreviewDetails497({card,sourceName}:{card:CardPreview497;sourceName?:string}){
+ const source=card.sourceRole&&Object.prototype.hasOwnProperty.call(roles,card.sourceRole)?roles[card.sourceRole]:undefined;
+ return <>
+  {source&&<p className="card497-source">Источник: {source}{(card.sourceName??sourceName)?" · "+(card.sourceName??sourceName):""}</p>}
+  {card.preview?.length?<ul className="card497-effects card497-effects-detail">{card.preview.map((effect,i)=><Effect497 key={i} effect={effect} extended/>)}</ul>:<p className="card497-legacy">Эта версия боя не передаёт числовой прогноз. Действует указанное ниже описание.</p>}
+  {!!card.previewReasons?.length&&<div className="card497-reasons"><strong>Условия сейчас</strong><ul>{card.previewReasons.map((reason,i)=><li key={i}>{reason}</li>)}</ul></div>}
+  {!card.enabled&&!card.previewReasons?.length&&<p>Карта недоступна по текущему состоянию боя. Сведения о точной причине в этой версии не переданы.</p>}
+ </>
+}
+export function Meter497({label,current,max,kind}:{label:string;current:number;max:number;kind:"health"|"stamina"|"enemy"}){
+ const ratio=Math.max(0,Math.min(1,Number.isFinite(current)&&max>0?current/max:0));
+ return <div className={"card497-meter card497-"+kind}><span><span>{kind!=="enemy"&&<Indicator452 kind={kind==="health"?"health":"effort"}/>}{label}</span> <strong>{current}/{max}</strong></span><div className="card497-meter-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={current}><i style={{width:`${ratio*100}%`}}/></div></div>
+}

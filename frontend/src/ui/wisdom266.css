@@ -7,3 +7,10 @@
 /* At system font scales use a full-width control per row instead of clipping. */
 .wisdom266-toast[data-wisdom266-pending="storage648"]>div{grid-template-columns:minmax(0,1fr)}
 .wisdom266-toast[data-wisdom266-pending="storage648"]>div button{overflow-wrap:anywhere;max-width:100%}
+
+/* SHR-563: a queued lesson is not a combat action. Keep its actual pending
+   status intact, but defer the overlay until the player has left a battle.
+   The player never has to dismiss unrelated teaching before retreat/guard. */
+body:has(.battle098[data-battle098="active"],.card523-shell[data-native523="true"],.duo157[data-coop157-status="active"],.duo546) .wisdom266-toast {
+  display:none;
+}

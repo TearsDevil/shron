@@ -6,6 +6,7 @@ import random
 
 from app.core.config import settings
 from app.domains.world import balance275
+from app.domains.combat import road431
 from app.domains.crafting import mastery
 from app.models.game import ItemCategory
 from app.domains.world import survival as core, provisions277 as field, saga, choices123, asides129, weather130, secrets131, mire146
@@ -389,6 +390,8 @@ def present(char, edge, *, air=None):
         visible["remains155"] = remains
     if life153.enabled() and edge.get("battleOutcome153"):
         visible["battleOutcome153"] = edge["battleOutcome153"]
+    if road431.KEY in edge:
+        visible["card431"]=road431.public(edge,char)
     if edge.get("foe"):
         visible.update(enemy=edge["foe"], enemyName=(cargo350.name(edge) or regional364.name(edge) or ("Волчья стая" if edge.get("wolf341") else r["enemy"])), strikeCost=-curse202.stamina(char,-2))
         if choices122 := ambush_choices122(char, edge):
@@ -523,6 +526,10 @@ def wear_outcome(items, event, choice, outcome, char=None, *, edge=None):
          armor=bool(outcome.get("injury")), slots=slots, edge=edge)
 
 
+def field_heal_amount(item,raw,region_id):
+    return round(mastery.stats(item)["heal"]*(1+saga.bonus(raw,region_id,"heal")))
+
+
 async def use(db, char, raw, edge, items, action):
     if action in ("camp","camp_steam"):
         core.check(formats[edge["mode"]]["camp"] and edge["camps"] < len(edge["visited"])//3
@@ -567,7 +574,7 @@ async def use(db, char, raw, edge, items, action):
             raw.pop("poison",None)
         elif code in ("field_wrap","tonic"):
             core.check(treatment or char.hp<char.max_hp or edge["bleed"] or (code=="tonic" and edge.get("fever")), "Лечение не нужно")
-            char.hp = min(char.max_hp,char.hp+round(mastery.stats(item)["heal"]*(1+saga.bonus(raw,regions[edge["region"]]["id"],"heal"))))
+            char.hp = min(char.max_hp,char.hp+field_heal_amount(item,raw,regions[edge["region"]]["id"]))
             edge.update(bleed=False,wounds=max(0,edge["wounds"]-1))
             if code=="tonic":
                 edge.pop("fever",None)
@@ -788,6 +795,9 @@ async def advance(db,char,raw,edge,action,*,items=None):
     edge.pop("noticeWithinEvent153", None)
     items = await core.inventory(db,char) if items is None else items
     refresh(items,edge,char)
+    if road431.KEY in edge:
+        await road431.advance(db,char,raw,edge,items,action,regions[edge["region"]])
+        return
     from app.domains.world import tikhovodie268
     if action == "home" and tikhovodie268.active(raw,edge):
         await tikhovodie268.emergency_exit(db,char,raw,edge,items,home=True)
@@ -1041,6 +1051,7 @@ async def advance(db,char,raw,edge,action,*,items=None):
         tier=regions[n]["tier"]
         if random.random() < .06*tier + (.06 if edge["phase"]=="night" else 0) + saga.bonus(raw,regions[n]["id"],"ambush") + (.08 if "hunter_shadow" in curse202.active_codes(char) else 0):
             edge.update(foe=6+4*tier,notice="Засада на тропе")
+            road431.admit(db,char,raw,edge,items,regions[n])
             edge.pop("build275",None)
             if balance275.MARK in edge and regions[n]["id"] in {"REG_045_ROTTEN_MIRE","REG_045_DEAD_VILLAGE","REG_045_ROOT_RIFT"}:
                 weapon=next((i for i in curse202.suppress_weapon(char,items) if i.equipped_slot=="MAIN_HAND"),None)

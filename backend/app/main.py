@@ -120,7 +120,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.7",
+    version="0.9.7.1",
     lifespan=lifespan,
 )
 
@@ -192,6 +192,10 @@ def fate_release_readiness():
         blocked=json.loads(profile.read_text(encoding="utf-8"))["deferred_flags"]
         if any(getattr(settings,k,False) for k in blocked):
             raise HTTPException(503,"Незавершённый модуль не входит в состав релиза")
+    if settings.app_env.lower()=="production" and any((settings.enable_card586_quality,settings.enable_card603_quality,settings.enable_card631_quality)):
+        raise HTTPException(503,"Старые карточные допуски должны быть выключены; текущие бои продолжаются")
+    if settings.app_env.lower()=="production" and settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)!="live":
+        raise HTTPException(503,"Карточный допуск требует штатную привязку")
     if settings.app_env.lower()=="production" and settings.enable_village588:
         from app.domains.world import village588
         if not village588.scope():raise HTTPException(503,"Деревня требует совместимого состава и кампании")
@@ -345,6 +349,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "custody286": adventure164.enabled() and settings.enable_custody286 and settings.enable_fate201,
         "depth288": adventure164.enabled() and settings.enable_depth288,
         "village588": village588.admitting(),
+        "card663": settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)=="live",
         "depth284": adventure164.enabled() and settings.enable_depth284,
         "context279": settings.enable_context279,
         "economy280": settings.enable_economy280,

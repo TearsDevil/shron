@@ -33,7 +33,8 @@ import {ExplorationObject225,ExplorationChoices225,privateExplore225} from "./Ex
 import {encounterObject225} from "./exploration225";
 import "./adventure164.css";
 
-export type JourneyEdge={trait169_notice?:string;
+import type {RoadView431} from "../card405/RoadCard431";
+export type JourneyEdge={trait169_notice?:string;card431?:RoadView431;
  buffyHut245?:boolean;
  memoryStory196?:string;
  decisionResult163?:DecisionResult163Data;

@@ -843,3 +843,18 @@ frontend/public/assets/village315-private/*
 !/frontend/public/assets/workshop097/workbench.webp
 !/frontend/public/assets/workshop097/hanging_herbs.webp
 !/frontend/public/assets/workshop097/floor_lantern.webp
+# SHR-667 exact 12 active-card derivatives only.
+/frontend/public/assets/card097/*
+!/frontend/public/assets/card097/band.webp
+!/frontend/public/assets/card097/ward.webp
+!/frontend/public/assets/card097/stab.webp
+!/frontend/public/assets/card097/oak.webp
+!/frontend/public/assets/card097/duck.webp
+!/frontend/public/assets/card097/jab.webp
+!/frontend/public/assets/card097/c454_001.webp
+!/frontend/public/assets/card097/c454_002.webp
+!/frontend/public/assets/card097/c454_003.webp
+!/frontend/public/assets/card097/c454_038.webp
+!/frontend/public/assets/card097/c454_053.webp
+!/frontend/public/assets/card097/c454_081.webp
+!frontend/build/release097CardGuard.mjs

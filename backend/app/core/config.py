@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     enable_elite226: bool = False  # newly started road Lovchiy, no global difficulty changes
     enable_raid_damage249: bool = False  # isolated balance: explicit damage only; small-party acceptance required
     enable_siege226: bool = False  # closed 226 watch; no legacy attendance-derived costs
+    enable_card663_release: bool = False  # fresh verified ambient admission only
+    enable_card631_quality: bool = False  # exact role quality pilot, admissions only
+    enable_card603_quality: bool = False  # exact standard weapon craft successor; old pins unchanged
+    enable_card586_quality: bool = False  # exact measured craft differential on fresh native pin only
+    enable_card560_ambient: bool = False  # exact reviewed ambient card admission only
     enable_night230: bool = False  # new rewards/events admission; existing fairness/receipts always persist
     enable_stove222: bool = False  # 226A warm/cold sleep; existing sleep deadlines drain
     enable_wood226: bool = False  # 226B regional salvage and alternative fuel

@@ -54,7 +54,10 @@
     "enable_village316",
     "enable_village317",
     "enable_village331",
-    "enable_yard335"
+    "enable_yard335",
+    "enable_card586_quality",
+    "enable_card603_quality",
+    "enable_card631_quality"
   ],
   "enabled_scope": [
     "enable_context279",
@@ -67,6 +70,8 @@
     "enable_village588",
     "enable_wisdom266",
     "enable_storage_room648",
-    "enable_personal_storage612"
+    "enable_personal_storage612",
+    "enable_card560_ambient",
+    "enable_card663_release"
   ]
 }

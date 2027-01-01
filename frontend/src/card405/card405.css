@@ -1,0 +1,219 @@
+.card405-shell{position:fixed;inset:0;z-index:1500;background:#171512;color:#e8ddc8;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;padding:env(safe-area-inset-top) 6px env(safe-area-inset-bottom);overflow:hidden;font-family:Georgia,serif}.card405-shell *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}.card405-shell header,.card405-shell footer{padding:6px;border:1px solid #78664c;border-radius:6px;background:#28231c}.card405-shell h2,.card405-shell h3,.card405-shell p{margin:0 0 4px}.card405-shell main{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain}.card405-shell button,.card405-shell select{font:inherit;color:inherit;background:#383023;border:1px solid #9d8156;min-height:44px;border-radius:5px;padding:5px}.card405-shell button:disabled{opacity:.5}.card405-shell button[aria-pressed=true]{outline:2px solid #d9b66c;outline-offset:-2px}.card405-stats,.card405-targets,.card405-hand,.card405-shell footer>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.card405-arena{height:clamp(54px,24dvh,220px);flex:none;position:relative;overflow:hidden;border-radius:8px;background:#2b3429}.card405-card{display:grid;grid-template-columns:clamp(44px,16vw,76px) minmax(0,1fr);align-items:center;text-align:left;gap:5px}.card405-card small{display:block;color:#d9ba80}.card405-plate{display:block;position:relative;aspect-ratio:2/3;background-size:contain;background-position:center;background-repeat:no-repeat}.card405-plate img{position:absolute;top:9%;left:12%;width:76%;height:52%;object-fit:cover}.card405-detail{padding:5px;border:1px solid #9d8156}.card405-detail button{width:100%}.card405-shell footer p{max-height:2.3em;overflow:auto}.card405-shell footer>div+div{margin-top:4px}@media(max-height:500px){.card405-shell header h2,.card405-shell header>p{display:none}.card405-shell header,.card405-shell footer{padding:3px}.card405-shell footer button{font-size:.74rem;min-height:34px}.card405-shell .card405-hand{grid-template-columns:minmax(0,1fr)}.card405-arena{height:46px}.card405-stats{font-size:.67rem}}
+.card405-env{display:block;width:min(100%,180px);height:auto;max-height:20dvh;object-fit:contain}.card405-shell details{border:1px solid #78664c;border-radius:4px;padding:4px}.card405-shell details button{width:100%}.card405-shell footer button{touch-action:manipulation}.card405-shell footer{min-height:0}.card405-shell main{min-width:0;scrollbar-width:thin}
+/* The reused native Stage normally sits behind a combat shell. In this
+   private panel contain it locally so its actors remain visible. */
+.card405-arena{isolation:isolate}.card405-arena .combat-stage{position:absolute;inset:0;z-index:0}.card405-arena .combat-stage-host,.card405-arena .combat-stage-fallback{position:absolute;inset:0}.card405-arena .combat-stage:after{pointer-events:none}.card405-stats>span{grid-column:1/-1;font-size:.78em;color:#e8c779}
+.card435-builds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0}.card435-builds strong{grid-column:1/-1}.card435-prep h4{margin:6px 0 2px}.card435-supply{border-top:1px solid #78664c;padding:4px 0}.card435-prep label{display:block;margin:4px 0}.card435-detail-art{display:block;width:min(100%,160px);max-height:22dvh;object-fit:contain;margin:4px auto}.card435-prep button{min-height:44px}
+
+.card405-stats .card439-slots{grid-column:1/-1;color:#e8c779}
+.card405-stats strong{min-width:0}.card405-stats .combat-indicator452{vertical-align:middle}.card405-stats .card439-slots{grid-column:1/-1}
+
+.card482-context-art{display:block;width:min(100%,140px);max-height:18dvh;object-fit:contain;align-self:center;flex:none;margin:3px auto;border-radius:4px}
+
+/* 497T–499T: private card panel, no change to the classic battle or its CSS.
+   Three columns never force the viewport wider; vertical growth scrolls the
+   main area rather than hiding buttons or clipping text. */
+.card497-shell{gap:4px;padding-inline:4px;background:radial-gradient(ellipse at 50% 12%,#40372d,#171512 65%);font-family:Georgia,serif}
+.card497-shell header,.card497-shell footer{border:1px solid #776348;box-shadow:inset 0 0 0 2px #30271f;background:linear-gradient(160deg,#332a21,#201c17)}
+.card497-shell header>h2{font-size:1rem;color:#e4cca4;margin-bottom:3px}
+.card497-shell header>p{font-size:.77rem;line-height:1.15}
+.card497-shell .card405-stats{font-size:.8rem;align-items:start;gap:4px}
+.card497-shell .card405-stats>span,.card497-shell .card439-slots{grid-column:auto;font-size:.78rem}
+.card497-shell .card439-slots{grid-column:1/-1!important;text-align:center;border-top:1px solid #524438;padding-top:2px}
+.card497-meter{display:grid;min-width:0;gap:2px;padding:1px 0}
+.card497-meter>span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px;font-size:.82rem}
+.card497-meter>span>strong{font-variant-numeric:tabular-nums}
+.card497-meter-track{border:1px solid #86704e;border-radius:4px;background:#1a1713;height:8px;overflow:hidden}
+.card497-meter-track>i{display:block;height:100%;background:linear-gradient(#ba5b43,#8a2e24);border-radius:3px}
+.card497-stamina .card497-meter-track>i{background:linear-gradient(#a6ad8c,#627d75)}
+.card497-intent{border:1px solid #8a6743;background:#252017;padding:4px 6px;border-radius:5px;text-align:center;color:#e7cc9d}
+.card497-intent .card497-meter>span{font-size:1rem}
+.card497-intent p{font-size:.8rem;margin:3px 0 0}
+.card497-shell .card405-hand{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px;flex:none}
+.card497-shell .card497-face{display:flex;flex-direction:column;align-items:stretch;justify-content:start;padding:2px;gap:0;min-width:0;text-align:center;border:1px solid #8f7755;border-radius:6px;overflow:hidden;background:linear-gradient(#30281f,#1d1b16);box-shadow:inset 0 0 0 1px #4c3d2c}
+.card497-shell .card497-face[data-card-category=attack],.card497-shell .card497-face[data-card-category=weapon]{border-color:#9c654f}
+.card497-shell .card497-face[data-card-category=defense],.card497-shell .card497-face[data-card-category=armor]{border-color:#899caa}
+.card497-shell .card497-face[data-card-category=consumable]{border-color:#81976e}
+.card497-shell .card497-face[data-card-category=spell]{border-color:#9f80a7}
+.card497-shell .card497-face[aria-pressed=true]{outline:2px solid #f4cd7e;outline-offset:-2px;box-shadow:0 0 7px #c99f57}
+.card497-picture{display:block;position:relative;aspect-ratio:1.36;min-height:44px;background-position:center;background-size:100% 100%;background-repeat:no-repeat;overflow:hidden;border-radius:3px;isolation:isolate}
+.card497-picture img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;z-index:-1}
+.card497-noart{display:grid;height:100%;place-content:center;color:#a38b67;font-size:1.5rem}
+.card497-cost{position:absolute;right:2px;top:2px;display:grid;place-items:center;min-width:1.25em;min-height:1.25em;padding:1px 3px;border:1px solid #c09a65;border-radius:4px;background:#211a14;font:bold .9rem Georgia,serif;color:#f8e9c9}
+.card497-title{display:block;border-block:1px solid #78664b;padding:3px 2px;background:#2c241b;color:#f2e7d0;font-size:.8rem;line-height:1.14;font-weight:600;overflow-wrap:anywhere}
+.card497-actualcost{font-size:.68rem;color:#d4be98;padding:2px}
+.card497-effects{margin:0;padding:2px;list-style:none;display:flex;flex-direction:column;gap:2px}
+.card497-effect{font-size:.76rem;line-height:1.13;color:#ede0c5;overflow-wrap:anywhere}
+.card497-effect b{color:#f7ce8c;font-variant-numeric:tabular-nums}
+.card497-effect small{display:block;font-size:.64rem;line-height:1.12;color:#d5c9b0}
+.card497-legacy,.card497-unavailable{font-size:.71rem;color:#c7b99d;padding:3px 2px;line-height:1.12}
+.card497-face[data-card-available=false] .card497-unavailable{background:#402b24;color:#f0c4ae;border-top:1px solid #795445;margin-top:auto}
+.card497-effects-detail{padding:4px;gap:6px;margin:4px 0}
+.card497-effects-detail .card497-effect{font-size:1rem}
+.card497-effects-detail .card497-effect small{font-size:.83rem}
+.card497-source,.card497-reasons{color:#e4cda6;font-size:.9rem;line-height:1.25}
+.card497-reasons ul{margin:4px 0;padding-inline-start:1.2em}
+.card497-shell footer{display:grid;gap:4px;padding:4px;max-height:45dvh;overflow-y:auto;overscroll-behavior:contain}
+.card497-shell footer>p:empty{display:none}
+.card497-shell footer>p{font-size:.75rem;max-height:2.5em;margin:0}
+.card497-shell footer>div{margin:0!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+.card497-shell footer>.card497-training-footer{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card497-shell footer button{font-size:.8rem;min-height:42px;padding:3px}
+.card497-shell footer .card497-end{font-size:1rem;font-weight:bold;letter-spacing:.01em;color:#f4dfb6;border:2px solid #a48d65;background:linear-gradient(#514e31,#333220);box-shadow:inset 0 0 0 1px #171512}
+.card497-shell .card497-play{background:#4b4d2e;border-color:#c3a76a;font-weight:bold}
+.card497-shell main{scrollbar-color:#977c58 #241e19;scrollbar-width:thin}
+@media(max-height:650px){.card497-shell .card405-arena{height:clamp(35px,15dvh,100px)}.card497-shell header>h2,.card497-shell header>p{display:none}.card497-shell header{padding:3px}.card497-shell .card405-stats{font-size:.76rem}}
+@media(max-height:500px){.card497-shell .card405-arena{height:36px}.card497-shell .card405-hand{grid-template-columns:repeat(3,minmax(0,1fr))}.card497-shell header{max-height:36dvh;overflow:auto;overscroll-behavior:contain}.card497-shell footer button{min-height:38px}.card497-shell .card497-title{font-size:.75rem}}
+.card497-cost small{font-size:.52em;font-weight:normal;line-height:1;color:#ebd1a5}
+@media(max-height:500px){
+ .card497-shell header{max-height:43dvh}
+ .card497-shell .card405-stats{gap:2px}
+ .card497-shell .card405-stats>span{font-size:.72rem}
+ .card497-shell .card439-slots{font-size:.72rem;line-height:1.08}
+}
+
+/* SHR-523: reference-led compact illustrated hand and one native encounter.
+   Art remains decorative; all role/cost/quantity/condition text is readable. */
+.card523-shell{padding-inline:3px;gap:3px;background:radial-gradient(ellipse at 50% 12%,#40372d,#13110e 70%)}
+.card523-shell header,.card523-shell footer,.card523-encounter{border:2px solid #6f5a40;border-radius:7px;box-shadow:inset 0 0 0 1px #211a15,inset 0 0 0 3px #453a2c;background:linear-gradient(155deg,#362a21,#211a16)}
+.card523-shell .card405-stats{gap:3px}
+.card523-shell .card439-slots{padding:2px 0}
+.card523-shell .combat-indicator452{width:18px;height:18px;margin-inline-end:2px}
+.card523-shell .card497-meter-track{height:9px;border-radius:5px}
+.card523-encounter{position:relative;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;flex:none}
+.card523-enemy-head{padding:3px 8px 2px;background:linear-gradient(#33271ee8,#201915e8);color:#e8c99a;font-size:.74rem;line-height:1.15;text-align:center;border-bottom:1px solid #7d654a}
+.card523-enemy-head .card497-meter>span{font-size:.92rem;font-weight:bold}
+.card523-enemy-head .card497-meter-track{height:7px;margin:0 12%}
+.card523-shell .card523-arena{height:clamp(72px,23dvh,230px);border-radius:0}
+.card523-arena[data-landscape523] .combat-stage:not([data-gate-underlay140]){background:radial-gradient(ellipse at 50% 40%,#5f654333,#1119128c 80%),var(--card523-landscape) center/cover}
+.card523-context{position:absolute;inset:auto 2% 5% auto;height:82%;width:auto;max-width:48%;object-fit:contain;box-shadow:0 0 10px #171512;border:1px solid #7d654a;border-radius:3px;z-index:1}
+.card523-intent{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:center;gap:4px;padding:4px 5px;text-align:center;font-size:.77rem;line-height:1.22;color:#e9d1ab;background:linear-gradient(#31271d,#261e17);border-top:1px solid #80613d;margin:0!important}
+.card523-intent[data-intent523=heavy]{color:#ffe0a2;background:linear-gradient(#4e321f,#302117)}
+.card523-intent[data-intent523=brace]{color:#d2e0c3;background:linear-gradient(#394337,#292d23)}
+.card523-intent[data-intent523=strike]{color:#e3c9b0}
+.card523-intent>span{color:#d6a86a}
+.card523-intent strong{font-weight:600;min-width:0}
+.card523-arena[data-intent523=heavy]:after{content:"";position:absolute;inset:0;border:2px solid #bb925763;pointer-events:none;animation:card523-telegraph 1.15s ease-in-out infinite alternate}
+.card523-exchange{pointer-events:none;position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;z-index:2;animation:card523-exchange .65s ease-out both}
+.card523-exchange b{font:bold 1.2rem Georgia;color:#ffe1b3;text-shadow:0 1px 3px #100d0b,0 1px 2px black}
+.card523-exchange b[data-side=hero]{position:absolute;left:22%}
+.card523-exchange b[data-side=enemy]{position:absolute;right:22%}
+@keyframes card523-telegraph{from{opacity:.3}to{opacity:.9}}
+@keyframes card523-exchange{from{opacity:0;transform:translateY(12px)}25%{opacity:1}to{opacity:0;transform:translateY(-13px)}}
+.card523-shell .card405-hand{gap:4px}
+.card523-shell .card497-face{--category523:#977348;--ink523:#eecf99;--fill523:#34281e;position:relative;border:2px solid var(--category523);border-radius:6px;box-shadow:inset 0 0 0 1px #171512,inset 0 0 0 3px #302820;background:linear-gradient(var(--fill523),#1a1713);padding:2px}
+.card523-shell .card497-face[data-card-category=attack],.card523-shell .card497-face[data-card-category=weapon]{--category523:#a66552;--ink523:#ffd1b6;--fill523:#482d27}
+.card523-shell .card497-face[data-card-category=defense],.card523-shell .card497-face[data-card-category=armor]{--category523:#879eaa;--ink523:#d5e8ef;--fill523:#273b3e}
+.card523-shell .card497-face[data-card-category=consumable]{--category523:#81976e;--ink523:#d8e7c2;--fill523:#303c25}
+.card523-shell .card497-face[data-card-category=spell],.card523-shell .card497-face[data-card-category=curse]{--category523:#9c85af;--ink523:#f0dbfb;--fill523:#3e304b}
+.card523-shell .card497-face[data-card-category=dodge]{--category523:#cd9f60;--ink523:#ffe0b0;--fill523:#463727}
+.card523-shell .card497-face[data-card-category=counter]{--category523:#998da1;--ink523:#eadde9;--fill523:#3b303e}
+.card523-shell .card497-face[aria-pressed=true]{outline:2px solid #fff0ba;outline-offset:-2px;box-shadow:0 0 7px #c99f57}
+.card523-shell .card497-face:focus-visible,.card523-shell button:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
+.card523-shell .card497-picture{aspect-ratio:1.28;min-height:44px;background-color:#211b16}
+.card523-shell .card497-picture img{z-index:0;inset:0;width:100%;height:100%;object-fit:cover}
+.card523-category{position:absolute;bottom:2px;left:2px;padding:2px 4px;border:1px solid var(--category523);border-radius:3px;background:#1a1714e8;font-size:.63rem;line-height:1.05;color:var(--ink523);font-weight:bold;max-width:calc(100% - 4px)}
+.card523-shell .card497-cost{top:3px;right:3px;background:#1a1714ef;color:#ffeed0;border:1px solid var(--category523);font-size:.87rem;box-shadow:0 1px 4px #0f0d0b}
+.card523-shell .card497-title{border-color:var(--category523);background:var(--fill523);font-size:.79rem;line-height:1.2}
+.card523-shell .card497-actualcost{color:#ddcbaf;background:#1e1b18;font-size:.62rem;padding:1px 2px}
+.card523-shell .card497-effects{padding:1px 2px;gap:2px}
+.card523-shell .card497-effect{font-size:.72rem;line-height:1.12}
+.card523-shell .card523-primary{font-size:.88rem;color:var(--ink523);font-weight:bold;line-height:1.12;padding:2px 0;border-bottom:1px solid #56473455}
+.card523-shell .card497-effect small{font-size:.64rem;line-height:1.14;font-weight:normal}
+.card523-glyph{color:inherit;font-family:Georgia,serif}
+.card523-more{font-size:.65rem;line-height:1.13;color:#cebb97;display:block;padding:3px 2px}
+.card523-shell .card497-unavailable{font-size:.63rem}
+.card523-shell .card497-effects-detail .card497-effect{font-size:1rem}
+.card523-shell .card497-effects-detail .card497-effect small{font-size:.83rem}
+.card523-shell footer .card497-end{background:linear-gradient(#555337,#35351f);letter-spacing:.025em;font-size:1.02rem;box-shadow:inset 0 0 0 2px #1f1b15,inset 0 0 0 3px #76694a}
+@media(max-height:650px){.card523-shell .card523-arena{height:clamp(40px,14dvh,89px)}.card523-intent{font-size:.73rem}}
+@media(max-height:500px){
+ .card523-shell .card523-arena{height:36px}
+ .card523-shell .card497-title{font-size:.74rem}
+ .card523-shell .card523-primary{font-size:.79rem}
+ .card523-shell footer .card497-end{font-size:.9rem}
+ .card523-shell .card405-stats{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.card523-arena[data-intent523=heavy]:after,.card523-exchange{animation:none}.card523-exchange{display:none}}
+.card523-shell[data-native523=true] header>h2{position:absolute;width:1px;height:1px;overflow:hidden;padding:0;clip-path:inset(50%);white-space:nowrap}
+.card523-shell[data-native523=true] .card439-slots{grid-column:1!important;text-align:start;font-size:.73rem;border:0}
+.card523-shell[data-native523=true] .card405-stats>span{grid-column:2;justify-self:end;align-self:center}
+.card523-shell .card523-arena{height:clamp(72px,19dvh,200px)}
+.card523-shell .card497-picture{aspect-ratio:1.52}
+.card523-status{font-size:.77rem;line-height:1.18}
+@media(max-height:650px){.card523-shell .card523-arena{height:clamp(40px,14dvh,89px)}}
+@media(max-height:500px){
+ .card523-shell[data-native523=true] .card439-slots{grid-column:1/-1!important;text-align:center}
+ .card523-shell[data-native523=true] .card405-stats>span{grid-column:1/-1;justify-self:start}
+ .card523-shell .card523-arena{height:36px}
+}
+
+.card537-source{font-size:.64rem;line-height:1.15;display:block;padding:2px;color:#d9c7a6;overflow-wrap:anywhere}
+
+/* 538: bounded arena never hides the authoritative controls. */
+.card523-shell main{overflow-y:auto;overflow-x:hidden;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+.card523-shell main:focus-visible{outline:2px solid #d5bd85;outline-offset:-2px}
+.card523-shell footer{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.card523-shell footer button{overflow-wrap:anywhere;white-space:normal;min-width:0}
+
+.prep553-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-block:4px}.prep553-links button{min-width:0;white-space:normal;overflow-wrap:anywhere}.prep553-stock ul{margin:.5em 0;padding-left:1.2em}
+
+/* 667: compact native 6×3. Actual numbers stay on the faces; exact sources,
+   long conditions and every effect are available on selection. */
+.card523-shell[data-native523=true] header,.card523-shell[data-native523=true] footer{border-width:1px;box-shadow:none;padding:3px 5px}
+.card523-shell[data-native523=true] .card523-encounter{border:1px solid #756348}
+.card523-shell[data-native523=true] .card523-arena{height:clamp(75px,13dvh,125px)}
+.card523-shell[data-native523=true] .card523-enemy-head{padding:3px 6px;font-size:.68rem}
+.card523-shell[data-native523=true] .card523-intent{padding:3px 4px;font-size:.74rem}
+.card523-shell[data-native523=true] .card405-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.card523-shell[data-native523=true] .card497-face{padding:2px;border-width:1px;box-shadow:none;gap:0}
+.card523-shell[data-native523=true] .card497-picture{height:clamp(42px,7.5dvh,70px);aspect-ratio:auto;min-height:0}
+.card523-shell[data-native523=true] .card497-picture img{object-fit:cover;object-position:center 43%}
+.card523-shell[data-native523=true] .card497-title{padding:2px;font-size:.77rem;line-height:1.12}
+.card523-shell[data-native523=true] .card497-actualcost{padding:1px 2px}
+.card523-shell[data-native523=true] .card497-effects{gap:1px;padding:1px 2px}
+.card523-shell[data-native523=true] .card497-effect{font-size:.69rem}
+.card523-shell[data-native523=true] .card523-primary{font-size:.8rem;line-height:1.1;padding:1px 0}
+.card523-shell[data-native523=true] .card523-more,.card523-shell[data-native523=true] .card497-unavailable{padding:2px;font-size:.6rem}
+.card523-shell[data-native523=true] .card497-effect small{font-size:.62rem}
+.card523-shell[data-native523=true] .card497-effects-detail .card497-effect{font-size:1rem}
+.card523-shell[data-native523=true] .card497-effects-detail .card497-effect small{font-size:.83rem}
+.card523-shell[data-native523=true] .card497-noart{font-size:2rem;color:var(--ink523)}
+.card667-unknown{position:absolute;right:8%;bottom:3%;z-index:1;display:grid;justify-items:center;height:94%;width:32%;overflow:hidden;pointer-events:none}
+.card667-unknown img{height:calc(100% - 16px);max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #000)}
+.card667-unknown small{position:absolute;bottom:0;max-width:100%;font-size:.65rem;color:#f3e3c4;text-shadow:0 1px 3px #000;background:#1e1d19d9;padding:0 3px}
+.card523-exchange b[data-side=block]{position:absolute;left:42%;color:#abd2da}
+.card523-shell[data-native523=true] footer>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card523-shell[data-native523=true] footer button{min-height:38px;overflow-wrap:anywhere}
+.card523-shell[data-native523=true] footer .card497-end{min-height:40px;font-size:.95rem}
+@media(max-height:560px){
+ .card523-shell[data-native523=true] .card523-arena{height:50px}
+ .card523-shell[data-native523=true] .card497-picture{height:42px}
+ .card523-shell[data-native523=true] footer button{min-height:32px;font-size:.75rem}
+ .card523-shell[data-native523=true] footer .card497-end{font-size:.85rem;min-height:34px}
+}
+/* The hand jump scrolls only the existing panel. It sends no gameplay action. */
+.card523-shell[data-native523=true] .card667-handjump{font:inherit;font-size:.73rem;color:#f1d198;padding:2px 4px;background:#32281e;border:1px solid #86704c;border-radius:3px;min-height:26px;text-align:start}
+@media(max-height:560px){.card523-shell[data-native523=true] .card667-handjump{font-size:.75rem;min-height:32px;text-align:center}}
+.card523-arena[data-exchange667=hit]{animation:card667-impact .30s ease-out}
+.card523-arena[data-exchange667=guard]{animation:card667-guard .6s ease-out}
+.card523-arena[data-exchange667=heal]{animation:card667-heal .6s ease-out}
+@keyframes card667-impact{0%{filter:brightness(1.38)}25%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:none;filter:none}}
+@keyframes card667-guard{0%{box-shadow:inset 0 0 0 3px #badddd}100%{box-shadow:none}}
+@keyframes card667-heal{0%{box-shadow:inset 0 0 0 3px #d7dfb9}100%{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.card523-arena[data-exchange667]{animation:none}}
+/* At substantially enlarged root fonts, the hand becomes a readable list.
+   3×2 is preserved at ordinary mobile sizes. */
+.card523-shell[data-native523=true] main{container-type:inline-size}
+@container (max-width:17rem){
+ .card523-shell[data-native523=true] .card405-hand{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card523-shell[data-native523=true] .card497-picture{height:62px}
+ .card523-shell[data-native523=true] .card497-title{overflow-wrap:break-word}
+}
+@container (max-width:12rem){
+ .card523-shell[data-native523=true] .card405-hand{grid-template-columns:minmax(0,1fr)}
+ .card523-shell[data-native523=true] .card497-picture{height:70px}
+ .card523-shell[data-native523=true] .card497-face{min-height:100px}
+}
+
+.card523-shell[data-native523=true] .card667-blocked-reason{overflow-wrap:anywhere;white-space:normal;font-size:.69rem;text-align:start;line-height:1.14}

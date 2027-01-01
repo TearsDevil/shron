@@ -71,6 +71,7 @@ import {SoundSettings} from "../audio/Settings";
 import { Goods, Gauge } from "./Artwork";
 import {flushSync} from "react-dom";
 import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
+const RoadCard431=lazy(()=>import("../card405/RoadCard431"));
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
@@ -402,6 +403,15 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     return()=>{cancelAnimationFrame(frame);clearTimeout(task);};
   },[state?.revision,state?.edge,player.id,player.max_stamina]);
   const gate=useRef(false);
+  const cardPost538=useRef<AbortController>();
+  const cardFence538=useRef(false);
+  const [cardRecovery538,setCardRecovery538]=useState(false);
+  const fenceCard538=(value:boolean)=>{cardFence538.current=value;setCardRecovery538(value)};
+  function recoverCard538(){
+    fenceCard538(true);fail("Сверяем бой без дополнительного хода…");
+    if(gate.current){pending.current=true;cardPost538.current?.abort();return}
+    void sync();
+  }
   const seq=useRef(0);
   const storyClock223=useRef<ProjectionClock223>();
   const motion=useRef<Animation>();
@@ -452,6 +462,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     try {
       const latest=await request<Story>("/v030/snapshot",token,undefined,controller.signal);
       if(ticket!==seq.current||controller.signal.aborted||!apply(latest))return;
+      fenceCard538(false);
       rememberAutoReturn161(latest,lastState.current);
       fail("");
       if(latest.edge){
@@ -522,7 +533,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     return ()=>window.clearTimeout(timeout);
   },[foreground,state?.recover,state?.revision,state?.edge]);
   async function command(action?:string,goal?:Point,draft?:HeroDraft,floorQuote?:string,floorDebitConfirm?:string){
-    if(!state || !action || gate.current)return;
+    if(!state || !action || gate.current || (cardFence538.current&&state.edge?.card431))return;
     if(sleeping251 && action!=="bed_collect"){if(action==="bed"||action==="bed_open")showBed(true);return;}
     store().clearToast();
     if(worldMapOpen&&isDeparture137(action))setMapDepartureError065(undefined);
@@ -533,6 +544,8 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     const ticket=++seq.current;
     wait(true);fail("");
     const controller=new AbortController();
+    const cardAction538=!!state.edge?.card431&&action.startsWith("card431:");
+    if(cardAction538)cardPost538.current=controller;
     const timeout=window.setTimeout(()=>controller.abort(),12000);
     try{
       const entering=state.done&&!state.edge&&isDeparture137(action);
@@ -542,7 +555,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       const next=entering?await confirmedDeparture137(post,
         signal=>request<Story>("/v030/snapshot",token,undefined,signal),state.revision,isForeground136):await post;
       if(ticket!==seq.current)return;
-      if(next.revision<state.revision||!acceptsStory223(next)){pending.current=true;return;}
+      if(next.revision<state.revision||!acceptsStory223(next)){if(cardAction538)fenceCard538(true);pending.current=true;return;}
       if(entering&&confirmsDeparture137(next,state.revision)){
         if(postBattle161?.homeReady)dismissAdvice161(postBattle161);
         markTravel137("authority");
@@ -719,7 +732,8 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       }
     }catch(e){
       if(ticket===seq.current){
-        if(worldMapOpen&&isDeparture137(action)){
+        if(cardAction538){fenceCard538(true);fail("Команда не подтверждена. Сверяем состояние без нового хода.");pending.current=true}
+        else if(worldMapOpen&&isDeparture137(action)){
           // A rejected duration must explain itself on the map itself, not
           // in a toast underneath its portal. Do not guess route capacity.
           setMapDepartureError065({stop:worldSelection,text:e instanceof TypeError||controller.signal.aborted
@@ -731,6 +745,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     }finally{
       clearTimeout(timeout);
       controller.abort();
+      if(cardPost538.current===controller)cardPost538.current=undefined;
       returning.current=undefined;
       gate.current=false;wait(false);walk(false);
       if(pending.current){pending.current=false;void sync()}
@@ -1357,6 +1372,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   if(openMire)return withMap(<MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/>);
   if(activeHunt)return withMap(<Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
     region={activeHunt} preset={player.appearance?.preset??state?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>);
+  if(state?.edge?.card431)return withMap(<Suspense fallback={<p role="status">Открываем закреплённый бой…</p>}><RoadCard431 v={state.edge.card431} revision={state.revision} busy={busy||cardRecovery538} notice={error||state.edge.notice} send={action=>void command(action)} sync={recoverCard538}/></Suspense>);
   if(state?.edge&&(fighting143(state.done,state.stage,state.edge)||
     (!state.done&&state.stage===3&&state.edge.shishigaOutcome143&&dismissedDuel143!==state.revision))){
     const edge=state.edge;
