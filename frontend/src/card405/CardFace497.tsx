@@ -1,3 +1,4 @@
+import {AfterPlay700,type afterPlay700} from "./AfterPlay700";
 import {Indicator452} from "./CombatIndicators452";
 import {cardArt405} from "./art";
 import {frame681} from "./frame681";
@@ -40,12 +41,15 @@ export function CardFace497({card,art,selected,disabled,six,onChoose}:{card:Card
   </span>
  </button>
 }
-export function CardPreviewDetails497({card,sourceName}:{card:CardPreview497;sourceName?:string}){
+export function CardPreviewDetails497({card,sourceName,quote}:{card:CardPreview497;sourceName?:string;quote?:ReturnType<typeof afterPlay700>}){
+ const reasons=quote?card.previewReasons?.filter(r=>r!=="Эффект этого розыгрыша при текущем состоянии боя."):card.previewReasons;
  const source=card.sourceRole&&Object.prototype.hasOwnProperty.call(roles,card.sourceRole)?roles[card.sourceRole]:undefined;
  return <>
   {source&&<p className="card497-source">Источник: {source}{(card.sourceName??sourceName)?" · "+(card.sourceName??sourceName):""}</p>}
-  {card.preview?.length?<ul className="card497-effects card497-effects-detail">{card.preview.map((effect,i)=><Effect497 key={i} effect={effect} extended/>)}</ul>:<p className="card497-legacy">Эта версия боя не передаёт числовой прогноз. Действует указанное ниже описание.</p>}
-  {!!card.previewReasons?.length&&<div className="card497-reasons"><strong>Условия сейчас</strong><ul>{card.previewReasons.map((reason,i)=><li key={i}>{reason}</li>)}</ul></div>}
+  {quote&&<AfterPlay700 quote={quote}/>}
+  {card.preview?.length?<ul className="card497-effects card497-effects-detail">{(quote?.effects??card.preview).map((effect,i)=><Effect497 key={i} effect={effect} extended/>)}</ul>:<p className="card497-legacy">Эта версия боя не передаёт числовой прогноз. Действует указанное ниже описание.</p>}
+  {quote&&<details key={card.id}><summary>Расход ресурсов</summary><ul className="card497-effects card497-effects-detail">{quote.prices.map((effect,i)=><Effect497 key={i} effect={effect} extended/>)}</ul></details>}
+  {!!reasons?.length&&<div className="card497-reasons"><strong>Условия сейчас</strong><ul>{reasons.map((reason,i)=><li key={i}>{reason}</li>)}</ul></div>}
   {!card.enabled&&!card.previewReasons?.length&&<p>Карта недоступна по текущему состоянию боя. Сведения о точной причине в этой версии не переданы.</p>}
  </>
 }

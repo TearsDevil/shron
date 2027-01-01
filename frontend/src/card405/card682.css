@@ -100,7 +100,9 @@
   color:#e6d3b5;font-size:.8rem;line-height:1.32
 }
 .card523-shell[data-card682] .card497-road-detail summary {
-  color:#f2d9a9;padding:.55rem 0;cursor:pointer
+  box-sizing:border-box; min-height:44px; color:#f2d9a9; padding:.65rem .5rem; cursor:pointer;
+  font:700 .92rem/1.4 Georgia,serif; background:linear-gradient(90deg,#6c452333,transparent);
+  border:0; border-block:1px solid #be945f70; border-radius:0; text-shadow:0 1px 2px #120b08
 }
 .card523-shell[data-card682] .card497-road-detail button[data-kit681=action] {min-height:44px}
 @media(max-height:600px) {
@@ -158,3 +160,18 @@
  25%,55%{opacity:1}
  100%{opacity:0;transform:translate(-50%,-12px) scale(1.06)}
 }
+
+.card497-road-detail .after700 {
+  margin: .3rem 0; padding: .32rem .18rem;
+  color: #f4ddb6; text-shadow: 0 1px 2px #100805; text-align: center;
+  background: linear-gradient(90deg,transparent,#1a100cdb 16% 84%,transparent);
+  border-block: 1px solid #b89459; border-image:linear-gradient(90deg,transparent,#e1b671,transparent) 1;
+  font: 700 .93rem/1.25 Georgia,serif;
+}
+.after700 dl {display:flex; flex-wrap:wrap; gap:.2rem; margin:.24rem 0 0}
+.after700 dl>div {flex:1 1 4.8rem; min-width:0; overflow-wrap:anywhere}
+.after700 dl>div:nth-child(4) {flex-basis:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:0 .5rem}
+.after700 dt {font:600 .8rem/1.35 system-ui,sans-serif; color:#ead5b4}
+.after700 dd {margin:0; color:#e6d8c4; font-variant-numeric:tabular-nums}
+.after700 dd b {color:#ffda88; font-size:1.06em}
+.after700 [data-empty=true] dd b {color:#ff9c80}

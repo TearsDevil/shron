@@ -158,7 +158,7 @@ def apply_native(card,*,stamina,stamina_cost,role,pay_magic,heal_needed,ash,exac
     if pay_magic:
         card["preview"]=[p for p in card["preview"] if p["label"]!="Силы ритуала (расход)"]
     if ash and stamina_cost:
-        card["previewReasons"].append("Зольная жажда влияет на плату усилием, но не изменяет цену материала.")
+        card["previewReasons"].append("Зольная жажда отнимает ещё 1 ед. сил. Эта потеря уже учтена в цене карты.")
     if role=="supply":
         card["preview"]=[p for p in card["preview"] if p["label"]!="Здоровье (восстановление)"]
         if exact_heal is None:
