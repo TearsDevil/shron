@@ -858,3 +858,14 @@ frontend/public/assets/village315-private/*
 !/frontend/public/assets/card097/c454_053.webp
 !/frontend/public/assets/card097/c454_081.webp
 !frontend/build/release097CardGuard.mjs
+
+# 681 exact reviewed card frame derivative scope; no reserve or masters.
+!/frontend/public/assets/card681-frames/
+/frontend/public/assets/card681-frames/*
+!/frontend/public/assets/card681-frames/birch.webp
+!/frontend/public/assets/card681-frames/blades.webp
+!/frontend/public/assets/card681-frames/iron.webp
+!/frontend/public/assets/card681-frames/rope.webp
+!/frontend/public/assets/card681-frames/wax_seals.webp
+
+!frontend/build/card681FrameGuard.mjs

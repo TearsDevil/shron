@@ -1,0 +1,75 @@
+/* Private exemplar: actual raster frame geometry. All semantic values remain
+   DOM text; no embedded screenshot, no invented numbers or false phase cue. */
+.card523-shell[data-card681]{--combat-paper:#f2e7d1;--combat-ink:#cab899;color:var(--combat-paper);padding:env(safe-area-inset-top) 5px env(safe-area-inset-bottom);gap:3px;background:radial-gradient(ellipse at 50% 18%,#4c493a 0,#211c17 38%,#11100e 74%);font-family:Georgia,serif}
+.card523-shell[data-card681] .card681-hero-hud,.card523-shell[data-card681] .card681-footer{border:1px solid transparent;border-image:var(--kit681-frame) 24 24 24 24 fill / 12px stretch;background:none;box-shadow:none;border-radius:0;padding:6px 12px;overflow:visible}
+.card523-shell[data-card681] .card681-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card523-shell[data-card681] .card681-resources{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 6px;margin-top:3px;font-size:.72rem;line-height:1.1}
+.card523-shell[data-card681] .card681-resources [data-kit681=plate]{font-size:.72rem;padding:3px 11px;gap:5px}
+.card523-shell[data-card681] .card681-sparks{display:flex;gap:4px;align-items:center;color:#e6cb90;font-variant-numeric:tabular-nums}
+.card523-shell[data-card681] .card681-sparks i{font-size:1rem;line-height:1;color:#5e5140;font-style:normal}
+.card523-shell[data-card681] .card681-sparks i[data-lit681=true]{color:#efbd67;text-shadow:0 0 5px #a75b2c}
+.card523-shell[data-card681] .card667-handjump{min-height:26px;border:0;border-bottom:1px solid #b58d56;border-radius:0;background:none;text-align:center;padding:1px 0;line-height:1.12;color:#e9d0a3}
+.card523-shell[data-card681] .card523-encounter{border:0;border-radius:6px;box-shadow:0 8px 15px #0d0c09ba;overflow:hidden;background:#24241c}
+.card523-shell[data-card681] .card523-enemy-head{position:relative;display:flex;align-items:center;gap:7px;border:0;margin:0;padding:5px 9px 3px;background:linear-gradient(#26241c,#24251b)}
+.card523-shell[data-card681] .card523-enemy-head>[data-kit681=meter]{flex:1}
+.card523-shell[data-card681] .card523-enemy-head [data-kit681=plate]{font-size:.66rem;padding:4px 12px;max-width:42%}
+.card523-shell[data-card681] .card523-arena{height:clamp(96px,17dvh,160px);background:radial-gradient(ellipse at 50% 60%,#43513a,#18241c 80%)}
+.card523-shell[data-card681] .card681-depth-scene{position:absolute;inset:0;background:linear-gradient(0deg,#1c201abd 0,transparent 32%),radial-gradient(ellipse at 50% 45%,transparent 45%,#1116105e 95%),var(--card523-landscape,none) center 60%/cover;isolation:isolate}
+.card523-shell[data-card681] .card681-depth-scene:after{content:"";position:absolute;inset:auto 0 0;height:25%;background:linear-gradient(transparent,#13150eb0);pointer-events:none;z-index:0}
+.card523-shell[data-card681] .card681-hero-fallback{position:absolute;transform:translateX(-50%);width:auto;object-fit:contain;filter:drop-shadow(0 3px 2px #0b110caf);z-index:2}
+.card523-shell[data-card681] .card681-foe{position:absolute;width:auto;object-fit:fill;z-index:1;filter:drop-shadow(0 4px 3px #151510bc)}
+.card523-shell[data-card681] .card667-unknown{right:6%;height:78%;bottom:6%;width:37%;opacity:.8}
+.card523-shell[data-card681] .card523-intent{border:0;background:linear-gradient(90deg,#251f17,#393020,#251f17);font-size:.77rem;line-height:1.18;padding:5px 10px;text-align:left}
+.card523-shell[data-card681] .card523-status{display:flex;align-items:center;gap:6px;font-size:.69rem;line-height:1.15;padding:1px 5px;color:#cbbb99}
+.card523-shell[data-card681] .card523-status [data-kit681=plate]{font-size:.76rem;white-space:nowrap;padding:3px 9px}
+.card523-shell[data-card681] .card405-hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:stretch;padding:0 2px 2px}
+.card523-shell[data-card681] .card497-face{min-width:0;border:0;border-radius:5px;overflow:visible;box-shadow:0 3px 6px #080704;min-height:clamp(158px,47vw,201px);position:relative;padding:0 9% 5%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;isolation:isolate;background:#24241f var(--frame681,none) center/100% 100% no-repeat;color:#f1e5d0;gap:0}
+.card523-shell[data-card681] .card497-face[data-frame681] .card497-picture{position:absolute;left:var(--art-x681);top:var(--art-y681);width:var(--art-w681);height:var(--art-h681);min-height:0;overflow:visible;background:#25261f;border-radius:3px;isolation:isolate;box-shadow:inset 0 0 5px #131411}
+.card523-shell[data-card681] .card497-picture img{border-radius:2px;object-fit:cover;object-position:center 45%;filter:none;box-shadow:inset 0 0 8px #131411}
+.card523-shell[data-card681] .card497-noart{background:radial-gradient(ellipse,#60563e,#292923 70%);color:#dac297;font-size:2.35rem;border-radius:3px;text-shadow:0 2px 3px #17150f}
+.card523-shell[data-card681] .card523-category{position:absolute;bottom:auto;top:-22%;left:50%;transform:translateX(-50%);max-width:none;background:none;border:0;padding:0;font-size:.66rem;letter-spacing:.02em;color:var(--ink523);text-shadow:0 1px 2px #0f0e0b;font-weight:700;white-space:nowrap}
+.card523-shell[data-card681] .card497-cost{position:absolute;right:-12%;top:-8%;border:0;border-radius:50%;width:30px;height:30px;display:grid;align-content:center;background:radial-gradient(circle at 35% 30%,#594b2d,#211d16 65%,#ad8b4c 73%,#513b22 87%);box-shadow:0 2px 4px #0c0a08;padding:0;font-size:1rem;color:#ffedbc;text-shadow:0 1px 2px #111009}
+.card523-shell[data-card681] .card497-cost small{font-size:.45em}
+.card523-shell[data-card681] .card681-wordplate{position:relative;min-height:30%;display:flex;flex-direction:column;justify-content:center;gap:1px;line-height:1.07;z-index:1;text-shadow:0 1px 2px #12110d}
+.card523-shell[data-card681] .card497-title{border:0;background:none;color:#f3dfba;padding:0;font-size:.78rem;line-height:1.1;font-weight:700;text-wrap:balance}
+.card523-shell[data-card681] .card497-actualcost{background:none;color:#dac8a5;padding:0;font-size:.63rem}
+.card523-shell[data-card681] .card497-effects{padding:0;gap:1px}
+.card523-shell[data-card681] .card497-effect,.card523-shell[data-card681] .card523-primary{font-size:.72rem;line-height:1.07;padding:0;border:0}
+.card523-shell[data-card681] .card497-effect small,.card523-shell[data-card681] .card523-more{font-size:.59rem;line-height:1.07;padding:0}
+.card523-shell[data-card681] .card497-unavailable,.card523-shell[data-card681] .card667-blocked-reason{margin:0;border:0;background:none;padding:1px 0;color:#f4bd98;font-size:.66rem;line-height:1.08;text-align:center}
+.card523-shell[data-card681] .card497-face[data-card-available=false] .card497-picture img{filter:brightness(.77) saturate(.68)}
+.card523-shell[data-card681] .card497-face[aria-pressed=true]{outline:2px solid #edc777;outline-offset:0;box-shadow:0 0 12px #dba8527a;transform:translateY(-1px)}
+.card523-shell[data-card681] .card681-footer>p:empty{display:none}
+.card523-shell[data-card681] .card681-footer>p{font-size:.69rem;color:#e6caa1;max-height:2em;overflow:auto}
+.card523-shell[data-card681] .card681-footer button[data-kit681=action],.card523-shell[data-card681] .card497-road-detail button[data-kit681=action]{border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 35 44 fill / 10px 13px stretch;background:none;box-shadow:none;border-radius:0;color:#f8e1b4;font:650 .8rem/1.1 system-ui,sans-serif;letter-spacing:0;min-height:38px;padding:5px}
+.card523-shell[data-card681] .card681-footer button:disabled,.card523-shell[data-card681] .card497-road-detail button:disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');opacity:.7}
+.card523-shell[data-card681] .card681-footer .card497-end{min-height:42px;font-size:.95rem}
+.card523-shell[data-card681] .card681-footer button[data-tone681=danger]{color:#efb5a4}
+.card523-shell[data-card681] .card497-road-detail{border-image:var(--kit681-frame) 24 24 24 24 fill / 12px stretch;padding:12px;background:none}
+@media(max-height:650px){
+ .card523-shell[data-card681] .card523-arena{height:clamp(65px,16dvh,104px)}
+ .card523-shell[data-card681] .card681-resources{font-size:.66rem;gap:1px 4px}
+ .card523-shell[data-card681] .card681-footer{max-height:42dvh;overflow:auto;padding:4px 8px}
+}
+@media(max-height:500px){
+ .card523-shell[data-card681] .card681-hero-hud{max-height:40dvh;overflow:auto;padding:3px 9px}
+ .card523-shell[data-card681] .card523-arena{height:58px}
+ .card523-shell[data-card681] .card681-footer button[data-kit681=action]{min-height:34px;font-size:.72rem}
+ .card523-shell[data-card681] .card681-footer .card497-end{min-height:34px;font-size:.85rem}
+}
+@container(max-width:17rem){
+ .card523-shell[data-card681] .card405-hand{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card523-shell[data-card681] .card497-face{min-height:clamp(190px,63vw,268px)}
+ .card523-shell[data-card681] .card497-title{font-size:.72rem}
+}
+@container(max-width:12rem){
+ .card523-shell[data-card681] .card405-hand{grid-template-columns:minmax(0,1fr)}
+ .card523-shell[data-card681] .card497-face{min-height:clamp(310px,120vw,470px)}
+ .card523-shell[data-card681] .card497-title{font-size:.85rem}
+}
+@media(prefers-reduced-motion:reduce){.card523-shell[data-card681] .card497-face[aria-pressed=true]{transform:none}}
+
+.card523-shell[data-card681] .card681-sparks img{width:15px;height:15px;object-fit:contain}
+
+.card523-shell[data-card681] .card681-hero-unknown{position:absolute;left:2%;bottom:2%;max-width:43%;font-size:.64rem;color:#f3e3c4;text-shadow:0 1px 3px #000;background:#1e1d19d9;padding:0 3px;z-index:3}
+.card523-shell[data-card681] .card667-unknown img{filter:drop-shadow(0 2px 4px #000) drop-shadow(0 0 5px #9d9e7766)}

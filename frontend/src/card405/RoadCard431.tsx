@@ -1,11 +1,12 @@
 import {useEffect,useState} from "react";
 import {cardArt405} from "./art";
-import {CardFace497,CardPreviewDetails497,Meter497,type CardPreview497} from "./CardFace497";
-import {Indicator452} from "./CombatIndicators452";
+import {CardFace497,CardPreviewDetails497,type CardPreview497} from "./CardFace497";
 import type {Hero179dKit} from "../combat061/hero179d";
 import {CardArena523,type Intent523} from "./CardArena523";
 import "../combat061/combat.css";
 import "./card405.css";
+import "./card681.css";
+import {Frame681,Action681,Meter681,Plate681,Sparks681} from "../ui/gameKit681/GameKit681";
 type Target={id:"front"|"rear";name:string;hp:number;maxHp:number};
 type Card=CardPreview497&{availableTargets?:Target["id"][]};
 type Before560={id:string;label:string;staminaCost:number;requirements:string[];enabled:boolean};
@@ -17,15 +18,19 @@ export default function RoadCard431({v,revision,busy,notice,send,sync}:{v:RoadVi
  useEffect(()=>setChosen(undefined),[revision]);
  useEffect(()=>{if(chosen)document.querySelector(".card497-road-detail")?.scrollIntoView({block:"nearest"})},[chosen]);
  const card=v.hand?.find(c=>c.id===chosen),shield=v.sources?.shield;
- return <section className="card405-shell card497-shell card523-shell" data-native523="true" role="dialog" aria-label="Схватка в пути" aria-busy={busy}>
- <header><h2>Схватка в пути</h2>{!v.blocked&&<div className="card405-stats"><Meter497 label="Здоровье" current={v.health} max={v.maxHealth} kind="health"/><div>{v.maxStamina!=null?<Meter497 label="Силы" current={v.stamina} max={v.maxStamina} kind="stamina"/>:<strong><Indicator452 kind="effort"/>Силы {v.stamina}</strong>} <span>{v.native6x3?"Усилие":"Ход"} {v.power}</span></div>{v.native6x3&&<button type="button" className="card439-slots card667-handjump" aria-label="Прокрутить к картам" onClick={()=>document.querySelector(".card405-hand")?.scrollIntoView({block:"start"})}>Розыгрыши {v.slotsRemaining}/3 · <Indicator452 kind="hand"/>рука {v.hand.length}/6 ↓</button>}{v.sparks!=null&&<span>Искры {v.sparks}/5</span>}</div>}</header>
+ return <section className="card405-shell card497-shell card523-shell" data-native523="true" data-card681="true" role="dialog" aria-label="Схватка в пути" aria-busy={busy}>
+ <Frame681 as="header" tone="leather" className="card681-hero-hud"><h2>Схватка в пути</h2>{!v.blocked&&<>
+  <div className="card681-vitals"><Meter681 label="Здоровье" current={v.health} max={v.maxHealth} kind="health"/>{v.maxStamina!=null?<Meter681 label="Силы" current={v.stamina} max={v.maxStamina} kind="stamina"/>:<strong>Силы {v.stamina}</strong>}</div>
+  <div className="card681-resources"><Plate681 aria-label={(v.native6x3?"Усилие":"Ход")+" "+v.power}>{v.native6x3?"Усилие":"Ход"} <b>{v.power}</b></Plate681><Sparks681 count={v.sparks} className="card681-sparks"/>
+  {v.native6x3&&<button type="button" className="card667-handjump" aria-label="Прокрутить к картам" onClick={()=>document.querySelector(".card405-hand")?.scrollIntoView({block:"start"})}>Розыгрыши {v.slotsRemaining}/3 · рука {v.hand.length}/6 ↓</button>}</div>
+ </>}</Frame681>
  <main tabIndex={0} aria-label="Прокручиваемая панель боя">{v.blocked?<p>Не удалось прочитать закреплённые правила боя. Сверь состояние.</p>:<>
  <CardArena523 view={v} revision={revision} active={!v.blocked} native/>
- {!!v.preBattleActions?.length&&<section className="card405-detail" aria-label="Обход до начала боя"><p>До первого действия можно обойти схватку.</p>{v.preBattleActions.map(a=><button key={a.id} type="button" disabled={busy||!a.enabled} onClick={()=>send(a.id)}>{a.label} · {a.staminaCost} сил{a.requirements?.length?" · "+a.requirements.join(", "):""}</button>)}</section>}
- <p className="card523-status"><Indicator452 kind="block"/>Защита {v.block} · {v.conditions?.join(" ")}</p>{liveTargets.length>0&&<div className="card405-targets" role="group" aria-label="Выбрать цель">{liveTargets.map(t=><button type="button" disabled={busy} key={t.id} aria-pressed={t.id===target} onClick={()=>setTarget(t.id)}>{t.name} · {t.hp}/{t.maxHp}</button>)}</div>}
+ {!!v.preBattleActions?.length&&<Frame681 tone="wood" className="card405-detail" aria-label="Обход до начала боя"><p>До первого действия можно обойти схватку.</p>{v.preBattleActions.map(a=><button key={a.id} type="button" disabled={busy||!a.enabled} onClick={()=>send(a.id)}>{a.label} · {a.staminaCost} сил{a.requirements?.length?" · "+a.requirements.join(", "):""}</button>)}</Frame681>}
+ <div className="card523-status"><Plate681>Защита {v.block}</Plate681>{v.conditions?.length>0&&<span>{v.conditions.join(" ")}</span>}</div>{liveTargets.length>0&&<div className="card405-targets" role="group" aria-label="Выбрать цель">{liveTargets.map(t=><button type="button" disabled={busy} key={t.id} aria-pressed={t.id===target} onClick={()=>setTarget(t.id)}>{t.name} · {t.hp}/{t.maxHp}</button>)}</div>}
  <div className="card405-hand">{v.hand?.map(c=>{const code=c.code as keyof typeof cardArt405.cards;const art=(code in cardArt405.cards&&(!(code in cardArt405.conditionalCards)||(v.shieldCondition??0)>0)?cardArt405.cards[code]:undefined);return <CardFace497 key={c.id} card={c} art={art} six={!!v.native6x3} selected={chosen===c.id} disabled={busy} onChoose={()=>setChosen(c.id)}/>})}</div>
- {card&&<div className="card405-detail card497-road-detail"><strong>{card.name}</strong><CardPreviewDetails497 card={card} sourceName={card.sourceRole==="weapon"?v.sources?.weapon?.name:card.sourceRole==="shield"?shield?.name:card.sourceRole==="armor"?v.sources?.armor?.name:card.sourceRole==="boots"?v.sources?.boots?.name:card.sourceRole==="magic"?v.sources?.magic?.name :undefined}/><p>{card.preview?.length&&<small>Базовое описание (не текущий расчёт): </small>}{card.description}</p><button className="card497-play" disabled={busy||!card.enabled||(liveTargets.length>0&&(!target||!card.availableTargets?.includes(target)))} onClick={()=>send("card431:play:"+card.id+(liveTargets.length?":"+target:""))}>Сыграть карту</button>{v.native6x3&&<button disabled={busy||!v.canRedraw} onClick={()=>send("card431:redraw:"+card.id)}>Сменить хват · 1 розыгрыш, {v.redrawStamina??1} сил</button>}</div>}
+ {card&&<Frame681 tone="leather" className="card405-detail card497-road-detail"><strong>{card.name}</strong><CardPreviewDetails497 card={card} sourceName={card.sourceRole==="weapon"?v.sources?.weapon?.name:card.sourceRole==="shield"?shield?.name:card.sourceRole==="armor"?v.sources?.armor?.name:card.sourceRole==="boots"?v.sources?.boots?.name:card.sourceRole==="magic"?v.sources?.magic?.name :undefined}/><p>{card.preview?.length&&<small>Базовое описание (не текущий расчёт): </small>}{card.description}</p><Action681 tone="primary" className="card497-play" disabled={busy||!card.enabled||(liveTargets.length>0&&(!target||!card.availableTargets?.includes(target)))} onClick={()=>send("card431:play:"+card.id+(liveTargets.length?":"+target:""))}>Сыграть карту</Action681>{v.native6x3&&<Action681 disabled={busy||!v.canRedraw} onClick={()=>send("card431:redraw:"+card.id)}>Сменить хват · 1 розыгрыш, {v.redrawStamina??1} сил</Action681>}</Frame681>}
  </>}</main>
- <footer><p role="status">{notice}</p><button className="card497-end" aria-label="Конец хода" disabled={busy||v.blocked||!v.canEnd} onClick={()=>send("card431:end")}>Завершить ход</button><div><button disabled={busy||v.blocked||!v.canRetreat} onClick={()=>send("card431:retreat")}>Отступить</button><button type="button" onClick={sync}>Сверить бой</button></div></footer>
+ <Frame681 as="footer" tone="wood" className="card681-footer"><p role="status">{notice}</p><Action681 tone="primary" className="card497-end" aria-label="Конец хода" disabled={busy||v.blocked||!v.canEnd} onClick={()=>send("card431:end")}>Завершить ход</Action681><div><Action681 tone="danger" disabled={busy||v.blocked||!v.canRetreat} onClick={()=>send("card431:retreat")}>Отступить</Action681><Action681 onClick={sync}>Сверить бой</Action681></div></Frame681>
  </section>
 }

@@ -1,0 +1,38 @@
+/* A real portrait and authored, dynamic text on the shared framed surface.
+   Preserve the original story panel's scroll/command semantics and safe area. */
+.hearth .story-panel[data-npc681=true]{
+ position:absolute;left:3%;width:94%;bottom:calc(8px + var(--safe-bottom,0px));
+ z-index:4;box-sizing:border-box;min-width:0;max-height:min(78dvh,calc(100% - max(100px,var(--headroom,0px)) - var(--safe-bottom,0px) - 12px));
+ padding:12px 15px 16px;color:#f1dfbd;
+ border:1px solid transparent;border-image:var(--kit681-frame) 24 fill / 14px stretch;
+ border-radius:0;background:none;box-shadow:0 12px 24px #080604a8;
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ scroll-padding-block:12px;
+}
+.hearth .story-panel[data-npc681=true]::before{display:none}
+.npc681-portrait-stage{position:relative;display:grid;place-items:center;isolation:isolate;min-width:0;
+ background:radial-gradient(ellipse at 50% 49%,#92724450 0%,#422b1c55 41%,transparent 71%);margin:0 2px 8px;padding:2px 5px 15px;
+}
+.npc681-portrait-stage::after{content:"";position:absolute;z-index:-1;inset:14% 8% 8%;background:radial-gradient(ellipse at center,#d0a85c25,transparent 70%);pointer-events:none}
+.hearth .npc681-portrait-stage img.npc681-portrait{display:block;width:min(64vw,240px);height:auto;max-height:min(30dvh,218px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 4px #0b0906b0);margin:0;float:none;border-radius:0;pointer-events:none}
+.hearth .npc681-name[data-kit681=plate]{position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;
+ color:#f5dfaa;font:700 1.125rem/1.15 Georgia,serif;text-shadow:0 2px 2px #190d08;padding:5px 26px}
+.hearth .story-panel[data-npc681=true] .npc681-narration{margin:10px 3px 8px;color:#cdb58f;font:italic .86rem/1.42 Georgia,serif;white-space:pre-line;overflow-wrap:break-word}
+.hearth .story-panel[data-npc681=true] .npc681-utterance{border-top:1px solid #9f7e5055;border-bottom:1px solid #9f7e5055;
+ padding:9px 4px;margin:7px 1px 10px;background:linear-gradient(90deg,transparent,#08060528,transparent);min-width:0;}
+.hearth .story-panel[data-npc681=true] .npc681-utterance>p{font:normal 1rem/1.48 Georgia,serif;color:#f0dfbd;margin:0;white-space:pre-line;overflow-wrap:break-word;word-break:normal}
+.hearth .story-panel[data-npc681=true] .npc681-listen{margin:6px 2px}
+.hearth .story-panel[data-npc681=true] .npc681-listen p{font-size:.9rem;line-height:1.4;margin:0;white-space:pre-line}
+.hearth .story-panel[data-npc681=true] .npc681-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;min-width:0}
+.hearth .story-panel[data-npc681=true] .npc681-choices[data-choice-count="1"]{grid-template-columns:1fr}
+.hearth .story-panel[data-npc681=true] .npc681-choices>button[data-kit681=action]{width:100%;margin:0;min-width:0;min-height:44px;padding:9px 13px;
+ border:1px solid transparent;border-image:url(/assets/shron220-private/ui/wood-normal.webp) 30 36 fill / 12px 16px stretch;border-radius:0;background:none;box-shadow:none;
+ font:650 .875rem/1.25 system-ui,sans-serif;color:#f6ddb0;text-shadow:0 2px 2px #100b05;white-space:normal;overflow-wrap:break-word;word-break:normal;}
+.hearth .story-panel[data-npc681=true] .npc681-choices>button[data-kit681=action]:active{border-image-source:url(/assets/shron220-private/ui/wood-pressed.webp)}
+.hearth .story-panel[data-npc681=true] .npc681-choices>button[data-kit681=action]:disabled{opacity:.8;color:#bcb3a3;border-image-source:url(/assets/shron220-private/ui/wood-disabled.webp)}
+@media(max-width:360px),(max-height:560px){
+ .hearth .story-panel[data-npc681=true]{padding:10px 13px 13px;max-height:calc(100% - max(100px,var(--headroom,0px)) - var(--safe-bottom,0px) - 12px)}
+ .hearth .npc681-portrait-stage img.npc681-portrait{width:min(62vw,188px);max-height:min(34dvh,156px)}
+ .hearth .story-panel[data-npc681=true] .npc681-choices{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.npc681-conversation *{scroll-behavior:auto}}

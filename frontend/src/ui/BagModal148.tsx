@@ -13,6 +13,8 @@ import {Cudgel266} from "./Cudgel266";
 import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
+import {Frame681,Action681,Meter681,Slot681,Plate681,Nav681} from "./gameKit681/GameKit681";
+import "./inventory681.css";
 import {EquipmentHero097,savedPortrait097} from "./EquipmentHero097";
 import {approvedLooks} from "./approvedLooks211a";
 import {request} from "../api/client";
@@ -41,11 +43,11 @@ function ItemArt096({item,defer=false}:{item:InventoryItem;defer?:boolean}) {
 }
 const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryItem;current:boolean;onPick:(id:string)=>void}){
  const wearing=equipmentTypes.has(item.category)&&item.max_durability>0;
- return <GameItemTile className="pack-tile" data-equipped={!!item.equipped_slot}
+ return <Slot681 className="pack-tile ui096-item" data-equipped={!!item.equipped_slot}
    data-trophy={isStoryTrophy(item.template_code)||isHuntTrophy(item)} data-broken={wearing&&item.durability===0}
-   art={<ItemArt096 item={item} defer/>} count={item.quantity} rarity={displayRarity(item)} equipped={!!item.equipped_slot}
+   broken={wearing&&item.durability===0} count={item.quantity} rarity={displayRarity(item)} equipped={!!item.equipped_slot}
    durability={wearing?{value:item.durability,max:item.max_durability}:undefined}
-   aria-label={itemCaption(item)+" ×"+item.quantity} aria-pressed={current} onClick={()=>onPick(item.id)}/>;
+   aria-label={itemCaption(item)+" ×"+item.quantity} aria-pressed={current} onClick={()=>onPick(item.id)}><ItemArt096 item={item} defer/></Slot681>;
 });
 
 // A legacy save without a proven identity is never guessed from profession
@@ -173,58 +175,63 @@ export const BagModal: React.FC = () => {
   if(!hasSnapshot)return null;
   return <GameWindow label="Сумка и снаряжение" canClose={!busy} onClose={()=>setActiveModal("NONE")}
     className="carry treasures074 inv080 inv080-carry ui096-inventory" data-inventory-art={inventoryTheme}
-    data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
+    data-kit681-inventory={true} data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
     {close=><div className="birch-card">
       <GameHeading title={gear?"Снаряжение":"Рюкзак"} eyebrow={totals+" шт."}
         className="pack-art" art={<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
         <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close}/>
       </GameHeading>
-      <nav className="carry-tabs" data-fate201={fate201Enabled||fate201Saved||undefined} aria-label="Разделы рюкзака">{[
+      <Nav681 className="carry-tabs" data-fate201={fate201Enabled||fate201Saved||undefined} aria-label="Разделы рюкзака">{[
         ["Сумка","/assets/057/pack-097.webp"], ["Надето","/assets/041/bark_buckler.webp"],
-      ].map(([label,icon],index)=><GameButton key={label} aria-label={index===1?"Снаряжение":label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
+      ].map(([label,icon],index)=><Action681 key={label} aria-label={index===1?"Снаряжение":label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
         <NavigationArt217 name={index===1?"equipment":"backpack"} fallback={<img src={icon} width="26" height="26" alt="" decoding="async"/>}/><span>{label}</span>
-      </GameButton>)}{fate201Enabled&&<GameButton icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой<FreePoints230 progress={progress230}/></GameButton>}{!sleeping251&&!fate201Enabled&&fate201Saved&&<GameButton icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</GameButton>}</nav>
-      {gear?<><div ref={kitPanel} className="kit">
-        <EquipmentHero097 key={preset+":"+gender} preset={preset} gender={gender} silhouette={art} kit={visualKit} preview={!!preview}/>
+      </Action681>)}{fate201Enabled&&<Action681 icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой<FreePoints230 progress={progress230}/></Action681>}{!sleeping251&&!fate201Enabled&&fate201Saved&&<Action681 icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</Action681>}</Nav681>
+      {gear?<><div ref={kitPanel} className="kit681-anchor"><Frame681 as="div" tone="iron" className="kit" aria-label="Надетое снаряжение">
+        <EquipmentHero097 key={preset+":"+gender} preset={preset} gender={gender} silhouette={art} kit={visualKit} preview={!!preview} presentation681/>
         {Object.entries(itemSlots).map(([id,name],index)=>{
           const worn=equippedBySlot.get(id);
-          return <GameButton key={id} data-slot={id} data-rarity={worn?displayRarity(worn):undefined}
+          return <Slot681 key={id} data-slot={id} rarity={worn?displayRarity(worn):undefined} equipped={!!worn} broken={!!worn&&worn.max_durability>0&&worn.durability===0} caption={name}
             aria-label={name+" · "+(worn?itemCaption(worn):"пусто")} aria-pressed={slot===id}
             onClick={()=>{selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;filter(slot===id?"":id);askConfirm(null);setPreviewId(null);select(slot===id?null:worn?.id||null)}}>
-            {worn?<ItemArt096 item={worn}/>:id==="CLOAK"?<Goods code="ridge_wind_cloak" name="Накидка"/>:<AtlasCell cell={index}/>}<span>{name}</span>
-          </GameButton>;
+            {worn?<ItemArt096 item={worn}/>:id==="CLOAK"?<Goods code="ridge_wind_cloak" name="Накидка"/>:<AtlasCell cell={index}/>}
+          </Slot681>;
         })}
-      </div>
+      </Frame681></div>
       {!sleeping251&&legacyAppearance&&gender&&!wardrobeModel&&<LegacyAppearance211a gender={gender} onBusy={lock}/>}
       {preview&&item&&<div className="wardrobe-preview179e" data-wardrobe-preview={item.template_code} role="region" aria-label="Примерка">
         <strong>Примерка · {itemCaption(item)}</strong>
-        <GameButton tone="primary" data-wardrobe-equip disabled={busy} onClick={()=>void perform(async()=>{
+        <Action681 tone="primary" data-wardrobe-equip disabled={busy} onClick={()=>void perform(async()=>{
           await toggleEquip(item.id,true);setPreviewId(null);select(null);kitPanel.current?.scrollIntoView({block:"nearest"});
-        })}>Надеть</GameButton>
-        <GameButton data-wardrobe-cancel disabled={busy} onClick={()=>setPreviewId(null)}>Отменить примерку</GameButton>
+        })}>Надеть</Action681>
+        <Action681 data-wardrobe-cancel disabled={busy} onClick={()=>setPreviewId(null)}>Отменить примерку</Action681>
       </div>}
       <ProfessionCard132 rows={professions}/>
-      <div className="slot-caption"><strong>{slot?itemSlots[slot]:"Всё снаряжение"}</strong>{slot&&<GameButton onClick={()=>{filter("");reset()}}>Все вещи</GameButton>}</div></>:
+      <div className="slot-caption"><Plate681>{slot?itemSlots[slot]:"Всё снаряжение"}</Plate681>{slot&&<GameButton onClick={()=>{filter("");reset()}}>Все вещи</GameButton>}</div></>:
       <div className="ui096-pack-tools">
-        <nav className="inv080-categories" aria-label="Категория предметов">
-          {categories.map(c=><GameButton key={c} aria-pressed={category===c} aria-label={packCategories[c]??(c||"Все вещи")} onClick={()=>{setCategory(c);reset()}}>
-            {!c?<NavigationArt217 name="backpack" fallback={<TravelIcon name="bag"/>}/>:
+        <Nav681 className="inv080-categories" aria-label="Категория предметов">
+          {categories.map(c=><Action681 data-compact681={true} key={c} aria-pressed={category===c} aria-label={packCategories[c]??(c||"Все вещи")} onClick={()=>{setCategory(c);reset()}}>
+            {!c?<img className="kit681-filter-icon" src="/assets/057/pack-097.webp" alt="" decoding="async"/>:
              c==="WEAPON"?<Art220 name="weapon" size={23} fallback={<Goods code={categoryArt[c]}/>}/>:
              c==="ARMOR"?<NavigationArt217 name="equipment" fallback={<Goods code={categoryArt[c]}/>}/>:
              c==="RIDDLE"?<Art220 name="recipe" size={23} fallback={<TravelIcon name="note"/>}/>:
              c==="QUEST"?<NavigationArt217 name="quest" fallback={<TravelIcon name="note"/>}/>:
              categoryArt[c]?<Goods code={categoryArt[c]}/>:<TravelIcon name="note"/>}
             <small>{packCategories[c]??(c||"Все вещи")}</small>
-          </GameButton>)}
-        </nav>
-        <GameMedallion aria-label="Порядок предметов" aria-expanded={options} icon={<Art220 name="compare" size={30} fallback={<TravelIcon name="road"/>}/>} onClick={()=>setOptions(!options)}/>
+          </Action681>)}
+          <Action681 data-compact681={true} aria-label="Порядок предметов" aria-expanded={options} aria-pressed={options} onClick={()=>setOptions(!options)}><Art220 name="compare" size={24} fallback={<TravelIcon name="road"/>}/><small>Сортировка</small></Action681>
+        </Nav681>
+        <div className="kit681-category-compact">
+          <label>Категория <select aria-label="Категория предметов" value={category} onChange={e=>{setCategory(e.currentTarget.value);reset()}}>{categories.map(c=><option value={c} key={c}>{packCategories[c]??(c||"Все вещи")}</option>)}</select></label>
+          <Action681 aria-label="Порядок предметов" aria-expanded={options} onClick={()=>setOptions(!options)}>Сортировка</Action681>
+          {!!visible.length&&<button type="button" className="kit681-grid-jump" onClick={()=>document.querySelector("[data-kit681-inventory] .pack-grid")?.scrollIntoView({block:"start"})}>Вещи ↓</button>}
+        </div>
         {options&&<label className="inv080-sort">Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
           <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option><option value="rarity">По редкости</option>
         </select></label>}
       </div>}
       {!!visible.length&&<div className="pack-grid">{visible.map(entry=><BagTile096 key={entry.id} item={entry} onPick={pick} current={item?.id===entry.id}/>)}</div>}
       {!visible.length&&<p className="ui096-inventory-empty">{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
-      {item&&<div key={item.id} ref={inspection} className="inspect-item" role="region" aria-label="Карточка предмета">
+      {item&&<div key={item.id} ref={inspection}><Frame681 as="div" tone="leather" className="inspect-item" role="region" aria-label="Карточка предмета">
         <div className="item-note-heading inv081-item-heading">
           <div className="item-note-title">
             <strong className={`rarity-${displayRarity(item)}`}><ItemArt096 item={item}/>{item.quantity>1&&<b> ×{item.quantity}</b>}</strong>
@@ -255,7 +262,7 @@ export const BagModal: React.FC = () => {
         </details>}
         {weaponDisabled&&item.category==="WEAPON"&&<small>Мёртвая кисть: оружие недоступно</small>}
         {equippable&&item.max_durability>0&&<div className="ui096-item-condition">
-          <GameMeter label="Прочность" value={item.durability} max={item.max_durability}/><small>Качество <b>{item.quality_score}</b></small>
+          <Meter681 label="Прочность" current={item.durability} max={item.max_durability} kind="wear"/><small>Качество <b>{item.quality_score}</b></small>
         </div>}
         <TraitCard169 item={item}/>
         {managedCudgel266&&<Cudgel266 key={item.id} itemId={item.id} readOnly disabled={busy}/>}
@@ -266,18 +273,18 @@ export const BagModal: React.FC = () => {
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
           {!specialRepair266&&!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
           {!specialRepair266&&!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
-          {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<GameButton tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
+          {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<Action681 tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
            disabled={busy||(!item.equipped_slot&&((item.durability<=0&&!managedCudgel266)||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
-          </GameButton>}
-          {salvageable&&<GameButton className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</GameButton>}
+          </Action681>}
+          {salvageable&&<Action681 className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</Action681>}
         </div>}
         {gear&&!preview&&trySlot(item)&&<GameButton disabled={busy} onClick={()=>{setPreviewId(item.id);kitPanel.current?.scrollIntoView({block:"start"});}}>Примерить</GameButton>}
         {part&&salvageable&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}
         {confirm&&salvageable&&<GameConfirm title={valuable?"Разобрать ценную вещь?":"Разобрать вещь?"}
           description={(valuable?"Редкий предмет восстановить нельзя. ":"")+itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}
           ok={valuable?"Разобрать редкую":"Разобрать"} busy={busy||(confirm==="component"&&!part)} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id,confirm==="component",valuable);askConfirm(null)})}/>}
-      </div>}
+      </Frame681></div>}
     </div>}
   </GameWindow>;
 };
