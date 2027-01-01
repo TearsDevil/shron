@@ -1,0 +1,147 @@
+/* SHR-677: scoped visual polish only. Native controls and item rarity art
+   stay intact; no changes to availability, prices, or state. */
+.tma-shell[data-visual677=true] {
+ --visual677-board:#211c16; --visual677-leather:#2c271f;
+ --visual677-edge:#695b43; --visual677-brass:#b09258;
+}
+[data-visual677=true] .community097 .council097-board {
+ border:1px solid var(--visual677-edge); border-radius:5px;
+ background:linear-gradient(112deg,var(--visual677-leather),var(--visual677-board));
+ padding:clamp(8px,2.5vw,14px);
+}
+[data-visual677=true] .community097 .council097-board::before,
+[data-visual677=true] .community097 .council-marker::before,
+[data-visual677=true] .community097 .kin .ui096-button::before {content:none;display:none}
+[data-visual677=true] .community097 .council {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr));
+ gap:4px;border-bottom:1px solid var(--visual677-edge);margin-block:8px 12px;
+}
+[data-visual677=true] .community097 .council .council-marker {
+ min-width:0;min-height:44px;padding:6px 4px;flex-wrap:wrap;justify-content:center;
+ font:600 .875rem/1.25 system-ui,sans-serif;color:#ecd9b6;
+ background:transparent;border:0;border-radius:0;box-shadow:none;
+ overflow-wrap:normal;word-break:normal;hyphens:auto;white-space:normal;
+}
+[data-visual677=true] .community097 .council .council-marker[aria-pressed=true] {
+ background:#b0925814;color:#fff0cb;box-shadow:inset 0 -3px var(--visual677-brass);
+}
+[data-visual677=true] .community097 .kin {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+ max-height:none;overflow:visible;gap:4px;padding:0;
+}
+[data-visual677=true] .community097 .kin button {
+ min-width:0;min-height:44px;padding:6px 8px;gap:8px;background:var(--visual677-leather);
+ border:1px solid var(--visual677-edge);border-radius:3px;
+ font:600 .875rem/1.25 system-ui,sans-serif;overflow-wrap:break-word;
+}
+[data-visual677=true] .community097 .kin :is(small,em),
+[data-visual677=true] .community097 .hut-chip {font:.78rem/1.3 system-ui,sans-serif}
+[data-visual677=true] .community097 .kin-face {flex:none;width:36px;height:44px}
+[data-visual677=true] .community097 .kin-detail,
+[data-visual677=true] .community097 .hut-feedback {font:.875rem/1.45 system-ui,sans-serif}
+[data-visual677=true] .community097 :is(.hut-project,.hut-fold,.council097-stores) {
+ border:0;border-radius:0;box-shadow:none;background:none;
+ border-bottom:1px solid var(--visual677-edge);padding-block:8px;
+}
+[data-visual677=true] .community097 :is(.hut-section-heading h3,.council097-stores h3) {font:700 1.1rem/1.25 Georgia,serif}
+[data-visual677=true] .community097 :is(.hut-fold>summary,.peddler168-filter summary) {min-height:44px;font-size:.875rem;line-height:1.3}
+[data-visual677=true] .community097 .peddler168 {gap:8px}
+[data-visual677=true] .community097 .peddler168 .peddler168-offer {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));min-height:44px;
+ gap:8px;padding:8px 10px;border:1px solid var(--visual677-edge);border-image:none;
+ border-radius:3px;background:var(--visual677-leather);box-shadow:none;clip-path:none;
+}
+[data-visual677=true] .community097 .peddler168 .peddler168-offer .goods {grid-template-columns:36px minmax(0,1fr)}
+[data-visual677=true] .community097 .peddler168 .peddler168-offer .goods-label {
+ font:.875rem/1.25 system-ui,sans-serif;overflow-wrap:break-word;
+}
+[data-visual677=true] .community097 .peddler168 :is(.peddler168-time,.peddler168-offer-meta,.peddler168-counts,.peddler168-detail-head>div) {
+ font:.875rem/1.3 system-ui,sans-serif;min-width:0;overflow-wrap:break-word;
+}
+[data-visual677=true] .community097 .peddler168 :is(.peddler168-offer-meta small,.peddler168-purpose,.peddler168-material small,.peddler168-detail-head>div small) {font:.78rem/1.4 system-ui,sans-serif}
+[data-visual677=true] .community097 .peddler168 .peddler168-filter>div,
+[data-visual677=true] .community097 .peddler168 .peddler168-detail-head,
+[data-visual677=true] .community097 .orders252-confirm {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));min-width:0;
+}
+[data-visual677=true] .community097 .peddler168 .peddler168-detail-head {background:var(--visual677-leather);border-color:var(--visual677-edge)}
+[data-visual677=true] .community097 .peddler168 .peddler168-detail p {font-size:.875rem}
+[data-visual677=true] .community097 .peddler168 :is(.peddler168-material,.peddler168-detail-head>.goods .goods-label,.peddler168-item-info .goods-label) {
+ font:.875rem/1.35 system-ui,sans-serif;flex-wrap:wrap;overflow-wrap:break-word;
+}
+[data-visual677=true] .community097 .peddler168 .peddler168-material>span:last-child {font-size:.875rem;min-width:0}
+[data-visual677=true] .community097 .peddler168 [data-peddler168-buy] {font-size:.9rem;white-space:normal}
+[data-visual677=true] :is(.community097,.ui096-inventory[data-inventory101=equipment]) :is(button,.wax-close):focus-visible,
+[data-visual677=true] .hearth footer.home button:focus-visible {outline:2px solid #f1d59b;outline-offset:-2px}
+[data-visual677=true] :is(.community097,.ui096-inventory[data-inventory101=equipment]) .wax-close {min-width:44px;min-height:44px}
+
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment]>.birch-card {container:equipment677 / inline-size}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit {
+ border:1px solid var(--visual677-edge);border-image:none;padding:6px;gap:4px;
+ background-color:#51473a;
+}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit button[data-slot] {
+ min-height:44px;min-width:0;padding:4px 2px;font:.82rem/1.2 system-ui,sans-serif;
+ overflow-wrap:break-word;word-break:normal;
+}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit button[data-slot]:not([data-rarity]) {
+ border:1px solid var(--visual677-edge);border-image:none;background:var(--visual677-leather);
+}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit button[data-slot][aria-pressed=true] {outline:2px solid #ffd782;outline-offset:-3px}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .slot-caption {font:.9rem/1.35 system-ui,sans-serif}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .carry-tabs {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr));gap:4px;
+}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .carry-tabs button {min-height:44px;min-width:0;font-size:.875rem;white-space:normal}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .wardrobe-preview179e {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+}
+[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .wardrobe-preview179e :is(strong,button) {font-size:.875rem;overflow-wrap:break-word}
+@container equipment677 (max-width:20rem) {
+ .tma-shell[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));grid-template-rows:auto;
+ }
+ .tma-shell[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit .kit-figure {
+  grid-area:auto / 1 / auto / -1;min-height:0;height:clamp(140px,31dvh,210px);width:100%;aspect-ratio:auto;
+ }
+ .tma-shell[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit .wardrobe-stage179e {min-height:0}
+ .tma-shell[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit button[data-slot] {grid-area:auto!important}
+}
+
+/* The independent workshop scene has proven legacy single-row footer geometry.
+   Keep its direct chest targets clear while styling other home floors. */
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.4rem),1fr));
+ gap:2px;padding:4px 6px;background:linear-gradient(180deg,#211c16ed,#17130fee);
+ border-top:1px solid var(--visual677-edge);
+}
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home>button {
+ min-width:0;width:100%;min-height:44px;height:auto;box-sizing:border-box;
+ padding:4px 2px;gap:3px;border:0;border-radius:0;box-shadow:none;
+ font:600 .875rem/1.2 system-ui,sans-serif;color:#f0dfc0;
+ text-shadow:0 1px 1px #17130f;white-space:normal;
+ overflow-wrap:normal;word-break:normal;hyphens:auto;
+}
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home .nav217-entry>img {width:auto;height:clamp(24px,4.5dvh,40px);max-width:100%;max-height:40px;object-fit:contain}
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home>button:active {background:#b0925822}
+@media(max-height:520px) {
+ [data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home .nav217-entry>img {height:24px}
+}
+/* A merchant's contextual hint shares the notice component, but its full
+   sentence and action need independent lines rather than two cramped columns. */
+[data-visual677=true] .community097 .peddler168>.ui096-notice:has(button) {
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px;
+ font:.875rem/1.4 system-ui,sans-serif;overflow-wrap:break-word;
+}
+[data-visual677=true] .community097 .peddler168>.ui096-notice button {
+ min-width:0;min-height:44px;width:100%;font:.875rem/1.3 system-ui,sans-serif;
+ white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:auto;
+}
+/* Older inventory rules used a fixed 11px label; retain the gear
+   image/rarity layer but scale the actual label with system text. */
+.tma-shell[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .kit button[data-slot] span:last-child:not(.atlas-cell):not(.goods) {
+ font-size:.8rem;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:break-word;
+}
+.tma-shell[data-visual677=true] .ui096-inventory[data-inventory101=equipment] .carry-tabs .ui096-button {
+ font-size:.875rem;line-height:1.25;
+}

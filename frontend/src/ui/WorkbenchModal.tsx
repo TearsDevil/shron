@@ -1,3 +1,4 @@
+import "./visual678.css";
 import {Yard335} from "./Yard335";
 import {FirstWorkbenchLesson220} from "./FirstWorkbenchLesson220";
 import {readWorkbenchLesson220,rememberWorkbenchLesson220,materialRows220,requirements220} from "../workshop160/presentation220";
@@ -163,7 +164,7 @@ export const WorkbenchModal: React.FC = () => {
     finally{pending.current=false;setBusy(false);}
   };
   return (
-    <GameWindow label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
+    <GameWindow data-visual678="workbench" label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
       canClose={!busy} onClose={()=>setActiveModal("NONE")}>
       {close=><>
         <GameMedallion type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={close}>✕</GameMedallion>

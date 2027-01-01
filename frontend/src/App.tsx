@@ -1,3 +1,4 @@
+import "./ui/visual677.css";
 import {Wisdom266Host} from "./ui/Wisdom266";
 import {DuoHost157} from "./coop157/DuoHost157";
 import {CoopHost156} from "./coop156/CoopHost";
@@ -87,7 +88,7 @@ export const App: React.FC = () => {
   },[linkedCustody,fate201Viewer,scouting,setActiveModal]);
   if (isLoading || error || !hasSnapshot) return <NightGate error={error} retry={initGame}/>;
   return (
-    <div className="tma-shell" data-ui218-art={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
+    <div className="tma-shell" data-visual677="true" data-ui218-art={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
       {scouting?<ScoutTravel081/>:<MobileShell030 onQuietBuffy245={setQuietBuffy245}/>}
       <LinkStatus/>
       {!sleeping251&&<ModalAssetBoundary><CoopHost156 /><DuoHost157 /></ModalAssetBoundary>}

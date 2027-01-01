@@ -1,0 +1,222 @@
+/* SHR-678: exclusively the actual storage and workbench surfaces.
+   Artwork, inventory rarity, server controls and room geometry are untouched. */
+.ui096-window[data-visual678]{
+ --storage678-surface:#211c16;
+ --storage678-panel:#2c271f;
+ --storage678-line:#695b43;
+ --storage678-light:#b09258;
+ --storage678-text:#f0e2c7;
+ --storage678-muted:#c8b998;
+ color:var(--storage678-text);
+ background:var(--storage678-surface);
+ border:1px solid var(--storage678-line);
+ border-image:none;
+ border-radius:8px;
+ box-shadow:0 14px 30px #0009;
+ padding:12px;
+ font:400 .875rem/1.4 system-ui,sans-serif;
+ min-width:0;
+}
+.tma-shell .ui096-window[data-visual678].ui096-chest[data-inventory101=chest],
+.tma-shell .oak-modal.workbench-modal[data-visual678].inv080,
+.storage612-window.ui096-window[data-visual678],
+.workshop648-index-dialog.ui096-window[data-visual678]{
+ background:var(--storage678-surface);border:1px solid var(--storage678-line);
+ border-image:none;border-radius:8px;padding:10px;box-shadow:0 12px 30px #000a;
+}
+.tma-shell .ui096-chest[data-visual678]>.birch-card{
+ border:0;background:none;box-shadow:none;padding:0;margin:0;
+}
+.ui096-window[data-visual678] .ui096-heading{
+ min-height:58px;padding:5px 0 9px;gap:8px;margin-bottom:6px;
+ background:none;box-shadow:none;border:0;border-bottom:1px solid var(--storage678-line);
+}
+.ui096-window[data-visual678] .ui096-heading-copy>h2{
+ color:var(--storage678-text);font:700 1.5rem/1.1 Georgia,serif;
+ overflow-wrap:break-word;text-wrap:auto;
+}
+.ui096-window[data-visual678] .ui096-heading-copy>small{
+ color:var(--storage678-muted);font:500 .75rem/1.25 system-ui,sans-serif;
+ letter-spacing:0;
+}
+.tma-shell .ui096-chest[data-visual678] .ui096-heading-art,
+.ui096-window[data-visual678] .bench-header .ui096-heading-art{width:54px;height:54px}
+.ui096-window[data-visual678] .wax-close{
+ min-width:44px;min-height:44px;width:44px;height:44px;
+ border:1px solid var(--storage678-line);border-image:none;
+ border-radius:50%;background:var(--storage678-panel);box-shadow:none;
+ color:var(--storage678-text);
+}
+.ui096-window[data-visual678] :is(.ui096-button, .workshop648-index-tools>button,.workshop648-index-list>button){
+ border:1px solid var(--storage678-line);border-image:none;background:var(--storage678-panel);
+ color:var(--storage678-text);min-height:44px;min-width:0;box-shadow:none;
+ border-radius:5px;text-shadow:none;font:600 .875rem/1.22 system-ui,sans-serif;
+ padding:7px 9px;white-space:normal;overflow-wrap:break-word;word-break:normal;
+}
+.ui096-window[data-visual678] :is(.ui096-button,.workshop648-index-tools>button,.workshop648-index-list>button):focus-visible{
+ outline:2px solid #dbca99;outline-offset:2px;
+}
+.ui096-window[data-visual678] .ui096-button[aria-pressed=true],
+.ui096-window[data-visual678] .ui096-button[aria-selected=true],
+.ui096-window[data-visual678] .ui096-button[data-ui096-tone=primary]{
+ background:#3b3525;border-color:var(--storage678-light);color:#fff1d0;
+ box-shadow:inset 0 -2px 0 var(--storage678-light);
+}
+.ui096-window[data-visual678] .ui096-button[data-ui096-tone=danger]{background:#362820;border-color:#996b58;color:#ffe0cc}
+.ui096-window[data-visual678] .ui096-button:disabled{opacity:.55}
+.ui096-window[data-visual678] :is(p,li,small,span,summary){min-width:0}
+.ui096-window[data-visual678] summary{
+ min-height:44px;padding-block:10px;color:var(--storage678-muted);font-size:.875rem;
+}
+.ui096-window[data-visual678] .room-object-purpose{
+ margin:6px 0 12px;color:var(--storage678-muted);border:0;background:none;padding:0;
+ font:400 .875rem/1.4 system-ui,sans-serif;
+}
+.tma-shell .ui096-chest[data-visual678] .chest096-tabs{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+}
+.tma-shell .ui096-chest[data-visual678] .chest096-tabs button{
+ border:1px solid var(--storage678-line);border-image:none;background:var(--storage678-panel);
+ border-radius:5px;min-height:44px;padding:5px;filter:none;
+ color:var(--storage678-text);font:600 .8125rem/1.2 system-ui,sans-serif;
+ box-shadow:none;flex-wrap:wrap;text-shadow:none;overflow-wrap:break-word;
+}
+.tma-shell .ui096-chest[data-visual678] .chest096-tabs button[aria-pressed=true]{
+ border-color:var(--storage678-light);background:#3b3525;
+ outline:none;box-shadow:inset 0 -2px var(--storage678-light);filter:none;
+}
+.tma-shell .ui096-chest[data-visual678] .stock.chest096-grid{
+ border:0;box-shadow:none;background:#191713;border-radius:4px;padding:5px;max-height:40dvh;
+}
+.tma-shell .ui096-chest[data-visual678] .transfer-details{
+ background:none;border:0;border-image:none;border-top:1px solid var(--storage678-line);
+ box-shadow:none;padding:10px 0;
+}
+.tma-shell .ui096-chest[data-visual678] :is(.chest096-transfer,.iron-btn){
+ border:1px solid var(--storage678-line);border-image:none;
+ background:var(--storage678-panel);border-radius:5px;color:var(--storage678-text);
+ min-height:44px;white-space:normal;overflow-wrap:break-word;
+}
+.tma-shell .ui096-chest[data-visual678] .chest096-transfer[data-ui096-tone=primary]{
+ border-color:var(--storage678-light);background:#3b3525;
+}
+.ui096-chest[data-visual678] .chest096-allowance span{border:0;border-bottom:1px solid var(--storage678-line);background:none;border-radius:0}
+.ui096-window[data-visual678] .storage612-scroll{padding:2px 0 12px}
+.ui096-window[data-visual678] :is(.storage612-item,.storage612-detail){
+ background:none;border:0;box-shadow:none;border-radius:0;border-bottom:1px solid var(--storage678-line);
+ padding:8px 0;
+}
+.ui096-window[data-visual678] :is(.storage612-intro,.storage612-note,.storage612-counts,.storage612-item-summary small){
+ color:var(--storage678-muted);font-size:.8125rem;line-height:1.35;
+}
+.ui096-window[data-visual678] .storage612-item-detail{
+ border-top:1px solid var(--storage678-line);padding:10px 0;
+}
+.ui096-window[data-visual678] .storage612-tabs>button{flex:1 1 28%}
+.ui096-window[data-visual678] .storage612-actions>button{flex:1 1 27%}
+.ui096-window[data-visual678] .storage630-cells button{min-height:44px;font:600 .75rem/1 system-ui,sans-serif;color:var(--storage678-muted);text-shadow:none}
+.ui096-window[data-visual678] .storage630-cells button[data-occupied]{color:#ffe5ae}
+.ui096-window[data-visual678] .storage630-showcells span{min-height:32px}
+.ui096-window[data-visual678] .storage630-history{border-top:1px solid var(--storage678-line);margin-top:8px}
+.ui096-window[data-visual678].workshop648-index-dialog{padding:10px}
+.ui096-window[data-visual678] .workshop648-index-list>button{
+ min-height:60px;align-items:center;text-align:left;gap:7px;
+}
+.ui096-window[data-visual678] .workshop648-index-list span{
+ font:600 .875rem/1.25 system-ui,sans-serif;overflow-wrap:break-word;
+}
+.ui096-window[data-visual678] .workshop648-index-list small{
+ color:var(--storage678-muted);font:400 .75rem/1.25 system-ui,sans-serif;
+}
+.ui096-window[data-visual678] .workshop648-index-tools>button{flex:1 1 28%}
+.tma-shell .workbench-modal[data-visual678] .bench-header{
+ padding:6px 0 8px;background:none;box-shadow:none;border-bottom:1px solid var(--storage678-line);
+}
+.tma-shell .workbench-modal[data-visual678] :is(.bench-plan,.workshop160-comparison,.bench-tutorial,.mending){
+ border:0;border-top:1px solid var(--storage678-line);border-image:none;background:none;box-shadow:none;border-radius:0;padding:8px 0;
+}
+.tma-shell .workbench-modal[data-visual678] .workshop160-modes button{
+ min-height:44px;padding:7px 5px;font-size:.8125rem;line-height:1.2;overflow-wrap:break-word;
+}
+.tma-shell .workbench-modal[data-visual678] .workshop160-scene{
+ border:1px solid var(--storage678-line);box-shadow:none;border-radius:5px;
+}
+.tma-shell .workbench-modal[data-visual678] .workshop160-hotspot{
+ min-height:44px;box-shadow:none;border:1px solid #8e794f;background:#211c16e8;color:var(--storage678-text);
+ font:600 .8125rem/1.2 system-ui,sans-serif;
+}
+.ui096-window[data-visual678] .bench-extra summary{color:var(--storage678-muted)}
+.hearth .workshop648-index,.hearth .workshop648-entry{
+ color:#f0e2c7;background:#2c271fe8;border:1px solid #695b43;box-shadow:0 2px 5px #0008;
+ border-radius:5px;text-shadow:none;
+}
+.workshop648-prop .workshop648-nameplate,.workshop648-portal span{
+ background:#2c271fe8;border:1px solid #695b43;color:#f0e2c7;border-radius:3px;text-shadow:none;
+}
+.workshop648-chest[data-own] .workshop648-nameplate{color:#e0e7bf;border-color:#a5ac7b}
+.workshop648-chest:is([data-near],:focus-visible) .workshop648-nameplate{
+ color:#f4e7c9;background:#211c16f0;border-color:#b09258;
+}
+@media(max-width:350px){
+ .ui096-window[data-visual678] .ui096-heading-art{width:40px!important;height:40px!important}
+ .ui096-window[data-visual678] .ui096-heading-copy>h2{font-size:1.2rem}
+}
+@media(max-height:540px){
+ .ui096-window[data-visual678]{padding:8px}
+ .ui096-window[data-visual678] .ui096-heading-art{width:36px!important;height:36px!important}
+ .ui096-window[data-visual678] .ui096-heading-copy>h2{font-size:1.125rem}
+}
+.ui096-window[data-visual678] .chest096,.ui096-window[data-visual678] .inv081-bench-scroll{
+ container-type:inline-size;
+}
+@container(max-width:17rem){
+ .tma-shell .ui096-chest[data-visual678] .chest096-tabs,
+ .ui096-chest[data-visual678] .chest096-bulk-actions{
+  grid-template-columns:minmax(0,1fr);
+ }
+ .tma-shell .workbench-modal[data-visual678] .workshop160-modes{
+  grid-template-columns:minmax(0,1fr);
+ }
+}
+/* Old physical-chest skin also names data-inventory101; match this specificity
+   so the actual larder, not only nested text, receives the standard. */
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-visual678]>.birch-card{
+ background:none;box-shadow:none;border:0;border-image:none;padding:0;
+}
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-visual678] .chest096-tabs button{
+ background:#2c271f;border:1px solid #695b43;border-image:none;border-radius:5px;
+ filter:none;color:#f0e2c7;font:600 .8125rem/1.2 system-ui,sans-serif;
+ text-shadow:none;box-shadow:none;
+}
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-visual678] .chest096-tabs button[aria-pressed=true]{
+ background:#3b3525;border-color:#b09258;outline:none;box-shadow:inset 0 -2px #b09258;filter:none;
+}
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-visual678] .stock.chest096-grid{
+ background:#191713;border:0;border-image:none;box-shadow:none;border-radius:4px;
+}
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-visual678] :is(.chest096-transfer,.iron-btn){
+ background:#2c271f;border:1px solid #695b43;border-image:none;border-radius:5px;box-shadow:none;
+ font:600 .875rem/1.22 system-ui,sans-serif;
+}
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-visual678] .chest096-transfer[data-ui096-tone=primary]{
+ background:#3b3525;border-color:#b09258;
+}
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-visual678] .transfer-details{
+ background:none;border:0;border-image:none;border-top:1px solid #695b43;box-shadow:none;
+}
+.ui096-window[data-visual678] .ui096-button.wax-close{border-radius:50%;min-width:44px;min-height:44px;padding:4px}
+.tma-shell .workbench-modal[data-visual678] .workshop160-scene:not([data-fallback]) .workshop160-hotspot{
+ color:#f0e2c7;background:none;border:0;box-shadow:none;
+}
+.tma-shell .workbench-modal[data-visual678] .workshop160-hotspot>[aria-hidden]+span{
+ color:#f0e2c7;background:#211c16eb;border:1px solid #695b43;
+}
+/* Large system font: do not force the three chest operations into a single
+   row. The scroll region keeps every operation reachable, close stays fixed. */
+@container(max-width:17rem){
+ .ui096-window[data-visual678] .storage612-tabs>button,
+ .ui096-window[data-visual678] .storage612-actions>button,
+ .ui096-window[data-visual678] .storage612-reconcile>button{
+  flex:1 1 100%;min-width:100%;overflow-wrap:break-word;
+ }
+}

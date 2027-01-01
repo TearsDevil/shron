@@ -1,3 +1,4 @@
+import "./visual678.css";
 import {useForeground136} from "../lifecycle/foreground136";
 import {inventoryTheme} from "./InventoryArt080";
 import {Community,Stock} from "./Community";
@@ -151,7 +152,7 @@ export const ChestModal: React.FC = () => {
   const setActiveModal=useGameStore(s=>s.setActiveModal);
   const contributeCommunity=useGameStore(s=>s.contributeCommunity);
   if(!me)return null;
-  return <GameWindow label="Общий ларь" className="inv080 inv080-chest ui096-chest" data-inventory-art={inventoryTheme} data-inventory101="chest"
+  return <GameWindow data-visual678="larder" label="Общий ларь" className="inv080 inv080-chest ui096-chest" data-inventory-art={inventoryTheme} data-inventory101="chest"
    onClose={()=>setActiveModal("NONE")}>
    {close=><div className="birch-card">
     <GameHeading title="Общий ларь" className="ui096-chest-heading" eyebrow="Запасы артели"

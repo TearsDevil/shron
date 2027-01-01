@@ -1,3 +1,4 @@
+import "./visual678.css";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
 import {createPortal} from "react-dom";
 import {ApiResponseError,request} from "../api/client";
@@ -67,7 +68,7 @@ export default function PersonalStorage612({token,playerId,open,setOpen,disabled
  function close(){if(!busy){setOpen(false);setInspect(undefined);setConfirmRelease(false);onReconcile();}}
  function openPanel(){setOpen(true);setInspect(undefined);setNote("");void refresh();}
  if(!canSee||!data){
-  if(sceneSlot&&open)return createPortal(<GameWindow label="Личные закрома" className="storage612-window" onClose={close}>{dismiss=><><GameMedallion className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</GameMedallion><GameHeading title="Личные закрома"/><GameNotice>{loadError||"Сверяем сундук…"}</GameNotice><GameButton onClick={dismiss}>К ремесленной палате</GameButton></>}</GameWindow>,document.body);
+  if(sceneSlot&&open)return createPortal(<GameWindow data-visual678="personal" label="Личные закрома" className="storage612-window" onClose={close}>{dismiss=><><GameMedallion className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</GameMedallion><GameHeading title="Личные закрома"/><GameNotice>{loadError||"Сверяем сундук…"}</GameNotice><GameButton onClick={dismiss}>К ремесленной палате</GameButton></>}</GameWindow>,document.body);
   return null;
  }
  const ownDisplay=data.own?.items.filter(x=>x.showcased)??[];
@@ -75,7 +76,7 @@ export default function PersonalStorage612({token,playerId,open,setOpen,disabled
  const total=data.slots.filter(s=>s.name).length;
  return <>
   {!sceneSlot&&<button type="button" className="ui096-button storage612-entry" data-storage612-entry aria-label="Личные закрома" disabled={disabled||busy} onClick={openPanel}><span aria-hidden="true" className="storage612-icon"/>Закрома</button>}
-  {open&&createPortal(<GameWindow label="Личные закрома" className="storage612-window" onClose={close} canClose={!busy}>{dismiss=><>
+  {open&&createPortal(<GameWindow data-visual678="personal" label="Личные закрома" className="storage612-window" onClose={close} canClose={!busy}>{dismiss=><>
    <GameMedallion aria-label="Закрыть" className="wax-close" disabled={busy} onClick={dismiss}>✕</GameMedallion>
    <div className="storage612-scroll">
     <GameHeading title="Личные закрома" eyebrow="Личная мастерская"/>
