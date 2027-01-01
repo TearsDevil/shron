@@ -1,0 +1,79 @@
+name: Shron 0.9.7 personal workshop exact runtime gates
+on:
+  push:
+    branches: ['release/shr-097-storage-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_AUTO_WATCH: 'false'
+      SHRON_EXPECTED_VERSION: '0.9.7'
+      RUNTIME_SHA: 3b9ae7882b12441957da9b796b971547334d4b64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin exact release runtime, no private branch
+        run: |
+          test "$(git rev-parse "$RUNTIME_SHA^{tree}")" = 00220444ce56d341883d8c3e5a8c1217063ef343
+          test "$(git rev-parse "$RUNTIME_SHA^")" = c49a1724066f348de5f4f677266953e13ba98c42
+          cp -a qa/release097_ci "$RUNNER_TEMP/097-ci"
+          git checkout --detach "$RUNTIME_SHA"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | wc -l)" -eq 47
+          git diff-tree --no-commit-id --name-only -r HEAD
+          echo "GAME_DATA_DIR=$GITHUB_WORKSPACE/game_data" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> "$GITHUB_ENV"
+      - name: Build actual client and server
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          node frontend/build/release097WorkshopGuard.mjs frontend/public/assets
+          node frontend/build/release588Guard.mjs frontend/public/assets
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+      - name: PostgreSQL 17.12 synthetic migration and native continuity
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          cp "$RUNNER_TEMP/097-ci"/test_release0962.py "$RUNNER_TEMP/097-ci"/test_release637d_profile.py "$RUNNER_TEMP/097-ci"/test_release638d_api.py "$RUNNER_TEMP/097-ci"/test_release644c_scope.py "$RUNNER_TEMP/097-ci"/test_release097_c_active_bridge.py backend/tests/
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55460 --database shron_release097 --out "$RUNNER_TEMP/097-bd.log" tests/test_release0962.py tests/test_release637d_profile.py tests/test_release638d_api.py || { tail -100 "$RUNNER_TEMP/097-bd.log"; exit 1; }
+          sed "s/'upgrade','head'/'upgrade','0005_fate201'/" qa/release247/native_suite.py > qa/release247/native_suite_097_bound.py
+          python qa/release247/native_suite_097_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55461 --database shron_card431_570 --out "$RUNNER_TEMP/097-c.log" tests/test_release644c_scope.py || { tail -100 "$RUNNER_TEMP/097-c.log"; exit 1; }
+          python qa/release247/native_suite_097_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55462 --database shron_card431_570 --out "$RUNNER_TEMP/097-c-active.log" tests/test_release097_c_active_bridge.py || { tail -100 "$RUNNER_TEMP/097-c-active.log"; exit 1; }
+          mkdir -p qa/release659
+          cp "$RUNNER_TEMP/097-ci/storage_bound.py" qa/release659/storage_bound.py
+          cp "$RUNNER_TEMP/097-ci/test_storage659_bound.py" backend/tests/
+          python qa/release659/storage_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55463 --out "$RUNNER_TEMP/097-storage.log" || { tail -100 "$RUNNER_TEMP/097-storage.log"; exit 1; }
+      - name: Docker exact runtime and isolated full startup smoke
+        run: |
+          mkdir "$RUNNER_TEMP/shron097-context"
+          git archive "$RUNTIME_SHA" | tar -x -C "$RUNNER_TEMP/shron097-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron097:ci "${opts[@]}" "$RUNNER_TEMP/shron097-context"
+          python "$RUNNER_TEMP/097-ci/augment_storage_smoke.py"
+          python qa/release096/container_smoke.py --image shron097:ci --expected-version 0.9.7 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/097-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron097-storage-exact-proof
+          path: |
+            ${{ runner.temp }}/097-*.log
+            ${{ runner.temp }}/097-container-smoke.json
+          if-no-files-found: warn
