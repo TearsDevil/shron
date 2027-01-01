@@ -1,0 +1,73 @@
+name: Shron 0.9.6.4 Village Docker allowlist fix
+on:
+  push:
+    branches: ['release/shr-0964-village-dockerfix-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: development
+      GAME_DATA_AUTO_WATCH: 'false'
+      SHRON_EXPECTED_VERSION: '0.9.6.4'
+      RUNTIME_SHA: a93ed2905052aa38e84f83ba767ff2aa8f4ca66c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin exact verified runtime
+        run: |
+          test "$(git rev-parse "$RUNTIME_SHA^{tree}")" = c2f8a3124ff7140edc29531ec29ff19c8d733370
+          test "$(git rev-parse "$RUNTIME_SHA^")" = 5ce7a86b45a604ba0aa1196dbeb664303432533e
+          cp qa/release0964_ci/test_release0962.py qa/release0964_ci/test_release637d_profile.py qa/release0964_ci/test_release638d_api.py qa/release0964_ci/test_release644c_scope.py qa/release0964_ci/augment_c_smoke.py "$RUNNER_TEMP/"
+          git checkout --detach "$RUNTIME_SHA"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | wc -l)" = 1
+          git diff-tree --no-commit-id --name-only -r HEAD
+          echo "GAME_DATA_DIR=$GITHUB_WORKSPACE/game_data" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> "$GITHUB_ENV"
+      - name: Build actual client and server
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          node frontend/build/release588Guard.mjs frontend/public/assets
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+      - name: Actual isolated PostgreSQL migration and native API tests
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          cp "$RUNNER_TEMP/test_release0962.py" "$RUNNER_TEMP/test_release637d_profile.py" "$RUNNER_TEMP/test_release638d_api.py" "$RUNNER_TEMP/test_release644c_scope.py" backend/tests/
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55460 --database shron_release0964 --out "$RUNNER_TEMP/0964-native.log" tests/test_release0962.py tests/test_release637d_profile.py tests/test_release638d_api.py || { tail -100 "$RUNNER_TEMP/0964-native.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55461 --database shron_card431_570 --out "$RUNNER_TEMP/0964-c-native.log" tests/test_release644c_scope.py || { tail -100 "$RUNNER_TEMP/0964-c-native.log"; exit 1; }
+      - name: Docker exact runtime build and synthetic isolated smoke
+        run: |
+          mkdir "$RUNNER_TEMP/shron0964-context"
+          git archive "$RUNTIME_SHA" | tar -x -C "$RUNNER_TEMP/shron0964-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron0964:ci "${opts[@]}" "$RUNNER_TEMP/shron0964-context"
+          python "$RUNNER_TEMP/augment_c_smoke.py"
+          python qa/release096/container_smoke.py --image shron0964:ci --expected-version 0.9.6.4 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0964-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron0964-village-dockerfix-evidence
+          path: |
+            ${{ runner.temp }}/0964-native.log
+            ${{ runner.temp }}/0964-c-native.log
+            ${{ runner.temp }}/0964-container-smoke.json
+          if-no-files-found: warn
