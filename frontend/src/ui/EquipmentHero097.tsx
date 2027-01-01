@@ -23,7 +23,7 @@ export function savedPortrait097(preset?:string,gender?:"FEMALE"|"MALE"){
  return saved&&(!gender||saved.gender===gender)?(savedHeroPortrait180(preset)??"/assets/0.3.0/portraits/"+saved.asset+".png"):undefined;
 }
 const LiveHero=lazy(()=>import("../combat061/hero179d").then(m=>({default:m.HeroRig179d})));
-type Props={preset?:string;gender?:"FEMALE"|"MALE";silhouette?:string|null;kit?:Hero179dKit;preview?:boolean};
+type Props={preset?:string;gender?:"FEMALE"|"MALE";silhouette?:string|null;kit?:Hero179dKit;preview?:boolean;presentation681?:boolean};
 function Portrait({preset,gender,silhouette}:Props){
  const [failed,setFailed]=useState(false),[fallbackFailed,failFallback]=useState(false);
  const portrait=savedPortrait097(preset,gender);
@@ -55,7 +55,7 @@ export function EquipmentHero097(props:Props){
  // Same DOM/atlas lease while foreground, including the top-layer zoom.
  // A real app minimize drops the rig and every equipped overlay lease; the
  // portrait, expansion state and actual inventory stay intact on return.
- const height=Math.max(1,Math.min(size.height*.87,size.width*1.44,expanded?470:245));
+ const height=Math.max(1,Math.min(size.height*(props.presentation681?.93:.87),size.width*(props.presentation681?1.9:1.44),expanded?470:props.presentation681?330:245));
  return <div className="kit-figure kit-live179e" data-wardrobe179e data-wardrobe-expanded={expanded||undefined}>
   <dialog ref={dialog} open role={expanded?"dialog":"group"} aria-label={expanded?"Увеличенный вид героя":"Внешний вид героя"} className="wardrobe-view179e"
     onCancel={e=>{e.preventDefault();e.stopPropagation();unzoom();}}>

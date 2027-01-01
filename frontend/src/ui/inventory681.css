@@ -1,0 +1,224 @@
+/* 681 artistic inventory: native data and controls; existing raster materials,
+   separate portrait alcove, genuine slots, and a quiet reading surface. */
+.tma-shell .ui096-window.ui096-inventory[data-kit681-inventory]{
+ color:#ebddc2;
+ background:linear-gradient(150deg,#17140fec,#2c2319dc),url('/assets/041/oak.webp') center/cover;
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 / 14px stretch;
+ border-radius:0;padding:12px;box-shadow:0 12px 36px #000b;
+}
+.tma-shell .ui096-window.ui096-inventory[data-kit681-inventory]>.birch-card{
+ container:inventory681 / inline-size;display:grid;gap:7px;min-width:0;margin:0;padding:4px;
+ border:0;background:none;box-shadow:none;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-art{
+ min-height:60px;padding:2px 4px 6px;margin:0;border:0;border-bottom:1px solid #9e835763;
+ color:#efe0c2;background:none;box-shadow:none;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-art{width:56px;height:56px}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-copy>h2{
+ font:700 1.5rem/1.08 Georgia,serif;color:#f1d9aa;margin:0;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-copy>small{
+ font:600 .8rem/1.25 system-ui,sans-serif;color:#d4bea0;letter-spacing:0;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .wax-close{min-width:44px;min-height:44px}
+.tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr));gap:4px;margin:0;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs button[data-kit681="action"]{
+ min-height:46px;min-width:0;padding:7px 12px;font:650 .875rem/1.2 system-ui,sans-serif;
+ border:1px solid transparent;
+ border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 11px 14px stretch;
+ background:none;box-shadow:none;color:#f2dfb8;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs button[data-kit681=action][aria-pressed=true]{
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');text-decoration:underline;text-decoration-color:#e2bc80;color:#ffe4ac;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs .kit681-action-text{
+ display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs img{width:28px;height:28px;object-fit:contain}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories{
+ display:flex;flex-wrap:wrap;gap:4px;min-width:0;max-width:100%;overflow-x:hidden;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories button[data-kit681]{
+ flex:1 1 29%;min-height:44px;padding:4px 7px;
+ border-image:url('/assets/shron219-private/ui/choice.webp') 26 43 26 43 fill / 8px 12px stretch;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories button[data-kit681][aria-pressed=true]{
+ filter:brightness(1.28);outline:1px solid #d5b779;outline-offset:-2px;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories .kit681-action-text{
+ display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories small{
+ font:600 .75rem/1.22 system-ui,sans-serif;white-space:normal;overflow-wrap:break-word;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .ui096-pack-tools{
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-sort{grid-column:1/-1}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:5px;
+ margin:0;padding:5px;min-width:0;background:none;border:0;box-shadow:none;max-height:none;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid button.pack-tile[data-kit681=slot]{
+ padding:0;background:none;border:0;border-image:none;border-radius:0;box-shadow:none;
+ min-height:44px;min-width:44px;aspect-ratio:auto;display:flex;justify-content:flex-start;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] button[data-kit681=slot]:before{display:none!important}
+.tma-shell .ui096-inventory[data-kit681-inventory] button[data-kit681=slot] .goods{min-width:0;width:100%;max-width:none;display:grid;place-items:center;gap:0;padding:0}
+.tma-shell .ui096-inventory[data-kit681-inventory] button[data-kit681=slot] .goods .socket{
+ display:grid;width:100%;height:auto;min-width:0;aspect-ratio:1;background:none;border:0;outline:none;box-shadow:none;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] button[data-kit681=slot] .goods .socket>img{
+ width:80%;height:80%;object-fit:contain;max-width:none;max-height:none;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] button[data-kit681=slot] .goods-label{display:none}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid button[data-kit681=slot] .kit681-slot-art{width:100%;max-width:none}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid button[data-kit681=slot] .kit681-slot-art>.goods>.socket{width:90%}
+.tma-shell[data-visual677=true] .ui096-inventory[data-kit681-inventory] .kit[data-kit681=frame]{
+ display:grid;grid-template-columns:minmax(55px,.65fr) minmax(0,1.85fr) minmax(55px,.65fr);
+ grid-template-rows:repeat(4,minmax(69px,auto)) auto;gap:4px;padding:10px 5px;margin:0;
+ border:1px solid transparent;border-image:var(--kit681-frame) 32 30 32 30 / 10px stretch;
+ border-radius:0;background:linear-gradient(0deg,#17130bd5 0%,#22170a12 60%,#110e0bd4 100%),url('/assets/056/vault.jpg') center 65%/cover;background-blend-mode:normal;
+ box-shadow:none;min-width:0;
+}
+.tma-shell[data-visual677=true] .ui096-inventory[data-kit681-inventory] .kit .kit-figure{
+ grid-area:1/2/5/3;align-self:stretch;justify-self:stretch;width:100%;height:100%;min-height:285px;
+ aspect-ratio:auto;overflow:visible;filter:none;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit .wardrobe-stage179e{min-height:285px;background:radial-gradient(ellipse at 48% 38%,#e9c08b2a 0%,transparent 65%)}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot][data-kit681]{
+ display:flex;align-items:center;justify-content:flex-start;min-height:44px;min-width:44px;gap:2px;padding:0;
+ background:none;border:0!important;border-image:none!important;border-radius:0;box-shadow:none;outline-offset:-2px;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot] .kit681-slot-art{max-width:71px;width:100%;min-height:44px;flex:none}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot] .kit681-slot-caption{
+ color:#f6e0b6;font:600 .72rem/1.15 system-ui,sans-serif;text-shadow:0 1px 2px #000;white-space:normal;overflow-wrap:break-word;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot=CLOAK]{grid-area:5/1/6/4;flex-direction:row;justify-content:center;gap:7px}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot=CLOAK] .kit681-slot-art{width:44px;max-width:44px}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot]:not([data-rarity]) .kit681-slot-art>.atlas-cell{opacity:.55;filter:grayscale(1);width:70%}
+.tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot]:not([data-rarity]) .kit681-slot-art>.goods{opacity:.50;filter:grayscale(1)}
+.tma-shell .ui096-inventory[data-kit681-inventory] .slot-caption{margin:6px 0 0;padding:2px 0;border:0}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inspect-item[data-kit681=frame]{
+ background:none;border:1px solid transparent;border-image:var(--kit681-frame) 24 24 24 24 fill / 12px stretch;border-radius:0;box-shadow:none;padding:14px;color:#f0ddba;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inspect-item [data-kit681=action]{width:100%;min-height:44px}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inspect-item .ui096-item-condition{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@container inventory681 (max-width:19rem){
+ .tma-shell[data-visual677=true] .ui096-inventory[data-kit681-inventory] .kit[data-kit681=frame]{
+  grid-template-columns:repeat(3,minmax(44px,1fr));grid-template-rows:auto;padding:7px 4px;
+ }
+ .tma-shell[data-visual677=true] .ui096-inventory[data-kit681-inventory] .kit[data-kit681=frame] .kit-figure{
+  grid-area:1/1/2/-1;min-height:220px;height:220px;width:100%;
+ }
+ .tma-shell .ui096-inventory[data-kit681-inventory] .kit .wardrobe-stage179e{min-height:220px}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot]{grid-area:auto!important}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot=CLOAK]{flex-direction:column;gap:2px}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .kit button[data-slot=CLOAK] .kit681-slot-art{width:100%;max-width:71px}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid{grid-template-columns:repeat(3,minmax(44px,1fr))}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .inspect-item .ui096-item-condition{grid-template-columns:minmax(0,1fr)}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories button[data-kit681]{flex:1 1 100%}
+}
+@container inventory681 (max-width:12rem){
+ .tma-shell[data-visual677=true] .ui096-inventory[data-kit681-inventory] .kit[data-kit681=frame]{grid-template-columns:repeat(2,minmax(44px,1fr))}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid{grid-template-columns:repeat(2,minmax(44px,1fr))}
+}
+/* Override old release-668's more specific bag selectors. The new bag has
+   actual nine-sliced leather, the equipment alcove keeps its room illustration. */
+.tma-shell .ui096-window.ui096-inventory[data-inventory101=bag][data-kit681-inventory]{
+ border:1px solid transparent;
+ border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 24 24 24 fill / 12px stretch;
+ background:linear-gradient(160deg,#231c12,#17140f);
+ border-radius:0;box-shadow:0 12px 30px #0009;padding:12px;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory101=equipment][data-kit681-inventory]{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 / 12px stretch;
+ background:linear-gradient(150deg,#17140fec,#2c2319dc),url('/assets/041/oak.webp') center/cover;
+ border-radius:0;padding:10px;
+}
+.tma-shell .ui096-inventory[data-bag100=true][data-kit681-inventory]>.birch-card{padding:2px;background:none;border:0}
+.tma-shell .ui096-inventory[data-kit681-inventory] .ui096-pack-tools{display:block}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories[data-kit681=nav]{
+ display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:100%;overflow:visible;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories[data-kit681=nav] button[data-kit681=action]{
+ min-width:44px;min-height:44px;padding:5px 6px;border-image-width:7px 10px;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories .kit681-action-text{
+ display:flex;flex-flow:column nowrap;align-items:center;justify-content:center;gap:2px;width:100%;max-width:100%;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories .kit681-action-text>:is(img,svg,.goods,.art220,.nav217-icon){
+ width:26px!important;height:26px!important;min-width:26px;max-width:26px;object-fit:contain;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories .goods .socket{width:26px!important;height:26px!important}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories .goods .socket img{width:100%!important;height:100%!important}
+.tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories .goods-label{display:none}
+.tma-shell .ui096-inventory[data-bag100=true][data-kit681-inventory] .pack-grid,
+.tma-shell .ui096-inventory[data-inventory101=equipment][data-kit681-inventory] .pack-grid{
+ grid-template-columns:repeat(4,minmax(44px,1fr));padding:2px;background:none;box-shadow:none;border:0;gap:4px;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid button.pack-tile.ui096-item[data-kit681=slot]{
+ border:0!important;border-radius:0;background:none!important;box-shadow:none!important;padding:0;
+ min-height:44px;min-width:44px;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid button[data-kit681=slot] .kit681-slot-art{
+ width:100%;max-width:none;min-height:44px;
+}
+.tma-shell .ui096-inventory[data-kit681-inventory] .pack-grid button[data-kit681=slot] .kit681-slot-art .goods .socket{
+ width:100%!important;height:auto!important;aspect-ratio:1;min-width:0;max-width:none;
+}
+@container inventory681 (max-width:19rem){
+ .tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories[data-kit681=nav]{
+  grid-template-columns:repeat(2,minmax(44px,1fr));
+ }
+ .tma-shell .ui096-inventory[data-bag100=true][data-kit681-inventory] .pack-grid,
+ .tma-shell .ui096-inventory[data-inventory101=equipment][data-kit681-inventory] .pack-grid{grid-template-columns:repeat(3,minmax(44px,1fr))}
+}
+@container inventory681 (max-width:12rem){
+ .tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories[data-kit681=nav]{grid-template-columns:minmax(44px,1fr)}
+ .tma-shell .ui096-inventory[data-bag100=true][data-kit681-inventory] .pack-grid,
+ .tma-shell .ui096-inventory[data-inventory101=equipment][data-kit681-inventory] .pack-grid{grid-template-columns:repeat(2,minmax(44px,1fr))}
+}
+/* For large system text the same real category state is served by a native
+   select instead of oversized ornament tiles. No alternate inventory state. */
+.kit681-category-compact{display:none}
+@container inventory681 (max-width:14rem){
+ .tma-shell .ui096-inventory[data-kit681-inventory] .inv080-categories[data-kit681=nav]{display:none}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .kit681-category-compact{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;
+ }
+ .kit681-category-compact label{display:grid;gap:3px;color:#e8d4aa;font:.78rem/1.2 system-ui,sans-serif}
+ .kit681-category-compact select{
+  width:100%;min-width:0;min-height:44px;padding:4px 8px;border:1px solid #9c8052;background:#282016;color:#f2deba;font:600 .85rem/1.2 system-ui,sans-serif;
+ }
+ .kit681-category-compact .kit681-grid-jump{
+  appearance:none;background:none;border:0;border-bottom:1px solid #94784c;color:#efd2a0;text-align:left;min-height:44px;padding:4px 2px;
+  font:650 .8rem/1.2 system-ui,sans-serif;
+ }
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-art{
+  display:block;position:relative;min-height:0;padding:0 0 5px;
+ }
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-art{display:none}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-copy{width:100%;max-width:none}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-copy>small{
+  display:flex;align-items:center;min-height:44px;padding-inline-end:48px;margin:0;
+ }
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-copy>h2{
+  font-size:1.25rem;word-break:normal;overflow-wrap:normal;white-space:normal;max-width:100%;text-wrap:initial;
+ }
+ .tma-shell .ui096-inventory[data-kit681-inventory] .pack-art .ui096-heading-actions{position:absolute;right:0;top:0}
+ .tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs{
+  grid-template-columns:repeat(2,minmax(44px,1fr));
+ }
+ .tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs button[data-kit681=action]{
+  padding:8px 10px;word-break:normal;overflow-wrap:break-word;font-size:.8rem;
+ }
+ .tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs .kit681-action-text>img,
+ .tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs .kit681-action-text>svg,
+ .tma-shell .ui096-inventory[data-kit681-inventory] .carry-tabs .kit681-action-text>.nav217-icon{
+  display:none;
+ }
+}

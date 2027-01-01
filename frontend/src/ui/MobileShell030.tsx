@@ -50,8 +50,7 @@ import {JourneyReading153} from "./JourneyReading153";
 import {HeroCreation,warmCreation230,clearHeroDraft224,type HeroDraft,type HeroPreset,type HeroOrigin} from "./HeroCreation";
 import {RescuePrologue224,HearthBeat225,PRIVATE_PROLOGUE225,type HearthKind225,type RescueIntro224} from "./RescuePrologue224";
 import {VoicePoint,PortraitDialog} from "../voices072/VoicePoint";
-import {borislavArt219,BorislavPortrait219} from "./BorislavPortrait219";
-import {prologueEmotion219} from "./borislav219Model";
+import {NpcDialogue681} from "./NpcDialogue681";
 import {FirstWorkbenchWindow220,type CraftProjection224} from "./FirstWorkbenchLesson220";
 import {rememberWorkbenchLesson220} from "../workshop160/presentation220";
 import {Talk} from "./Talk";
@@ -1565,17 +1564,12 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       <button className="hut nav217-entry" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":house.phase==="DAY"&&house.night226?.morning?"Община: утренняя сводка":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")}><NavigationArt217 name="community" fallback={<img src="/assets/041/hut.webp" alt=""/>}/>Община</button>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <button className="book nav217-entry" onClick={()=>store().setActiveModal("CHRONICLE")}><NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>Летопись</button></footer>
-    : talk ? <section key={state.revision} className={"story-panel first217-conversation"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141 data-night-event={state.stage===8||undefined} data-art217={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined} data-borislav219={borislavArt219&&state.stage!==8&&talk.speaker==="Борислав"||undefined}>
-        {borislavArt219&&state.stage!==8&&talk.speaker==="Борислав"?<>
-         {talk.narration&&state.dialogueId142==="prologue_wake"&&<p className="first217-narration">{talk.narration}</p>}
-         <div className="borislav219-utterance"><BorislavPortrait219 className="speaker borislav219-portrait" emotion={prologueEmotion219(state.dialogueId142)} legacy={art+"avatars/avatar_elder_borislav.png"}/><div><h2>{talk.speaker}</h2><p>{talk.text}</p></div></div>
-         {talk.narration&&state.dialogueId142!=="prologue_wake"&&(state.firstEvening224?<p className="first224-narration">{talk.narration}</p>:<details><summary>Прислушаться</summary><p>{talk.narration}</p></details>)}
-        </>:<>
-         {state.stage!==8&&talk.speaker==="Борислав"&&<img className="speaker" src={art+"avatars/avatar_elder_borislav.png"} alt=""/>}
+    : talk ? state.stage!==8&&talk.speaker==="Борислав" ? <NpcDialogue681 key={state.revision} talk={talk} dialogueId={state.dialogueId142} firstSteps={firstSteps} firstEvening={state.firstEvening224} busy={busy} choose={id=>void command(id)}>
+        {state.dialogueId142==="node_stove_briefing"&&<VoicePoint token={token} ids={["meet_borislav"]} version={state.revision} inline/>}
+      </NpcDialogue681> : <section key={state.revision} className={"story-panel first217-conversation"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141 data-night-event={state.stage===8||undefined} data-art217={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
          <h2>{talk.speaker}</h2>
          {talk.narration&&((state.dialogueId142==="prologue_wake"||state.firstEvening224)?<p className="first217-narration">{talk.narration}</p>:<details><summary>Прислушаться</summary><p>{talk.narration}</p></details>)}
          <p>{talk.text}</p>
-        </>}
         {state.dialogueId142==="node_stove_briefing"&&<VoicePoint token={token} ids={["meet_borislav"]} version={state.revision} inline/>}
         <div className="first217-responses" data-choice-count={talk.choices.length}>{talk.choices.map(c=><button key={c.id} data-prologue-choice={c.id} disabled={busy} onClick={()=>command(c.id)}>{c.label}</button>)}</div>
       </section>

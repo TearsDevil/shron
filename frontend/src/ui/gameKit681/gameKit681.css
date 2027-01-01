@@ -1,0 +1,59 @@
+/* The same physical frames, brass corners and dark wood used in Shron.
+   Edges are actual source-pixel slices; the centre stretches separately. */
+[data-kit681]{box-sizing:border-box;min-width:0;--kit681-ink:#f0e1c3;--kit681-muted:#cebb97;--kit681-light:#d6b67a;color:var(--kit681-ink)}
+[data-kit681="frame"]{
+ position:relative;border:1px solid transparent;border-image:var(--kit681-frame) 32 30 32 30 fill / 12px stretch;
+ background:none;padding:16px;box-shadow:none;min-width:0;
+}
+[data-kit681="frame"][data-material681=leather]{border-image-slice:24 24 24 24 fill;border-image-width:12px}
+[data-kit681="frame"][data-material681=wood]{border-image-slice:34 fill;border-image-width:16px}
+[data-kit681="frame"][data-material681=parchment]{border-image-slice:45 42 45 42 fill;border-image-width:18px;color:#33271b;--kit681-ink:#33271b;--kit681-muted:#4c3926}
+.kit681-title{font:700 1.35rem/1.17 Georgia,serif;margin:0 0 8px;color:inherit;overflow-wrap:break-word}
+button[data-kit681="action"]{
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;
+ padding:9px 15px;color:#f5e2b9;font:650 .875rem/1.25 system-ui,sans-serif;
+ text-shadow:0 2px 2px #130c06;white-space:normal;overflow-wrap:break-word;word-break:normal;text-align:center;
+ background:none;border:1px solid transparent;border-radius:0;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 12px 16px stretch;box-shadow:none;
+}
+button[data-kit681="action"][aria-pressed=true],button[data-kit681="action"]:active{
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#fff0c4;text-decoration:underline;text-underline-offset:3px;
+}
+button[data-kit681="action"][data-tone681=primary]{color:#ffe2a0;filter:brightness(1.12)}
+button[data-kit681="action"][data-tone681=danger]{color:#ffd0ba}
+button[data-kit681="action"]:disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');filter:none;color:#bcb3a3;text-shadow:none;cursor:default}
+.kit681-action-icon{display:grid;place-items:center;width:24px;height:24px;flex:none}
+.kit681-action-icon img,.kit681-action-icon svg{width:100%;height:100%;object-fit:contain}
+.kit681-action-text{min-width:0;white-space:normal;overflow-wrap:break-word}
+[data-kit681="action"]:focus-visible,[data-kit681="slot"]:focus-visible,[data-kit681="tip"]>summary:focus-visible{outline:2px solid #f4d391;outline-offset:2px}
+[data-kit681="meter"]{display:grid;gap:2px;min-width:0}
+.kit681-meter-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;font:600 .78rem/1.2 system-ui,sans-serif}
+.kit681-meter-caption strong{font-variant-numeric:tabular-nums;color:#ffe3ae}
+.kit681-meter-track{position:relative;min-height:15px;background:url('/assets/inventory080-private/item_durability_track.webp') center/100% 100% no-repeat;overflow:hidden}
+.kit681-meter-track i{position:absolute;inset:3px 6px;clip-path:inset(0 calc(100% - var(--kit681-meter-ratio)) 0 0);background:var(--kit681-meter-fill) center/100% 100% no-repeat}
+button[data-kit681="slot"]{
+ appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+ border:0;background:none;padding:0;color:#f4dfb9;min-height:44px;min-width:44px;box-shadow:none;cursor:pointer;
+}
+.kit681-slot-art{position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;min-height:44px;
+ background:url('/assets/inventory080-private/inventory_slot_empty.webp') center/100% 100% no-repeat;padding:8%;isolation:isolate}
+[data-kit681="slot"][data-equipped681] .kit681-slot-art{background-image:url('/assets/inventory080-private/inventory_slot_equipped.webp')}
+[data-kit681="slot"][aria-pressed=true] .kit681-slot-art{background-image:url('/assets/inventory080-private/inventory_slot_selected.webp')}
+[data-kit681="slot"][data-broken681] .kit681-slot-art::after{content:"";position:absolute;inset:0;background:url('/assets/inventory080-private/item_broken_overlay.webp') center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.kit681-slot-caption{font:500 .75rem/1.2 system-ui,sans-serif;text-align:center;overflow-wrap:break-word;word-break:normal;min-width:0;max-width:100%}
+.kit681-count{position:absolute;bottom:3px;right:3px;min-width:22px;min-height:22px;padding:3px 4px;
+ background:url('/assets/inventory080-private/item_quantity_badge.webp') center/100% 100% no-repeat;font:700 .69rem/1.2 system-ui,sans-serif;z-index:3;color:#f4e3be}
+[data-kit681="plate"]{display:inline-flex;justify-content:center;align-items:center;min-width:0;padding:6px 16px;font:700 .84rem/1.2 Georgia,serif;text-align:center;
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 22 52 fill / 10px 18px stretch}
+[data-kit681="tip"]{min-width:0;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 24 24 24 fill / 10px stretch;padding:10px}
+[data-kit681="tip"]>summary{min-height:44px;cursor:pointer;padding:10px 4px;color:#f0d4a3;font:650 .875rem/1.2 system-ui,sans-serif}
+[data-kit681="tip"]>div{padding:4px;line-height:1.4}
+[data-kit681="nav"]{display:flex;gap:5px;min-width:0;flex-wrap:wrap;align-items:stretch}
+[data-kit681="nav"]>button{flex:1 1 auto;min-height:44px}
+.kit681-worn{position:absolute;top:3px;right:3px;padding:1px 3px;font:700 .8rem/1.1 system-ui,sans-serif;color:#e2e8b6;background:#252516da;border-radius:50%;font-style:normal;z-index:3}
+.kit681-slot-wear{position:absolute;inset:auto 8% 5%;height:7px;background:url('/assets/inventory080-private/item_durability_track.webp') center/100% 100% no-repeat;overflow:hidden;z-index:2}
+.kit681-slot-wear i{position:absolute;inset:1px 2px;clip-path:inset(0 calc(100% - var(--kit681-wear)) 0 0);background:url('/assets/inventory080-private/item_durability_fill.webp') center/100% 100% no-repeat}
+[data-kit681="sparks"]{display:flex;flex-wrap:wrap;gap:5px;align-items:center;color:#f3dcb2;font:600 .8rem/1.2 system-ui,sans-serif}
+[data-kit681="sparks"]>span{display:inline-flex;gap:1px;align-items:center}
+[data-kit681="sparks"] img{width:19px;height:19px;object-fit:contain}
+[data-kit681="sparks"] img[data-lit681=false]{filter:grayscale(1) brightness(.58);opacity:.75}
+.ui096-window[data-kit681=dialog]{border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 24 24 24 fill / 12px stretch;background:none;border-radius:0;padding:12px;color:#efddbd}
