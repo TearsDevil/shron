@@ -1,0 +1,170 @@
+name: Shron 0.9.14 card quote and continuity
+on:
+  push:
+    branches: ['release/shr-0914-700-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_AUTO_WATCH: 'false'
+      SHRON_EXPECTED_VERSION: '0.9.14'
+      RUNTIME_SHA: 2c2d02632e18f2473a8972f18f1700971ae0f525
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin exact 700 runtime and live parent
+        run: |
+          test "$(git rev-parse "$RUNTIME_SHA^{tree}")" = 6e5d68606c023e3378b67ff999ab4fdd452eb5d5
+          test "$(git rev-parse "$RUNTIME_SHA^")" = 89da1ee52b2a460ccb11a8373da0813d477401cc
+          mkdir "$RUNNER_TEMP/0971-ci"
+          git fetch --no-tags origin 730210037d89c8211be031fb6d3ae02a01a4f536
+          git archive 730210037d89c8211be031fb6d3ae02a01a4f536 qa/release0971_ci | tar -x -C "$RUNNER_TEMP/0971-ci" --strip-components=2
+          git checkout --detach "$RUNTIME_SHA"
+          git diff-tree --no-commit-id --name-only -r HEAD | LC_ALL=C sort > "$RUNNER_TEMP/700-paths.txt"
+          cat > "$RUNNER_TEMP/700-expected.txt" <<'EOF'
+          CHANGELOG.md
+          PROJECT_STATE.md
+          backend/app/domains/combat/cards497_preview.py
+          backend/app/main.py
+          backend/pyproject.toml
+          frontend/package-lock.json
+          frontend/package.json
+          frontend/src/card405/AfterPlay700.tsx
+          frontend/src/card405/CardFace497.tsx
+          frontend/src/card405/RoadCard431.tsx
+          frontend/src/card405/card682.css
+          EOF
+          diff -u "$RUNNER_TEMP/700-expected.txt" "$RUNNER_TEMP/700-paths.txt"
+          test "$(git ls-tree -r HEAD | wc -l)" -eq 3884
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          expected={'frontend/public/assets/card097/c454_101.webp':(35872,'8996a22a1ca99f8631337830de098df4d09ea965b7714029f7d89299ff3e52df'),'frontend/public/assets/card097/heal_wisps_687.webp':(23130,'462edda6bb7cede692a486bf2212ed29b2ddb261c279452633aa19abe38d3f5d'),'frontend/public/assets/hearth683/fire-loop.webp':(88344,'11772150903fc6ddd119b9eae0d01eab6d95048754132c683c169bccbb1328aa')}
+          baseline=subprocess.check_output(['git','ls-tree','-r','89da1ee52b2a460ccb11a8373da0813d477401cc','frontend/public']).decode().splitlines()
+          candidate=subprocess.check_output(['git','ls-tree','-r','HEAD','frontend/public']).decode().splitlines()
+          path=lambda row:row.split('\t',1)[1]
+          assert candidate==baseline
+          assert hashlib.sha256(('\n'.join(baseline)+'\n').encode()).hexdigest()=='e5cf1ffc7455d8a0670e7fa5f5b821d73ebfbadb88852160ff16e685784fee82'
+          for p,(n,d) in expected.items():
+              b=Path(p).read_bytes()
+              assert len(b)==n and hashlib.sha256(b).hexdigest()==d and b[:4]==b'RIFF' and b[8:12]==b'WEBP'
+          print('Rechecked three approved WebP, total',sum(x[0] for x in expected.values()),'bytes; all earlier public paths unchanged')
+          PY
+          echo "GAME_DATA_DIR=$GITHUB_WORKSPACE/game_data" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> "$GITHUB_ENV"
+      - name: Build actual client/server and exact art guards
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          node frontend/build/card681FrameGuard.mjs frontend/public/assets
+          node frontend/build/release097WorkshopGuard.mjs frontend/public/assets
+          node frontend/build/release097CardGuard.mjs frontend/public/assets
+          node frontend/build/release588Guard.mjs frontend/public/assets
+          (cd frontend && node) <<'JS'
+          const ts=require("typescript"),fs=require('node:fs'),a=require("node:assert/strict");
+          let js=ts.transpileModule(fs.readFileSync("src/card405/AfterPlay700.tsx","utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+          const obj={};new Function('exports','require',js)(obj,require);
+          const v={native6x3:true,stamina:3,power:2,slotsRemaining:1,weaponCondition:1};
+          const preview=[{label:"Силы (расход)",value:3},{label:"Усилие (расход)",value:2},{label:"Розыгрыш (расход)",value:1},{label:"Износ оружия",value:1},{label:"Возврат усилия",value:1},{label:"Поломка",condition:"!"}];
+          const card={enabled:true,staminaCost:3,cost:2,preview};
+          const f=(view={},c={})=>obj.afterPlay700({...v,...view},{...card,...c});
+          const snap=JSON.stringify([v,card]);
+          a.deepEqual(f().stats.map(r=>r[2]),[0,1,0,0]);
+          a.deepEqual(f().effects,preview.slice(3));
+          a.deepEqual(f({}, {preview:preview.slice(0,3)}).stats.map(r=>r[2]),[0,0,0]);
+          a.equal(f({}, {preview:[...preview.slice(0,3),{label:"Износ оружия",condition:"?"}]}).stats.length,3);
+          for (let changes of [{stamina:2},{native6x3:false},{blocked:true},{power:1},{slotsRemaining:0},{targets:[{id:"rear"}]}])a.equal(f(changes),undefined);
+          for (let changes of [{enabled:false},{preview:undefined},{cost:0},{staminaCost:2},{preview:[...preview,preview[0]]},{preview:preview.slice(1)},{preview:[...preview.slice(0,4),{label:"Возврат усилия",condition:"?"}]}])a.equal(f({},changes),undefined);
+          a.equal(JSON.stringify([v,card]),snap);
+          console.log('PASS: exact costs, curse, zero, break, recovery, unknown and disabled states, no mutation');
+          JS
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+          python - <<'PY'
+          import asyncio,hashlib,json
+          from pathlib import Path
+          import httpx
+          from app.main import app,static_dist
+          async def check():
+              from app.core.game_data import game_data_manager
+              await game_data_manager.reload(trigger='qa697-approved-art')
+              refs=json.loads((static_dist/'.vite/content-assets147.json').read_text())
+              items={'card097/c454_101.webp':(35872,'8996a22a1ca99f8631337830de098df4d09ea965b7714029f7d89299ff3e52df'),'card097/heal_wisps_687.webp':(23130,'462edda6bb7cede692a486bf2212ed29b2ddb261c279452633aa19abe38d3f5d'),'hearth683/fire-loop.webp':(88344,'11772150903fc6ddd119b9eae0d01eab6d95048754132c683c169bccbb1328aa')}
+              async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://local.invalid',trust_env=False) as c:
+                  for file,(n,d) in items.items():
+                      p='assets/'+file
+                      assert p in refs
+                      for url in ('/'+p,'/assets/by-content/'+refs[p]+'/'+p):
+                          res=await c.get(url)
+                          assert res.status_code==200 and res.headers['content-type'].startswith('image/webp')
+                          assert len(res.content)==n and hashlib.sha256(res.content).hexdigest()==d
+                          if 'by-content' in url:assert res.headers['cache-control']=='public, max-age=31536000, immutable'
+              print('Approved assets: 3 direct + 3 immutable paths exact SHA/bytes')
+          asyncio.run(check())
+          PY
+      - name: Actual PostgreSQL 17 native cards, storage coexistence and old encounters
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          mkdir -p qa/release663 qa/release659
+          cp "$RUNNER_TEMP/0971-ci/native_suite.py" qa/release663/native_suite.py
+          cp "$RUNNER_TEMP/0971-ci/card_storage_bound.py" qa/release659/card_storage_bound.py
+          cp "$RUNNER_TEMP/0971-ci"/test_*.py backend/tests/
+          python qa/release663/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55463 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-native.log" tests/test_card_release663.py::test_666_legacy_classic_not_converted_and_unsupported_fallback tests/test_card_release663.py::test_666_exact_prior_pin_keeps_old_armor_rule tests/test_card_release663.py::test_666_two_server_restarts_off_resume_new_pin tests/test_card_release663.py::test_665_exact_paid_heal_saga_curse_zero_and_reconnect || { tail -100 "$RUNNER_TEMP/0971-native.log"; exit 1; }
+          python qa/release659/card_storage_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --out "$RUNNER_TEMP/0971-storage-card.log" || { tail -100 "$RUNNER_TEMP/0971-storage-card.log"; exit 1; }
+      - name: Preserve exact parallel 0.9.13 narrative and market fixes
+        run: |
+          git diff --exit-code 89da1ee52b2a460ccb11a8373da0813d477401cc HEAD -- game_data backend/tests frontend/src/ui/Peddler168.tsx frontend/src/styles/peddler168.css
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55465 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-09131-parallel-baseline.log" tests/test_outcome179ux.py::test_active_long_route_saga_catalogue_has_authored_outcomes tests/test_traits169.py::test_catalogue_projection_preserves_existing_rows_and_flags || { tail -100 "$RUNNER_TEMP/0971-09131-parallel-baseline.log"; exit 1; }
+      - name: Docker exact runtime and isolated startup
+        run: |
+          mkdir "$RUNNER_TEMP/shron0971-context"
+          git archive "$RUNTIME_SHA" | tar -x -C "$RUNNER_TEMP/shron0971-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron700quote0914:ci "${opts[@]}" "$RUNNER_TEMP/shron0971-context"
+          python "$RUNNER_TEMP/0971-ci/augment_card_smoke.py"
+          python - <<'PY2'
+          from pathlib import Path
+          p=Path('qa/release096/container_smoke.py')
+          s=p.read_text()
+          old="for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files)):"
+          assert s.count(old)==1
+          s=s.replace(old,"frame_files = ('birch.webp','blades.webp','iron.webp','rope.webp','wax_seals.webp')\n        card_files += ('c454_101.webp','heal_wisps_687.webp')\n        hearth_files = ('fire-loop.webp',)\n        for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files),('card681-frames', frame_files),('hearth683', hearth_files)):")
+          old="assert client.get(url+'/assets/card097/original.zip').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\n        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404\n        assert client.get(url+'/assets/card681-frames/original.zip').status_code == 404\n        assert client.get(url+'/assets/hearth683/master.png').status_code == 404\n        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404")
+          old="'new_assets':len(rows)+len(village_files)+len(workshop_files)+len(card_files)"
+          assert s.count(old)==1
+          s=s.replace(old,old+"+len(frame_files)+len(hearth_files)")
+          old="        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,"        assert len(rows)+len(village_files)+len(workshop_files)+len(card_files)+len(frame_files)+len(hearth_files)==76\n"+old)
+          p.write_text(s)
+          PY2
+          python qa/release096/container_smoke.py --image shron700quote0914:ci --expected-version 0.9.14 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0971-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron700-0914-quote-proof
+          path: |
+            ${{ runner.temp }}/0971-*.log
+            ${{ runner.temp }}/0971-container-smoke.json
+          if-no-files-found: warn
