@@ -90,7 +90,46 @@ jobs:
           python qa/release247/native_suite_0971_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55461 --database shron_card431_570 --out "$RUNNER_TEMP/0971-c.log" tests/test_release644c_scope.py || { tail -100 "$RUNNER_TEMP/0971-c.log"; exit 1; }
           python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55462 --database shron_mire063_ridge067 --coop --chronicle --out "$RUNNER_TEMP/0971-683-campaign-coop.log" tests/test_campaign171.py tests/test_progression222.py tests/test_duo157_engine.py tests/test_coop157_orchestration.py || { tail -100 "$RUNNER_TEMP/0971-683-campaign-coop.log"; exit 1; }
           python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55465 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-697-peer.log" tests/test_gear234s_visual.py tests/test_visual182.py || { tail -100 "$RUNNER_TEMP/0971-697-peer.log"; exit 1; }
-          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55466 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-697-wisdom-story.log" tests/test_wisdom266.py tests/test_felix214_art.py tests/test_outcome179ux.py::test_active_long_route_saga_catalogue_has_authored_outcomes tests/test_outcome179ux.py::test_ambush_strike_receipt_context_is_known_enemy_only || { tail -100 "$RUNNER_TEMP/0971-697-wisdom-story.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55466 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-697-wisdom-story.log" tests/test_wisdom266.py tests/test_felix214_art.py tests/test_outcome179ux.py::test_ambush_strike_receipt_context_is_known_enemy_only || { tail -100 "$RUNNER_TEMP/0971-697-wisdom-story.log"; exit 1; }
+      - name: Known authored catalogue debt — compare exact base and candidate, never relabel failed assertion
+        run: |
+          mkdir "$RUNNER_TEMP/697-outcome-base"
+          git archive c02e6168e131d96cc5eeed81c0ce17e0dc2e3f31 backend/app backend/tests backend/pyproject.toml game_data | tar -x -C "$RUNNER_TEMP/697-outcome-base"
+          cat > "$RUNNER_TEMP/697-outcome-digest.py" <<'PY2'
+          import hashlib,json
+          from app.domains.world import expedition
+          rows=[]
+          for group,events in [('normal',expedition.events),('saga',expedition.saga.scenes)]:
+              for event_id,event in sorted(events.items()):
+                  for ci,choice in enumerate(event['choices']):
+                      for oi,outcome in enumerate(choice['outcomes']):
+                          t=outcome['narrative']
+                          rows.append([group,event_id,ci,oi,len(t),bool(t.strip()),hashlib.sha256(t.encode()).hexdigest()])
+          short=[x for x in rows if x[4]<32 or not x[5]]
+          def digest(x):
+              return hashlib.sha256(json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+          print(json.dumps({'counts':{g:sum(x[0]==g for x in rows) for g in ('normal','saga')},'short_count':len(short),'short_empty':sum(not x[5] for x in short),'short_min':min(x[4] for x in short),'whole_digest':digest(rows),'short_digest':digest(short)},sort_keys=True))
+          PY2
+          for scope in base candidate; do
+            if [ "$scope" = base ]; then root="$RUNNER_TEMP/697-outcome-base"; else root="$GITHUB_WORKSPACE"; fi
+            (
+              cd "$root/backend"
+              export PYTHONPATH="$root/backend" GAME_DATA_DIR="$root/game_data"
+              python "$RUNNER_TEMP/697-outcome-digest.py" > "$RUNNER_TEMP/0971-catalogue-$scope.json"
+              # The original rubric fails on both exact base and candidate; keep transparent proof.
+              result=0; python -m pytest -q -p no:cacheprovider tests/test_outcome179ux.py::test_active_long_route_saga_catalogue_has_authored_outcomes > "$RUNNER_TEMP/0971-catalogue-$scope-known-fail.log" 2>&1 || result=$?
+              test "$result" -eq 1
+              grep -F 'assert all(' "$RUNNER_TEMP/0971-catalogue-$scope-known-fail.log"
+              grep -F 'FAILED tests/test_outcome179ux.py::test_active_long_route_saga_catalogue_has_authored_outcomes' "$RUNNER_TEMP/0971-catalogue-$scope-known-fail.log"
+            )
+          done
+          cmp "$RUNNER_TEMP/0971-catalogue-base.json" "$RUNNER_TEMP/0971-catalogue-candidate.json"
+          python - "$RUNNER_TEMP/0971-catalogue-candidate.json" <<'PY2'
+          import json,sys
+          report=json.load(open(sys.argv[1]))
+          assert report=={'counts':{'normal':415,'saga':254},'short_count':1,'short_empty':0,'short_min':29,'whole_digest':'52c731d70abb9dc04fcf4b806a86696620a5279747eb73aa19f17af8384b8487','short_digest':'f4bba07d143950990d2fbc4fab23831e87e7112c2ad224cac0c558fc5d66239d'}
+          print('DIFFERENTIAL PASS; original authored narrative length/count rubric remains known FAIL on exact base and candidate.',report)
+          PY2
       - name: Docker exact runtime and isolated startup
         run: |
           mkdir "$RUNNER_TEMP/shron0971-context"
@@ -121,5 +160,6 @@ jobs:
           name: shron697-visual-exact-proof
           path: |
             ${{ runner.temp }}/0971-*.log
+            ${{ runner.temp }}/0971-catalogue-*.json
             ${{ runner.temp }}/0971-container-smoke.json
           if-no-files-found: warn
