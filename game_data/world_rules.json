@@ -59,6 +59,16 @@
         "min_y": 0.2,
         "max_y": 0.88
       }
+    },
+    "storage_648": {
+      "label": "Личная мастерская",
+      "always_unlocked": false,
+      "bounds": {
+        "min_x": 0.04,
+        "max_x": 0.97,
+        "min_y": 0.56,
+        "max_y": 0.95
+      }
     }
   },
   "movement": {

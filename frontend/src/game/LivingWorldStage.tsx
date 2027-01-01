@@ -40,6 +40,7 @@ export const cellarArt = {
 } as const;
 
 export type Point = [number,number];
+const StorageRoom648=React.lazy(()=>import("./StorageRoom648"));
 export type Resident124Id = "elder"|"savvana"|"velta"|"eremey227"|"demyan227";
 export const resident124Art:Record<Resident124Id,{sprite:string;portrait:string;point:Point}> = {
   elder:{sprite:"elder_idle_0",portrait:"portrait_elder_borislav",point:[61,673]},
@@ -48,9 +49,9 @@ export const resident124Art:Record<Resident124Id,{sprite:string;portrait:string;
   eremey227:{sprite:"preset_m_hunter_0",portrait:"portrait_m_hunter",point:[152,691]},
   demyan227:{sprite:"preset_m_guardsman_0",portrait:"portrait_m_guardsman",point:[316,745]},
 };
-export const placement = ([x,y]:Point) => ({
+export const placement = ([x,y]:Point,viewRoom?:string) => ({
   ...feet([x,y] as Point), zIndex:Math.round(y),
-  transform:"translate(-50%,-100%) scale("+Math.max(.84,Math.min(1.12,.84+(y-600)/940))+")"
+  transform:"translate(-50%,-100%) scale("+((viewRoom==="storage_648"||viewRoom==="storage_648_compact")?Math.max(.60,Math.min(1.08,.60+(logicalPoint219r1(viewRoom,[x,y])[1]-550)*.0014)):Math.max(.84,Math.min(1.12,.84+(y-600)/940)))+")"
 });
 export const feet = ([x,y]:Point) => ({left:x/5.4+"%",top:y/9.6+"%"});
 
@@ -143,7 +144,7 @@ export function followRoute(node:HTMLDivElement,path:Point[],duration:number,ela
   let total=0;
   const frames=path.map(([x,y],i)=>{
     if(i)total+=Math.hypot(x-path[i-1][0],y-path[i-1][1]);
-    return {...placement(projected[i]),offset:total};
+    return {...placement(projected[i],viewRoom),offset:total};
   });
   if(!total||duration<=0)return;
   let sign=poses?.dataset.face==="left"?-1:1;
@@ -211,10 +212,11 @@ type Props = {
   floor176?:HerbalistState176;floorTarget176?:string;onFloorGate176?:()=>void;herbalistEffect176?:number;
   visitors?:{id:Resident124Id;name:string;marker:boolean}[];
   greet?:(id:Resident124Id,node:HTMLButtonElement)=>void;
+  storage648Token?:string;onStorage648?:(slot:number,point:Point)=>void;storage648?:{canEnter?:boolean;canExit?:boolean};
   buffy245?:BuffyProjection245|null; buffy245Offer?:BuffyOffer245; buffy245Disabled?:boolean; onBuffy245?:()=>void; startBuffy245?:(offer:BuffyOffer245)=>void;
 };
 
-export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,covered,descending,chestOpen,fire,tutorialFire224,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176,floor194,onFloorGate194,buffy245,buffy245Offer,buffy245Disabled,onBuffy245,startBuffy245}:Props) {
+export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,covered,descending,chestOpen,fire,tutorialFire224,broken,self,spirit,room,flags,preset,target,position,hero,walking,night,done,move,interact,meetElder,elderQuest,campaignElder171,label,visitors,greet,floor172,floorTarget172,onFloorGate172,floor174,floorTarget174,onFloorGate174,forgeEffect174,floor176,floorTarget176,onFloorGate176,herbalistEffect176,floor194,onFloorGate194,storage648Token,onStorage648,storage648,buffy245,buffy245Offer,buffy245Disabled,onBuffy245,startBuffy245}:Props) {
   const residents=useGameStore(s=>s.liveResidents??s.snapshot!.residents);
   const local=useGameStore(s=>s.snapshot?.me);
   const [picked,pick]=React.useState<string>();
@@ -232,6 +234,11 @@ export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,cove
   const sceneFire=done?fire:tutorialFire224??fire;
   const lit = done || tutorialFire224!==undefined ? ["burning","dying","strong","normal","weak"].includes(sceneFire??"") : flags.includes("stove_lit");
   const cellar = room === "cellar_1";
+  const workshop648 = room==="storage_648";
+  // On short screens preserve the full authoritative plane; enlarging the
+  // floor there would push far hit targets under the persistent HUD.
+  const [compact648,setCompact648]=React.useState(()=>typeof window!=="undefined"&&window.innerHeight<630);
+  React.useEffect(()=>{if(!workshop648)return;const update=()=>setCompact648(window.innerHeight<630);update();window.addEventListener("resize",update);return()=>window.removeEventListener("resize",update)},[workshop648]);
   const butchery=room==="butchery_2";
   const smeltery=room==="smeltery_3";
   const herbalist=room==="herbalist_4";
@@ -242,14 +249,15 @@ export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,cove
   const [forgeHotReady174,setForgeHotReady174]=React.useState(false);
   React.useEffect(()=>{if(!smeltery)setForgeHotReady174(false)},[smeltery]);
   const titles:Record<string,string>={bed:"Лежанка",door:"Дверь",stove:"Печь",chest:"Общий ларь",hatch_stand:"Спуститься",stairs:"В избу",workbench:"Верстак"};
-  const layered=done&&!cellar&&!butchery&&!smeltery&&!herbalist&&!sanctum;
+  const layered=done&&!cellar&&!butchery&&!smeltery&&!herbalist&&!sanctum&&!workshop648;
   const [unavailable217,setUnavailable217]=React.useState<string>();
   const candidate217=backdrop217(room);
   const scene217=!!candidate217&&unavailable217!==candidate217;
   const staging=scene217&&environment219Enabled;
-  const project=(point:Point)=>stagePoint219r1(staging?room:undefined,point);
+  const viewRoom=workshop648?(compact648?"storage_648_compact":room):staging?room:undefined;
+  const project=(point:Point)=>stagePoint219r1(viewRoom,point);
   const design=(id:string,point:Point,size:Point)=>staging?propDesign219r1(room,id,point,size):{point,size,portal:false,label:point,depth:point[1],surface:false};
-  const legacyBackdrop=sanctum?"/assets/194-sanctum/bg.webp":herbalist?"/assets/176-herbalist/bg.webp":smeltery?"/assets/174-smeltery/bg.webp":butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png";
+  const legacyBackdrop=workshop648?"/assets/workshop097/workshop_clean.webp":sanctum?"/assets/194-sanctum/bg.webp":herbalist?"/assets/176-herbalist/bg.webp":smeltery?"/assets/174-smeltery/bg.webp":butchery?"/assets/041/cellar.webp":cellar?cellarArt.backdrop:layered?"/assets/052/"+(night?"night":"day")+".jpg":art+"rooms/"+room+"/bg_clean.png";
   const artFallback=(legacy:string)=>(e:React.SyntheticEvent<HTMLImageElement>)=>{
     const fallback=contentAsset147(legacy);
     if(e.currentTarget.getAttribute("src")!==fallback)e.currentTarget.src=fallback;
@@ -343,9 +351,9 @@ export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,cove
       <span className={marker?"voices073-npc-marker":undefined} aria-hidden="true">{id==="elder"&&campaignElder171?<HearthSigil171 className="campaign171-npc-sigil"/>:marker?"◆ ":""}{name}</span>
     </button>;
   };
-  return <div data-sleeping251={sleeping||undefined} data-room-composition219r1={staging?room:undefined} data-room-art217={scene217||undefined} data-room182-budget={constrained?"light":"full"} data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room194={sanctum?"sanctum_5":undefined} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",sanctum?"sanctum194":herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",logicalPoint219r1(staging?room:undefined,[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height]))}}}>
+  return <div data-sleeping251={sleeping||undefined} data-room-composition219r1={viewRoom} data-room-art217={scene217||undefined} data-room182-budget={constrained?"light":"full"} data-spirit153={spirit||undefined} data-scene-covered={sceneCovered||undefined} data-fire={done?fire:undefined} style={spirit&&art045("navi-aura")?{["--navi-art045"]: `url("${art045("navi-aura")}")`} as React.CSSProperties:undefined} data-room172={butchery?"butchery_2":cellar?"cellar_1":undefined} data-room174={smeltery?"smeltery_3":room} data-room194={sanctum?"sanctum_5":undefined} data-room176={herbalist?"herbalist_4":undefined} data-cauldron176-lit={herbalist?Boolean(floor176?.restored):undefined} data-forge174-lit={smeltery?Boolean(floor174?.restored):undefined} className={["hearth-scene",layered?"layered":"",workshop648?"workshop648-scene":sanctum?"sanctum194":herbalist?"herbalist176":smeltery?"smeltery174":butchery?"butchery172":cellar?"workshop":"izba",night?"night":"day"].join(" ")} onClick={e=>{if(done&&!interactionDisabled){const b=e.currentTarget.getBoundingClientRect();move("walk",logicalPoint219r1(viewRoom,[(e.clientX-b.left)*540/b.width,(e.clientY-b.top)*960/b.height]))}}}>
     <img className="layer" key={scene217?candidate217:legacyBackdrop} src={contentAsset147(scene217?candidate217!:legacyBackdrop)} onError={()=>{if(scene217)setUnavailable217(candidate217)}} alt="" fetchPriority="high" decoding="async"/>
-    {sanctum ? <>
+    {workshop648 ? (storage648Token&&onStorage648?<React.Suspense fallback={<button type="button" className="workshop648-entry" onClick={e=>{e.stopPropagation();move("storage648:exit")}}>В клеть</button>}><StorageRoom648 token={storage648Token} covered={sceneCovered||sleeping||!foreground219} disabled={!!interactionDisabled||walking} onSlot={onStorage648} onMove={move} chestOpen={!!chestOpen} heroPosition={position} compactCamera={compact648}/></React.Suspense>:<button type="button" className="workshop648-entry" onClick={e=>{e.stopPropagation();move("storage648:exit")}}>Вернуться в клеть</button>) : sanctum ? <>
       {/* The side arch belongs to the backdrop. Only its return route is interactive. */}
       <button type="button" className="fixture floor172-fixture sanctum194-exit" data-floor194-object="up5" data-goal-fixture141="up5" aria-label="В Знахарский чулан" disabled={interactionDisabled} style={{...feet(staging?design("up5",[120,657],[80,78]).point:scene217?[42,548]:[120,657]),width:(staging?78:scene217?84:80)/5.4+"%",height:(staging?90:scene217?178:78)/9.6+"%",zIndex:658}} onClick={e=>{e.stopPropagation();move("up5");}}><img className="floor172-pin" src="/assets/056/marker.png" alt=""/></button>
       {floorProp("altar194","Каменный алтарь","/assets/194-sanctum/altar.webp",401,716,scene217?118:102,scene217?88:69,()=>move("floor194:altar"))}
@@ -389,6 +397,7 @@ export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,cove
       </>}
     </> : cellar ? <>
       {!scene217&&<><img className="vault-arch" alt="" src={cellarArt.arch}/><span className="forge-light" aria-hidden="true"/></>}
+      {storage648?.canEnter&&<button type="button" className="workshop648-entry" aria-label="В отдельную мастерскую" data-workshop648-entry disabled={!!interactionDisabled||walking} onClick={e=>{e.stopPropagation();move("storage648:enter")}}>В мастерскую →</button>}
       {object("stairs",243,735,228,203)}
       {object("workbench",120.5,786,181,178)}
       {done&&floor172?.enabled&&onFloorGate172&&floorProp("rune_door172",floor172.open&&floor172.eligible&&floor172.marked?"В погреб":"Каменная дверь",floor172.open?"/assets/0.3.0/objects/door_open.png":"/assets/0.3.0/objects/door_closed.png",scene217?464:floor172.open?469:453,scene217?510:683,scene217?142:floor172.open?184:155,scene217?72:95,onFloorGate172)}
@@ -441,8 +450,8 @@ export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,cove
     </span>)}
     <Atmosphere227 visible={scene217&&foreground219&&!sceneCovered&&!constrained} plan={roomAtmosphere227(room,sceneFire,night,!!floor174?.restored)}/>
     <div className="dusk"/>
-    {others.filter(r=>!r.sleeping251).map(r=><Neighbor key={r.id} r={r} viewRoom={staging?room:undefined} covered={sceneCovered||sleeping} pick={pick} live={r.id===nearby}/>)}
-    <div className={"traveller"+(spirit?" player153-spirit":"")} ref={hero} style={{...placement(project(position)),visibility:sleeping?"hidden":undefined}}>
+    {others.filter(r=>!r.sleeping251).map(r=><Neighbor key={r.id} r={r} viewRoom={viewRoom} covered={sceneCovered||sleeping} pick={pick} live={r.id===nearby}/>)}
+    <div className={"traveller"+(spirit?" player153-spirit":"")} ref={hero} style={{...placement(project(position),viewRoom),visibility:sleeping?"hidden":undefined}}>
       {!sleeping&&<RoomFigure182 key={preset} preset={preset||"preset_m_wanderer_0"} exactPreset={local?.appearance?.preset}
         gender={local?.gender} inventory={local?.id===self?local.inventory:undefined} name={local?.name}
         moving={walking} covered={sceneCovered} active={!spirit}/>}
@@ -462,7 +471,7 @@ const Neighbor=React.memo(function Neighbor({r,covered,pick,live,viewRoom}:{r:Re
   },[walk,covered]);
   const preset=roomResidentPreset182(r);
   const shownGear=r.equipment?.filter(g=>g.slot==="MAIN_HAND"||g.slot==="OFF_HAND"||g.slot==="BODY")??[];
-  return <div className={"traveller neighbor"+(r.spirit153?" player153-spirit":"")} data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement(stagePoint219r1(viewRoom,[r.pos_x*540,r.pos_y*960]))}>
+  return <div className={"traveller neighbor"+(r.spirit153?" player153-spirit":"")} data-away={!!r.away} data-chill={r.has_chill} ref={ref} style={placement(stagePoint219r1(viewRoom,[r.pos_x*540,r.pos_y*960]),viewRoom)}>
     {preset&&<RoomFigure182 key={preset} preset={preset} exactPreset={r.appearance?.preset} gender={r.gender}
       kit={live?r.visual182:undefined} name={r.name} moving={!!walk&&!covered} covered={covered} remote active={live}/>}
     <button className="neighbor152-hit" type="button" aria-label={r.name} aria-haspopup="dialog"

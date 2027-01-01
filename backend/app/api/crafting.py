@@ -72,7 +72,7 @@ async def legacy266_get(user_id: uuid.UUID=Depends(get_current_user_id), db: Asy
 
 @router.post("/legacy266")
 async def legacy266_post(body: Legacy266Request,user_id: uuid.UUID=Depends(get_current_user_id),db: AsyncSession=Depends(get_db)):
-    char,rooms=await CraftingService._load_char_with_rooms(db,user_id,lock=True)
+    char,rooms=await CraftingService._load_char_with_rooms(db,user_id,lock=True,workshop_action=True)
     result=await cudgel266.operate(db,char,rooms,body)
     char,rooms=await CraftingService._load_char_with_rooms(db,user_id)
     return {**cudgel266.projection(char,rooms),**await _with_hut_sync(db,user_id,result)}
@@ -100,7 +100,7 @@ async def salvage_item(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     if body.component:
-        char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+        char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True,workshop_action=True)
         workshop125.require_home(char, rooms, body.version)
         target = next((item for item in char.items if item.id == body.item_id), None)
         cfg = game_data_manager.current
@@ -122,7 +122,7 @@ async def salvage_item(
 async def prepare_provisions(body: ProvisionRequest,
                              user_id: uuid.UUID = Depends(get_current_user_id),
                              db: AsyncSession = Depends(get_db)):
-    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True,workshop_action=True)
     level = workshop125.require_home(char, rooms, body.version)
     floor = rooms.get("smeltery_3")
     if body.recipe_id in workshop125.FLOOR174_RECIPES:
@@ -146,7 +146,7 @@ class Equipment160Request(BaseModel):
 async def forge_gear160(body: Equipment160Request,
                         user_id: uuid.UUID = Depends(get_current_user_id),
                         db: AsyncSession = Depends(get_db)):
-    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True,workshop_action=True)
     level = workshop125.require_home(char, rooms, body.version)
     if (char.narrative or {}).get("room",char.room_location)=="herbalist_4" or char.room_location=="herbalist_4":
         raise HTTPException(409,"Поднимись к обычному верстаку")
@@ -189,7 +189,7 @@ async def maintain(body: WorkshopRequest, user_id: uuid.UUID = Depends(get_curre
                    db: AsyncSession = Depends(get_db)):
     from app.models.game import HutRoom
     from app.domains.world import hunt087
-    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+    char, rooms = await CraftingService._load_char_with_rooms(db, user_id, lock=True,workshop_action=True)
     room = await db.scalar(select(HutRoom).where(HutRoom.hut_id == char.hut_id,
                            HutRoom.room_code == "cellar_1").with_for_update())
     if not room or not room.is_unlocked or char.onboarding_step < 3 or hunt087.away(char.narrative or {}) or grave173.any_away(char.narrative or {}):

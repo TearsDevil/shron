@@ -35,6 +35,7 @@ export type ModalKind =
   | "STOVE"
   | "MAP"
   | "WORKBENCH"
+  | "PERSONAL_STORAGE612"
   | "BAG"
   | "CHEST"
   | "COMMUNITY"

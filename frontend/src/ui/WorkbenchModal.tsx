@@ -14,7 +14,7 @@ import {Goods,itemName} from "./Artwork";
 import {Provision125} from "./Provision125";
 import {Maintain} from "./Maintain";
 import {Cudgel266} from "./Cudgel266";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {EquipmentRecipes160,equipmentBook160,artCode160,rarity160,WorkshopCategories160,WorkshopReceipt160View,WorkshopSalvage160,WorkshopScene160,useWorkshopFavorites160,type WorkshopMode160,type WorkshopArea160,type WorkshopCategory160,type WorkshopFocus160,type WorkshopReceipt160} from "./Workshop160";
 import {MaterialSource160, useTrackedRecipe160} from "./RecipeTracking160";
 import {pendingWorkbenchFocus160,openGearPrep160} from "./gearPrepIntent160";
@@ -24,9 +24,12 @@ import "../styles/workbench.css";
 import "../styles/workshop160.css";
 import "../styles/repair254-ui.css";
 import type { InventoryItem } from "../types/game";
+const PersonalStorage612=lazy(()=>import("./PersonalStorage612"));
 export const WorkbenchModal: React.FC = () => {
   const cudgel266Enabled=useGameStore(s=>!!s.snapshot?.cudgel266Enabled);
   const viewer = useGameStore(s=>s.snapshot?.me.id);
+  const roomLocation=useGameStore(s=>s.snapshot?.me.room_location);
+  const [storage612Open,setStorage612Open]=useState(false);
   const token = useGameStore((s) => s.token);
   const inventory = useGameStore((s) => s.snapshot?.me.inventory);
   const onboardingStep = useGameStore((s) => s.snapshot?.me.onboarding_step);
@@ -165,7 +168,7 @@ export const WorkbenchModal: React.FC = () => {
       {close=><>
         <GameMedallion type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={close}>✕</GameMedallion>
         <div className="inv081-bench-scroll">
-        <GameHeading title="Верстак" eyebrow="Сырая клеть" className="bench-header" art={import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&!isStep3Tutorial&&[1,2,3].includes(actualWbLevel??0)?<img src={"/assets/art342-private/furniture/bench_"+actualWbLevel+".webp"} alt="" decoding="async" onError={e=>{if(!e.currentTarget.src.endsWith("/assets/056/workbench.png"))e.currentTarget.src="/assets/056/workbench.png"}}/>:<NavigationArt217 name="forge" fallback={<img src="/assets/056/workbench.png" alt="" decoding="async"/>}/>}>
+        <GameHeading title="Верстак" eyebrow={roomLocation==="storage_648"?"Личная мастерская":"Сырая клеть"} className="bench-header" art={import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&!isStep3Tutorial&&[1,2,3].includes(actualWbLevel??0)?<img src={"/assets/art342-private/furniture/bench_"+actualWbLevel+".webp"} alt="" decoding="async" onError={e=>{if(!e.currentTarget.src.endsWith("/assets/056/workbench.png"))e.currentTarget.src="/assets/056/workbench.png"}}/>:<NavigationArt217 name="forge" fallback={<img src="/assets/056/workbench.png" alt="" decoding="async"/>}/>}>
           <span className="bench-level096">Ур. {wbLevel}</span>
 
         </GameHeading>
@@ -174,7 +177,8 @@ export const WorkbenchModal: React.FC = () => {
           <p>Здесь показано сырьё в сумке. Общий ларь сам по себе не оплачивает ремесло; допустимые материалы и недостача указаны в карточке выбранного рецепта.</p>
           <div className="bench-stock320">{personalStock.map(([code,qty])=><div key={code}><Goods code={code} defer/><b>×{qty}</b></div>)}</div>
         </details>}
-        {!isStep3Tutorial&&token&&<Yard335 token={token}/>}
+        {!isStep3Tutorial&&token&&viewer&&actualWbLevel!==undefined&&<Suspense fallback={null}><PersonalStorage612 token={token} playerId={viewer} open={storage612Open} setOpen={setStorage612Open} disabled={busy} onWorkbench={()=>{void reloadBook(true)}} onExit={()=>setActiveModal("NONE")} onReconcile={()=>{void reloadBook(true)}}/></Suspense>}
+        {!isStep3Tutorial&&token&&roomLocation!=="storage_648"&&<Yard335 token={token}/>}
         {!isStep3Tutorial&&cudgel266Enabled&&<Cudgel266 disabled={busy} onBusy={setBusy}/>}
         {!isStep3Tutorial&&<>
           {!expanded&&<>

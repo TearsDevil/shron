@@ -77,7 +77,7 @@ class CraftingService:
     async def _load_char_with_rooms(
         db: AsyncSession,
         user_id: uuid.UUID,
-        *, lock: bool = False, allow_first_evening: bool = False, dressing251: bool = False,
+        *, lock: bool = False, allow_first_evening: bool = False, dressing251: bool = False, workshop_action: bool = False,
     ) -> tuple[Character, dict[str, HutRoom]]:
         query = select(Character).where(Character.user_id == user_id).options(
             selectinload(Character.items)
@@ -99,6 +99,9 @@ class CraftingService:
             raw = char.narrative or {}
             if raw.get("edge") or any(d.away(raw) for d in (mire063, ridge067, hunt087, grave173, memory175, starosta177, shrine178, leshy179, rune193)):
                 raise HTTPException(409, "Сначала вернись из вылазки")
+        if lock and workshop_action:
+            from app.domains.world import storage_room648
+            await storage_room648.require_station(db,char,storage_room648.BENCH)
         rooms = (await db.execute(select(HutRoom).where(HutRoom.hut_id == char.hut_id))).scalars().all()
         return char, {r.room_code: r for r in rooms}
     @staticmethod
@@ -217,7 +220,7 @@ class CraftingService:
         *,
         _first_evening: bool = False,
     ) -> dict[str, Any]:
-        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True,allow_first_evening=_first_evening)
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True,allow_first_evening=_first_evening,workshop_action=True)
         if version is not None and (inventory_version(char)!=version or char.onboarding_step<3 or (char.narrative or {}).get("edge")):
             raise HTTPException(409,"Состав сумки изменился или верстак недоступен")
         if char.status not in {CharacterStatus.IDLE, CharacterStatus.CRAFTING}:
@@ -556,7 +559,7 @@ class CraftingService:
         }
     @staticmethod
     async def salvage_item(db: AsyncSession, user_id: uuid.UUID, item_id: uuid.UUID, *, version=None, confirm_valuable=False) -> dict[str, Any]:
-        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+        char, rooms_map = await CraftingService._load_char_with_rooms(db, user_id, lock=True,workshop_action=True)
         cellar = rooms_map.get("cellar_1")
         if cellar is None or not cellar.is_unlocked:
             raise HTTPException(
@@ -679,7 +682,7 @@ class CraftingService:
         }
     @staticmethod
     async def transcribe_riddle(db: AsyncSession, user_id: uuid.UUID, recipe_code: str) -> dict[str, Any]:
-        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True)
+        char, _ = await CraftingService._load_char_with_rooms(db, user_id, lock=True,workshop_action=True)
         if recipe_code not in (char.unlocked_recipes or []):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

@@ -265,7 +265,12 @@ async def community(body: CommunityAction, user_id: uuid.UUID=UserId, db: AsyncS
     now = datetime.now(timezone(timedelta(hours=3)))
     key = str(char.id)
     tally = dict(flags.get("gifts", {}))
-    from app.domains.world import floor172, floor174, floor176
+    from app.domains.world import floor172, floor174, floor176, storage_room648
+    if storage_room648.current(char):
+        from app.domains.hut.stores import LEGACY_LABELS
+        floor172.require(body.code in {"deposit_bulk","take_branch"} or game_data_manager.current.get_material(body.code)
+                         or body.code in LEGACY_LABELS,"Поднимись в избу для этого действия.")
+        await storage_room648.require_station(db,char,storage_room648.COMMON)
     if floor172.current_room(char)==floor172.ROOM and (
             body.code in {"deposit_bulk","take_branch"} or
             game_data_manager.current.get_material(body.code)):

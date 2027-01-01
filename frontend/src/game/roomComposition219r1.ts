@@ -9,6 +9,8 @@ const linear=(points:readonly RoomPoint[],value:number,reverse=false)=>{
  const a=ordered[i],b=ordered[i+1];return a[ay]+(value-a[ax])*(b[ay]-a[ay])/(b[ax]-a[ax]);
 };
 const cameras:Record<string,Camera>={
+ // 0.9.7 workshop: same native logical plane, only 160 logical ceiling units cropped from presentation.
+ storage_648:{xs:[[0,0],[540,540]],base:0,logical:160,slope:1.2,shear:0,center:270},
  izba:{xs:[[0,0],[540,540]],base:560,logical:615,slope:1.04,shear:0,center:270},
  cellar_1:{xs:[[0,0],[120,111],[243,166],[309,304],[380,445],[540,540]],base:565,logical:735,slope:1.40,shear:-.35,center:260},
  butchery_2:{xs:[[0,520],[540,0]],base:570,logical:620,slope:.98,shear:0,center:270},

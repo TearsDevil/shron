@@ -164,3 +164,8 @@ class Item(Base):
 # existing AsyncSession/Session factory after Item is defined.
 from app.domains.world import custody201 as _custody201
 _custody201.install_orm_guard(Item)
+
+
+# Release 0.9.7 storage; protected 0006 membership even OFF.
+from app.domains.world import storage612 as _storage612
+_storage612.install_orm_guard(Item)

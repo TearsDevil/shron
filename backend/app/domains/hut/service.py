@@ -154,7 +154,7 @@ def serialize_item(item: Item) -> dict[str, Any]:
         "genetics": genetics,
     }
 PUBLIC_APPEARANCE_FIELDS = frozenset({"customized", "preset", "hairstyle", "clothing", "headgear"})
-PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1", "butchery_2", "smeltery_3", "herbalist_4", "sanctum_5"})
+PRESENCE_HUB_ROOMS = frozenset({"izba", "cellar_1", "butchery_2", "smeltery_3", "herbalist_4", "sanctum_5", "storage_648"})
 
 
 def resident_location(char: Character) -> tuple[str, bool, bool]:
@@ -314,6 +314,10 @@ def serialize_character_public(
         if not cellar.is_point_walkable((x*540, y*960)):
             sx, sy = cellar.waypoints["wp_stairs"]
             x, y = sx/540, sy/960
+    if room=="storage_648":
+        from app.domains.world.storage_room648 import NAV,ARCH
+        if not NAV.is_point_walkable((x*540,y*960)):
+            x,y=ARCH[0]/540,ARCH[1]/960
     from app.domains.combat.appearance_120 import appearance_view211a
     appearance = appearance_view211a(char)
     # Only expose a canonical renderer projection on the existing hut wire;

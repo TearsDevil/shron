@@ -21,6 +21,7 @@ const ChronicleBook158=lazy(()=>import("./chronicle158/ChronicleBook158"));
 const MapModal=lazy(()=>modals().then(m=>({default:m.MapModal})));
 const StoveModal=lazy(()=>modals().then(m=>({default:m.StoveModal})));
 const CommunityModal=lazy(()=>import("./ui/Community").then(m=>({default:m.CommunityModal})));
+const StorageHost630=lazy(()=>import("./ui/StorageHost630"));
 const WorkbenchModal=lazy(()=>import("./ui/WorkbenchModal").then(m=>({default:m.WorkbenchModal})));
 // A deferred chunk may be unavailable on a weak connection or after a deploy.
 // Keep the live cabin mounted and use the existing notification on failure.
@@ -95,6 +96,7 @@ export const App: React.FC = () => {
       {!scouting && activeModal === "STOVE" && <StoveModal />}
       {!scouting && activeModal === "MAP" && <MapModal />}
       {!scouting && activeModal === "WORKBENCH" && <WorkbenchModal />}
+      {!scouting&&activeModal==="PERSONAL_STORAGE612"&&<StorageHost630/>}
       {!scouting && activeModal === "BAG" && <BagModal />}
       {!scouting && fate201Enabled && activeModal === "CHARACTER201" && <Character201 />}
       {!scouting && (fate201Enabled||fate201Saved) && activeModal === "TALE201" && <Tale201 />}

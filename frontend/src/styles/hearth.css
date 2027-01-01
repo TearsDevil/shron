@@ -245,3 +245,4 @@
 .hearth-scene[data-sleeping251] .neighbor152-hit,.hearth-scene[data-sleeping251] [data-resident124]{pointer-events:none}
 .hearth footer.bed-home251 .nav217-entry{min-width:0;flex:1}
 .hearth footer.bed-home251 .nav217-entry>img{max-width:38px;max-height:34px;object-fit:contain}
+.hearth .workshop648-entry{position:absolute;z-index:900;left:79%;top:73%;transform:translate(-50%,-100%);min-width:82px;min-height:46px;background:url('/assets/shron220-private/ui/wood-normal.webp') center/100% 100% no-repeat;border:1px solid #896033;color:#fff0cc;padding:6px 9px;font:700 clamp(12px,3.3vw,15px)/1.2 Georgia,serif;text-shadow:0 1px 2px #000;box-shadow:0 2px 5px #090603a0}

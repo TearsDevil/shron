@@ -830,3 +830,16 @@ frontend/public/assets/village315-private/*
 !frontend/public/assets/village315-private/steed.webp
 !frontend/public/assets/village315-private/discs.webp
 !frontend/build/release588Guard.mjs
+
+# 0.9.7 exact workshop derivatives and source integrity guard.
+!frontend/build/release097WorkshopGuard.mjs
+!/frontend/public/assets/workshop097/
+/frontend/public/assets/workshop097/*
+!/frontend/public/assets/workshop097/chest_closed.webp
+!/frontend/public/assets/workshop097/chest_open.webp
+!/frontend/public/assets/workshop097/nameplate_blank.webp
+!/frontend/public/assets/workshop097/showcase_empty.webp
+!/frontend/public/assets/workshop097/workshop_clean.webp
+!/frontend/public/assets/workshop097/workbench.webp
+!/frontend/public/assets/workshop097/hanging_herbs.webp
+!/frontend/public/assets/workshop097/floor_lantern.webp

@@ -43,6 +43,7 @@ def current_version():
     if settings.enable_equip274_visual and settings.enable_cudgel266:return EQUIP_VERSION
     return CITY_VERSION if settings.enable_tikhovodie268 else VERSION
 TOPICS = {
+    "storage648": ("Личные закрома", "«У всякого свой замок», — напоминает Борислав. В сундук кладут целую вещь; на витрине соседи могут её осмотреть, но не забрать. Запасы в личном сундуке не расходуются на ремесло, пока ты не вернёшь их в сумку."),
     "spark_loss396": ("Остывший шов", "Один огонёк угас по-настоящему. Раны и здоровье лечатся отдельно; когда гаснут все искры, герой остаётся духом по прежним правилам."),
     "spark_restore396": ("Дыхание на стекле", "Один след огня снова горит. Искры возвращаются только по действующим правилам, а не из покупной заплаты."),
     "character358": ("Привычки и выучка", "Прежние поступки могут оставить привычку или новую выучку. Она не заменяет профессию; признать привычку или отложить разговор можно самостоятельно."),
@@ -225,7 +226,7 @@ def project(char,items):
     for key,(title,text) in TOPICS.items():
         # Explain personal history/closed preparation only when available;
         # avoid describing experimental features as active.
-        if key in {"spark_loss396","spark_restore396","character358","raid366","aftermath365","regional364","campaign396","cargo350","roof_visit349","housing347","yard335","author323t"} and key not in seen and key not in done:continue
+        if key in {"storage648","spark_loss396","spark_restore396","character358","raid366","aftermath365","regional364","campaign396","cargo350","roof_visit349","housing347","yard335","author323t"} and key not in seen and key not in done:continue
         if key in {"blood275","venom275","account276","craft277","voice281","relic284"} and key not in seen and key not in done:continue
         if key=="wear_story274" and key not in seen and key not in done:continue
         if key in {"village301","village314","village315","village316","village317"} and key not in seen and key not in done:continue

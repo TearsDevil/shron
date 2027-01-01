@@ -69,9 +69,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     campaign228.release_requirements(require_bound=settings.app_env.lower()=="production")
     mire_readiness()  # Fail an invalid opt-in before watcher/scheduler/Telegram startup.
     fate_release_readiness()
-    # Production always verifies the compatible schema/secret before starting any writer.
-    if campaign228.configured() is not None or settings.app_env.lower() == "production" or settings.owner_reset211a_telegram_id or settings.enable_fate201 or settings.enable_fate212 or settings.enable_fate213 or settings.legacy155_enabled or coop156.stories() or settings.enable_coop157 or settings.enable_chronicle158 or settings.enable_decision_memory196:
-        await ready()
+    # Every release runtime verifies the compatible 0005/OFF or 0006 schema.
+    await ready()
     await game_data_manager.reload(trigger="startup")
     if not rune193.enabled() and settings.app_env.lower() == "production":
         async with AsyncSessionLocal() as db:
@@ -121,7 +120,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.6.4",
+    version="0.9.7",
     lifespan=lifespan,
 )
 
@@ -151,6 +150,8 @@ app.include_router(preparation_261_router)
 app.include_router(wisdom_266_router)
 app.include_router(village299_router)
 app.include_router(crafting_router)
+from app.api.personal_storage612 import router as personal_storage612_router
+app.include_router(personal_storage612_router)
 if settings.app_env.lower() in {"development","test"}:
     app.include_router(combat_061_router)
 app.include_router(mire_063_router)
@@ -181,6 +182,10 @@ def mire_readiness() -> dict[str, str | bool]:
 
 
 def fate_release_readiness():
+    if settings.app_env.lower()=="production" and (
+        settings.enable_storage_room648 != settings.enable_personal_storage612 or
+        (settings.enable_storage_room648 and not settings.enable_wisdom266)):
+        raise HTTPException(503,"Личные закрома требуют согласованного допуска и обучения")
     profile=settings.game_data_dir/"release096_profile.json"
     if profile.is_file() and settings.app_env.lower()=="production":
         import json
@@ -209,7 +214,8 @@ async def ready() -> dict[str, str]:
     try:
         async with engine.connect() as connection:
             await campaign228.readiness(connection)
-            revision = await connection.scalar(text("SELECT version_num FROM alembic_version"))
+            from app.domains.world import storage612
+            revision = await storage612.release_mode(connection)
             candidate_schema=await connection.scalar(text(FATE201_SCHEMA_CHECK))
             if not candidate_schema:
                 raise HTTPException(503,"Не завершена установка защищённого журнала 0.9.0")
@@ -293,8 +299,6 @@ async def ready() -> dict[str, str]:
                 raise HTTPException(503, "Не завершена установка летописи общины")
     except (OSError, SQLAlchemyError) as exc:
         raise HTTPException(503, "База данных недоступна") from exc
-    if revision != "0005_fate201":
-        raise HTTPException(503, "Не завершено обновление схемы базы данных")
     return {"status": "ok", "database_revision": revision}
 
 
@@ -306,13 +310,15 @@ async def health_check() -> dict[str, str | bool | int]:
     fate_release_readiness()
     if campaign228.configured():
         await ready()  # do not report health while the new world is fenced
-    from app.domains.world import last_ferry210, progression222, village588
+    from app.domains.world import last_ferry210, progression222, village588, storage_room648
     snapshot = game_data_manager.current
     coop_stories = coop156.stories()
     return {
         "status": "ok",
         "version": app.version,
         "campaign228": bool(campaign228.configured()),
+        "storageRoom648": storage_room648.admitted(),
+        "storage612": storage_room648.admitted(),
         "firstEvening224": settings.enable_first_evening224,
         "origin222": settings.enable_origin222,
         "worldProgression222": progression222.configured(),

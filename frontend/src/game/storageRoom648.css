@@ -1,0 +1,61 @@
+/* The clean authored 540×960 logical scene preserves actual floor perspective
+   and an empty aisle; sprites are sorted by feet, no independently animated rack. */
+.workshop648-scene{background:#231a11;isolation:isolate;overflow:hidden}
+.workshop648-scene .layer{object-fit:fill}
+.hearth button.workshop648-prop,.hearth button.workshop648-portal{position:absolute;transform:translate(-50%,-100%);padding:0;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0;min-height:0;border-radius:0;touch-action:manipulation;cursor:pointer}
+.workshop648-prop::before{content:"";position:absolute;left:6%;right:6%;bottom:-2%;height:24%;border-radius:50%;background:radial-gradient(ellipse,#0a0704c9 0,#0d090878 45%,transparent 76%);pointer-events:none;z-index:-1}
+.workshop648-prop .workshop648-object{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:brightness(.85) saturate(.8) drop-shadow(0 1px 1px #100b06a0);pointer-events:none}
+.workshop648-nameplate{position:absolute;left:5%;right:5%;bottom:5%;min-width:0;min-height:25%;padding:1px 2px;background:url('/assets/workshop097/nameplate_blank.webp') center/100% 100% no-repeat;color:#fff1ce;text-align:center;text-shadow:0 1px 2px #000,0 1px 3px #000;font:700 clamp(7px,1.9vw,11px)/1.05 Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;pointer-events:none}
+.workshop648-nameplate small{display:block;font-size:.8em;color:#ead4ad;letter-spacing:0;line-height:1;white-space:nowrap}
+.workshop648-prop[data-own] .workshop648-nameplate{color:#e6ffc0}
+.workshop648-prop:focus-visible,.workshop648-portal:focus-visible{outline:2px solid #ffdb90;outline-offset:2px}
+.workshop648-prop:disabled,.workshop648-portal:disabled{opacity:1!important;cursor:default}
+.workshop648-showcase,.workshop648-decor{position:absolute;display:block;transform:translate(-50%,-100%);pointer-events:none}
+.workshop648-showcase img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:brightness(.71) saturate(.75) drop-shadow(0 2px 1px #120e0ad0)}
+.workshop648-showcount{position:absolute;bottom:24%;left:18%;right:18%;height:10%;display:grid;grid-template-columns:repeat(5,1fr);gap:1px}
+.workshop648-showcount i{border-radius:50%;background:#706650;box-shadow:0 1px 2px #170e08}
+.workshop648-showcount i[data-filled]{background:#deb56c}
+.workshop648-decor{object-fit:contain;object-position:center bottom;filter:brightness(.72) saturate(.7)}
+.workshop648-portal span{position:absolute;left:0;right:0;bottom:6%;padding:2px;background:#251a11d9;border:1px solid #7c5f3d;border-radius:3px;color:#ffe6b6;text-shadow:0 1px #000;font-size:clamp(8px,2.5vw,12px)}
+.hearth .workshop648-index{position:absolute;z-index:970;left:5%;top:38%;min-height:44px;padding:7px 10px;font-size:clamp(12px,3vw,15px);background:#372719e8;border:1px solid #b49361;touch-action:manipulation}
+.workshop648-notice{position:absolute;z-index:970;left:8%;right:8%;top:33%;font:12px/1.3 system-ui;background:#23180de8;color:#f2dfbb;padding:6px;border-radius:4px;overflow-wrap:anywhere;pointer-events:none}
+.ui096-backdrop:has(>.workshop648-index-dialog){position:fixed;z-index:149;inset:0;padding:8px}
+.workshop648-index-dialog{max-height:calc(100dvh - 20px);overflow:auto;min-width:0}
+.workshop648-index-dialog p{overflow-wrap:anywhere}
+.workshop648-index-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+.workshop648-index-list>button{min-width:0;min-height:64px;display:flex;gap:4px;align-items:center;padding:4px;background:#2f2318;color:#f2dfba;border:1px solid #82633f;border-radius:4px;text-align:left;overflow-wrap:anywhere}
+.workshop648-index-list img{width:36px;height:36px;object-fit:contain;flex-shrink:0}
+.workshop648-index-list span{min-width:0;font-size:.82rem}.workshop648-index-list small{display:block;font-size:.72rem;color:#bbaa87}
+@media(max-height:560px){.hearth .workshop648-index{top:42%;left:4%;min-width:82px}.workshop648-nameplate{font-size:7px}}
+.hearth .workshop648-entry{position:absolute;z-index:900;left:79%;top:73%;transform:translate(-50%,-100%);min-width:66px;min-height:46px;background:#382c1bee;border:1px solid #a17c4b;color:#f5deb2;padding:4px 6px;font-size:clamp(11px,2.7vw,14px);box-shadow:0 2px 5px #090603a0}
+.workshop648-index-tools{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 10px}
+.workshop648-index-tools>button{flex:1;min-width:72px;min-height:44px;padding:5px;background:#46321d;color:#f1ddaf;border:1px solid #9f8151;border-radius:4px;font-size:.8rem;overflow-wrap:anywhere}
+/* Perspective art may occlude only visually. The independent interaction
+   rectangles are deliberately smaller and do not overlap adjacent stations. */
+.workshop648-chest .workshop648-object{inset:auto auto 0 50%;width:128.205%;height:153.846%;transform:translateX(-50%);max-width:none;max-height:none}
+.workshop648-chest::before{left:-10%;right:-10%;height:32%;bottom:-2%}
+.workshop648-chest .workshop648-nameplate{left:-7%;right:-7%;min-height:36%;bottom:2%}
+/* Presentation crops only ceiling; authoritative logical navmesh/footprints
+   stay unchanged. Camera inverse maps every free walk tap back to 540x960. */
+.hearth .workshop648-scene[data-room-composition219r1="storage_648"]>img.layer{height:120%;top:-20%;bottom:auto;width:100%;object-fit:fill}
+.workshop648-prop .workshop648-object{filter:brightness(.96) saturate(.86) drop-shadow(0 2px 2px #0d0906c0)}
+.workshop648-showcase img{filter:brightness(.84) saturate(.83) drop-shadow(0 2px 2px #120e0aca)}
+.workshop648-prop::before{background:radial-gradient(ellipse,#0c0906e0 0,#120d08aa 43%,transparent 78%);height:28%}
+.workshop648-chest .workshop648-nameplate{left:-5%;right:-5%;bottom:3%;min-height:0;max-height:45%;padding:2px 2px;display:block;font:700 clamp(9px,2.55vw,12px)/1.15 Georgia,serif;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.workshop648-chest .workshop648-nameplate b{font:inherit}
+.workshop648-chest .workshop648-nameplate small{display:none}
+.workshop648-chest:is([data-near],:focus-visible) .workshop648-nameplate{left:50%;right:auto;transform:translateX(-50%);bottom:-11%;width:max-content;min-width:66px;max-width:115px;max-height:none;padding:5px 6px;white-space:normal;overflow:visible;background-size:100% 100%;font-size:clamp(11px,3vw,14px);color:#fff4d3;filter:drop-shadow(0 2px 2px #120b04)}
+.workshop648-chest:is([data-near],:focus-visible) .workshop648-nameplate small{display:block;font-size:.73em;line-height:1.15;white-space:normal;color:#f4dfb2}
+.workshop648-chest[data-own] .workshop648-nameplate{color:#eaffca}
+.workshop648-bench .workshop648-nameplate,.workshop648-common .workshop648-nameplate{left:50%;right:auto;transform:translateX(-50%);width:max-content;min-width:70px;max-width:118px;min-height:0;padding:4px 6px;bottom:1%;font:700 clamp(11px,3.2vw,14px)/1.18 Georgia,serif;white-space:normal;overflow:visible;}
+.workshop648-portal span{left:50%;right:auto;transform:translateX(-50%);bottom:8%;width:max-content;max-width:108px;min-width:72px;line-height:1.2;padding:5px 7px;background:url('/assets/shron220-private/ui/wood-normal.webp') center/100% 100% no-repeat;border:0;color:#fff1d1;font:700 clamp(11px,3vw,14px)/1.2 Georgia,serif;filter:drop-shadow(0 2px 3px #0d0905)}
+.hearth .workshop648-index,.hearth .workshop648-entry{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;background:url('/assets/shron220-private/ui/wood-normal.webp') center/100% 100% no-repeat;border:1px solid #896033;border-radius:7px;box-shadow:0 2px 6px #0c0805c0;color:#fff2d0;text-shadow:0 1px 2px #000;padding:6px 9px;font:700 clamp(13px,3.6vw,16px)/1.2 Georgia,serif}
+.hearth .workshop648-index{top:31%;left:4%}
+.workshop648-index img{width:29px;height:25px;object-fit:contain}
+.workshop648-index-dialog.ui096-window{background:radial-gradient(ellipse at top,#4b3422,#1a120c 78%);border:2px solid #7c5c36;box-shadow:inset 0 0 0 1px #2d1c10,0 8px 26px #0009;color:#fff0d0;padding:12px}
+.workshop648-index-dialog .ui096-heading{padding-right:36px}
+.workshop648-index-list>button,.workshop648-index-tools>button{background:url('/assets/shron220-private/ui/wood-normal.webp') center/100% 100% no-repeat;border:1px solid #8b6b40;border-radius:6px;color:#fce7bd;text-shadow:0 1px 2px #1b120d;box-shadow:0 1px 3px #0b070480;font:inherit;min-height:44px}
+.workshop648-index-list>button{padding:7px;min-height:66px}
+.workshop648-index-list span{font-size:max(12px,.82rem);line-height:1.2}.workshop648-index-list small{font-size:max(11px,.7rem)}
+@media(max-height:560px){.hearth .workshop648-index{top:37%;left:3%;min-width:86px}.workshop648-index img{width:24px;height:21px}}
+@media(max-width:350px){.workshop648-index-list{grid-template-columns:minmax(0,1fr)}}

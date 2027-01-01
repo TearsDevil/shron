@@ -2,7 +2,7 @@
 from app.domains.world import grave173, memory175, starosta177, shrine178, leshy179, rune193, origin222, first_evening224
 from app.domains.crafting import professions132
 from app.domains.narrative import residents124
-from app.domains.world import floor172, floor174, floor176, floor194, hearth276, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130, state223, buffy245_hut
+from app.domains.world import storage_room648, floor172, floor174, floor176, floor194, hearth276, campaign171, hunt087, mire060, mire063, ridge067, survival, weather130, state223, buffy245_hut
 from app.domains.world.edge import advance, present
 from app.domains.world.chronicle097 import public_chronicle
 from app.domains.combat.sandbox_061 import KEY as COMBAT_TEST_KEY
@@ -165,6 +165,10 @@ def view(char, mire_scope=None, ridge_url=None, *, ridge_enabled=False, butchery
             result["title"]="Сырая клеть · Мастерская"
             if not cellar.is_point_walkable(tuple(result["position"])):
                 result["position"]=list(cellar.waypoints["wp_stairs"])
+        if result["room"]==storage_room648.ROOM:
+            result["title"]="Личная мастерская"
+            if not storage_room648.NAV.is_point_walkable(tuple(result["position"])):
+                result["position"]=list(storage_room648.ARCH)
         if result["room"]=="butchery_2":
             result["title"]="Мясницкий погреб"
             if not butchery.is_point_walkable(tuple(result["position"])):
@@ -282,6 +286,7 @@ async def first_evening_projection(db,char,response):
 
 async def travel_visual182(db, char, response):
     response=await first_evening_projection(db,char,response)
+    await storage_room648.view(db,char,response)
     from app.domains.world import wisdom266
     response["wisdom266Enabled"]=wisdom266.enabled()
     if wisdom266.enabled():response["wisdom266Trigger"]=wisdom266.trigger(char,getattr(char,"_relic252_items",()) or char.__dict__.get("items",()))
@@ -364,7 +369,7 @@ async def snapshot(response: Response, user_id: uuid.UUID = UserId, db: AsyncSes
     # the row while projecting the authentic state also serializes snapshots
     # racing ordinary travel/battle/crafting commands.
     char=await load_character(db,user_id,lock=True,allow_fate201=True,allow_sleep251=True)
-    repaired_room = await repair_old_craft_room229(db,char)
+    repaired_room = await storage_room648.repair_mirror(db,char) or await repair_old_craft_room229(db,char)
     changed = await state223.settle_home(db, char)
     changed = await first_evening224.settle_home(db,char) or changed
     result = await travel_visual182(db, char, view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char)))
@@ -379,7 +384,11 @@ async def snapshot(response: Response, user_id: uuid.UUID = UserId, db: AsyncSes
 async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     # Same lock order as shared-stock actions and scheduled night combat: hut, character, items.
     house = None
-    if (settings.enable_stove222 and body.action=="stove_lit") or body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith((adventure164.PREFIX,"floor194:open:","buffy245:")):
+    if body.action=="storage648:enter":
+        hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
+        if hut_id is not None:
+            house=await db.scalar(select(Hut).where(Hut.id==hut_id).with_for_update(key_share=True))
+    elif (settings.enable_stove222 and body.action=="stove_lit") or body.action in {"home", "mire:return", legacy155.SEARCH,"floor172:unlock","floor174:unlock","floor174:restore","floor176:unlock","floor176:restore","floor176:credit","floor176:treat"} or body.action.startswith((adventure164.PREFIX,"floor194:open:","buffy245:")):
         hut_id = await db.scalar(select(Character.hut_id).where(Character.user_id == user_id))
         if hut_id is not None:
             house = await db.get(Hut, hut_id, with_for_update=True, populate_existing=True)
@@ -430,7 +439,8 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         url = db.get_bind().url
         response = view(char,mire063.binding_scope(url),url,butchery172=await floor172.public(db,char),smeltery174=await floor174.public(db,char),herbalist176=await floor176.public(db,char),sanctum194=await floor194.public(db,char))
         return await travel_visual182(db, char, response) if equipped else await first_evening_projection(db,char,response)
-    changed_rest = await state223.settle_home(db, char, house=house)
+    changed_rest = await storage_room648.repair_mirror(db,char)
+    changed_rest = await state223.settle_home(db, char, house=house) or changed_rest
     changed_rest = await first_evening224.settle_home(db,char) or changed_rest
     current = await projection(equipped=False)
     if body.action=="bed_open" and (char.narrative or {}).get("bed_sleep_until"):
@@ -447,6 +457,14 @@ async def command(body: Command, user_id: uuid.UUID = UserId, db: AsyncSession =
         return result
     st = restore(char)
     action = body.action
+    if action.startswith("storage648:") or current["room"]==storage_room648.ROOM or storage_room648.current(char):
+        route=await storage_room648.navigate(db,char,current,action,body.goal,body.revision)
+        await db.commit()
+        await ws_manager.broadcast_hut(char.hut_id,"WALK",{
+            "id":str(char.id),"rev":body.revision+1,"path":route["route"],"ms":route["ms"],
+            "from":route["from_room"],"room":route["room"],"end":route["end"],"action":action,
+        },exclude_char_id=char.id)
+        return {**(await projection()),"route":route["route"],"arrived":action}
     if action in (buffy245_hut.OPEN,"home341:story") or buffy245_hut.current_edge(char.narrative):
         await buffy245_hut.command(db,char,action)
         await publish_resident(db,char)

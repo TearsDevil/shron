@@ -12,9 +12,7 @@ from app.core import campaign228
 from fastapi import HTTPException
 
 CHECK = text("""
-SELECT (SELECT array_agg(version_num::text) FROM public.alembic_version)
-           = ARRAY['0005_fate201']::text[]
-   AND EXISTS (
+SELECT EXISTS (
        SELECT 1 FROM pg_attribute
        WHERE attrelid = 'public.characters'::regclass
          AND attname = 'bestiary084' AND NOT attisdropped
@@ -33,6 +31,8 @@ async def ready() -> bool:
                 await conn.execute(text("SET TRANSACTION READ ONLY"))
             await campaign228.readiness(conn)
             await conn.execute(text("SET LOCAL statement_timeout = '4s'"))
+            from app.domains.world import storage612
+            await storage612.release_mode(conn)
             return (await conn.scalar(CHECK)) is True and (await conn.scalar(text(CHECK_SQL))) is True
     except (OSError, SQLAlchemyError, HTTPException):
         return False
@@ -46,5 +46,5 @@ if __name__ == "__main__":
     except TimeoutError:
         verified = False
     if not verified:
-        raise SystemExit("086 schema gate: expected 0005_fate201 with custody and nullable characters.bestiary084 JSONB")
+        raise SystemExit("086 schema gate: expected 0005/OFF bridge or protected 0006 with custody and nullable characters.bestiary084 JSONB")
     print("086 schema gate: verified, starting service")

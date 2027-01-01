@@ -1,3 +1,4 @@
+import {setStorage630Intent} from "./storage630Intent";
 import {contentAsset147} from "../art/contentAssets147";
 import {signalWisdom266} from "./Wisdom266";
 import {roadVitals227} from "./vitals227";
@@ -83,7 +84,7 @@ import type {BuffyOffer245} from "../game/buffy245Model";
 
 // These commands change space/position only. Their confirmed story response
 // is enough to show the next panel; real rest, return and grants still sync.
-const cabinNavigation=new Set(["walk","door","chest","stove","bench","bed_open","down","up","down2","up2","floor172:mark","floor172:inspect","floor172:chest","floor172:station:table172","floor172:station:vat172","floor172:station:drying172","down3","up3","floor174:inspect","floor174:station:forge174","floor174:station:anvil174","floor174:station:grind174","floor174:chest","down4","up4","floor176:inspect","floor176:station:healer","floor176:station:shelf","floor176:station:cauldron","floor176:station:ledger","floor176:chest","down5","up5","floor194:inspect","floor194:altar"]);
+const cabinNavigation=new Set(["storage648:enter","storage648:exit","storage648:bench","storage648:chest","walk","door","chest","stove","bench","bed_open","down","up","down2","up2","floor172:mark","floor172:inspect","floor172:chest","floor172:station:table172","floor172:station:vat172","floor172:station:drying172","down3","up3","floor174:inspect","floor174:station:forge174","floor174:station:anvil174","floor174:station:grind174","floor174:chest","down4","up4","floor176:inspect","floor176:station:healer","floor176:station:shelf","floor176:station:cauldron","floor176:station:ledger","floor176:chest","down5","up5","floor194:inspect","floor194:altar"]);
 
 import {MireEntry,warmMireStory} from "../mire063/MireEntry";
 
@@ -161,6 +162,7 @@ type Story = {
   chronicleBook?:ChronicleProjection097; roads?:Roads; returnSummary?:ReturnSummary; mire?:Mire;
   lastUnits?:number;fever?:boolean;alarm?:boolean;tracks?:string[];recover:number;poison:number;edge?:Edge; receipt?:string; arrived?:string; intro?:string; origins?:HeroOrigin[]; revision:number; stage:number; title:string; flags:string[]; done:boolean;
   position:Point; room:string; route?:Point[]; preset?:string; name:string;
+  storage648?:{enabled:boolean;admissionOpen:boolean;room:string;canEnter?:boolean;canExit?:boolean;legacyDrain?:boolean;entryPoint?:Point;exitPoint?:Point;benchPoint?:Point;commonPoint?:Point;points?:Point[];width?:number;height?:number};
   action?:string; target?:string; label?:string; trust:number;
   presets?:HeroPreset[]; intro224Seen?:boolean;intro224?:RescueIntro224;craft224?:CraftProjection224;firstEvening224?:boolean;initialRoute224?:boolean;personalStove224?:string;
   guide142?:boolean; opening142?:boolean; dialogueId142?:string; nightPhase217?:"night"|"dawn"; voicesRead217?:{id:string;title:string;choice:string;response:string}[];
@@ -524,7 +526,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     if(sleeping251 && action!=="bed_collect"){if(action==="bed"||action==="bed_open")showBed(true);return;}
     store().clearToast();
     if(worldMapOpen&&isDeparture137(action))setMapDepartureError065(undefined);
-    if(state.done&&!state.edge&&(action==="down"||action==="bench"))void store().loadCraftingBook();
+    if(state.done&&!state.edge&&(action==="down"||action==="bench"||action==="storage648:bench"))void store().loadCraftingBook();
     gate.current=true;
     syncRead.current?.abort();syncRead.current=undefined;
     sideRead.current?.abort();
@@ -602,7 +604,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
         if(length>1 && isForeground136()){
           const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
           if(hero.current&&!reduce){
-            descend(action==="down" || action==="down2" || action==="down3" || action==="down4" || action==="down5" || action==="descended_to_cellar_1");walk(true);
+            descend(action==="storage648:enter" || action==="storage648:exit" || action==="down" || action==="down2" || action==="down3" || action==="down4" || action==="down5" || action==="descended_to_cellar_1");walk(true);
             try{motion.current=followRoute(hero.current,path,duration)}catch{/* Static pose still applies the server result. */}
           }
           // The server also gates the next move until arrival. Keep that wait
@@ -665,7 +667,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
             else if(action==="floor172:inspect")setFloorPanel172("ledger");
             else if(action.startsWith("floor172:station:"))setFloorStation172(action.substring("floor172:station:".length) as FloorStationId172);
             if(action==="bed_open"){showBedRestResult("");showBed(true)}
-            const modal=({bench:"WORKBENCH",chest:"CHEST",stove:"STOVE","floor172:chest":"CHEST","floor174:chest":"CHEST","floor176:chest":"CHEST"} as const)[action as "bench"];
+            const modal=({"storage648:bench":"WORKBENCH","storage648:chest":"CHEST",bench:"WORKBENCH",chest:"CHEST",stove:"STOVE","floor172:chest":"CHEST","floor174:chest":"CHEST","floor176:chest":"CHEST"} as const)[action as "bench"];
             if(modal)store().setActiveModal(modal);
           }
           // The confirmed navigation response already contains the new position.
@@ -680,7 +682,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
           // Re-read once after the physical approach rather than guess it or
           // poll; only then can the confirmed unlock control become active.
           if(action==="floor172:mark"||action==="floor174:inspect"||action.startsWith("floor174:station:")||action==="floor176:inspect"||action.startsWith("floor176:station:")||action==="floor194:inspect")pending.current=true;
-          else if((!next.selfVitals||action==="bed_open"||action==="chest"||action==="floor172:chest"||action==="floor174:chest"||action==="floor176:chest"||action==="stove") && !pending.current)refreshCabin(ticket);
+          else if((!next.selfVitals||action==="bed_open"||action==="storage648:chest"||action==="chest"||action==="floor172:chest"||action==="floor174:chest"||action==="floor176:chest"||action==="stove") && !pending.current)refreshCabin(ticket);
           return;
         }
         const flight=gameApi.getSnapshot(token,controller.signal);
@@ -744,7 +746,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     const timer=window.setTimeout(()=>{if(isForeground136())void sync()},house.hearth.refresh*1000+100);
     return ()=>clearTimeout(timer);
   },[foreground,house.hearth,state?.done,state?.edge]);
-  const cellarWorkbench=Boolean(state?.done && !state.edge && state.room==="cellar_1");
+  const cellarWorkbench=Boolean(state?.done && !state.edge && (state.room==="cellar_1"||state.room==="storage_648"));
   useEffect(()=>{if(cellarWorkbench)void store().loadCraftingBook()},[cellarWorkbench,token,store]);
   const panel=useGameStore(s=>s.activeModal);
   useEffect(()=>{
@@ -1389,6 +1391,14 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     }:undefined}/>}
     {hearthBeat225&&<HearthBeat225 kind={hearthBeat225} onClose={()=>setHearthBeat225(undefined)}/>}
     {state && !state.edge && <LivingWorldStage asleep251={sleeping251} covered={showBuffyWindow245||!!hearthBeat225||!foreground||worldMapOpen||panel!=="NONE"||!!returned||bedOpen||!!resident||mireTalk||!!kitView||!!firstBenchLesson220||!!floorPanel172||!!floorStation172||!!floorPanel174||!!floorStation174||!!floorPanel176||!!floorStation176||!!floorPanel194} descending={descending} chestOpen={panel==="CHEST"} fire={house.hearth?.intensity??house.hearth?.state} tutorialFire224={!state.done?state.personalStove224?.toLowerCase():undefined} broken={house.door_hp===0} spirit={spirit153} self={player.id} {...state} target={opening?"stove":concise?.target??state.target} label={opening?"Подойти к печи":concise?.label??state.label}
+      storage648={state.storage648} storage648Token={state.room==="storage_648"?token:undefined} onStorage648={async(slot,point)=>{
+        if(!state.done||state.room!=="storage_648"||busy||walking||sleeping251||panel!=="NONE"||gate.current)return;
+        await command("walk",point);
+        const me=useGameStore.getState().snapshot?.me;
+        if(me?.id===player.id&&me.room_location===state.room&&Math.hypot(me.pos_x*540-point[0],me.pos_y*960-point[1])<=4){
+          setStorage630Intent(player.id,slot);store().setActiveModal("PERSONAL_STORAGE612");
+        }
+      }}
       floor194={floor194} onFloorGate194={()=>{if(!floor194?.enabled)return;if(floor194.eligible)void command("floor194:inspect");else setFloorPanel194("gate");}}
       floor176={floor176} floorTarget176={goal?.kind==="floor176"||goal?.kind==="starosta177"&&state.room==="herbalist_4"?goal.target:undefined} herbalistEffect176={herbalistEffect176}
       onFloorGate176={()=>{if(!floor176?.enabled)return;if(floor176.eligible&&floor176.briefed)void command("floor176:inspect");else setFloorPanel176("gate");}}
@@ -1396,7 +1406,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       onFloorGate174={()=>{if(!floor174?.enabled)return;if(floor174.eligible&&floor174.briefed)void command("floor174:inspect");else setFloorPanel174("gate");}}
       floor172={floor172} floorTarget172={goal?.kind==="floor172"||goal?.kind==="starosta177"&&state.room==="butchery_2"?goal.target:undefined}
       onFloorGate172={()=>{if(!floor172?.enabled)return;if(floor172.eligible&&floor172.briefed)void command("floor172:mark");else setFloorPanel172("gate");}}
-      guideHidden={firstSteps&&guideOff} interactionDisabled={sleeping251||(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||!!floor172?.enabled&&state.room==="cellar_1")&&(busy||walking)} hero={hero} walking={walking&&!sleeping251} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8&&state.nightPhase217!=="dawn"}
+      guideHidden={firstSteps&&guideOff} interactionDisabled={sleeping251||(firstSteps||state.room==="sanctum_5"||state.room==="herbalist_4"||state.room==="smeltery_3"||state.room==="butchery_2"||(!!floor172?.enabled&&state.room==="cellar_1")||state.room==="storage_648")&&(busy||walking)} hero={hero} walking={walking&&!sleeping251} move={command} night={state.done?(conditions?conditions.part==="night":phase==="NIGHT"):state.stage===8&&state.nightPhase217!=="dawn"}
       buffy245={buffy245} buffy245Offer={buffyOffer245} buffy245Disabled={busy||walking||sleeping251} onBuffy245={()=>{if(!busy&&!walking&&!sleeping251&&buffy245)setBuffyOpen245(true)}} startBuffy245={startBuffy245}
       visitors={atResidents?state.residents124:undefined}
       greet={atResidents?(id,node)=>{
