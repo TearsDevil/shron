@@ -306,7 +306,7 @@ async def health_check() -> dict[str, str | bool | int]:
     fate_release_readiness()
     if campaign228.configured():
         await ready()  # do not report health while the new world is fenced
-    from app.domains.world import last_ferry210, progression222
+    from app.domains.world import last_ferry210, progression222, village588
     snapshot = game_data_manager.current
     coop_stories = coop156.stories()
     return {
@@ -338,6 +338,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "regional363": settings.enable_regional363,
         "custody286": adventure164.enabled() and settings.enable_custody286 and settings.enable_fate201,
         "depth288": adventure164.enabled() and settings.enable_depth288,
+        "village588": village588.admitting(),
         "depth284": adventure164.enabled() and settings.enable_depth284,
         "context279": settings.enable_context279,
         "economy280": settings.enable_economy280,
