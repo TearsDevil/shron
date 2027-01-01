@@ -140,3 +140,18 @@ async def test_real_craft_bag_equip_unequip_and_reload(test_client, monkeypatch)
             assert row.equipped_slot == ("BACK" if enabled else None)
             assert [a["code"] for a in gear] == (["rawhide_satchel"] if enabled else [])
             assert row.genetics == item["genetics"]
+            # A real observer must see the same canonical craft, while the
+            # bounded visual projection omits private rarity/condition/UUID.
+            from app.domains.hut.service import equipped_resident_items
+            projection = (await equipped_resident_items(db,[hero]))[hero]
+            peer = world_kit182(char,projection.visual_rows,public=True)
+            assert [a["code"] for a in peer["visualAccessories"]] == (["rawhide_satchel"] if enabled else [])
+            assert all(a["condition"] == 1 and set(a)=={"code","name","slot","condition"} for a in peer["visualAccessories"])
+            assert all(set(a)=={"slot","template_code"} for a in projection.public)
+            # A mismatched custom label remains excluded; rarity is not trusted
+            # from a supplied display name or observer packet.
+            if enabled:
+                observed = next(a for a in projection.visual_rows if a.template_code=="rawhide_satchel")
+                assert observed.rarity == row.rarity
+                observed.genetics["custom_name"] = "Неизвестная вещь"
+                assert not world_kit182(char,projection.visual_rows,public=True)["visualAccessories"]

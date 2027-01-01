@@ -220,3 +220,16 @@
  .world093__sheet .world093__sheet-actions .world079__action:not(.world173__story-action){flex-basis:106px;padding-inline:3px}
  .world065__settings{gap:4px}.world065__durations label{padding:4px;gap:4px}}
 .world079 .world093__sheet p.world065__notice{flex-shrink:0;max-height:68px;overflow:auto;margin:4px 0 1px;padding:4px 6px;border-left:2px solid #d0ab70;background:#51382466;color:#ffdfae;line-height:1.24}
+
+/* SHR-695: when the screen is short, a large system font may make the
+   action rows taller than the territory sheet. Scroll the whole sheet rather
+   than clipping the route and preparation controls behind its fixed footer. */
+@media(max-height:560px){
+ .world079 .world093__sheet{max-height:72dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;min-width:0}
+ .world079 .world093__sheet .world093__brief{flex:none;min-height:36px;overflow:visible}
+ .world079 .world093__sheet .world093__sheet-actions{min-width:0}
+ .world079 .world093__sheet .world093__sheet-actions .world079__action{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .world079 .world093__sheet .world065__settings{min-width:0;flex-wrap:wrap;justify-content:flex-start}
+ .world079 .world093__sheet .world065__duration-toggle,.world079 .world093__sheet .world093__details-toggle{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .world079 .world093__sheet .world065__duration-toggle{min-height:44px}
+}

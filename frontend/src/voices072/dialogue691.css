@@ -1,0 +1,89 @@
+/* Native resident/voice modal uses the same approved carved wood and leather
+   kit as the prologue. Portrait identity still comes exclusively from scene. */
+.voices072-dialog[data-dialogue691]{
+ max-height:min(89dvh,750px);overflow:hidden;
+}
+.voices072-dialog[data-dialogue691] .voices072-sheet{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ width:min(100%,510px);max-height:inherit;min-width:0;padding-inline:3px;
+}
+.voices072-dialog[data-dialogue691] .voices072-hero{
+ height:clamp(106px,26dvh,210px);display:grid;place-items:center;
+ background:radial-gradient(ellipse at 50% 68%,#af8b5150,transparent 65%);
+}
+.voices072-dialog[data-dialogue691] .voices072-hero[data-no-portrait]{height:64px}
+.voices072-dialog[data-dialogue691] .voices072-hero img,
+.voices072-dialog[data-dialogue691] .voices072-hero[data-speaker="Борислав"] img[data-borislav-portrait]{
+ width:min(78%,280px);height:98%;right:50%;bottom:0;transform:translateX(50%);
+ object-fit:contain;object-position:center bottom;mask-image:none;filter:drop-shadow(0 3px 6px #140d07b0);
+}
+html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-nameplate[data-kit681="plate"],
+.voices072-dialog[data-dialogue691] .voices072-nameplate[data-kit681="plate"]{
+ position:absolute;inset:auto auto -6px 50%;transform:translateX(-50%);
+ width:max-content;max-width:90%;min-width:0;margin:0;min-height:35px;
+ padding:7px 24px;background:none;border:1px solid transparent;
+ border-image:url(/assets/shron219-private/ui/nameplate.webp) 22 52 fill / 8px 18px stretch;
+ font:700 1.05rem/1.16 Georgia,serif;overflow-wrap:anywhere;
+}
+html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-scroll[data-kit681="frame"],
+.voices072-dialog[data-dialogue691] .voices072-scroll[data-kit681="frame"]{
+ min-height:0;min-width:0;overflow:auto;padding:16px 15px 10px;
+ border:1px solid transparent;border-image:var(--kit681-frame) 24 fill / 12px stretch;
+ border-radius:0;background:none;color:#f1dfbd;box-shadow:none;
+ font:1rem/1.45 Georgia,serif;scroll-padding-block:8px;touch-action:pan-y;
+}
+.voices072-dialog[data-dialogue691] .voices072-scroll h2{font:700 1.25rem/1.2 Georgia,serif;color:#f2d39b;overflow-wrap:anywhere}
+.voices072-dialog[data-dialogue691] .voices072-scroll :is(details,summary small){color:#d9bd91}
+.voices072-dialog[data-dialogue691] .voices072-scroll summary{border-top-color:#ad875364}
+.voices072-dialog[data-dialogue691] .voices072-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:5px;gap:5px;
+ max-height:min(34dvh,220px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.voices072-dialog[data-dialogue691] .voices072-actions button:last-child:nth-child(odd){grid-column:1/-1}
+html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-actions button[data-kit681="action"],
+.voices072-dialog[data-dialogue691] .voices072-actions button[data-kit681="action"]{
+ min-height:44px;min-width:0;width:100%;background:none;padding:8px 13px;
+ border:1px solid transparent;border-image:url(/assets/shron220-private/ui/wood-normal.webp) 30 36 fill / 12px 16px stretch;
+ border-radius:0;color:#f5e2b9;font:650 .875rem/1.25 system-ui,sans-serif;
+ overflow-wrap:anywhere;text-shadow:0 2px 2px #130c06;
+}
+html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-actions button[data-kit681="action"]:active{border-image-source:url(/assets/shron220-private/ui/wood-pressed.webp)}
+html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-actions button[data-kit681="action"]:disabled{border-image-source:url(/assets/shron220-private/ui/wood-disabled.webp);color:#bcb3a3}
+@media(max-width:360px),(max-height:630px){
+ .voices072-dialog[data-dialogue691] .voices072-hero{height:clamp(65px,19dvh,120px)}
+ .voices072-dialog[data-dialogue691] .voices072-hero[data-no-portrait]{height:55px}
+ .voices072-dialog[data-dialogue691] .voices072-actions{grid-template-columns:minmax(0,1fr)}
+}
+/* A short/large-type action rail must scroll whole wrapped buttons, never
+   compress its implicit rows and paint one player's answer over the next. */
+.voices072-dialog[data-dialogue691] .voices072-actions{
+ grid-auto-rows:max-content;align-content:start;align-items:start;
+}
+html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-actions button[data-kit681="action"],
+.voices072-dialog[data-dialogue691] .voices072-actions button[data-kit681="action"]{
+ height:auto;max-height:none;align-self:start;overflow:hidden;
+}
+/* At very short heights there is one native scroll owner. Text and whole
+   answers keep their natural font size and can each be read end-to-end. */
+@media(max-height:500px){
+ .voices072-dialog[data-dialogue691]{overflow-y:auto;overflow-x:hidden;scroll-padding-block:8px;touch-action:pan-y}
+ .voices072-dialog[data-dialogue691] .voices072-sheet{display:block;max-height:none}
+ .voices072-dialog[data-dialogue691] .voices072-hero{
+   display:grid;grid-template-columns:minmax(0,22%) minmax(0,1fr) 44px;
+   gap:5px;align-items:center;place-items:center;height:auto;min-height:65px;padding:4px 0 7px;
+ }
+ .voices072-dialog[data-dialogue691] .voices072-hero[data-no-portrait]{grid-template-columns:minmax(0,1fr) 44px;height:auto;min-height:44px}
+ .voices072-dialog[data-dialogue691] .voices072-hero img,
+ .voices072-dialog[data-dialogue691] .voices072-hero[data-speaker="Борислав"] img[data-borislav-portrait]{
+   position:static;transform:none;width:100%;height:auto;max-height:80px;object-fit:contain;
+ }
+ html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-nameplate[data-kit681="plate"],
+ .voices072-dialog[data-dialogue691] .voices072-nameplate[data-kit681="plate"]{
+   position:static;inset:auto;transform:none;width:100%;max-width:100%;min-height:44px;
+   margin:0;padding:7px 11px;overflow-wrap:break-word;
+ }
+ .voices072-dialog[data-dialogue691] .voices072-close{position:static;justify-self:end;align-self:center}
+ html[data-ui219-art] .voices072-dialog[data-dialogue691] .voices072-scroll[data-kit681="frame"],
+ .voices072-dialog[data-dialogue691] .voices072-scroll[data-kit681="frame"]{overflow:visible;max-height:none}
+ .voices072-dialog[data-dialogue691] .voices072-actions{max-height:none;overflow:visible}
+}

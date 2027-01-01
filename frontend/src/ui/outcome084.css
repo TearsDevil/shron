@@ -62,3 +62,11 @@
 .outcome084-icon .hunt088-trophy-mark{display:grid;place-items:center;padding:2px}
 .outcome084-icon .hunt088-trophy-mark>span,.outcome084-icon .goods-label{display:none}
 .outcome084-icon .hunt088-trophy-mark img{width:37px;height:37px;object-fit:contain}
+
+/* The existing committed receipt keeps its real scene illustration,
+   using the common physical leather frame. */
+.outcome084[data-kit681="frame"]{padding:6px;border:1px solid transparent;border-image:var(--kit681-frame) 24 fill / 10px stretch;border-radius:0;background:none;overflow:hidden}
+/* Overflow on the result itself previously let this grid row collapse;
+   the lower rail is scrollable and must keep full receipt content. */
+.travel094-deck:has(>.outcome084){grid-auto-rows:max-content}
+.travel094-deck>.outcome084{min-block-size:min-content}

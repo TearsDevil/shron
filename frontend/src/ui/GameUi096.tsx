@@ -3,6 +3,7 @@ import {TravelIcon} from "./TrailIcon095";
 import "./gameUi096.css";
 import {rarity160 as rank,rarityLabels160} from "./rarity160";
 import "./rarity160.css";
+import {Action681} from "./gameKit681/Action681";
 
 type Tone="primary"|"quiet"|"danger";
 type Control=ButtonHTMLAttributes<HTMLButtonElement>&{tone?:Tone;icon?:ReactNode};
@@ -80,10 +81,10 @@ export function GameConfirm({title,description,ok="Подтвердить",cance
   if(dialog&&!dialog.open)dialog.showModal();
   return ()=>{if(dialog?.open)dialog.close();if(origin instanceof HTMLElement&&origin.isConnected)origin.focus({preventScroll:true});};
  },[]);
- return <dialog ref={ref} className="ui096-confirm" aria-labelledby={label} aria-describedby={id} onCancel={e=>{e.preventDefault();e.stopPropagation();if(!busy)onCancel();}}>
+ return <dialog ref={ref} className="ui096-confirm" data-confirm683 aria-labelledby={label} aria-describedby={id} onCancel={e=>{e.preventDefault();e.stopPropagation();if(!busy)onCancel();}}>
   <GameHeading title={title} titleId={label}/>
   <p id={id}>{description}</p>
-  <div><GameButton onClick={onCancel} disabled={busy} autoFocus>{cancel}</GameButton><GameButton tone="danger" onClick={onConfirm} disabled={busy}>{ok}</GameButton></div>
+  <div><Action681 onClick={onCancel} disabled={busy} autoFocus>{cancel}</Action681><Action681 tone="danger" onClick={onConfirm} disabled={busy}>{ok}</Action681></div>
  </dialog>;
 }
 

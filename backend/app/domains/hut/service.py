@@ -245,7 +245,9 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
         select(
             Item.owner_char_id, Item.equipped_slot, Item.template_code,
             Item.category, Item.quantity, Item.durability, Item.max_durability,
-            func.jsonb_typeof(Item.genetics),
+            # Required internally to validate the exact saved crafting name/tier.
+            # Never serialize this field in the resident packet.
+            Item.rarity, func.jsonb_typeof(Item.genetics),
             Item.genetics["custom_name"].astext, Item.genetics["name"].astext,
             Item.genetics["equipment160"].astext,
             func.jsonb_typeof(Item.genetics["equipment160Meta"]),
@@ -260,13 +262,13 @@ async def equipped_resident_items(db: AsyncSession, char_ids: list[uuid.UUID]) -
     )).all()
     # A verified empty kit is distinct from an omitted/legacy packet.
     result = {char_id: ResidentEquipment182() for char_id in char_ids}
-    for (char_id, slot, template_code, category, quantity, durability, maximum,
+    for (char_id, slot, template_code, category, quantity, durability, maximum, rarity,
          genetics_type, custom_name, name, variant, variant_meta_type, variant_rarity, relic_verified, cudgel_meta) in rows:
         record = result[char_id]
         record.public.append({"slot": slot, "template_code": template_code})
         visual = SimpleNamespace(
             equipped_slot=slot, template_code=template_code, category=category,
-            quantity=quantity, durability=durability, max_durability=maximum, relic209_verified=relic_verified,
+            quantity=quantity, durability=durability, max_durability=maximum, rarity=rarity, relic209_verified=relic_verified,
             genetics={"custom_name": custom_name, "name": name, "equipment160": variant,
                       **({"equipment160Meta": {"rarity": variant_rarity}} if variant_meta_type == "object" else {})}
             if genetics_type == "object" else None,

@@ -7,6 +7,8 @@ import {contentAsset147} from "../art/contentAssets147";
 import gatekeeperPortrait from "../combat061/art/gatekeeper-idle.webp";
 import {suspendDialogueParent179} from "./dialogueLayer179";
 import "./voices.css";
+import {Frame681,Plate681,Action681} from "../ui/gameKit681/GameKit681";
+import "./dialogue691.css";
 import {publishVoiceNotes230,type ChronicleProjection097} from "../ui/chronicle097Data";
 import {borislavArt219,BorislavPortrait219} from "../ui/BorislavPortrait219";
 import {voiceEmotion219} from "../ui/borislav219Model";
@@ -134,7 +136,9 @@ export function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismi
 }){
  const ref=useRef<HTMLDialogElement>(null);
  const title=useId(), description=useId();
- const [lineIndex,setLineIndex]=useState(0);
+ // A new authoritative scene must never inherit the previous scene’s line.
+ const [cursor,setCursor]=useState({id:scene.id,index:0});
+ const lineIndex=cursor.id===scene.id?cursor.index:0;
  const line=scene.lines?.[lineIndex];
  const speaker=(scene.status==="completed"?scene.speaker:line?.speaker??scene.speaker);
  const hero=useGameStore(s=>s.snapshot?.me);
@@ -158,16 +162,17 @@ export function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismi
    if(source?.isConnected)source.focus({preventScroll:true});
   };
  },[opener,suspendParent]);
- return createPortal(<dialog ref={ref} className="voices072-dialog" data-resident-dialog={portraitSrc?true:undefined} aria-labelledby={title} aria-describedby={description}
+ useLayoutEffect(()=>{const scroll=ref.current?.querySelector<HTMLElement>(".voices072-scroll");if(scroll)scroll.scrollTop=0},[scene.id,lineIndex,scene.status]);
+ return createPortal(<dialog ref={ref} className="voices072-dialog" data-dialogue691="true" data-current-scene={scene.id} data-resident-dialog={portraitSrc?true:undefined} aria-labelledby={title} aria-describedby={description}
    onCancel={e=>{e.preventDefault();e.stopPropagation();onDismiss();}} onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()} aria-busy={sending}>
   <div className="voices072-sheet">
    <div className="voices072-hero" data-speaker={speaker} data-player-speaking={playerSpeaking||undefined} data-no-portrait={!showPortrait||undefined}>
     {speaker==="Борислав"&&borislavArt219?<BorislavPortrait219 emotion={voiceEmotion219(scene,line)} voice/>:showPortrait&&<img key={portraitURL} src={contentAsset147(portraitURL!)} alt="" width="240" height="240" decoding="async"
       data-voice-portrait={playerSpeaking?"player":speaker==="Гатейник"?"gatekeeper":"npc"} onError={()=>failPortrait(portraitURL)}/>}
-    <div className="voices072-nameplate">{shownName}</div>
+    <Plate681 className="voices072-nameplate">{shownName}</Plate681>
     {scene.status!=="completed"&&<button type="button" className="voices072-close" aria-label="Закрыть" onClick={onDismiss} autoFocus>✕</button>}
    </div>
-   <div className="voices072-scroll" tabIndex={0}>
+   <Frame681 as="div" tone="leather" className="voices072-scroll" tabIndex={0}>
     <h2 id={title}>{scene.title}</h2>
     <p id={description} aria-live="polite" data-emotion={scene.status==="completed"?scene.lines?.find(l=>l.speaker===scene.speaker)?.emotion:line?.emotion}>{scene.status==="completed"?scene.text:line?.text??scene.text}</p>
     {scene.response && typeof scene.response==="string" && <p className="voices072-answer" data-speaker={scene.speaker} role="status">{scene.response}</p>}
@@ -175,14 +180,14 @@ export function PortraitDialog({scene,quest,sending,error,choose,refresh,onDismi
     {quest?.status!=="locked" && quest?.summary && <details><summary><img alt="" width="28" height="28" src={voiceArt+(quest.status==="completed"?"quest-complete.webp":"quest-new.webp")}/><span>{quest.title}<small>{questLabel}{quest.status==="in_progress"||quest.status==="completed"?" · "+(quest.clues?.length??0)+"/2":""}</small></span></summary><p>{quest.summary}</p></details>}
     {context}
     {error && <p className="voices072-error" role="status">{error}</p>}
-   </div>
+   </Frame681>
    <div className="voices072-actions">
-    {more && <button type="button" className="voices072-next" onClick={()=>setLineIndex(i=>i+1)}>Дальше <img alt="" width="25" height="24" src={voiceArt+"continue.webp"}/></button>}
-    {scene.status==="available" && !more && scene.choices.map(c=><button type="button" key={c.id}
-       data-voice-choice={c.id} onClick={()=>choose(c.id)} disabled={sending}>{c.label}</button>)}
-    {secondary && <button type="button" onClick={secondary.action} disabled={sending}>{secondary.label}</button>}
-    {error && <button type="button" onClick={refresh} disabled={sending}>Сверить диалог</button>}
-    {scene.status==="completed" && <button type="button" onClick={onDismiss} autoFocus>Вернуться в игру</button>}
+    {more && <Action681 className="voices072-next" icon={<img alt="" width="25" height="24" src={voiceArt+"continue.webp"}/>} onClick={()=>setCursor({id:scene.id,index:lineIndex+1})}>Дальше</Action681>}
+    {scene.status==="available" && !more && scene.choices.map(c=><Action681 key={c.id}
+       data-voice-choice={c.id} onClick={()=>choose(c.id)} disabled={sending}>{c.label}</Action681>)}
+    {secondary && <Action681 onClick={secondary.action} disabled={sending}>{secondary.label}</Action681>}
+    {error && <Action681 onClick={refresh} disabled={sending}>Сверить диалог</Action681>}
+    {scene.status==="completed" && <Action681 onClick={onDismiss} autoFocus>Вернуться в игру</Action681>}
    </div>
   </div>
  </dialog>,document.body);

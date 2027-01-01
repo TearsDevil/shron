@@ -13,8 +13,9 @@ import {Cudgel266} from "./Cudgel266";
 import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
-import {Frame681,Action681,Meter681,Slot681,Plate681,Nav681} from "./gameKit681/GameKit681";
+import {Frame681,Action681,Slot681,Plate681,Nav681} from "./gameKit681/GameKit681";
 import "./inventory681.css";
+import {ItemIdentity689} from "./ItemIdentity689";
 import {EquipmentHero097,savedPortrait097} from "./EquipmentHero097";
 import {approvedLooks} from "./approvedLooks211a";
 import {request} from "../api/client";
@@ -261,9 +262,7 @@ export const BagModal: React.FC = () => {
           {material.repair&&<p>Подходит для починки снаряжения.</p>}
         </details>}
         {weaponDisabled&&item.category==="WEAPON"&&<small>Мёртвая кисть: оружие недоступно</small>}
-        {equippable&&item.max_durability>0&&<div className="ui096-item-condition">
-          <Meter681 label="Прочность" current={item.durability} max={item.max_durability} kind="wear"/><small>Качество <b>{item.quality_score}</b></small>
-        </div>}
+        {equippable&&item.max_durability>0&&<ItemIdentity689 item={item}/>}
         <TraitCard169 item={item}/>
         {managedCudgel266&&<Cudgel266 key={item.id} itemId={item.id} readOnly disabled={busy}/>}
         {(!material||item.category!=="RESOURCE")&&<ItemInfo item={item} items={items}/>}

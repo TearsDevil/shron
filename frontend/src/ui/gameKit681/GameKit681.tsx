@@ -8,10 +8,7 @@ type FrameProps=HTMLAttributes<HTMLElement>&{tone?:FrameTone681;as?:"section"|"d
 export function Frame681({tone="leather",as:Tag="section",title,children,style,...props}:FrameProps){
  return <Tag {...props} data-kit681="frame" data-material681={tone} style={{...style,"--kit681-frame":`url(${kit681Art.frame[tone]})`} as CSSProperties}>{title&&<h2 className="kit681-title">{title}</h2>}{children}</Tag>
 }
-type ActionProps=ButtonHTMLAttributes<HTMLButtonElement>&{tone?:"primary"|"quiet"|"danger";icon?:ReactNode};
-export const Action681=forwardRef<HTMLButtonElement,ActionProps>(function Action681({tone="quiet",icon,type="button",children,...props},ref){
- return <button {...props} type={type} ref={ref} data-kit681="action" data-tone681={tone}>{icon&&<span className="kit681-action-icon" aria-hidden="true">{icon}</span>}<span className="kit681-action-text">{children}</span></button>
-});
+export {Action681} from "./Action681";
 export type MeterKind681="health"|"stamina"|"effort"|"wear";
 export function Meter681({label,current,max,kind="health",className}:{label:string;current:number;max:number;kind?:MeterKind681;className?:string}){
  const valid=Number.isFinite(current)&&Number.isFinite(max)&&max>0;

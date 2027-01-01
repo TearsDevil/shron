@@ -2,6 +2,7 @@ import type {Trait169} from "../types/game";
 import {TraitCard169,RareReveal169} from "./Trait169";
 import {displayRarity} from "./rarity160";
 import {GameRarity} from "./GameUi096";
+import {Frame681} from "./gameKit681/GameKit681";
 import {useState,type ReactNode} from "react";
 import ridgeVictory from "../ridge067/art/ridge_terrain_main.webp";
 import type {Battle,TurnEvent} from "../combat061/api";
@@ -39,7 +40,7 @@ export function Outcome084({kind,region,enemyId,label,trophy,compact=false,note,
  if(kind==="victory"&&!region)return null;
  const trophyArt=trophy?.art??(trophy?.code&&<Goods code={trophy.code} name={trophy.name}/>);
  const stem=kind==="victory"?(region==="mire"?"victory_mire":region==="ridge"?"victory_ridge":"victory_edge"):kind==="home"?"return_home":kind==="trophy"?"rare_trophy":kind;
- return <section className="outcome084" data-outcome084={kind} data-compact={compact||undefined} aria-label={title[kind]}>
+ return <Frame681 as="section" tone="leather" className="outcome084" data-outcome084={kind} data-compact={compact||undefined} aria-label={title[kind]}>
   <div className="outcome084-banner">
    <PlaquePicture key={stem} stem={stem}/>
    <span className="outcome084-motif"><TravelIcon name={motifs[kind]}/></span>
@@ -60,7 +61,7 @@ export function Outcome084({kind,region,enemyId,label,trophy,compact=false,note,
    {note&&<p className="outcome084-note">{note}</p>}
    {children}
   </div>}
- </section>;
+ </Frame681>;
 }
 
 export function OutcomeAward084({name,art,granted,children,className,theme}:{

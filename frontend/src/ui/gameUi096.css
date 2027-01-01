@@ -61,3 +61,22 @@
  padding:6px 12px;border:1px solid #aa8555;border-radius:12px 4px 12px 4px;
  background:linear-gradient(112deg,#30251ef4,#201a15f4);color:#f3e5cf;font:600 13px/1.26 system-ui,sans-serif;
 }
+
+/* Shared 681 raster material for native confirmations. No change to the
+   native dialog, focus restoration, or confirmation/cancel callbacks. */
+.ui096-confirm[data-confirm683]{
+ width:min(380px,calc(100vw - 24px));
+ max-width:calc(100vw - 24px);
+ max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ overflow:auto;overscroll-behavior:contain;box-sizing:border-box;
+ background:none;border:1px solid transparent;border-radius:0;
+ border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 12px stretch;
+ padding:18px;color:#f0e1c3;
+}
+.ui096-confirm[data-confirm683] h2{font-size:1.25rem;overflow-wrap:anywhere}
+.ui096-confirm[data-confirm683] p{font:1rem/1.4 Georgia,serif;overflow-wrap:anywhere}
+.ui096-confirm[data-confirm683]>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:7px}
+.ui096-confirm[data-confirm683]>div:last-child>button{min-height:44px}
+/* Larder previously capped native confirm at 65dvh; allow its focused
+   dialog to use the full safe viewport, including enlarged text. */
+.chest096 .ui096-confirm[data-confirm683]{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}

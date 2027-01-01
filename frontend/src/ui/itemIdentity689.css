@@ -1,0 +1,24 @@
+/* Native quality and durability are different records, not a guessed rarity
+   or a generated damage texture. Keep meaning and numbers visible under zoom. */
+.tma-shell .ui096-inventory .item689-identity{display:grid;gap:10px;padding:9px 10px;margin:7px 0;min-width:0;
+ color:#ebd8b4;background:linear-gradient(150deg,#15110d90,#30251b66);border-block:1px solid #a1824d65;}
+.item689-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-width:0}
+.item689-heading>[data-kit681=plate]{font:600 .9rem/1.25 Georgia,serif;max-width:100%}
+.item689-heading>strong{font:600 .8rem/1.3 system-ui,sans-serif;color:#caddc1;min-width:0;overflow-wrap:break-word}
+.item689-identity[data-condition689=worn] .item689-heading>strong{color:#f1cc8b}
+.item689-identity[data-condition689=broken] .item689-heading>strong{color:#ffb5a7}
+.item689-measures{display:grid;gap:9px;min-width:0}
+.item689-quality{display:flex;gap:7px;align-items:center;min-width:0}
+.item689-quality>span:last-child{display:flex;flex:1;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px;min-width:0}
+.item689-quality small{font:600 .8rem/1.3 system-ui,sans-serif;overflow-wrap:anywhere;min-width:0}
+.item689-quality b{font:700 1.2rem/1.2 Georgia,serif;color:#ffe3ae;font-variant-numeric:tabular-nums}
+.item689-materials{min-width:0;padding-top:3px;border-top:1px solid #a1824d44}
+.item689-materials summary{color:#f1d39d;font:650 .875rem/1.3 system-ui,sans-serif;min-height:44px;display:list-item;padding:8px 0;cursor:pointer;box-sizing:border-box;overflow-wrap:anywhere}
+.item689-materials ul{padding:0;margin:0;list-style:none;display:grid;gap:4px}
+.item689-materials li{display:flex;align-items:center;gap:6px;min-width:0;padding:2px 0}
+.item689-materials li>.goods{width:34px;height:34px;flex:0 0 34px}
+.item689-materials li .goods-label{display:none}
+.item689-materials li .socket{width:34px;height:34px;max-width:none}
+.item689-materials li>span:not(.goods){flex:1;overflow-wrap:anywhere;min-width:0}
+.item689-materials li>b{font-variant-numeric:tabular-nums;flex:none}
+.item689-materials>small{display:block;line-height:1.3;padding-top:4px;overflow-wrap:anywhere}

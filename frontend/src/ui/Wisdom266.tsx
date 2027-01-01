@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
 import {useForeground136} from "../lifecycle/foreground136";
@@ -38,10 +38,39 @@ export function Wisdom266Host({paused=false}:{paused?:boolean}){
  }
  function close(){if(busy)return;if(dialog==="changes"&&state?.versionStatus==="new")void mark(state.version,"skipped");else setDialog(null)}
  const pending=state?.enabled&&!dialog&&!quiet&&!paused&&foreground&&activeModal==="NONE"?state.pending:null;
+ // A contextual lesson is non-modal. Its position must follow the actual
+ // navigation dock, which grows with system text and short-screen wrapping.
+ const [dock,setDock]=useState<{bottom:number;maxHeight:number}>();
+ useLayoutEffect(()=>{
+  if(!pending){setDock(undefined);return;}
+  let footer:HTMLElement|null=null;
+  const measure=()=>{
+   if(!footer){setDock(undefined);return;}
+   const rect=footer.getBoundingClientRect(),height=window.innerHeight;
+   if(rect.height<=0||rect.top>=height){setDock(undefined);return;}
+   const next={bottom:Math.max(0,height-rect.top+8),maxHeight:Math.max(0,Math.min(height*.38,rect.top-16))};
+   setDock(previous=>previous?.bottom===next.bottom&&previous.maxHeight===next.maxHeight?previous:next);
+  };
+  const observer=new ResizeObserver(measure);
+  const findDock=()=>{
+   const next=document.querySelector<HTMLElement>("footer.home");
+   if(next===footer)return;
+   observer.disconnect();footer=next;
+   if(footer)observer.observe(footer);
+   measure();
+  };
+  // The home scene is lazy-mounted and can replace its footer; observe the
+  // structural change, not game state or lesson data.
+  const mounts=new MutationObserver(findDock);
+  mounts.observe(document.body,{childList:true,subtree:true});
+  findDock();
+  window.addEventListener("resize",measure);
+  return()=>{mounts.disconnect();observer.disconnect();window.removeEventListener("resize",measure);};
+ },[pending?.id,home]);
  const changes=state?.changes;
  const selected=tab==="history"?state?.history:state?.rules;
  return <>
-  {pending&&<aside className="wisdom266-toast" data-wisdom266-pending={pending.id} aria-label="Мудрость выжившего"><strong>{pending.title}</strong><p>{pending.text}</p><div><GameButton disabled={busy} onClick={()=>void mark(pending.id,"read")}>Запомнить</GameButton><GameButton disabled={busy} onClick={()=>void mark(pending.id,"skipped")}>Пропустить</GameButton></div>{note&&<small role="status">{note}</small>}</aside>}
+  {pending&&<aside className="wisdom266-toast" style={dock} data-wisdom266-pending={pending.id} aria-label="Мудрость выжившего"><strong>{pending.title}</strong><p>{pending.text}</p><div><GameButton disabled={busy} onClick={()=>void mark(pending.id,"read")}>Запомнить</GameButton><GameButton disabled={busy} onClick={()=>void mark(pending.id,"skipped")}>Пропустить</GameButton></div>{note&&<small role="status">{note}</small>}</aside>}
   {dialog&&<dialog ref={dialogRef} className="wisdom266" aria-label={dialog==="changes"?"Что изменилось":"Правила мира"} onCancel={e=>{e.preventDefault();e.stopPropagation();close()}}>
    <GameHeading title={dialog==="changes"?"Что изменилось":"Мудрость выжившего"} eyebrow="Летопись" art={<DecoArt267 src={interfaceIcon267("wisdom",import.meta.env.VITE_SHRON267_PRIVATE_ART==="1")} fallback="/assets/041/book.webp"/>}><GameButton aria-label="Закрыть правила" disabled={busy} onClick={close}>✕</GameButton></GameHeading>
    {dialog==="rules"&&<nav aria-label="Страницы правил">{([['rules','Правила мира'],['history','Прочитанное'],['changes','Изменения']] as const).map(([id,label])=><GameButton key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</GameButton>)}</nav>}
