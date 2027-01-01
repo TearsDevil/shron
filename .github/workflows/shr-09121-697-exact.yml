@@ -1,0 +1,194 @@
+name: Shron 0.9.12.1 exact three approved derivatives
+on:
+  push:
+    branches: ['release/shr-09121-697-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_AUTO_WATCH: 'false'
+      SHRON_EXPECTED_VERSION: '0.9.12.1'
+      RUNTIME_SHA: 26d3a97094c43ea64b87bfadfb645a16c03569c2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin exact 697 art hotfix and live 0.9.12 parent
+        run: |
+          test "$(git rev-parse "$RUNTIME_SHA^{tree}")" = a4f6fca2b1bfe46456f36eaaa0379b10b42ea625
+          test "$(git rev-parse "$RUNTIME_SHA^")" = 080f46c27053a801c53aa931f8786b64c3748cb9
+          mkdir "$RUNNER_TEMP/0971-ci"
+          git fetch --no-tags origin 730210037d89c8211be031fb6d3ae02a01a4f536
+          git archive 730210037d89c8211be031fb6d3ae02a01a4f536 qa/release0971_ci | tar -x -C "$RUNNER_TEMP/0971-ci" --strip-components=2
+          git checkout --detach "$RUNTIME_SHA"
+          git diff-tree --no-commit-id --name-only -r HEAD | LC_ALL=C sort > "$RUNNER_TEMP/697-paths.txt"
+          cat > "$RUNNER_TEMP/697-expected.txt" <<'EOF'
+          .dockerignore
+          Dockerfile.dockerignore
+          backend/app/main.py
+          backend/pyproject.toml
+          frontend/build/release097CardGuard.mjs
+          frontend/build/release097WorkshopGuard.mjs
+          frontend/package-lock.json
+          frontend/package.json
+          frontend/public/assets/card097/c454_101.webp
+          frontend/public/assets/card097/heal_wisps_687.webp
+          frontend/public/assets/hearth683/fire-loop.webp
+          frontend/src/card405/CardArena523.tsx
+          frontend/src/card405/art.ts
+          frontend/src/card405/card682.css
+          frontend/src/game/LivingWorldStage.tsx
+          frontend/src/game/sceneArt217.css
+          EOF
+          diff -u "$RUNNER_TEMP/697-expected.txt" "$RUNNER_TEMP/697-paths.txt"
+          test "$(git ls-tree -r HEAD | wc -l)" -eq 3883
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          expected={'frontend/public/assets/card097/c454_101.webp':(35872,'8996a22a1ca99f8631337830de098df4d09ea965b7714029f7d89299ff3e52df'),'frontend/public/assets/card097/heal_wisps_687.webp':(23130,'462edda6bb7cede692a486bf2212ed29b2ddb261c279452633aa19abe38d3f5d'),'frontend/public/assets/hearth683/fire-loop.webp':(88344,'11772150903fc6ddd119b9eae0d01eab6d95048754132c683c169bccbb1328aa')}
+          baseline=subprocess.check_output(['git','ls-tree','-r','080f46c27053a801c53aa931f8786b64c3748cb9','frontend/public']).decode().splitlines()
+          candidate=subprocess.check_output(['git','ls-tree','-r','HEAD','frontend/public']).decode().splitlines()
+          path=lambda row:row.split('\t',1)[1]
+          assert {path(r) for r in candidate}-{path(r) for r in baseline}==set(expected)
+          assert [r for r in candidate if path(r) not in expected]==baseline
+          assert hashlib.sha256(('\n'.join(baseline)+'\n').encode()).hexdigest()=='31c02608ee07e78f377dec2f8b2a7daa03721245f259f72769152a539b715850'
+          for p,(n,d) in expected.items():
+              b=Path(p).read_bytes()
+              assert len(b)==n and hashlib.sha256(b).hexdigest()==d and b[:4]==b'RIFF' and b[8:12]==b'WEBP'
+          print('Exactly three approved WebP, total',sum(x[0] for x in expected.values()),'bytes; all earlier public paths unchanged')
+          PY
+          echo "GAME_DATA_DIR=$GITHUB_WORKSPACE/game_data" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> "$GITHUB_ENV"
+      - name: Build actual client/server and exact art guards
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          node frontend/build/card681FrameGuard.mjs frontend/public/assets
+          node frontend/build/release097WorkshopGuard.mjs frontend/public/assets
+          node frontend/build/release097CardGuard.mjs frontend/public/assets
+          node frontend/build/release588Guard.mjs frontend/public/assets
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+          python - <<'PY'
+          import asyncio,hashlib,json
+          from pathlib import Path
+          import httpx
+          from app.main import app,static_dist
+          async def check():
+              from app.core.game_data import game_data_manager
+              await game_data_manager.reload(trigger='qa697-approved-art')
+              refs=json.loads((static_dist/'.vite/content-assets147.json').read_text())
+              items={'card097/c454_101.webp':(35872,'8996a22a1ca99f8631337830de098df4d09ea965b7714029f7d89299ff3e52df'),'card097/heal_wisps_687.webp':(23130,'462edda6bb7cede692a486bf2212ed29b2ddb261c279452633aa19abe38d3f5d'),'hearth683/fire-loop.webp':(88344,'11772150903fc6ddd119b9eae0d01eab6d95048754132c683c169bccbb1328aa')}
+              async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://local.invalid',trust_env=False) as c:
+                  for file,(n,d) in items.items():
+                      p='assets/'+file
+                      assert p in refs
+                      for url in ('/'+p,'/assets/by-content/'+refs[p]+'/'+p):
+                          res=await c.get(url)
+                          assert res.status_code==200 and res.headers['content-type'].startswith('image/webp')
+                          assert len(res.content)==n and hashlib.sha256(res.content).hexdigest()==d
+                          if 'by-content' in url:assert res.headers['cache-control']=='public, max-age=31536000, immutable'
+              print('Approved assets: 3 direct + 3 immutable paths exact SHA/bytes')
+          asyncio.run(check())
+          PY
+      - name: Actual PostgreSQL 17 native cards, storage coexistence and old encounters
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          mkdir -p qa/release663 qa/release659
+          cp "$RUNNER_TEMP/0971-ci/native_suite.py" qa/release663/native_suite.py
+          cp "$RUNNER_TEMP/0971-ci/card_storage_bound.py" qa/release659/card_storage_bound.py
+          cp "$RUNNER_TEMP/0971-ci"/test_*.py backend/tests/
+          python qa/release663/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55463 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-native.log" tests/test_card_release663.py::test_666_legacy_classic_not_converted_and_unsupported_fallback tests/test_card_release663.py::test_666_exact_prior_pin_keeps_old_armor_rule tests/test_card_release663.py::test_666_two_server_restarts_off_resume_new_pin tests/test_card_release663.py::test_665_exact_paid_heal_saga_curse_zero_and_reconnect || { tail -100 "$RUNNER_TEMP/0971-native.log"; exit 1; }
+          python qa/release659/card_storage_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --out "$RUNNER_TEMP/0971-storage-card.log" || { tail -100 "$RUNNER_TEMP/0971-storage-card.log"; exit 1; }
+      - name: Known authored catalogue debt — compare exact base and candidate, never relabel failed assertion
+        run: |
+          mkdir "$RUNNER_TEMP/697-outcome-base"
+          git archive 080f46c27053a801c53aa931f8786b64c3748cb9 backend/app backend/tests backend/pyproject.toml game_data | tar -x -C "$RUNNER_TEMP/697-outcome-base"
+          cat > "$RUNNER_TEMP/697-outcome-digest.py" <<'PY2'
+          import hashlib,json
+          from app.domains.world import expedition
+          rows=[]
+          for group,events in [('normal',expedition.events),('saga',expedition.saga.scenes)]:
+              for event_id,event in sorted(events.items()):
+                  for ci,choice in enumerate(event['choices']):
+                      for oi,outcome in enumerate(choice['outcomes']):
+                          t=outcome['narrative']
+                          rows.append([group,event_id,ci,oi,len(t),bool(t.strip()),hashlib.sha256(t.encode()).hexdigest()])
+          short=[x for x in rows if x[4]<32 or not x[5]]
+          def digest(x):
+              return hashlib.sha256(json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+          print(json.dumps({'counts':{g:sum(x[0]==g for x in rows) for g in ('normal','saga')},'short_count':len(short),'short_empty':sum(not x[5] for x in short),'short_min':min(x[4] for x in short),'whole_digest':digest(rows),'short_digest':digest(short)},sort_keys=True))
+          PY2
+          for scope in base candidate; do
+            if [ "$scope" = base ]; then root="$RUNNER_TEMP/697-outcome-base"; else root="$GITHUB_WORKSPACE"; fi
+            (
+              cd "$root/backend"
+              export PYTHONPATH="$root/backend" GAME_DATA_DIR="$root/game_data"
+              python "$RUNNER_TEMP/697-outcome-digest.py" > "$RUNNER_TEMP/0971-catalogue-$scope.json"
+              # The original rubric fails on both exact base and candidate; keep transparent proof.
+              result=0; python -m pytest -q -p no:cacheprovider tests/test_outcome179ux.py::test_active_long_route_saga_catalogue_has_authored_outcomes > "$RUNNER_TEMP/0971-catalogue-$scope-known-fail.log" 2>&1 || result=$?
+              test "$result" -eq 1
+              grep -F 'assert all(' "$RUNNER_TEMP/0971-catalogue-$scope-known-fail.log"
+              grep -F 'FAILED tests/test_outcome179ux.py::test_active_long_route_saga_catalogue_has_authored_outcomes' "$RUNNER_TEMP/0971-catalogue-$scope-known-fail.log"
+            )
+          done
+          cmp "$RUNNER_TEMP/0971-catalogue-base.json" "$RUNNER_TEMP/0971-catalogue-candidate.json"
+          python - "$RUNNER_TEMP/0971-catalogue-candidate.json" <<'PY2'
+          import json,sys
+          report=json.load(open(sys.argv[1]))
+          assert report=={'counts':{'normal':415,'saga':254},'short_count':1,'short_empty':0,'short_min':29,'whole_digest':'52c731d70abb9dc04fcf4b806a86696620a5279747eb73aa19f17af8384b8487','short_digest':'f4bba07d143950990d2fbc4fab23831e87e7112c2ad224cac0c558fc5d66239d'}
+          print('DIFFERENTIAL PASS; original authored narrative length/count rubric remains known FAIL on exact base and candidate.',report)
+          PY2
+      - name: Docker exact runtime and isolated startup
+        run: |
+          mkdir "$RUNNER_TEMP/shron0971-context"
+          git archive "$RUNTIME_SHA" | tar -x -C "$RUNNER_TEMP/shron0971-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron697art:ci "${opts[@]}" "$RUNNER_TEMP/shron0971-context"
+          python "$RUNNER_TEMP/0971-ci/augment_card_smoke.py"
+          python - <<'PY2'
+          from pathlib import Path
+          p=Path('qa/release096/container_smoke.py')
+          s=p.read_text()
+          old="for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files)):"
+          assert s.count(old)==1
+          s=s.replace(old,"frame_files = ('birch.webp','blades.webp','iron.webp','rope.webp','wax_seals.webp')\\n        card_files += ('c454_101.webp','heal_wisps_687.webp')\\n        hearth_files = ('fire-loop.webp',)\\n        for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files),('card681-frames', frame_files),('hearth683', hearth_files)):")
+          old="assert client.get(url+'/assets/card097/original.zip').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\\n        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404\\n        assert client.get(url+'/assets/card681-frames/original.zip').status_code == 404\\n        assert client.get(url+'/assets/hearth683/master.png').status_code == 404\\n        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404")
+          old="'new_assets':len(rows)+len(village_files)+len(workshop_files)+len(card_files)"
+          assert s.count(old)==1
+          s=s.replace(old,old+"+len(frame_files)+len(hearth_files)")
+          old="        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,"        assert len(rows)+len(village_files)+len(workshop_files)+len(card_files)+len(frame_files)+len(hearth_files)==76\\n"+old)
+          p.write_text(s)
+          PY2
+          python qa/release096/container_smoke.py --image shron697art:ci --expected-version 0.9.12.1 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0971-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron697-art-exact-proof
+          path: |
+            ${{ runner.temp }}/0971-*.log
+            ${{ runner.temp }}/0971-catalogue-*.json
+            ${{ runner.temp }}/0971-container-smoke.json
+          if-no-files-found: warn
