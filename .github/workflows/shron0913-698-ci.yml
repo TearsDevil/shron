@@ -1,0 +1,119 @@
+name: Shron 0.9.13 exact visual release
+on:
+  push:
+    branches: ['release/shr-0913-698-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_AUTO_WATCH: 'false'
+      SHRON_EXPECTED_VERSION: '0.9.13'
+      RUNTIME_SHA: f06f48dcfa3655101c4ad102205596335d888644
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin exact 698 release and live 0.9.12 parent
+        run: |
+          test "$(git rev-parse "$RUNTIME_SHA^{tree}")" = 16f4d989ea880613086fe511eae04c2a7c48ef70
+          test "$(git rev-parse "$RUNTIME_SHA^")" = 080f46c27053a801c53aa931f8786b64c3748cb9
+          mkdir "$RUNNER_TEMP/0971-ci"
+          git fetch --no-tags origin 730210037d89c8211be031fb6d3ae02a01a4f536
+          git archive 730210037d89c8211be031fb6d3ae02a01a4f536 qa/release0971_ci | tar -x -C "$RUNNER_TEMP/0971-ci" --strip-components=2
+          git checkout --detach "$RUNTIME_SHA"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | wc -l)" -eq 11
+          git diff-tree --no-commit-id --name-only -r HEAD | LC_ALL=C sort > "$RUNNER_TEMP/697-paths.txt"
+          cat > "$RUNNER_TEMP/697-expected.txt" <<'EOF'
+          CHANGELOG.md
+          PROJECT_STATE.md
+          backend/app/main.py
+          backend/pyproject.toml
+          backend/tests/test_outcome179ux.py
+          backend/tests/test_traits169.py
+          frontend/package-lock.json
+          frontend/package.json
+          frontend/src/styles/peddler168.css
+          frontend/src/ui/Peddler168.tsx
+          game_data/expeditions_045.json
+          EOF
+          diff -u "$RUNNER_TEMP/697-expected.txt" "$RUNNER_TEMP/697-paths.txt"
+          test "$(git ls-tree -r HEAD | wc -l)" -eq 3880
+          test "$(git ls-tree -r HEAD frontend/public | sha256sum | cut -d' ' -f1)" = 31c02608ee07e78f377dec2f8b2a7daa03721245f259f72769152a539b715850
+          echo "GAME_DATA_DIR=$GITHUB_WORKSPACE/game_data" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> "$GITHUB_ENV"
+      - name: Build actual client/server and exact art guards
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          node frontend/build/card681FrameGuard.mjs frontend/public/assets
+          node frontend/build/release097WorkshopGuard.mjs frontend/public/assets
+          node frontend/build/release097CardGuard.mjs frontend/public/assets
+          node frontend/build/release588Guard.mjs frontend/public/assets
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+      - name: Actual PostgreSQL 17 native cards, storage coexistence and old encounters
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          mkdir -p qa/release663 qa/release659
+          cp "$RUNNER_TEMP/0971-ci/native_suite.py" qa/release663/native_suite.py
+          cp "$RUNNER_TEMP/0971-ci/card_storage_bound.py" qa/release659/card_storage_bound.py
+          cp "$RUNNER_TEMP/0971-ci"/test_*.py backend/tests/
+          python qa/release663/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55463 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-native.log" tests/test_card_release663.py::test_666_legacy_classic_not_converted_and_unsupported_fallback tests/test_card_release663.py::test_666_exact_prior_pin_keeps_old_armor_rule tests/test_card_release663.py::test_666_two_server_restarts_off_resume_new_pin tests/test_card_release663.py::test_665_exact_paid_heal_saga_curse_zero_and_reconnect || { tail -100 "$RUNNER_TEMP/0971-native.log"; exit 1; }
+          python qa/release659/card_storage_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55464 --out "$RUNNER_TEMP/0971-storage-card.log" || { tail -100 "$RUNNER_TEMP/0971-storage-card.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55460 --database shron_release0971 --out "$RUNNER_TEMP/0971-bd.log" tests/test_release0962.py tests/test_release637d_profile.py tests/test_release638d_api.py || { tail -100 "$RUNNER_TEMP/0971-bd.log"; exit 1; }
+          sed "s/'upgrade','head'/'upgrade','0005_fate201'/" qa/release247/native_suite.py > qa/release247/native_suite_0971_bound.py
+          python qa/release247/native_suite_0971_bound.py --pg-bin /usr/lib/postgresql/17/bin --port 55461 --database shron_card431_570 --out "$RUNNER_TEMP/0971-c.log" tests/test_release644c_scope.py || { tail -100 "$RUNNER_TEMP/0971-c.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55462 --database shron_mire063_ridge067 --coop --chronicle --out "$RUNNER_TEMP/0971-683-campaign-coop.log" tests/test_campaign171.py tests/test_progression222.py tests/test_duo157_engine.py tests/test_coop157_orchestration.py || { tail -100 "$RUNNER_TEMP/0971-683-campaign-coop.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55465 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-697-peer.log" tests/test_gear234s_visual.py tests/test_visual182.py || { tail -100 "$RUNNER_TEMP/0971-697-peer.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55466 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-697-wisdom-story.log" tests/test_wisdom266.py tests/test_felix214_art.py tests/test_outcome179ux.py::test_ambush_strike_receipt_context_is_known_enemy_only || { tail -100 "$RUNNER_TEMP/0971-697-wisdom-story.log"; exit 1; }
+          python qa/release247/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55467 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-698-shop.log" tests/test_outcome179ux.py tests/test_peddler168.py tests/test_decision_receipt163.py tests/test_equipment160.py tests/test_traits169.py tests/test_workshop249_quote.py || { tail -70 "$RUNNER_TEMP/0971-698-shop.log"; exit 1; }
+      - name: Docker exact runtime and isolated startup
+        run: |
+          mkdir "$RUNNER_TEMP/shron0971-context"
+          git archive "$RUNTIME_SHA" | tar -x -C "$RUNNER_TEMP/shron0971-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron698:ci "${opts[@]}" "$RUNNER_TEMP/shron0971-context"
+          python "$RUNNER_TEMP/0971-ci/augment_card_smoke.py"
+          python - <<'PY2'
+          from pathlib import Path
+          p=Path('qa/release096/container_smoke.py')
+          s=p.read_text()
+          old="for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files)):"
+          assert s.count(old)==1
+          s=s.replace(old,"frame_files = ('birch.webp','blades.webp','iron.webp','rope.webp','wax_seals.webp')\n        for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files),('card681-frames', frame_files)):")
+          old="assert client.get(url+'/assets/card097/original.zip').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\n        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404\n        assert client.get(url+'/assets/card681-frames/original.zip').status_code == 404\n        assert client.get(url+'/assets/card097/c454_101.webp').status_code == 404\n        assert client.get(url+'/assets/card097/heal_wisps_687.webp').status_code == 404\n        assert client.get(url+'/assets/hearth683/fire-loop.webp').status_code == 404")
+          old="'new_assets':len(rows)+len(village_files)+len(workshop_files)+len(card_files)"
+          assert s.count(old)==1
+          s=s.replace(old,old+"+len(frame_files)")
+          p.write_text(s)
+          PY2
+          python qa/release096/container_smoke.py --image shron698:ci --expected-version 0.9.13 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0971-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron698-visual-exact-proof
+          path: |
+            ${{ runner.temp }}/0971-*.log
+            ${{ runner.temp }}/0971-catalogue-*.json
+            ${{ runner.temp }}/0971-container-smoke.json
+          if-no-files-found: warn
