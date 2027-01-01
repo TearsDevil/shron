@@ -16,7 +16,7 @@ def test_active_long_route_saga_catalogue_has_authored_outcomes():
         outcomes = [o for event in group.values() for choice in event['choices'] for o in choice['outcomes']]
         assert all(o['narrative'].strip() and len(o['narrative']) >= 32 for o in outcomes)
         totals.append(len(outcomes))
-    assert totals == [385, 254]
+    assert totals == [415, 254]
 
 
 @pytest.mark.parametrize('chain', secrets131.chains, ids=lambda c: c['id'])

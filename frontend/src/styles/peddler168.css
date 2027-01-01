@@ -42,3 +42,39 @@
 @media(max-width:345px){.peddler168 .peddler168-offer .goods{grid-template-columns:29px minmax(0,1fr);gap:4px}.peddler168 .peddler168-offer .socket{width:29px;height:29px}.peddler168-detail-head>.goods>.socket,.peddler168-item-info>.goods>.socket{width:60px;height:60px}}
 
 .peddler168 .peddler168-item-info{min-width:0;min-height:44px;border-color:#9b7b4677;background:#261a1250;padding:3px 1px;text-align:center;white-space:normal}
+
+/* SHR-698 · A whole offer opens inspection. Payment stays inside the detail. */
+.peddler168.market698{container-type:inline-size;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+.peddler168.market698 :is(.peddler168-detail,.peddler168-list,.peddler168-price){grid-template-columns:minmax(0,1fr)}
+.peddler168.market698 button[data-kit681=action]{min-height:44px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.peddler168.market698 .kit681-action-text{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.peddler168.market698 .peddler168-filter>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))}
+.peddler168.market698 .peddler168-filter summary{font:700 .94rem/1.26 Georgia,serif}
+.peddler168.market698 .peddler168-offer[data-kit681=action][data-peddler168-offer]{
+ display:block;width:100%;padding:13px 15px;min-height:80px;text-align:left;border:1px solid transparent;
+ background:none;box-shadow:none;border-radius:0;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 12px stretch
+}
+.peddler168.market698 .peddler168-offer[data-kit681=action][data-peddler168-offer]:active{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp')}
+.peddler168.market698 .peddler168-offer .kit681-action-text{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:8px}
+.peddler168.market698 .peddler168-offer[data-kit681=action] .goods{grid-template-columns:46px minmax(0,1fr);gap:7px}
+.peddler168.market698 .peddler168-offer .goods .socket{width:46px;height:46px}
+.peddler168.market698 .peddler168-offer[data-kit681=action] .goods .goods-label{font:700 .96rem/1.18 Georgia,serif;color:#fff0cd;overflow-wrap:anywhere}
+.peddler168.market698 .peddler168-offer .peddler168-offer-meta{font:.83rem/1.22 system-ui,sans-serif;gap:3px;color:#ffe4a8}
+.peddler168.market698 .peddler168-offer[data-ready=false] .peddler168-offer-meta small{color:#ffc096}
+.peddler168.market698 .peddler168-offer[data-ready=true] .peddler168-offer-meta small,.market698 .market698-left{color:#c3e3ad}
+.peddler168.market698 .peddler168-material .kit681-action-text{display:flex;align-items:center;gap:4px 10px;justify-content:center;flex-wrap:wrap}
+.peddler168.market698 .peddler168-material .goods{white-space:normal;min-width:0}
+.peddler168.market698 .peddler168-price[data-kit681=frame]{gap:9px;padding:15px}
+.peddler168.market698 .peddler168-detail-head{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))}
+@container(max-width:18rem){
+ .peddler168.market698 .peddler168-offer .kit681-action-text{grid-template-columns:minmax(0,1fr)}
+ .peddler168.market698 .peddler168-offer .peddler168-offer-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+ .peddler168.market698 .peddler168-counts{display:flex;flex-wrap:wrap;gap:4px 10px}
+}
+.peddler168.market698 .peddler168-item-info .kit681-action-text .goods{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px;white-space:normal}
+.peddler168.market698 .peddler168-item-info .goods .socket{width:64px;height:64px}
+.peddler168.market698 .peddler168-item-info .goods .goods-label{font:700 .94rem/1.2 Georgia,serif;overflow-wrap:anywhere}
+.peddler168.market698 .peddler168-material .kit681-action-text>span:last-child{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem}
+.peddler168.market698 .peddler168-material .kit681-action-text{width:100%}
+.peddler168.market698 .peddler168-price .peddler168-material small{font-size:.8rem}
+.peddler168.market698 .peddler168-detail .peddler168-detail-head{border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 fill / 12px stretch;padding:15px}

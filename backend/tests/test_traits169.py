@@ -50,9 +50,14 @@ async def test_catalogue_projection_preserves_existing_rows_and_flags(cfg,monkey
     from app.domains.hut.night230 import BONUSES
     # All prior combat properties are retained; watch-only additions have
     # their own server-post property, never a second implicit battle effect.
-    assert set(t.PROPERTIES)|set(BONUSES)==set(eq.rows(cfg)) and len(t.PROPERTIES)==12 and len(BONUSES)==6
+    # Later craft variants use ordinary equipment stats, without trait169.
+    crafted={"160_last_thaw","160_reed_coat","160_quiet_step","160_second_voice",
+             "160_third_rooster","160_gate_knocker"}
+    assert set(t.PROPERTIES)|set(BONUSES)|crafted==set(eq.rows(cfg))
+    assert len(t.PROPERTIES)==12 and len(BONUSES)==6 and len(eq.rows(cfg))==24
     assert not set(t.PROPERTIES)&set(BONUSES)
-    for code in BONUSES:
+    assert not crafted.intersection(set(BONUSES)|set(t.PROPERTIES))
+    for code in set(BONUSES)|crafted:
         row=variant(cfg,code)
         assert eq.metadata(row)["id"]==code and t.FLAG not in eq.metadata(row) and t.item_code(row) is None
     for code in t.PROPERTIES:
