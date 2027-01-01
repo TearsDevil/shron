@@ -33,7 +33,6 @@
     "enable_banks281",
     "enable_craft277",
     "enable_custody286",
-    "enable_depth288",
     "enable_difficulty260",
     "enable_economy280",
     "enable_equip274_visual",
@@ -63,6 +62,7 @@
     "enable_cudgel266",
     "enable_cudgel266_new_naming",
     "enable_depth284",
+    "enable_depth288",
     "enable_tales275",
     "enable_wisdom266"
   ]
