@@ -228,6 +228,8 @@ export const WorkbenchModal: React.FC = () => {
             {cudgel266Enabled&&repairItem.repair_cost?.cudgel_binding266?<Cudgel266 key={repairItem.id} itemId={repairItem.id} disabled={busy} onBusy={setBusy}/>:<>
             <RecipeMaterialRows220 rows={quote?.rows??[]} label="Цена полной починки" renderSource={row=><MaterialSource160 code={row.code}/>}/>
             {!quote?.rows.length&&<p role="status">Полная починка недоступна.</p>}
+            {bookStatus==="ready"&&quote?.rows.length&&!quote.ready&&patch&&patchStock>=patch.quantity
+              ?<p role="status">На полную починку пока не хватает материалов. Можно наложить заплату до {patch.target} прочности.</p>:null}
             <Maintain item_id={repairItem.id} disabled={busy||!quote?.ready||bookStatus!=="ready"} onBusy={setBusy} onSuccess={()=>setRepaired({name:repairItem.name,code:repairItem.template_code,variant:repairItem.equipment160?.id??repairItem.genetics.equipment160,rarity:rarity160(repairItem),quip:onboardingStep===5?remark(viewer,localMoment("repair"),{pool:"gear_repaired"}):undefined})}/>
             {repairItem.buffyNeedle245&&<Maintain item_id={repairItem.id} buffyNeedle disabled={busy||bookStatus!=="ready"} onBusy={setBusy}/>}
             {patch&&<details className="bench-extra">

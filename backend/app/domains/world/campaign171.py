@@ -301,7 +301,12 @@ def _smeltery_goal(raw, view, state):
         if room=="cellar_1":
             return step("up","Сырая клеть · лестница","stairs","Подняться в избу")
         if state.get("decision"):
-            return step("report","Изба · Борислав","elder","Доложить о клейме","Сохрани свой вывод о кузнице и спроси Борислава.")
+            message = {
+                "share": "Покажи Бориславу рисунок на бересте. Узнает ли он клеймо?",
+                "keep": "Клинок остался на наковальне. Расскажи Бориславу о трёх насечках.",
+                "question": "Чем знак на клинке похож на отметину у тебя на запястье? Спроси Борислава.",
+            }.get(state["decision"], "Расскажи Бориславу о находке в кузнице.")
+            return step("report","Изба · Борислав","elder","Доложить о клейме",message)
         return step("brief","Изба · Борислав","elder","Спросить о плавильне")
     if room=="izba":
         return step("down","Изба · люк","hatch_stand","Спуститься в Сырую клеть")
@@ -473,8 +478,8 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     ridge_done]
     hearth_rows=HEARTH
     if first_evening224.marked(raw):
-        hearth_rows=tuple((key,title,{"outside":"Хворост действительно собран и принесён с опушки.",
-             "home":"Принесённые припасы проверены и сохранены в рюкзаке."}.get(key,summary))
+        hearth_rows=tuple((key,title,{"outside":"Возвращаясь с хворостом, ты увидел дым над крышей. Теперь знаешь дорогу домой.",
+             "home":"Хворост у тебя в рюкзаке. За дверью темнеет — первая ночь близко."}.get(key,summary))
              for key,title,summary in HEARTH)
     steps = _steps(hearth_rows,hearth_checks,1)
     clues = []
@@ -766,6 +771,7 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):
             blocked="Сейчас ты в Нави. Вернись к жизни, чтобы продолжить основную историю."
+    from app.domains.world import progression222
     if view.get("done") and first_evening224.initial_route(raw):
         # The next chapter name is not known simply because training ended.
         # The two actual forest returns finish this initial route; no counter
@@ -773,10 +779,13 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
         chapter=0
         roads=raw.get("road_count",0)
         checks=[*hearth_checks,roads>=1,roads>=2]
+        # This last marker belongs to the second return AND local discovery.
+        # Old profiles retain the two-return rule.
+        if roads >= 2 and progression222.active(raw):
+            checks[-1] = progression222.local_complete(raw, progression222.ORDER[0])
         if roads>=1:
             steps.append(dict(id="hearth:forest_return",title="Разведка Чернолесья",
                       summary="Первый полный лесной маршрут пройден; припасы принесены домой.",done=True,chapter=1))
-    from app.domains.world import progression222
     if view.get("done") and active is None and (local:=progression222.next_local_goal(raw)):
         region,detail=local
         name=next(r["name"] for r in expedition.regions if r["id"]==region)

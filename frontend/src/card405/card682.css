@@ -74,3 +74,44 @@
 .card523-shell[data-card682] .card682-turn{container-type:inline-size}
 .card523-shell[data-card682] .card682-effort-short{display:none}
 @container(max-width:3.75rem){.card523-shell[data-card682] .card682-effort-full{display:none}.card523-shell[data-card682] .card682-effort-short{display:inline}}
+
+/* The intent has its own row so it never covers the actors or their labels.
+   A tall hand grows with the font. Only the central pane needs to scroll. */
+.card523-shell[data-card682] .card523-encounter>.card523-intent {
+  position:relative;inset:auto;margin:0 6px 4px;overflow-wrap:anywhere;
+}
+.card523-shell[data-card682] .card523-arena {height:clamp(155px,calc(78dvh - 406px),33dvh)}
+.card523-shell[data-card682] .card667-unknown {height:68%;bottom:3%}
+.card523-shell[data-card682] .card681-hero-unknown {bottom:2%}
+.card523-shell[data-card682] .card497-face {
+  min-height:clamp(119px,16dvh,153px);height:auto;
+}
+.card523-shell[data-card682] .card497-face[data-frame681] .card497-picture {
+  height:clamp(39px,calc(9dvh - 26px),65px);flex:none
+}
+.card523-shell[data-card682] .card497-face .card681-wordplate {gap:1px;flex:1 0 auto}
+.card523-shell[data-card682] .card497-road-detail .card497-effect {
+  color:#ffedc9;font-size:.91rem;line-height:1.28
+}
+.card523-shell[data-card682] .card497-road-detail .card497-effect b {color:#ffcf80}
+.card523-shell[data-card682] .card497-road-detail .card497-effect small {
+  color:#e6d3b5;font-size:.8rem;line-height:1.32
+}
+.card523-shell[data-card682] .card497-road-detail summary {
+  color:#f2d9a9;padding:.55rem 0;cursor:pointer
+}
+.card523-shell[data-card682] .card497-road-detail button[data-kit681=action] {min-height:44px}
+@media(max-height:600px) {
+  .card523-shell[data-card682] .card523-arena {height:180px}
+}
+@container(max-width:17rem) {
+  .card523-shell[data-card682] .card497-face[data-frame681] .card497-picture {height:86px}
+}
+
+.card523-shell[data-card682] .card497-face .card681-wordplate {
+  align-self:stretch;min-width:0;padding-inline:3px;box-sizing:border-box;
+}
+.card523-shell[data-card682] .card497-title,
+.card523-shell[data-card682] .card497-face .card497-effect span {
+  white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+}

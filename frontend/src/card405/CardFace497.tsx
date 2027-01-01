@@ -21,7 +21,7 @@ const glyph523:Readonly<Record<string,string>>={"Урон":"⚔","Защита":
 const value=(v:Preview497["value"])=>v===undefined||v===null||v===""?null:v;
 function Effect497({effect,extended=false,primary=false}:{effect:Preview497;extended?:boolean;primary?:boolean}){
  const glyph=Object.prototype.hasOwnProperty.call(glyph523,effect.label)?glyph523[effect.label]:undefined;
- const label=!extended&&effect.label==="Здоровье (восстановление)"?"Лечение":!extended&&effect.label==="Припас (расход)"?"Припас":effect.label;
+ const label=!extended&&effect.label==="Возврат усилия"?"Усилие +":!extended&&effect.label==="Здоровье (восстановление)"?"Лечение":!extended&&effect.label==="Припас (расход)"?"Припас":effect.label;
  return <li className={"card497-effect"+(primary?" card523-primary":"")}><span>{glyph&&<span className="card523-glyph" aria-hidden="true">{glyph} </span>}{label}{value(effect.value)!==null&&<> <b>{effect.value}</b></>}</span>{effect.condition&&<small title={effect.condition}>{!extended&&effect.condition.length>32?"Условно · подробнее":effect.condition}</small>}{extended&&effect.detail&&<small>{effect.detail}</small>}</li>;
 }
 export function CardFace497({card,art,selected,disabled,six,onChoose}:{card:CardPreview497;art?:string;selected:boolean;disabled:boolean;six:boolean;onChoose:()=>void}){

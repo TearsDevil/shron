@@ -44,13 +44,14 @@ export function CardArena523({view:v,revision,active,native}:{view:V;revision:nu
   return()=>window.clearTimeout(timer)
  },[revision,v.enemyHealth,v.health,v.block]);
  const rig=native&&rigModel179d(v.hero?.model,v.hero?.preset);
- const actorHeight=Math.min(size.h*.47,size.w*.34,156),ground=size.h*.79;
+ const actorHeight=Math.min(size.h*.47,size.w*.34,156),ground=size.h*(native ? .94 : .79);
  const nativeCue:Hero179dCue|undefined=exchange?{revision:exchange.revision,pose:exchange.enemy<0?"attack":exchange.health<0?"hurt":exchange.health>0?"consume":"guard",hit:exchange.enemy<0}:undefined;
  const enemyKey=foe&&enemyFrame(foe,exchange&&exchange.health<0?"attack":vis.pose,v.phaseNumber);
  const enemyScale=enemyKey&&Math.min(size.h*.56/(enemyKey.bounds[3]-enemyKey.bounds[1]),size.w*.62/(enemyKey.bounds[2]-enemyKey.bounds[0]));
- const knownStyle=enemyKey&&enemyScale?{width:(enemyKey.axis??512)*enemyScale,height:(enemyKey.axis??512)*enemyScale,left:size.w*.62-enemyKey.ground[0]*enemyScale,top:size.h*.72-enemyKey.ground[1]*enemyScale}:undefined;
+ const knownStyle=enemyKey&&enemyScale?{width:(enemyKey.axis??512)*enemyScale,height:(enemyKey.axis??512)*enemyScale,left:size.w*.62-enemyKey.ground[0]*enemyScale,top:size.h*(native ? .90 : .72)-enemyKey.ground[1]*enemyScale}:undefined;
  const portrait=v.hero?.preset&&rig?import.meta.env.BASE_URL+"assets/0.3.0/characters/"+v.hero.preset+".png":heroFrame({model:"neutral",weapon:null,shield:null},"right","idle").url;
  const neutralFallback=<img className="card681-hero-fallback" style={{left:size.w*.20,bottom:size.h-ground,height:actorHeight}} src={portrait} alt="" />;
+ const intent=<p className="card523-intent" data-intent523={vis.code}><span aria-hidden="true">{vis.code==="heavy"?"⚠":vis.code==="brace"?"◇":vis.code==="strike"?"›":"·"}</span> <strong>{v.intent}</strong></p>;
  return <section className="card523-encounter" aria-label="Арена">
 
   <div ref={scene} className="card405-arena card523-arena" data-actual-hero681={native?(rig??"neutral"):undefined} data-intent523={vis.code} data-exchange667={exchange?(exchange.enemy<0||exchange.health<0?"hit":exchange.block>0?"guard":exchange.health>0?"heal":undefined):undefined} data-canonical523={foe} data-landscape523={landscape?"verified":undefined} style={landscape?{"--card523-landscape":`url("${landscape}")`} as CSSProperties:undefined}>
@@ -61,7 +62,8 @@ export function CardArena523({view:v,revision,active,native}:{view:V;revision:nu
    {!foe&&<div className="card667-unknown" aria-label="Облик противника не разведан"><img src={import.meta.env.BASE_URL+"assets/bestiary084-private/05_bestiary_unknown_silhouette.webp"} alt="Облик противника не разведан"/><small>Облик врага неизвестен</small></div>}
    {exchange&&<span key={exchange.revision} className="card523-exchange" aria-hidden="true">{exchange.block>0&&<b data-side="block">⬡ +{exchange.block}</b>}{exchange.health!==0&&<b data-side="hero">{exchange.health>0?"+":""}{exchange.health}</b>}{exchange.enemy!==0&&<b data-side="enemy">{exchange.enemy>0?"+":""}{exchange.enemy}</b>}</span>}
   <div className="card523-enemy-head">{native?<><Meter681 label={v.enemyName} current={v.enemyHealth} max={v.enemyMaxHealth} kind="health"/><Plate681>Ход {v.turn}{v.phase?" · "+v.phase:""}</Plate681></>:<><Meter497 label={v.enemyName} current={v.enemyHealth} max={v.enemyMaxHealth} kind="enemy"/><span>Ход {v.turn}{v.phase?" · "+v.phase:""}</span></>}</div>
-  <p className="card523-intent" data-intent523={vis.code}><span aria-hidden="true">{vis.code==="heavy"?"⚠":vis.code==="brace"?"◇":vis.code==="strike"?"›":"·"}</span> <strong>{v.intent}</strong></p>
+  {!native&&intent}
   </div>
+  {native&&intent}
  </section>
 }

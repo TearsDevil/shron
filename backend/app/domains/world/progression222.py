@@ -199,8 +199,16 @@ def ordinary_goal(raw, region):
     if not active(raw) or region not in ORDER or local_complete(raw, region):
         return ""
     if pilot(raw):return "Заверши полный маршрут, хотя бы одно местное предание и разберись с замеченной угрозой. К оставленной встрече можно вернуться."
-    return ("Заверши полный маршрут в этой местности и доведи найденные истории до развязки. "
-            "Оставленную историю можно продолжить при следующем посещении.")
+    # Only mention a title once the chronicle has actually recorded it.
+    from app.domains.world import adventure164
+    missing = missing_stories(raw, region)
+    if region not in raw[KEY].get("explored", ()):
+        return "Пройди местную тропу до конца и вернись к очагу."
+    for sid in missing:
+        if adventure164.progress(raw, sid).get("firstSeenAt"):
+            title = adventure164.catalogue(raw)[sid]["title"]
+            return f"Тропа пройдена. Вернись в эту местность и доведи до развязки предание «{title}»."
+    return "Тропа пройдена. В следующей вылазке присмотрись к местным встречам — здесь осталось нераскрытое предание."
 
 
 # Existing regional names and IDs are immutable engine keys. Visibility is

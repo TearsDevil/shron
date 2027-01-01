@@ -218,12 +218,14 @@ export default function Character201(){
       {profile.homeBenefits266&&<div className="character201-home-benefits" data-home-benefits266><strong>У очага сейчас</strong><small>Разум: качество ремесла +{profile.homeBenefits266.craftQuality} · Выносливость: +1 сила за {profile.homeBenefits266.staminaRestSeconds} с пассивного отдыха.</small><small>Это действующий вклад, до пробного распределения и без случайных бонусов изделия.</small></div>}
       {profile.stats.map(s=>{
        const n=delta[s.id]??0,des=statDescriptions201[s.id];
+       const benefit=trialBenefit683(s.id,s.allocated,n,s.effective===s.value);
        return <React.Fragment key={s.id}><div className="character201-stat" data-character201-stat={s.id}>
         <button className="character201-info" aria-expanded={detail===s.id} onClick={()=>setDetail(detail===s.id?undefined:s.id)}>{des.title}<span aria-hidden="true"> ·</span></button>
         <output aria-label={des.title+" значение"}>{s.value+n}{n>0&&<small>+{n}</small>}{s.effective!==undefined&&s.effective!==s.value&&<small className="character201-effective" title="Действующее значение без предварительного распределения">сейчас {s.effective}</small>}</output>
         <GameButton aria-label={des.title+": убрать очко"} onClick={()=>edit(s.id,-1)} disabled={!n||busy||!!quoted||!!cure||!!ferryConfirm}>−</GameButton>
         <GameButton aria-label={des.title+": добавить очко"} onClick={()=>edit(s.id,1)} disabled={remaining<=0||s.value+n>=profile.maxStat||busy||!!quoted||!!cure||!!ferryConfirm}>+</GameButton>
-       </div>{detail===s.id&&<p className="character201-description">{des.short}</p>}</React.Fragment>;
+       </div>{detail===s.id&&<p className="character201-description">{des.short}</p>}
+       {benefit&&<p className="character201-description" role="status">{benefit}</p>}</React.Fragment>;
       })}
      </section>
      <div className="character201-footer">
@@ -237,4 +239,16 @@ export default function Character201(){
     {failure&&<div className="character201-feedback"><GameNotice tone="danger">{failure}</GameNotice><GameButton disabled={busy} onClick={()=>void refresh()}>Обновить сведения</GameButton></div>}
   </section>}
  </GameWindow>;
+}
+
+// Base contribution only. Never present it as final damage or a predicted roll.
+export function trialBenefit683(stat:Stat201,allocated:number,extra:number,unmodified:boolean){
+ if(!extra||!unmodified)return null;
+ const label=stat==="strength"?"Урон карт оружия":stat==="dexterity"?"Блок защитных карт":stat==="intellect"?"Качество при изготовлении":null;
+ if(!label)return null;
+ const cap=stat==="intellect"?3:2;
+ const tier=(n:number)=>Math.min(cap,Math.floor(n/6));
+ const old=tier(allocated),next=tier(allocated+extra);
+ if(old===next)return null;
+ return label+" · базовая прибавка после подтверждения: +"+old+" → +"+next+".";
 }

@@ -223,3 +223,10 @@
  .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>h2{font-size:1.25rem;line-height:1.2;margin:0;white-space:nowrap}
  .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-actions{grid-column:2;grid-row:1;position:static;align-self:center}
 }
+
+.ui096-window[data-kit682][data-visual678] .storage612-actions {
+ display:flex;flex-wrap:wrap;align-items:stretch
+}
+.ui096-window[data-kit682][data-visual678] .storage612-actions button[data-kit681=action] {
+ flex:1 1 7rem;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere
+}

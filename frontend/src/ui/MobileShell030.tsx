@@ -254,16 +254,20 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     state?.room==="butchery_2"?{...goal,kind:"fixture" as const,target:"up2"}:
     state?.room==="cellar_1"?localGoal:goal);
   const storyMapId=goal?.mapId??(goal&&goal.kind!=="trail"?"shelter":undefined);
-  const campaignSeen=useRef<{chapter:number;done:number}>();
+  const campaignSeen=useRef<{hero:string;id:string;chapter:number;done:number}>();
   const [campaignNews,setCampaignNews]=useState<string>();
   useEffect(()=>{
     if(!campaign)return;
-    const previous=campaignSeen.current, current={chapter:campaign.chapter.number,done:campaign.progress.done};
+    const previous=campaignSeen.current, current={hero:player.id,id:campaign.chapter.id,chapter:campaign.chapter.number,done:campaign.progress.done};
     campaignSeen.current=current;
-    if(previous&&(current.chapter>previous.chapter||current.chapter===previous.chapter&&current.done>previous.done)){
-      setCampaignNews(current.chapter>previous.chapter?"Открыта новая глава":campaign.steps.at(-1)?.title??"Новый этап завершён");
+    if(!previous||previous.hero!==current.hero){
+      setCampaignNews(undefined);
+    }else if(previous.id!==current.id){
+      setCampaignNews(current.chapter>previous.chapter?"Открыта новая глава":campaign.chapter.title);
+    }else if(current.done>previous.done){
+      setCampaignNews(campaign.steps.at(-1)?.title??"Новый этап завершён");
     }
-  },[campaign]);
+  },[campaign,player.id]);
   const openCampaign=()=>{setCampaignNews(undefined);requestCampaign171(player.id);store().setActiveModal("CHRONICLE");};
   const toggleGuide=()=>{writeGuide142(player.id,!guideOff);setGuideOff(!guideOff);};
   function interactStory(){

@@ -490,3 +490,24 @@ def test_known_region_routes_do_not_credit_another_region():
 # Scope real synthetic auth allocation per case to avoid shared-hut state leakage.
 from tests.test_package5_integration import fresh_hut_per_test
 pytestmark = pytest.mark.usefixtures("fresh_hut_per_test")
+
+
+def test_local_guidance_683_respects_seen_stories_and_route():
+    raw=raw_new()
+    forest=p.ORDER[0]
+    first,second=p.LOCAL[forest]
+    titles=[adv.catalogue(raw)[k]["title"] for k in (first,second)]
+    assert "до конца" in p.ordinary_goal(raw,forest)
+    raw[p.KEY]["explored"]=[forest]
+    raw["road_count"]=2
+    assert p.lock(raw,p.ORDER[1])
+    assert all(t not in p.ordinary_goal(raw,forest) for t in titles)
+    raw[adv.STATE]={second:{"firstSeenAt":1,"endings":[]}}
+    copy=deepcopy(raw)
+    hint=p.ordinary_goal(raw,forest)
+    assert titles[1] in hint and titles[0] not in hint and raw==copy
+    for sid in (second,first):
+        raw[adv.STATE][sid]={"firstSeenAt":1,"endings":[adv.catalogue(raw)[sid]["endings"][0]["id"]]}
+        assert titles[1] not in p.ordinary_goal(raw,forest)
+    assert p.ordinary_goal(raw,forest)=="" and not p.lock(raw,p.ORDER[1])
+    assert p.ordinary_goal({},forest)==""
