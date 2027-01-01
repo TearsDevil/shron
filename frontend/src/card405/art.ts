@@ -11,7 +11,8 @@ export const cardArt405 = {
   "c454_003": "assets/card097/c454_003.webp",
   "c454_038": "assets/card097/c454_038.webp",
   "c454_053": "assets/card097/c454_053.webp",
-  "c454_081": "assets/card097/c454_081.webp"
+  "c454_081": "assets/card097/c454_081.webp",
+  "c454_101": "assets/card097/c454_101.webp"
 } as Record<string,string>,
   "frames": {
     "wax_seals": "",

@@ -14,7 +14,9 @@ const expected={
   "c454_003.webp": "10cd5cbc707cb2f541d8d8f04386d912bd908e816f01614c15973091c087eb23",
   "c454_038.webp": "b4786fe02979b2fe8aba96a7b3b656609904bb1ab37ed1f25574b4c2ea038589",
   "c454_053.webp": "9e9074ead1977aa8b854b526780edcf89f502fa2acb21fa65d0b383e75872687",
-  "c454_081.webp": "814b6df0365ce95748b1f481ec19cb64fbf3d63cc36e433c07cc83f7b928aa35"
+  "c454_081.webp": "814b6df0365ce95748b1f481ec19cb64fbf3d63cc36e433c07cc83f7b928aa35",
+  "c454_101.webp": "8996a22a1ca99f8631337830de098df4d09ea965b7714029f7d89299ff3e52df",
+  "heal_wisps_687.webp": "462edda6bb7cede692a486bf2212ed29b2ddb261c279452633aa19abe38d3f5d"
 };
 const actual=readdirSync(root).sort();
 if(JSON.stringify(actual)!==JSON.stringify(Object.keys(expected).sort()))throw Error('Card image allowlist mismatch');

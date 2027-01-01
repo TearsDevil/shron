@@ -247,6 +247,8 @@ frontend/public/assets/village315-private/*
 !/frontend/public/assets/card097/c454_038.webp
 !/frontend/public/assets/card097/c454_053.webp
 !/frontend/public/assets/card097/c454_081.webp
+!/frontend/public/assets/card097/c454_101.webp
+!/frontend/public/assets/card097/heal_wisps_687.webp
 !frontend/build/release097CardGuard.mjs
 
 # 681 exact reviewed card frame derivative scope; no reserve or masters.
@@ -259,3 +261,8 @@ frontend/public/assets/village315-private/*
 !/frontend/public/assets/card681-frames/wax_seals.webp
 
 !frontend/build/card681FrameGuard.mjs
+
+# 688 exact reviewed hearth loop candidate only; no masters or reserve.
+!/frontend/public/assets/hearth683/
+/frontend/public/assets/hearth683/*
+!/frontend/public/assets/hearth683/fire-loop.webp

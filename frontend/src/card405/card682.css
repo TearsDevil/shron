@@ -141,3 +141,20 @@
 @media(prefers-reduced-motion:reduce) {
   .card523-shell[data-card682] .card497-face[aria-pressed=true] {transform:none}
 }
+
+
+/* 687: one verified transparent heal effect, never used for selection,
+   predictions, blocked actions, resync or reconnect. Existing server-delta
+   exchange lifecycle removes it after 650ms; no persistent timer or loop. */
+.card523-shell[data-card682] .card687-heal-wisp{display:none;pointer-events:none;position:absolute;left:20%;bottom:6%;width:min(25%,110px);height:56%;z-index:2}
+@media(prefers-reduced-motion:no-preference){
+ .card523-shell[data-card682] .card687-heal-wisp{
+  display:block;background:url('/assets/card097/heal_wisps_687.webp') center bottom/contain no-repeat;
+  animation:card687-heal .65s ease-out both
+ }
+}
+@keyframes card687-heal {
+ 0%{opacity:0;transform:translate(-50%,8px) scale(.92)}
+ 25%,55%{opacity:1}
+ 100%{opacity:0;transform:translate(-50%,-12px) scale(1.06)}
+}

@@ -192,6 +192,26 @@ function RoomWorkEffect218({kind,light}:{kind:"forge"|"cauldron";light:boolean})
     src={contentAsset147(art217("effects",kind==="forge"?"embers":"steam"))} decoding="async"
     onAnimationEnd={()=>setFinished(true)} onError={()=>setFinished(true)}/>;
 }
+/** Accepted UI035 F06: a single low-resolution 16-frame strip, used only
+ * on the existing visible fire mouth. Geometry, seconds, repair and heat
+ * remain owned by the established server projection. Weak/embers keep their
+ * old visual. Reduced/covered/inactive never advance this animation. */
+function RoomHearthFlame683({active,fire}:{active:boolean;fire?:string}){
+ const [ready,setReady]=React.useState(false);
+ const [failed,setFailed]=React.useState(false);
+ const mild=fire==="weak"||fire==="dying";
+ const load=!mild&&!failed&&(active||ready);
+ const fallback=contentAsset147(art217("effects","forge_fire"));
+ const visible=load&&ready;
+ return <>
+   {!visible&&<img className="room217-stove-fire" data-hearth683-motion="false" src={fallback} alt="" decoding="async" onError={e=>{const legacy=contentAsset147(art+"effects/fire_0.png");if(e.currentTarget.getAttribute("src")!==legacy)e.currentTarget.src=legacy}}/>}
+   {load&&<span className="room217-stove-fire room683-fire" data-hearth683-motion={String(active&&visible)} data-hearth683-ready={String(visible)} style={{visibility:visible?"visible":"hidden"}} aria-hidden="true">
+     <span className="room683-fire-window">
+       <img className="room683-fire-strip" alt="" src={contentAsset147("/assets/hearth683/fire-loop.webp")} decoding="async" fetchPriority="low" onLoad={()=>setReady(true)} onError={()=>setFailed(true)}/>
+     </span>
+   </span>}
+ </>;
+}
 const room218FurnitureContact:Record<string,string>={
   bed:"bed",chest:"low",woodpile:"low",south_east:"low",
   stairs:"wide",workbench:"wide",up2:"wide",up3:"wide",up4:"wide",
@@ -413,7 +433,7 @@ export function LivingWorldStage({asleep251,guideHidden,interactionDisabled,cove
         {still217("woodpile",57,650,70,58,art217("props","firewood"),"/assets/0511/woodpile.webp",652)}
         {target==="south_east"&&cabin217("south_east",396,810,120,74,art217("props","firewood"),"/assets/041/raw_firewood.webp")}
         {sceneFire==="prepared"&&!lit&&still217("fuel",92,468,75,44,art217("props","firewood"),"/assets/041/raw_firewood.webp",531)}
-        {lit&&<><span className="room218-stove-floor-light" aria-hidden="true"/><span className="room217-stove-light" aria-hidden="true"/><img className="room217-stove-fire" src={contentAsset147(art217("effects","forge_fire"))} alt="" decoding="async" onError={artFallback(art+"effects/fire_0.png")}/></>}
+        {lit&&<><span className="room218-stove-floor-light" aria-hidden="true"/><span className="room217-stove-light" aria-hidden="true"/><RoomHearthFlame683 active={foreground219&&!sceneCovered&&!constrained} fire={sceneFire}/></>}
       </> : layered ? <>
         <img className="rafters" src="/assets/0511/rafters.webp" alt=""/>
         <img className="wall-shelves" src="/assets/0511/herbs.webp" alt=""/>

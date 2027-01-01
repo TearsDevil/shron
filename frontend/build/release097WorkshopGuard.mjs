@@ -19,3 +19,12 @@ for(const [name,[bytes,sha]] of Object.entries(manifest)){
  if(raw.length!==bytes||createHash('sha256').update(raw).digest('hex')!==sha)throw Error('workshop derivative mismatch: '+name);
 }
 console.log('8/8 exact owner-approved in-use 0.9.7 workshop WebP');
+
+/* 688 bounded derived animation, source and reserve excluded. */
+const hearth=resolve(process.argv[2],'hearth683');
+const hearthName='fire-loop.webp',hearthRaw=readFileSync(resolve(hearth,hearthName));
+if(readdirSync(hearth).sort().join('|')!==hearthName||
+   hearthRaw.length!==88344||
+   createHash('sha256').update(hearthRaw).digest('hex')!=='11772150903fc6ddd119b9eae0d01eab6d95048754132c683c169bccbb1328aa')
+ throw Error('hearth683 exact derivative mismatch');
+console.log('1/1 exact reviewed hearth683 animation WebP');

@@ -142,3 +142,13 @@ main.tma-shell.hearth>header [data-fate215-open] {position:relative;z-index:2;po
 .hearth-scene[data-room-art217][data-fire=weak] :is(.room217-stove-light,.room218-stove-floor-light){opacity:.65}
 .hearth-scene[data-room-art217][data-fire=strong] .room217-stove-fire {animation:none;transform:scale(1.12);opacity:1}
 .hearth-scene[data-room-art217][data-fire=strong] :is(.room217-stove-light,.room218-stove-floor-light){filter:brightness(1.15)}
+
+
+/* SHR-ART-683 F06. Fixed strip box and a stable ground: one compositor
+   stepped transform, no per-frame JS/canvas, no new interaction surface. */
+.hearth-scene[data-room-art217] .room683-fire {animation:none;position:absolute;pointer-events:none}
+.hearth-scene[data-room-art217] .room683-fire-window {position:absolute;left:50%;bottom:0;height:100%;max-width:100%;aspect-ratio:64/116;transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.hearth-scene[data-room-art217] .room683-fire-strip {position:absolute;inset:0 auto 0 0;height:100%;width:1600%;max-width:none;max-height:none;object-fit:fill;transform:translateX(0);pointer-events:none}
+.hearth-scene[data-room-art217] .room683-fire[data-hearth683-motion="true"] .room683-fire-strip {animation:room683-flame 1.5s steps(15,end) infinite}
+@keyframes room683-flame {from{transform:translateX(0)}to{transform:translateX(-93.75%)}}
+@media(prefers-reduced-motion:reduce){.hearth-scene[data-room-art217] .room683-fire-strip{animation:none!important}}
