@@ -1,3 +1,4 @@
+import "./visual668.css";
 import {Personal337} from "./Personal337";
 import {Village299} from "./Village299";
 import {openWisdom266} from "./Wisdom266";
@@ -182,7 +183,7 @@ export function ChronicleBookModal(){
  const feedback=document.querySelector<HTMLMetaElement>('meta[name="shron-feedback"]')?.content;
  const entryNoun=count%10===1&&count%100!==11?"запись":count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?"записи":"записей";
  function turn(id:Page){if(id==="bestiary"){previous.current=chapter;chooseEnemy(undefined);}setChapter(id);}
- return <dialog ref={ref} className="chronicle-book chron097-book" data-art101="chronicle" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
+ return <dialog ref={ref} className="chronicle-book chron097-book" data-art101="chronicle" data-visual668="true" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
    onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
   {chapter==="bestiary"?<Suspense fallback={<div className="b085-opening" role="status"><p>Открываем книгу…</p><GameMedallion className="wax-close" aria-label="Закрыть" icon={<TravelIcon name="close"/>} onClick={close}/></div>}>
    {token&&<Bestiary084 token={token} viewer={me.id} requested={enemy} back={()=>{chooseEnemy(undefined);setChapter(previous.current);}} close={close}/>}

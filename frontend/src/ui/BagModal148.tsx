@@ -21,6 +21,7 @@ import {wardrobeKit179e,wardrobeModel179e,wardrobePreviewSlot179e} from "./wardr
 import {ProfessionCard132} from "./ProfessionCard132";
 import "./inventory096.css";
 import "./bag100.css";
+import "./visual668.css";
 import "../fate201/nav201.css";
 import {FreePoints230} from "../fate201/Progress230";
 import {NavigationArt217} from "./NavigationArt217";

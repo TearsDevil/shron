@@ -1,3 +1,4 @@
+import "./visual668.css";
 import type {RoadDuration065} from "./roadDurations065";
 import {locationPlate221} from "./locationArt221";
 import type {Objective141} from "./objective141";
