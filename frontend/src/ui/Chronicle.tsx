@@ -202,7 +202,7 @@ export function ChronicleBookModal(){
    <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
     {facts?.intro224&&rescueReplay224&&<RescueReplay224 intro={facts.intro224} onClose={()=>setRescueReplay224(false)}/>}
     {chapter==="goal"?<>
-      {token&&import.meta.env.VITE_SHRON299_PRIVATE==="1"&&<Village299 key={me.id} token={token}/>}
+      {token&&<Village299 key={me.id} token={token}/>}
       {facts?.campaign171?<CampaignBook171 campaign={facts.campaign171} away={facts.campaignAway171??!!facts.place} follow={facts.followGoal?()=>{close();facts.followGoal?.();}:undefined}/>:<section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
        <div><small>Сейчас</small>{facts?.navigation&&facts.followGoal

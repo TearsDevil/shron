@@ -37,7 +37,9 @@ LOCAL={
 FIRE={"DV-027.01","DV-027.02","DV-027.03"}
 OBLIGATIONS={"DV-007.03":"burial","DV-028.01":"host","DV-033.01":"wedding","DV-034.01":"watch"}
 
-def enabled():return settings.enable_village301 and village300.enabled()
+def enabled(raw=None):
+    if settings.app_env.strip().lower()=='production':return village300.enabled(raw)
+    return settings.enable_village301 and village300.enabled()
 
 def extend(node,opts):
     extra={3:dict(id=GIFT,label="Подарить запасные лапти",to=4,need=[],add=["friend"]),
@@ -66,7 +68,7 @@ def ration_count(items):
     return sum(i.quantity for i in items if i.template_code=="trail_ration" and not rules.protected(i))
 
 async def apply(db,char,action,chosen,*,late=False):
-    if not enabled():f.fail("Испытание временно приостановлено")
+    if not enabled(char.narrative):f.fail("Испытание временно приостановлено")
     state=await f.read_state(db,char,lock=True)
     if f.active(state.get("run")) or not f.admission(char,None,f.STORY):
         f.fail("Продолжить можно у очага, когда герой свободен")

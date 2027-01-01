@@ -87,6 +87,11 @@ def catalogue(story=STORY):
             data=raid340.extend(data)
             from app.domains.world import raid367
             data=raid367.extend(data)
+        else:
+            from . import village588
+            if village588.data_ready():
+                from . import village331
+                data=village331.extend(data,settings.game_data_dir)
     rules.validate(data,rules_version=VERSION)
     for e in data["endings"]:
         if e.get("category") not in CATEGORIES or type(e.get("xpEligible")) is not bool:

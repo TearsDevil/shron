@@ -125,7 +125,7 @@ export function Goods({code,name,rarity,artCode,variant,category,relicPhase,cudg
   const prepExact=relic286??learned277??prepIcon265(code,import.meta.env.VITE_SHRON265_PRIVATE_ART==="1");
   const cudgelExact=cudgelIcon267(code,cudgelAppearance267,import.meta.env.VITE_SHRON267_PRIVATE_ART==="1");
   const exact273=itemIcon273(code,import.meta.env.VITE_SHRON273_PRIVATE_ART==="1");
-  const village315=import.meta.env.VITE_SHRON299_PRIVATE==="1"&&/^story_dv315_(clasp|flute|steed|discs)$/.test(code)?"/assets/village315-private/"+code.slice(12)+".webp":undefined;
+  const village315=/^story_dv315_(clasp|flute|steed|discs)$/.test(code)?"/assets/village315-private/"+code.slice(12)+".webp":undefined;
   const exact346=import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&code==="tikh_gate_hook"?"/assets/art346-private/items/tikh_gate_hook.webp":undefined;
   const exact342=import.meta.env.VITE_SHRON346_PRIVATE_ART!=="1"?undefined:code==="tikh_sluice_ward"?"/assets/art342-private/items/tikh_sluice_ward.webp":(actualVariant??code)==="160_night_moon_coat"?"/assets/art342-private/items/160_night_moon_coat.webp":undefined;
   const candidates=[...(exact342?[exact342]:[]),...(exact346?[exact346]:[]),...(village315?[village315]:[]),...(exact273?[exact273]:[]),...(cudgelExact?[cudgelExact]:[]),...(prepExact?[prepExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[

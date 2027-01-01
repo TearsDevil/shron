@@ -10,7 +10,8 @@ from app.domains.world import village301
 def edition():
     return json.loads((settings.game_data_dir/"village309_late.json").read_text(encoding="utf8"))
 
-def limit():
+def limit(raw=None):
+    if settings.app_env.strip().lower()=='production':return 120 if village301.enabled(raw) else 36
     if not (village301.enabled() and settings.enable_village312):return 36
     if not settings.enable_village313:return 62
     return 120 if settings.enable_village314 else 84

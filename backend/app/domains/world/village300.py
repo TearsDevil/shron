@@ -8,19 +8,21 @@ from app.domains.world import fate201, fate200, custody201, life153, wisdom266
 ENTRIES = {"DV-015.02": 15, "DV-018.04": 18}
 LATE_ENTRIES={"DV-040.R309-03":40,"DV-070.R309-04":70,"DV-072.R309-02":72}
 
-def source(action):
+def source(action,raw=None):
     if action in ENTRIES:return ENTRIES[action]
     from app.domains.world import village312
-    return LATE_ENTRIES.get(action) if village312.limit()>=84 else None
+    return LATE_ENTRIES.get(action) if village312.limit(raw)>=84 else None
 KEY = "village300"
 
-def enabled():
+def enabled(raw=None):
+    from . import village588
+    if settings.app_env.strip().lower()=='production':return village588.pinned(raw)
     return settings.enable_village300 and settings.enable_village299 and settings.app_env in ("development","test","staging")
 
 async def enter(db, char, node, action, revision):
     from app.domains.world import coop156
     from app.domains.combat import coop_battle157
-    if not enabled() or source(action)!=node or not life153.enabled():
+    if not enabled(char.narrative) or source(action,char.narrative)!=node or not life153.enabled():
         fate201.fail("Этот путь пока закрыт")
     if (char.narrative or {}).get(KEY):fate201.fail("Плен уже записан")
     fate201.secret()
@@ -48,7 +50,7 @@ async def enter(db, char, node, action, revision):
         # tale. Keep exactly one inactive prior run within the native bridge.
         run["custodyOrigin286"]["savedWolf321"]=fate201.stored_run(prior)
     from app.domains.world import village331
-    pinned=village331.enabled()
+    pinned=village331.enabled(char.narrative)
     if pinned:
         from app.api import village299
         path=list(village299.history(char))

@@ -14,7 +14,10 @@ ROWS={
   description="На бирке повторён узел со свадебного шнура. Хозяин узла предлагает поменять кусок лыка на ржавый гвоздь для ремонта.")
 }
 REGION="REG_045_BLACKWOODS"
-def enabled():return settings.enable_village317 and village315.enabled()
+def enabled(raw=None):
+    from . import village588
+    if settings.app_env.strip().lower()=='production':return village588.admitting() if raw is None else village588.pinned(raw)
+    return settings.enable_village317 and village315.enabled()
 def ledger(raw):
     return (raw.get("village301") or {}).get("village309") or {}
 def eligible(raw):
@@ -31,7 +34,7 @@ def eligible(raw):
         candidates.append("exchange")
     return [k for k in candidates if k not in done]
 def safe(raw,edge):
-    return enabled() and tale_discovery215._safe(edge) and bool(eligible(raw))
+    return enabled(raw) and tale_discovery215._safe(edge) and bool(eligible(raw))
 def row(key):return dict(id=PREFIX+key,key=key,region=REGION,**ROWS[key])
 def offer(raw,edge,region,char):
     if (region!=REGION or not safe(raw,edge) or edge.get("roadAsideScene129") or edge.get("asideUsed129")

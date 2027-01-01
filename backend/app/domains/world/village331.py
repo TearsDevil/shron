@@ -18,7 +18,10 @@ COST={
     "DV-083.R309-02":3,"DV-083.R309-03":4,"DV-084.R309-02":3,
 }
 RETURN={"DV-080.R309-01":None,"DV-080.R309-03":1}
-def enabled():return settings.enable_village331 and settings.app_env in ("development","test","staging")
+def enabled(raw=None):
+    from . import village588
+    if settings.app_env.strip().lower()=='production':return village588.pinned(raw)
+    return settings.enable_village331 and settings.app_env in ("development","test","staging")
 def native(mark):return isinstance(mark,dict) and mark.get(KEY) is True
 def stage(n,after=False):return f"DV331_{n}"+("_A" if after else "")
 def exit_id(n):return f"DV-{n:03}"+EXIT_SUFFIX
@@ -134,5 +137,5 @@ async def accepted(db,char,run,choice,result,revision):
             if row.get("kind")=="stamina":ledger["receipts"][a]["stamina"]=row.get("delta",0)
     char.narrative=raw
     # Existing protected keepsake, earned only by actual native choice.
-    if a and village315.enabled() and (a in village315.SOURCE.values() or a in village315.USE):
+    if a and village315.enabled(char.narrative) and (a in village315.SOURCE.values() or a in village315.USE):
         await village315.apply(db,char,a,char.narrative[village299.KEY]["path"])

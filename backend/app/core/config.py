@@ -89,6 +89,7 @@ class Settings(BaseSettings):
     enable_depth284: bool = False  # closed append-only new story branches; admitted stages drain
     enable_context279: bool = False  # private authored contextual outcomes
     enable_balance278: bool = False  # private route-cost pilot
+    enable_village588: bool = False  # independent C native admission; prior pins drain
     enable_village299: bool = False
     enable_village331: bool = False
     enable_village300: bool = False

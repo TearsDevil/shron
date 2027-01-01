@@ -12,7 +12,9 @@ USE={"DV-106.R309-01":"clasp","DV-079.R309-01":"flute","DV-111.R309-01":"flute",
      "DV-115.R309-01":"flute","DV-118.R309-01":"steed"}
 MAX={"clasp":3,"flute":3,"steed":1,"discs":1}
 WEAR={"DV-106.R309-01","DV-079.R309-01","DV-111.R309-01","DV-115.R309-01"}
-def enabled():return settings.enable_village315 and village312.limit()>=120
+def enabled(raw=None):
+    if settings.app_env.strip().lower()=='production':return village312.limit(raw)>=120
+    return settings.enable_village315 and village312.limit()>=120
 def code(key):return "story_dv315_"+key
 def ident(char,key):return uuid.uuid5(char.id,"village315:"+key)
 def name(key):return village312.edition()["items"][key][0]
@@ -21,7 +23,7 @@ def genes(char,key,claim):
             "village315":{"source":SOURCE[key],"creator":{"clasp":"Неизвестный мастер деревни","flute":"Ерёма и герой","steed":"Тишка и герой","discs":"Ермолай и герой"}[key],"holder":str(char.id),"history":list(claim["history"])}}
 
 async def obtain(db,char,key,path,*,recovery=False):
-    if not enabled() or key not in SOURCE or SOURCE[key] not in path:
+    if not enabled(char.narrative) or key not in SOURCE or SOURCE[key] not in path:
         fate201.fail("Эта вещь не заслужена.")
     life153.ensure_alive(char.narrative)
     raw=deepcopy(char.narrative or {})

@@ -211,3 +211,12 @@ frontend/public/assets/road275-private/*
 !frontend/public/assets/road275-private/bath.webp
 !frontend/public/assets/road275-private/goose.webp
 !frontend/public/assets/road275-private/toll.webp
+
+# SHR-588 C: exact four previously accepted game derivatives, no master/QA art.
+!frontend/public/assets/village315-private/
+frontend/public/assets/village315-private/*
+!frontend/public/assets/village315-private/clasp.webp
+!frontend/public/assets/village315-private/flute.webp
+!frontend/public/assets/village315-private/steed.webp
+!frontend/public/assets/village315-private/discs.webp
+!frontend/build/release588Guard.mjs

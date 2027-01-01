@@ -121,7 +121,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.6.3",
+    version="0.9.6.4",
     lifespan=lifespan,
 )
 
@@ -187,6 +187,9 @@ def fate_release_readiness():
         blocked=json.loads(profile.read_text(encoding="utf-8"))["deferred_flags"]
         if any(getattr(settings,k,False) for k in blocked):
             raise HTTPException(503,"Незавершённый модуль не входит в состав релиза")
+    if settings.app_env.lower()=="production" and settings.enable_village588:
+        from app.domains.world import village588
+        if not village588.scope():raise HTTPException(503,"Деревня требует совместимого состава и кампании")
     if settings.app_env.lower() == "production" and (settings.enable_owner_reset211a or settings.enable_owner_reset211b):
         raise HTTPException(503,"Личный сброс 0.8 несовместим с закрытыми журналами 0.9")
     if settings.app_env.lower() == "production" and settings.enable_fate213_relic:

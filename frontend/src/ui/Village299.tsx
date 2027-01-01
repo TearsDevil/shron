@@ -33,7 +33,7 @@ export function Village299({token}:{token:string}){
   }catch(e){setError(e instanceof ApiResponseError?e.message:"Не удалось сверить запись. Открой её снова, чтобы узнать, какой выбор сохранился.")}
   finally{setBusy(false)}
  }
- if(!page?.enabled&&!error)return null;
+ if(!page?.enabled)return null; // No unadmitted book or error placeholder.
  return <section className="campaign171-task" aria-live="polite">
   {page?.enabled&&<h4>Деревня, которой не было</h4>}
   <small>Личная запись · Выбор сохраняется без отмены. Переход в настоящее предание требует подтверждения.</small>

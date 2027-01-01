@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.hut import Database, UserId, load_character
 from app.core.config import settings
-from app.domains.world import village300, village301, village312, village313, village314, village315, village316, village331, fate201, custody201, life153
+from app.domains.world import village300, village301, village312, village313, village314, village315, village316, village331, village588, fate201, custody201, life153
 from app.domains.hut.service import publish_resident
 from sqlalchemy import select
 from app.models.game import Character,Hut
@@ -82,21 +82,23 @@ def view(path,version=1,limit=36,*,replay_limit=None):
 def version_of(char):return ((char.narrative or {}).get(KEY) or {}).get("version",1)
 
 async def character_view(db,char):
-    if village316.enabled() and not village316.known(char.narrative or {}):return {"enabled":False}
+    raw=char.narrative or {}
+    if settings.app_env.strip().lower()=='production' and not village588.readable(raw):return {"enabled":False}
+    if village316.enabled(raw) and not village316.known(raw):return {"enabled":False}
     version=version_of(char)
-    limit=village312.limit()
+    limit=village312.limit(raw)
     saved=(char.narrative or {}).get(KEY,{})
     result=view(history(char),version,limit,replay_limit=max(limit,int(saved.get("edition",36))))
     result["economy"]=version==2
-    result["naturalAdmission"]=village316.enabled()
-    result["economyAvailable"]=village301.enabled() and (not result["revision"] or (version==1 and 36<result["scene"]<=limit))
-    result["requiresEconomy"]=version==1 and (36<result["scene"]<=limit or (village316.enabled() and not result["revision"]))
+    result["naturalAdmission"]=village316.enabled(raw)
+    result["economyAvailable"]=village301.enabled(raw) and (not result["revision"] or (version==1 and 36<result["scene"]<=limit))
+    result["requiresEconomy"]=version==1 and (36<result["scene"]<=limit or (village316.enabled(raw) and not result["revision"]))
     if version==2:
         ledger=(char.narrative or {}).get(village301.KEY,{})
         for action,j in zip(history(char),result["journal"]):
             j["receipt"]=ledger.get("receipts",{}).get(action)
         result["obligations"]=list(ledger.get("obligations",{}))
-        if village301.enabled() and not fate201.away(char.narrative):
+        if village301.enabled(raw) and not fate201.away(char.narrative):
             items=await custody201.owned_items_for_custody(db,char,lock=False)
             held=await custody201.load_custody(db,char,lock=False)
             from app.domains.world import fate200
@@ -106,7 +108,7 @@ async def character_view(db,char):
             for c in result["choices"]:
                 if c["id"]==village301.GIFT:c["items"]=[{"id":str(i.id),"label":f"Лапти · {i.durability}/{i.max_durability}"} for i in gifts]
         else:result["choices"]=[]
-    result["realAdventure"]=village300.enabled()
+    result["realAdventure"]=village300.enabled(raw)
     mark=(char.narrative or {}).get(village300.KEY)
     result["choices"]=[c for c in result["choices"] if not c["id"].endswith(village331.EXIT_SUFFIX)]
     if mark:
@@ -126,11 +128,11 @@ async def character_view(db,char):
         result["choices"]=[]
     for choice in result["choices"]:
         choice_id=choice["id"]
-        if village300.enabled() and village300.source(choice_id) is not None:
+        if village300.enabled(raw) and village300.source(choice_id,raw) is not None:
             choice["confirmAdventure"]=True
-    if version==2 and (char.narrative or {}).get(village315.KEY) and not village315.enabled():
+    if version==2 and (char.narrative or {}).get(village315.KEY) and not village315.enabled(raw):
         result["choices"]=[c for c in result["choices"] if c["id"] not in village315.USE and c["id"] not in village315.SOURCE.values()]
-    if version==2 and village315.enabled():
+    if version==2 and village315.enabled(raw):
         result["keepsakes"]=await village315.public(db,char,history(char))
         available={x["key"] for x in result["keepsakes"] if x["present"] and x["durability"]>0}
         result["choices"]=[c for c in result["choices"] if village315.USE.get(c["id"]) is None or village315.USE[c["id"]] in available]
@@ -140,7 +142,8 @@ async def character_view(db,char):
         result["spirit324"]=True
     return result
 
-def enabled():
+def enabled(raw=None):
+    if settings.app_env.strip().lower()=='production':return village588.readable(raw)
     return settings.enable_village299 and settings.app_env in ("development", "test", "staging")
 
 
@@ -154,25 +157,27 @@ def history(char):
 @router.get("")
 async def read(response: Response, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     response.headers["Cache-Control"] = "private, no-store"
-    if not enabled():
-        return {"enabled": False}
-    return await character_view(db,await load_character(db, user_id))
+    if settings.app_env.strip().lower()!='production' and not enabled():return {"enabled":False}
+    char=await load_character(db,user_id)
+    if not enabled(char.narrative):return {"enabled":False}
+    return await character_view(db,char)
 
 
 @router.post("")
 async def turn(body: Turn, response: Response, user_id: uuid.UUID = UserId, db: AsyncSession = Database):
     response.headers["Cache-Control"] = "private, no-store"
-    if not enabled():
-        raise HTTPException(409, "История приостановлена.")
-    if body.enter_adventure or body.enter_economy or village301.enabled():
+    if settings.app_env.strip().lower()!='production' and not enabled():raise HTTPException(409,"История приостановлена.")
+    if settings.app_env.strip().lower()=='production' or body.enter_adventure or body.enter_economy or village301.enabled():
         hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
         if not hut_id or not await db.get(Hut,hut_id,with_for_update=True):
             raise HTTPException(409,"Изба недоступна")
     char = await load_character(db, user_id, lock=True, allow_fate201=True, allow_sleep251=True)
+    raw=char.narrative or {}
+    if not enabled(raw):raise HTTPException(409,"История приостановлена.")
     path = history(char)
-    if village316.enabled() and not village316.known(char.narrative or {}):
+    if village316.enabled(raw) and not village316.known(char.narrative or {}):
         raise HTTPException(409,"Этот путь ещё не встречался.")
-    if village316.enabled() and not path and not body.enter_economy:
+    if village316.enabled(raw) and not path and not body.enter_economy:
         raise HTTPException(409,"Сначала подтверди путь действующего героя.")
     if body.revision < len(path) and path[body.revision] == body.action:
         if version_of(char)==2:
@@ -185,12 +190,12 @@ async def turn(body: Turn, response: Response, user_id: uuid.UUID = UserId, db: 
     fate201.ensure_not_away(char)
     fate201.require_awake251(char)
     version=version_of(char)
-    limit=village312.limit()
+    limit=village312.limit(raw)
     saved=(char.narrative or {}).get(KEY,{})
     replay_limit=max(limit,int(saved.get("edition",36)))
     node,facts,_=replay(path,version,replay_limit)
     if body.enter_economy:
-        if (path and not (version==1 and 36<node<=limit)) or not village301.enabled():raise HTTPException(409,"Нельзя изменить редакцию начатого пути")
+        if (path and not (version==1 and 36<node<=limit)) or not village301.enabled(raw):raise HTTPException(409,"Нельзя изменить редакцию начатого пути")
         version=2
     if node>36 and (node>limit or version!=2):
         raise HTTPException(409,"Продолжение требует согласия действующего героя или временно закрыто.")
@@ -204,16 +209,16 @@ async def turn(body: Turn, response: Response, user_id: uuid.UUID = UserId, db: 
     result = view(updated,version,limit,replay_limit=replay_limit)
     if node==73 and limit>=84 and not (char.narrative or {}).get(village300.KEY):
         raise HTTPException(409,"Сначала явно продолжи настоящий плен.")
-    taking = village300.source(body.action) is not None and village300.enabled()
+    taking = village300.source(body.action,raw) is not None and village300.enabled(raw)
     if body.enter_adventure != taking:
         raise HTTPException(409, "Подтверди переход из записи в настоящее предание.")
     if version==2:
         try:await village301.apply(db,char,body.action,body.item_uuid,late=node>36)
         except (fate201.RuleError,custody201.CustodyError):raise HTTPException(409,"Не хватает припасов или герой занят.")
     elif body.item_uuid is not None:raise HTTPException(409,"Вещь не требуется")
-    if version==2 and (char.narrative or {}).get(village315.KEY) and not village315.enabled() and (body.action in village315.USE or body.action in village315.SOURCE.values()):
+    if version==2 and (char.narrative or {}).get(village315.KEY) and not village315.enabled(raw) and (body.action in village315.USE or body.action in village315.SOURCE.values()):
         raise HTTPException(409,"Памятная вещь временно недоступна.")
-    if version==2 and village315.enabled():
+    if version==2 and village315.enabled(raw):
         await village315.apply(db,char,body.action,updated)
     if result["scene"]==0:
         await village314.finish(db,char,body.action,replay(updated,version,replay_limit)[1])
@@ -237,15 +242,17 @@ class ResumeCustody(BaseModel):
 @router.post("/custody")
 async def resume_custody(body:ResumeCustody,response:Response,user_id:uuid.UUID=UserId,db:AsyncSession=Database):
     response.headers["Cache-Control"]="private, no-store"
-    if village312.limit()<84:raise HTTPException(409,"Путь пока закрыт.")
+    if settings.app_env.strip().lower()!='production' and village312.limit()<84:raise HTTPException(409,"Путь пока закрыт.")
     hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
     if not hut_id or not await db.get(Hut,hut_id,with_for_update=True):raise HTTPException(409,"Изба недоступна")
     char=await load_character(db,user_id,lock=True,allow_fate201=True)
+    raw=char.narrative or {}
+    if not enabled(raw) or village312.limit(raw)<84:raise HTTPException(409,"Путь пока закрыт.")
     path=history(char);version=version_of(char)
     if len(path)!=body.revision or not path or replay(path,version,84)[0]!=73:
         raise HTTPException(409,"Запись изменилась.")
     if (char.narrative or {}).get(village300.KEY):return await character_view(db,char)
-    source=village300.source(path[-1])
+    source=village300.source(path[-1],raw)
     if source is None:raise HTTPException(409,"Неизвестная дорога к острогу")
     try:await village300.enter(db,char,source,path[-1],len(path))
     except (fate201.RuleError,custody201.CustodyError):raise HTTPException(409,"Продолжить сейчас нельзя.")
@@ -262,10 +269,11 @@ class RecoverKeepsake(BaseModel):
 @router.post("/keepsake")
 async def recover_keepsake(body:RecoverKeepsake,response:Response,user_id:uuid.UUID=UserId,db:AsyncSession=Database):
     response.headers["Cache-Control"]="private, no-store"
-    if not village315.enabled():raise HTTPException(409,"Предание закрыто.")
+    if settings.app_env.strip().lower()!='production' and not village315.enabled():raise HTTPException(409,"Предание закрыто.")
     hut_id=await db.scalar(select(Character.hut_id).where(Character.user_id==user_id))
     if not hut_id or not await db.get(Hut,hut_id,with_for_update=True):raise HTTPException(409,"Изба недоступна")
     char=await load_character(db,user_id,lock=True)
+    if not enabled(char.narrative) or not village315.enabled(char.narrative):raise HTTPException(409,"Предание закрыто.")
     path=history(char)
     if len(path)!=body.revision or version_of(char)!=2:raise HTTPException(409,"Запись изменилась.")
     st=await fate201.read_state(db,char,lock=True)

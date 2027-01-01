@@ -18,13 +18,20 @@ ROWS=(
 )
 BY_ID={r["id"]:r for r in ROWS}
 
-def enabled():return settings.enable_village316 and village315.enabled()
+def enabled(raw=None):
+    from . import village588
+    if settings.app_env.strip().lower()=='production':return village588.admitting() if raw is None else village588.pinned(raw)
+    return settings.enable_village316 and village315.enabled()
 def known(raw):
     saved=raw.get("village299") or {}
     return bool(saved.get("path") or (raw.get(KEY) or {}).get("heard"))
 def available(raw,edge):
-    return enabled() and not known(raw) and tale_discovery215._safe(edge)
+    from . import village588
+    gate=(village588.admitting() or village588.scene_pinned(edge)) if settings.app_env.strip().lower()=='production' else enabled()
+    return gate and not known(raw) and tale_discovery215._safe(edge)
 def offer(raw,edge,region,char):
+    from . import village588
+    if settings.app_env.strip().lower()=='production' and not village588.admitting():return None
     if not available(raw,edge) or char is None or char.hp<=0 or edge.get("roadAsideScene129") or edge.get("asideUsed129"):
         return None
     # A single stable roll per completed route; no GET/retry rerolls. A
@@ -51,11 +58,15 @@ def choose(raw,edge,row,action):
     result="Ты оставил след на потом."
     if action==prefix+"hear":
         raw[KEY]={**(raw.get(KEY) or {}),"heard":row["id"],"journey":raw.get("journeys",0)}
+        from . import village588
+        village588.heard(raw,edge,row['id'])
         wisdom266.mark(raw,"village316")
         result=row["result"]
     else:
         prior=raw.get(KEY) or {}
         raw[KEY]={**prior,"passed":list(dict.fromkeys([*prior.get("passed",[]),row["id"]]))}
+    from . import village588
+    edge.pop(village588.KEY,None)
     edge.pop("roadAsideScene129",None)
     edge["notice"]=edge[decision_receipt163.PROSE]=result
     return result

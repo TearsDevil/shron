@@ -905,6 +905,8 @@ async def advance(db,char,raw,edge,action,*,items=None):
         core.check(aside is not None, "Здесь больше нечего расспрашивать")
         asides129.opened(raw,aside)
         edge.update({asides129.SCENE: aside["id"], "asideUsed129": True, "notice": ""})
+        from . import village588
+        village588.pin_scene(edge,aside["id"])
     elif action.startswith(asides129.PREFIX):
         aside = asides129.current(raw, edge, region)
         core.check(aside is not None, "Этот разговор завершён")
