@@ -531,3 +531,14 @@ def test_217_post_ix_destination_inside_does_not_send_player_back_through_open_g
     assert view(raw,room="sanctum_5",sanctum194=f5)["destination"]["action"]=="Осмотреть каменный алтарь"
     raw["floor194AltarSeen"]=True
     assert view(raw,room="sanctum_5",sanctum194=f5)["destination"]["action"]=="Капище открыто"
+
+    first=view(raw,room="sanctum_5",sanctum194=f5)
+    assert "запечатана" in first["destination"]["text"]
+    assert "войди из" not in first["recap"]
+    outside=view(raw,room="izba",sanctum194=f5)
+    assert outside["destination"]["action"]=="Перечитать запись у алтаря"
+    assert outside["destination"]["where"]=="Знахарский чулан"
+    assert "запечатана" in outside["destination"]["text"]
+    locked=view(raw,room="izba",sanctum194={**f5,"open":False})
+    assert locked["destination"]["action"]=="Осмотреть нижнюю печать"
+    assert "ладоней" not in locked["destination"]["text"]

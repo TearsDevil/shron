@@ -758,15 +758,26 @@ def project(raw, view, st, *, mire_scope=None, ridge_url=None, ridge_enabled=Fal
                     if complete and sanctum.get("enabled") and sanctum.get("eligible"):
                         opened = bool(sanctum.get("open"))
                         inside = opened and view.get("room")=="sanctum_5"
-                        action = ("Капище открыто" if raw.get("floor194AltarSeen") else "Осмотреть каменный алтарь") if inside else (
-                            "Посетить капище" if opened else "Осмотреть нижнюю печать")
-                        destination = dict(
-                            name="Запечатанное капище", action=action,
+                        seen = opened and raw.get("floor194AltarSeen") is True
+                        if seen:
+                            action = "Капище открыто" if inside else "Перечитать запись у алтаря"
+                            detail = "На камне остались следы двух ладоней. Дальняя арка по-прежнему запечатана."
+                            recap += " У алтаря ты узнаёшь знак Межи. За дальней аркой пока нет пути."
+                        elif inside:
+                            action = "Осмотреть каменный алтарь"
+                            detail = "Печать осталась за спиной. Вглядись в потёртый камень перед собой."
+                            recap += " Ты в капище. Перед тобой каменный стол."
+                        elif opened:
+                            action = "Посетить капище"
+                            detail = "Проход открыт общиной. Повторный вклад не нужен."
+                            recap += " Община открыла капище. Спуск в Знахарском чулане."
+                        else:
+                            action = "Осмотреть нижнюю печать"
+                            detail = "У печати можно узнать об открытии прохода."
+                            recap += " У нижней печати Знахарского чулана можно проверить условия открытия."
+                        destination = dict(name="Запечатанное капище", action=action,
                             where="Запечатанное капище" if inside else "Знахарский чулан",
-                            text=("Проход открыт; повторный вклад не нужен." if opened else
-                                  "У печати можно узнать об открытии прохода."))
-                        recap+=(" Теперь община открыла капище: войди из Знахарского чулана; повторная плата не нужна."
-                                if opened else " У нижней печати Знахарского чулана можно проверить условия открытия.")
+                            text=detail)
         if active and view.get("recover",0)>0:
             blocked="Сначала восстанови силы у очага; сюжетная цель сохранена."
         if active and (view.get("sparks153") or {}).get("spirit"):
