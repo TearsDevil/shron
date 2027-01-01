@@ -1,3 +1,4 @@
+import {Action681,Slot681,Nav681} from "./gameKit681/GameKit681";
 import {useForeground136} from "../lifecycle/foreground136";
 import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {wantsWatch,resetWatch} from "./modalIntent128";
@@ -131,9 +132,9 @@ const ChestTiles=memo(function ChestTiles({entries,mode,selected,pending,pick}:{
 }){
  return <div className="stock pack-grid chest096-grid" aria-label={mode===2?"Материалы рюкзака":"Запасы ларя"}>
   {entries.length===0&&<small>{mode===2?"В сумке нет материалов":"Ларь пуст"}</small>}
-  {entries.map(([code,count])=><GameItemTile key={code} className="pack-tile" disabled={pending}
-   aria-label={itemName(code)+" ×"+count} aria-pressed={selected.has(code)} art={<Goods code={code}/>}
-   count={count} onClick={()=>pick(code)}/>)}
+  {entries.map(([code,count])=><Slot681 key={code} className="pack-tile" disabled={pending}
+   aria-label={itemName(code)+" ×"+count} aria-pressed={selected.has(code)}
+   count={count} onClick={()=>pick(code)}><Goods code={code}/></Slot681>)}
  </div>;
 });
 
@@ -185,12 +186,12 @@ function ChestTray({shared,inventory,allowance,pending,feedback,act,revision,dep
    perform("deposit_bulk",confirmation.totals);
  }
  return <div className="coffer-tray treasures074 inv080 chest096" data-inventory-art={inventoryTheme} aria-busy={pending}>
-  <nav className="chest-tabs chest096-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
-   <GameButton tone={mode===i?"primary":"quiet"} key={title} disabled={pending} aria-pressed={mode===i}
+  <Nav681 className="chest-tabs chest096-tabs" aria-label="Общий ларь">{chestTabs.map(([title,icon],i)=>
+   <Action681 tone={mode===i?"primary":"quiet"} key={title} disabled={pending} aria-pressed={mode===i}
     onClick={()=>{change(i as 0|1|2);select([]);shownAt(-1);noteSelection("");}}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icon}/></svg>
     <span>{title}</span>
-   </GameButton>)}</nav>
+   </Action681>)}</Nav681>
   {mode===1?<section className="transfer-details chest096-issue" aria-label="Выдача сухого сука">
    <div className="chest096-issue-title"><Goods code="dry_branch"/><strong>Сухой сук</strong><span>×{branch}</span></div>
    {allowance?<><div className="chest096-allowance">
@@ -199,20 +200,20 @@ function ChestTray({shared,inventory,allowance,pending,feedback,act,revision,dep
    </div>
    <p>Один в день. Резерв для печи и двери.</p>
    {allowance.reason?<small className="chest096-limit">{allowance.reason}</small>:
-     <GameButton type="button" className="chest096-transfer" icon={<ArtArrow reverse/>} tone="primary" disabled={pending||allowance.available<1} onClick={()=>perform("take_branch")}>Взять один в сумку</GameButton>}</>:<p>Выдача пока недоступна</p>}
+     <Action681 type="button" className="chest096-transfer" icon={<ArtArrow reverse/>} tone="primary" disabled={pending||allowance.available<1} onClick={()=>perform("take_branch")}>Взять один в сумку</Action681>}</>:<p>Выдача пока недоступна</p>}
   </section>:<>
    {mode===2&&<p className="chest096-instruction">Выбери материал из своей сумки</p>}
    <ChestTiles entries={entries} mode={mode} selected={chosen} pending={pending} pick={pick}/>
    {mode===2&&supportsBulk&&<section className="transfer-details chest096-bulk" aria-label="Массовый перенос">
     <p className="chest179ux-selection" aria-live="polite">Выбрано: <b>{selectedTotal}</b> шт.</p>
     <div className="chest096-bulk-actions">
-     <GameButton className="chest096-transfer" type="button" tone={selectedTotal?"quiet":"primary"} disabled={pending||!total} onClick={()=>openConfirm(bag)}>Положить всё · {total} шт.</GameButton>
-     <GameButton className="chest096-transfer" type="button" tone={selectedTotal?"primary":"quiet"} disabled={pending||!selectedTotal} onClick={()=>openConfirm(picked)}>Положить выбранное · {selectedTotal} шт.</GameButton>
+     <Action681 className="chest096-transfer" type="button" tone={selectedTotal?"quiet":"primary"} disabled={pending||!total} onClick={()=>openConfirm(bag)}>Положить всё · {total} шт.</Action681>
+     <Action681 className="chest096-transfer" type="button" tone={selectedTotal?"primary":"quiet"} disabled={pending||!selectedTotal} onClick={()=>openConfirm(picked)}>Положить выбранное · {selectedTotal} шт.</Action681>
     </div>
    </section>}
    {current&&<section className="transfer-details chest096-selected" aria-label="Выбранный материал">
     <div><Goods code={current[0]}/><strong>{itemName(current[0])} · {current[1]} шт.</strong></div>
-    {mode===2&&<GameButton type="button" className="chest096-transfer" icon={<ArtArrow/>} tone="primary" disabled={pending} onClick={()=>perform(current[0])}>Внести в ларь · 1 шт.</GameButton>}
+    {mode===2&&<Action681 type="button" className="chest096-transfer" icon={<ArtArrow/>} tone="primary" disabled={pending} onClick={()=>perform(current[0])}>Внести в ларь · 1 шт.</Action681>}
    </section>}
    {mode===2&&trophies.length>0&&<section className="hunt088-collection chest096-collection" aria-label="Личная коллекция">
     <details open={trophies.length<=3}><summary>Личная коллекция · {trophies.length}</summary><p>Трофеи остаются в твоём рюкзаке.</p>

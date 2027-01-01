@@ -1,3 +1,5 @@
+import {Action681} from "./gameKit681/GameKit681";
+import "./storage682.css";
 import "./visual678.css";
 import {useForeground136} from "../lifecycle/foreground136";
 import {inventoryTheme} from "./InventoryArt080";
@@ -152,7 +154,7 @@ export const ChestModal: React.FC = () => {
   const setActiveModal=useGameStore(s=>s.setActiveModal);
   const contributeCommunity=useGameStore(s=>s.contributeCommunity);
   if(!me)return null;
-  return <GameWindow data-visual678="larder" label="Общий ларь" className="inv080 inv080-chest ui096-chest" data-inventory-art={inventoryTheme} data-inventory101="chest"
+  return <GameWindow data-kit682="larder" data-visual678="larder" label="Общий ларь" className="inv080 inv080-chest ui096-chest" data-inventory-art={inventoryTheme} data-inventory101="chest"
    onClose={()=>setActiveModal("NONE")}>
    {close=><div className="birch-card">
     <GameHeading title="Общий ларь" className="ui096-chest-heading" eyebrow="Запасы артели"
@@ -163,12 +165,12 @@ export const ChestModal: React.FC = () => {
     {me.onboarding_step>=5?<Community chest/>:<Stock/>}
     {me.onboarding_step===4&&<>
       <p>Куда вложить <strong>1 ржавый гвоздь</strong> на благо артели?</p>
-      <GameButton className="iron-btn" icon={<TravelIcon name="home"/>} onClick={()=>void contributeCommunity("DOOR")}>
+      <Action681 className="iron-btn" icon={<TravelIcon name="home"/>} onClick={()=>void contributeCommunity("DOOR")}>
         Укрепить Дубовую дверь
-      </GameButton>
-      <GameButton className="iron-btn" icon={<TravelIcon name="road"/>} onClick={()=>void contributeCommunity("BUTCHERY")}>
+      </Action681>
+      <Action681 className="iron-btn" icon={<TravelIcon name="road"/>} onClick={()=>void contributeCommunity("BUTCHERY")}>
         Расчистить Мясницкий погреб
-      </GameButton>
+      </Action681>
     </>}
    </div>}
   </GameWindow>;

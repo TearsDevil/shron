@@ -1,0 +1,76 @@
+/* Native road combat only. Reference-led scene composition, exact published
+   Shron raster art and data; no flattened mock, no mechanics changes. */
+.card523-shell[data-card682]{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);gap:0;background:#201b16 url('/assets/055/panel.png') center/cover;--combat-paper:#f5e5bf}
+.card523-shell[data-card682] .card681-hero-hud,.card523-shell[data-card682] .card681-footer{background:url('/assets/055/panel.png') center/cover;border:0;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 fill / 9px stretch;box-shadow:0 3px 8px #0d0b08;padding:5px 9px;z-index:3}
+.card523-shell[data-card682] .card682-hudline{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(62px,23%);align-items:center;gap:8px}
+.card523-shell[data-card682] .card682-portrait{position:relative;width:48px;height:54px;isolation:isolate;background:#272b2b;box-shadow:0 2px 4px #13120d}
+.card523-shell[data-card682] .card682-portrait:after{content:"";position:absolute;inset:0;pointer-events:none;border:8px solid transparent;border-image:url('/assets/card681-frames/iron.webp') 34 / 7px stretch}
+.card523-shell[data-card682] .card682-portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.card523-shell[data-card682] .card681-vitals{grid-template-columns:minmax(0,1fr);gap:2px}
+.card523-shell[data-card682] .kit681-meter-caption{font:650 .72rem/1.05 Georgia,serif;gap:3px}
+.card523-shell[data-card682] .kit681-meter-track{min-height:13px;background-image:url('/assets/055/meter.png')}
+.card523-shell[data-card682] .kit681-meter-track i{inset:3px 6px}
+.card523-shell[data-card682] .card682-turn{text-align:center;display:grid;gap:4px;color:#efcf92;font-size:.73rem}
+.card523-shell[data-card682] .card682-turn>span{border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 7px 11px stretch;border:1px solid transparent;padding:4px 6px;white-space:normal}
+.card523-shell[data-card682] .card681-sparks{justify-content:center;gap:2px;font-size:.65rem}
+.card523-shell[data-card682] .card681-sparks img{width:12px;height:13px}
+.card523-shell[data-card682] main{gap:0}
+.card523-shell[data-card682] .card523-encounter{border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#151d1b}
+.card523-shell[data-card682] .card523-arena{height:clamp(170px,37.5dvh,395px);border-radius:0;background:#263832;isolation:isolate}
+.card523-shell[data-card682] .card681-depth-scene{background:linear-gradient(180deg,#1022225e,transparent 22%,transparent 70%,#141b17bc),radial-gradient(ellipse,#b9d1c20a 25%,#0b171e73 100%),var(--card523-landscape,none) center 54%/cover}
+.card523-shell[data-card682] .card681-depth-scene::before{content:"";position:absolute;inset:22% 0 14%;background:url('/assets/055/mist.jpg') center/cover;mix-blend-mode:screen;opacity:.19;pointer-events:none;z-index:0}
+.card523-shell[data-card682] .card681-depth-scene:after{height:22%;background:linear-gradient(transparent,#111812b0)}
+.card523-shell[data-card682] .card681-foe{filter:drop-shadow(0 7px 5px #08130dcc) drop-shadow(1px 0 3px #9da48a48)}
+.card523-shell[data-card682] .card667-unknown{right:4%;bottom:24%;height:54%;width:64%;opacity:.9}
+.card523-shell[data-card682] .card667-unknown img{height:calc(100% - 16px);width:100%;object-fit:contain}
+.card523-shell[data-card682] .card681-hero-unknown{bottom:22%;left:2%;font-size:.62rem}
+.card523-shell[data-card682] .card523-enemy-head{position:absolute;z-index:4;inset:6px 12% auto;display:flex;flex-direction:column;gap:2px;background:none;text-shadow:0 2px 3px #000;padding:0}
+.card523-shell[data-card682] .card523-enemy-head>[data-kit681=meter]{width:100%}
+.card523-shell[data-card682] .card523-enemy-head .kit681-meter-caption{display:flex;justify-content:center;gap:7px;font-size:.92rem;line-height:1.1}
+.card523-shell[data-card682] .card523-enemy-head .kit681-meter-track{min-height:16px}
+.card523-shell[data-card682] .card523-enemy-head [data-kit681=plate]{max-width:none;font-size:.65rem;padding:3px 11px;background:none}
+.card523-shell[data-card682] .card523-intent{position:absolute;inset:auto 7px 6px;z-index:4;min-height:37px;display:flex;align-items:center;gap:5px;text-align:left;font-size:.74rem;line-height:1.2;color:#332316;text-shadow:none;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/parchment.webp') 45 42 fill / 9px stretch;background:none;padding:6px 9px}
+.card523-shell[data-card682] .card523-intent strong{font-weight:650}
+.card523-shell[data-card682] .card523-intent>span{color:#6b301c;font-size:1rem}
+.card523-shell[data-card682] .card523-status{display:flex;background:#27251b;padding:1px 6px;min-height:21px;gap:5px;color:#e9d6ac;font-size:.67rem}
+.card523-shell[data-card682] .card523-status [data-kit681=plate]{font-size:.72rem;padding:2px 10px}
+.card523-shell[data-card682] .card682-tray{background:url('/assets/055/panel.png') center/cover;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 fill / 9px stretch;border:1px solid transparent;padding:0 5px 4px}
+.card523-shell[data-card682] .card682-actionrail{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:28px;gap:4px;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 9px 16px stretch;border:1px solid transparent;background:none;border-radius:0;padding:3px 15px;color:#f1d598;font-weight:bold;font-size:.73rem}
+.card523-shell[data-card682] .card682-actionrail small{font-size:.67rem;color:#dac9a8}
+.card523-shell[data-card682] .card682-counters{display:flex;gap:3px}
+.card523-shell[data-card682] .card682-counters i{font-style:normal;color:#625646;font-size:.9rem}
+.card523-shell[data-card682] .card682-counters i[data-lit682=true]{color:#f0c36c;text-shadow:0 1px 2px #1f150a}
+.card523-shell[data-card682] .card405-hand{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:5px;align-items:stretch}
+.card523-shell[data-card682] .card497-face{position:relative;min-height:clamp(128px,36.5vw,157px);border:1px solid transparent;border-image:url('/assets/shron219-private/ui/parchment.webp') 45 42 fill / 9px stretch;border-radius:2px;box-shadow:0 3px 5px #080704;padding:4px 5px 5px;background:none;color:#352317;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;text-shadow:none}
+.card523-shell[data-card682] .card497-face::after{position:absolute;content:"";pointer-events:none;inset:0;border:6px solid transparent;border-image:var(--frame681) 30 / 6px stretch;opacity:.85}
+.card523-shell[data-card682] .card497-face[data-frame681] .card497-picture{position:relative;inset:auto;width:100%;height:clamp(46px,7.2dvh,62px);border-radius:2px;border:1px solid #57432b;background:#4d4a39;overflow:visible;box-shadow:none}
+.card523-shell[data-card682] .card497-picture img{object-fit:cover;object-position:center 45%;border-radius:1px}
+.card523-shell[data-card682] .card497-noart{color:#baa47c;font-size:1.8rem;background:#4a4533}
+.card523-shell[data-card682] .card523-category{transform:none;top:2px;left:2px;font-size:.58rem;color:#fee2ac;background:#3b3027d9;padding:2px 3px;max-width:75%;white-space:normal}
+.card523-shell[data-card682] .card497-cost{right:0;top:1px;width:24px;height:26px;font-size:.88rem;z-index:4}
+.card523-shell[data-card682] .card497-cost small{font-size:.45em}
+.card523-shell[data-card682] .card681-wordplate{position:relative;min-height:0;gap:2px;flex:1;justify-content:flex-start;text-shadow:none}
+.card523-shell[data-card682] .card497-title{color:#362518;font-size:.78rem;line-height:1.08;font-weight:700;border-bottom:1px solid #846b435e;padding-bottom:1px}
+.card523-shell[data-card682] .card497-actualcost{color:#634723;font-size:.65rem}
+.card523-shell[data-card682] .card497-effect,.card523-shell[data-card682] .card523-primary{font-size:.74rem;line-height:1.1;color:#312216}
+.card523-shell[data-card682] .card497-effect b{color:#4c2616}
+.card523-shell[data-card682] .card497-effect small,.card523-shell[data-card682] .card523-more{color:#534129;font-size:.59rem}
+.card523-shell[data-card682] .card497-face[data-card-available=false] .card497-picture img{filter:saturate(.65) brightness(.8)}
+.card523-shell[data-card682] .card667-blocked-reason,.card523-shell[data-card682] .card497-unavailable{font-size:.64rem;color:#722b20;background:none;line-height:1.1}
+.card523-shell[data-card682] .card497-face[aria-pressed=true]{outline:2px solid #edcc80;box-shadow:0 0 10px #e9b35088}
+.card523-shell[data-card682] .card681-footer{padding:3px 9px 5px;gap:2px;max-height:44dvh;overflow:auto}
+.card523-shell[data-card682] .card681-footer .card497-end{font-size:1.03rem;min-height:40px;letter-spacing:.04em;text-transform:uppercase;background:none;filter:brightness(1.22)}
+.card523-shell[data-card682] .card681-footer button[data-kit681=action]{min-height:34px}
+.card523-shell[data-card682] .card681-footer>p{font-size:.67rem;max-height:1.9em}
+@media(max-height:800px){.card523-shell[data-card682] .card523-arena{height:clamp(145px,35dvh,275px)}}
+@media(max-height:600px){.card523-shell[data-card682] .card523-arena{height:190px}.card523-shell[data-card682] .card681-footer .card497-end{font-size:.85rem;min-height:32px}.card523-shell[data-card682] .card681-hero-hud{max-height:39dvh;overflow:auto}.card523-shell[data-card682] .card523-intent{font-size:.7rem}}
+@container(max-width:17rem){.card523-shell[data-card682] .card405-hand{grid-template-columns:repeat(2,minmax(0,1fr))}.card523-shell[data-card682] .card497-face{min-height:165px}.card523-shell[data-card682] .card497-face[data-frame681] .card497-picture{height:85px}}
+@container(max-width:12rem){.card523-shell[data-card682] .card405-hand{grid-template-columns:minmax(0,1fr)}.card523-shell[data-card682] .card497-face{min-height:210px}.card523-shell[data-card682] .card497-face[data-frame681] .card497-picture{height:110px}}
+@media(max-width:330px){.card523-shell[data-card682] .card682-hudline{grid-template-columns:35px minmax(0,1fr) minmax(48px,22%);gap:5px}.card523-shell[data-card682] .card682-portrait{width:35px;height:47px}}
+/* Maintain touch target on the mandatory safety actions even in short mode. */
+.card523-shell[data-card682] .card681-footer button[data-kit681=action],.card523-shell[data-card682] .card681-footer .card497-end{min-height:44px}
+.card523-shell[data-card682] .card682-tray{background:#29221a url('/assets/shron217-private/panels/journal_backplate.webp') center/100% 100% no-repeat}
+
+.card523-shell[data-card682] .card682-turn{container-type:inline-size}
+.card523-shell[data-card682] .card682-effort-short{display:none}
+@container(max-width:3.75rem){.card523-shell[data-card682] .card682-effort-full{display:none}.card523-shell[data-card682] .card682-effort-short{display:inline}}

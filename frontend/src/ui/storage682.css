@@ -1,0 +1,225 @@
+/* ART-682: physical windows using the same approved 681 raster kit.
+   No new assets, no blanket skin selector, no scene geometry or server changes. */
+.tma-shell .ui096-window.ui096-chest[data-inventory101=chest][data-kit682][data-visual678],
+.storage612-window.ui096-window[data-kit682][data-visual678],
+.workshop648-index-dialog.ui096-window[data-kit682][data-visual678]{
+ border:1px solid transparent;
+ border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 24 24 24 fill / 13px stretch;
+ background:linear-gradient(150deg,#1c1712,#292117);border-radius:0;
+ color:#f0ddba;padding:12px;box-shadow:0 12px 30px #0009;
+}
+.tma-shell .oak-modal.workbench-modal.inv080[data-kit682][data-visual678]{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 / 12px stretch;
+ background:linear-gradient(150deg,#17140fec,#2c2319dc),url('/assets/041/oak.webp') center/cover;
+ color:#efddbb;border-radius:0;padding:10px;box-shadow:0 12px 30px #0009;
+}
+.ui096-window[data-kit682][data-visual678]>.birch-card,
+.tma-shell .ui096-window[data-kit682][data-visual678].ui096-chest[data-inventory101=chest]>.birch-card{
+ background:none;box-shadow:none;border:0;padding:2px;margin:0;min-width:0;
+}
+.ui096-window[data-kit682][data-visual678] .ui096-heading{
+ border:0;border-bottom:1px solid #93794f75;box-shadow:none;
+ color:#f0dcb2;padding:5px 4px 9px;margin-bottom:6px;
+}
+.ui096-window[data-kit682][data-visual678] .ui096-heading-copy>h2{
+ font:700 1.45rem/1.13 Georgia,serif;word-break:normal;overflow-wrap:break-word;color:#f1d9aa;
+}
+.ui096-window[data-kit682][data-visual678] .ui096-heading-copy>small{
+ font:550 .8rem/1.22 system-ui,sans-serif;letter-spacing:0;color:#d5bea0;
+}
+.ui096-window[data-kit682][data-visual678] .wax-close{min-width:44px;min-height:44px;height:44px;width:44px;border-radius:50%}
+.ui096-window[data-kit682][data-visual678] button[data-kit681=action]{
+ background:none;border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 11px 15px stretch;
+ color:#f3deb5;box-shadow:none;border-radius:0;
+ min-height:44px;min-width:44px;padding:7px 12px;line-height:1.2;
+ white-space:normal;word-break:normal;overflow-wrap:break-word;
+}
+.ui096-window[data-kit682][data-visual678] button[data-kit681=action]:is([aria-selected=true],[aria-pressed=true],:active){
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');text-decoration:underline;color:#ffe2a1;
+}
+.ui096-window[data-kit682][data-visual678] button[data-kit681=action]:disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');filter:none;color:#bdb2a1}
+.ui096-window[data-kit682][data-visual678] button[data-kit681=action]:focus-visible{outline:2px solid #e9c88b;outline-offset:2px}
+.ui096-window[data-kit682][data-visual678] .storage612-scroll{padding:3px 1px 12px;container-type:inline-size}
+.ui096-window[data-kit682][data-visual678] .storage612-detail,.ui096-window[data-kit682][data-visual678] .storage612-item{
+ border:0;border-bottom:1px solid #8d77564d;background:none;box-shadow:none;
+ padding:8px 0;margin:4px 0;
+}
+.ui096-window[data-kit682][data-visual678] .storage612-detail h3{font:700 1.15rem/1.2 Georgia,serif;color:#f1d9aa}
+.ui096-window[data-kit682][data-visual678] .storage612-item-summary strong{color:#f1d9aa}
+.ui096-window[data-kit682][data-visual678] .storage612-item-detail{
+ border-top:1px solid #8d775665;padding:9px 0;
+}
+.ui096-window[data-kit682][data-visual678] .storage630-cells{
+ gap:3px;grid-template-columns:repeat(6,minmax(0,1fr));margin:8px 0;
+}
+.ui096-window[data-kit682][data-visual678] .storage630-cells button[data-kit681=slot]{
+ padding:0;border:0;border-image:none;border-radius:0;background:none;min-height:44px;min-width:0;
+}
+.ui096-window[data-kit682][data-visual678] .storage630-cells .kit681-slot-art{
+ min-width:0;min-height:44px;padding:5%;font:600 .72rem/1.1 system-ui,sans-serif;
+}
+.ui096-window[data-kit682][data-visual678] .storage630-cells .kit681-slot-art .goods{
+ width:100%;min-width:0;display:grid;place-items:center;padding:0;
+}
+.ui096-window[data-kit682][data-visual678] .storage630-cells .kit681-slot-art .socket{
+ width:100%!important;height:auto!important;aspect-ratio:1;min-width:0;
+}
+.ui096-window[data-kit682][data-visual678] .storage630-cells .kit681-slot-art .goods-label{display:none}
+.ui096-window[data-kit682][data-visual678] .storage630-cells .kit681-slot-art .socket>img{width:81%;height:81%;object-fit:contain}
+.ui096-window[data-kit682][data-visual678] .storage630-cells button[data-occupied]{opacity:1}
+.ui096-window[data-kit682][data-visual678] .storage630-cells button[data-showcase] .kit681-slot-art{
+ outline:1px solid #ceb780;outline-offset:-3px
+}
+.ui096-window[data-kit682][data-visual678] .storage630-showcells{gap:4px}
+.ui096-window[data-kit682][data-visual678] .storage630-showcells>span{
+ position:relative;display:grid;place-items:center;min-width:0;min-height:44px;
+ aspect-ratio:1;background:url('/assets/inventory080-private/inventory_slot_empty.webp') center/100% 100% no-repeat;
+ border:0;padding:5%;color:#c5b38e;
+}
+.ui096-window[data-kit682][data-visual678] .storage630-showcells>span[data-occupied]{background-image:url('/assets/inventory080-private/inventory_slot_equipped.webp')}
+.ui096-window[data-kit682][data-visual678] .storage630-showcells>span .goods{width:100%;min-width:0;display:grid;place-items:center}
+.ui096-window[data-kit682][data-visual678] .storage630-showcells>span .socket{width:100%!important;height:auto!important;aspect-ratio:1}
+.ui096-window[data-kit682][data-visual678] .storage630-showcells>span .goods-label{display:none}
+.ui096-window[data-kit682][data-visual678] .storage630-showcells>span .socket>img{width:81%;height:81%;object-fit:contain}
+.ui096-window[data-kit682][data-visual678] .storage612-tabs,.ui096-window[data-kit682][data-visual678] .storage612-actions{gap:5px}
+.ui096-window[data-kit682][data-visual678] .storage612-tabs>button,.ui096-window[data-kit682][data-visual678] .storage612-actions>button{flex:1 1 29%}
+.ui096-window[data-kit682][data-visual678] .workshop648-index-list{gap:5px}
+.ui096-window[data-kit682][data-visual678] .workshop648-index-list>button[data-kit681=action]{
+ text-align:left;justify-content:flex-start;min-height:60px;
+ border-image:url('/assets/shron219-private/ui/choice.webp') 26 43 26 43 fill / 8px 12px stretch;
+}
+.ui096-window[data-kit682][data-visual678] .workshop648-index-list>button .kit681-action-text{display:flex;align-items:center;gap:7px}
+.ui096-window[data-kit682][data-visual678] .workshop648-index-list>button img{width:36px;height:36px;object-fit:contain;flex:none}
+.ui096-window[data-kit682][data-visual678] .workshop648-index-tools>button{flex:1 1 29%}
+.tma-shell .ui096-chest[data-kit682][data-visual678][data-inventory101=chest] .chest096-tabs button[data-kit681=action]{
+ border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 14px stretch;
+ background:none;color:#f0ddba;box-shadow:none;filter:none;text-shadow:none;padding:6px 8px;min-height:44px;
+}
+.tma-shell .ui096-chest[data-kit682][data-visual678][data-inventory101=chest] .chest096-tabs button[aria-pressed=true]{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');outline:none}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-tabs .kit681-action-text{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.tma-shell .ui096-chest[data-kit682][data-visual678][data-inventory101=chest] .stock.chest096-grid{
+ background:none;border:0;box-shadow:none;grid-template-columns:repeat(4,minmax(44px,1fr));gap:4px;
+}
+.tma-shell .ui096-chest[data-kit682][data-visual678][data-inventory101=chest] .stock.chest096-grid button[data-kit681=slot]{
+ background:none;border:0;border-image:none;box-shadow:none;min-height:44px;min-width:44px;padding:0;
+}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid .kit681-slot-art .goods{width:100%;min-width:0;display:grid;place-items:center}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid .kit681-slot-art .socket{width:100%!important;height:auto!important;aspect-ratio:1}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid .kit681-slot-art .socket>img{width:80%;height:80%;object-fit:contain}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid .kit681-slot-art .goods-label{display:none}
+.tma-shell .ui096-chest[data-kit682][data-visual678][data-inventory101=chest] .transfer-details{
+ border:0;border-top:1px solid #8b74536e;border-image:none;background:none;box-shadow:none;padding:8px 0;
+}
+.tma-shell .ui096-chest[data-kit682][data-visual678][data-inventory101=chest] button[data-kit681=action].chest096-transfer{
+ border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 14px stretch;
+ color:#f0ddba;background:none;box-shadow:none;
+}
+.tma-shell .workbench-modal[data-kit682][data-visual678] .workshop160-scene{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 / 9px stretch;
+ border-radius:0;box-shadow:none;
+}
+.tma-shell .workbench-modal[data-kit682][data-visual678] .workshop160-scene:not([data-fallback]) .workshop160-hotspot{
+ background:none;border:0;box-shadow:none;min-height:44px;
+}
+.tma-shell .workbench-modal[data-kit682][data-visual678] .workshop160-hotspot>[aria-hidden]+span{
+ background:#21170ddb;border:1px solid #977d4d;color:#f6dcb0;
+}
+.tma-shell .workbench-modal[data-kit682][data-visual678] :is(.bench-plan,.workshop160-comparison,.bench-tutorial,.mending){
+ border:0;border-top:1px solid #886d4770;background:none;box-shadow:none;padding:8px 0;
+}
+.tma-shell .workbench-modal[data-kit682][data-visual678] .inv081-bench-scroll{container-type:inline-size}
+@container(max-width:17rem){
+ .ui096-window[data-kit682][data-visual678] .storage612-tabs>button,.ui096-window[data-kit682][data-visual678] .storage612-actions>button,.ui096-window[data-kit682][data-visual678] .storage612-reconcile>button{
+  flex:1 1 100%;min-width:100%;
+ }
+ .ui096-window[data-kit682][data-visual678] .storage630-cells{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .tma-shell .ui096-chest[data-kit682][data-visual678][data-inventory101=chest] .stock.chest096-grid{grid-template-columns:repeat(3,minmax(44px,1fr))}
+ .tma-shell .workbench-modal[data-kit682][data-visual678] .workshop160-modes{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:540px){
+ .ui096-window[data-kit682][data-visual678] .ui096-heading-art{width:36px!important;height:36px!important}
+ .ui096-window[data-kit682][data-visual678] .ui096-heading-copy>h2{font-size:1.125rem}
+}
+/* The Chronicle remains a functioning book, not a set of web cards.
+   Existing illustrations and native page scroll are unchanged. */
+.chron097-book[data-kit682][data-visual668]:not([data-full-bestiary=true]) .chron097-binding[data-kit681=frame]{
+ border:1px solid transparent;
+ border-image:url('/assets/shron217-private/panels/journal_backplate.webp') 34 fill / 12px stretch;
+ background:none;border-radius:0;box-shadow:0 12px 30px #0009;padding:8px;
+}
+.chron097-book[data-kit682][data-visual668] .chron097-cover.ui096-heading{
+ background:none;box-shadow:none;border:0;padding:5px 4px 8px;
+}
+.chron097-book[data-kit682][data-visual668] .chron097-cover.ui096-heading::before{display:none}
+.chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>h2{
+ color:#f3d9a8;font:700 1.45rem/1.15 Georgia,serif;
+}
+.chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>small{
+ color:#d9c5a1;font:550 .8rem/1.22 system-ui,sans-serif;letter-spacing:0;
+}
+.chron097-book[data-kit682][data-visual668] .chron097-pages{
+ background:#e6cda2;border:1px solid transparent;
+ border-image:url('/assets/shron219-private/ui/parchment.webp') 45 42 45 42 fill / 10px stretch;
+ color:#413022;padding:10px 10px 13px;
+}
+.chron097-book[data-kit682][data-visual668] .chron097-pages::before{display:none}
+.chron097-book[data-kit682][data-visual668] :is(.chron217-scope,.chron097-tabs,.chron097-tools)[data-kit681=nav]{
+ background:none;display:grid;padding:3px 0;gap:3px;
+}
+.chron097-book[data-kit682][data-visual668] .chron217-scope{grid-template-columns:repeat(2,minmax(44px,1fr))}
+.chron097-book[data-kit682][data-visual668] .chron097-tabs{grid-template-columns:repeat(5,minmax(44px,1fr))}
+.chron097-book[data-kit682][data-visual668] .chron097-tools{grid-template-columns:repeat(3,minmax(44px,1fr))}
+.chron097-book[data-kit682][data-visual668] :is(.chron217-scope,.chron097-tabs,.chron097-tools) button[data-kit681=action]{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/choice.webp') 26 43 26 43 fill / 7px 10px stretch;
+ background:none;color:#f2ddaf;min-width:44px;min-height:44px;
+ padding:4px 7px;box-shadow:none;font:650 .71rem/1.2 system-ui,sans-serif;
+ border-radius:0;flex-wrap:wrap;gap:2px;white-space:normal;word-break:normal;overflow-wrap:break-word;
+}
+.chron097-book[data-kit682][data-visual668] :is(.chron217-scope,.chron097-tabs,.chron097-tools) button[aria-pressed=true]{
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');border-image-slice:30 36 fill;
+ color:#ffe5a8;text-decoration:underline;filter:none;
+}
+.chron097-book[data-kit682][data-visual668] .chron097-tabs .kit681-action-icon,.chron097-book[data-kit682][data-visual668] .chron097-tools .kit681-action-icon{width:18px;height:18px}
+.chron097-book[data-kit682][data-visual668] .kit681-action-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.55}
+@media(max-width:350px){
+ .chron097-book[data-kit682][data-visual668] .chron097-tabs{grid-template-columns:repeat(3,minmax(44px,1fr))}
+ .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-art{width:36px;height:36px}
+}
+
+.ui096-window[data-kit682][data-visual678] .storage630-showcells>span :is(.goods,.socket,.rarity160-frame){background:none;border:0;box-shadow:none;padding:0;min-height:0}
+.chron097-book[data-kit682][data-visual668] .chron097-binding[data-kit681=frame]{container:chronicle682 / inline-size}
+@container chronicle682 (max-width:18rem){
+ .chron097-book[data-kit682][data-visual668] :is(.chron097-tabs,.chron097-tools)[data-kit681=nav]{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;
+  scrollbar-width:thin;gap:3px;min-width:0;
+ }
+ .chron097-book[data-kit682][data-visual668] :is(.chron097-tabs,.chron097-tools) button[data-kit681=action]{
+  flex:0 0 auto;min-width:44px;white-space:nowrap;max-width:none;gap:3px;min-height:44px;
+ }
+ .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-art{display:none}
+ .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>h2{font-size:1.25rem}
+}
+/* Review of actual signed short/200 screenshots: keep header rows separate and
+   material icons full-size; old pack-grid rules can't size nested kit slots. */
+.ui096-window[data-kit682][data-visual678] .storage612-scroll{scroll-padding-block:54px 10px}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid button[data-kit681=slot] .kit681-slot-art{
+ display:grid;width:100%;padding:6%;min-width:44px;min-height:44px;aspect-ratio:1;
+}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid .kit681-slot-art .goods{
+ width:100%;max-width:none;min-height:0;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none
+}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid .kit681-slot-art .socket{
+ width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;aspect-ratio:1;background:none;border:0;padding:0;
+}
+.tma-shell .ui096-chest[data-kit682][data-visual678] .chest096-grid .kit681-slot-art .socket>img{
+ width:90%!important;height:90%!important;max-width:none;max-height:none;object-fit:contain
+}
+@container chronicle682 (max-width:18rem){
+ .chron097-book[data-kit682][data-visual668] .chron097-cover.ui096-heading{
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto;align-items:center;flex:0 0 auto;height:auto;min-height:50px;padding:2px 3px 5px;
+ }
+ .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-copy{grid-column:1;grid-row:1;min-width:0;max-width:100%;overflow:hidden}
+ .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>small{display:none}
+ .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>h2{font-size:1.25rem;line-height:1.2;margin:0;white-space:nowrap}
+ .chron097-book[data-kit682][data-visual668] .chron097-cover .ui096-heading-actions{grid-column:2;grid-row:1;position:static;align-self:center}
+}

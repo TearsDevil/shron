@@ -1,3 +1,5 @@
+import {Frame681,Action681,Nav681} from "./gameKit681/GameKit681";
+import "./storage682.css";
 import "./visual668.css";
 import {Personal337} from "./Personal337";
 import {Village299} from "./Village299";
@@ -183,23 +185,23 @@ export function ChronicleBookModal(){
  const feedback=document.querySelector<HTMLMetaElement>('meta[name="shron-feedback"]')?.content;
  const entryNoun=count%10===1&&count%100!==11?"запись":count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?"записи":"записей";
  function turn(id:Page){if(id==="bestiary"){previous.current=chapter;chooseEnemy(undefined);}setChapter(id);}
- return <dialog ref={ref} className="chronicle-book chron097-book" data-art101="chronicle" data-visual668="true" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
+ return <dialog ref={ref} className="chronicle-book chron097-book" data-kit682="chronicle" data-art101="chronicle" data-visual668="true" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
    onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
   {chapter==="bestiary"?<Suspense fallback={<div className="b085-opening" role="status"><p>Открываем книгу…</p><GameMedallion className="wax-close" aria-label="Закрыть" icon={<TravelIcon name="close"/>} onClick={close}/></div>}>
    {token&&<Bestiary084 token={token} viewer={me.id} requested={enemy} back={()=>{chooseEnemy(undefined);setChapter(previous.current);}} close={close}/>}
-  </Suspense>:<article className="chronicle-binding chron097-binding">
+  </Suspense>:<Frame681 tone="wood" as="article" className="chronicle-binding chron097-binding">
    <GameHeading className="chronicle-cover chron097-cover" title="Летопись" eyebrow="Книга путешественника"
     art={<img src="/assets/041/book.webp" alt="" width={65} height={59} decoding="async"/>}>
      <GameMedallion className="wax-close" aria-label="Закрыть" autoFocus icon={<TravelIcon name="close"/>} onClick={close}/>
    </GameHeading>
-   <nav className="chron217-scope" aria-label="Чья летопись">
-    <GameButton disabled aria-pressed={true} aria-label="Моя летопись">Моя</GameButton>
-    <GameButton data-chron158-open aria-label="Летопись общины" onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Общины</GameButton>
-   </nav>
-   <nav className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
-    {bookmarks.map(([id,label,full,icon])=><GameButton key={id} data-campaign171-tab={id==="goal"&&!!facts?.campaign171||undefined} aria-label={full} aria-pressed={id===chapter||(chapter==="memory"&&id==="records")}
-      onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</GameButton>)}
-   </nav>
+   <Nav681 className="chron217-scope" aria-label="Чья летопись">
+    <Action681 disabled aria-pressed={true} aria-label="Моя летопись">Моя</Action681>
+    <Action681 data-chron158-open aria-label="Летопись общины" onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Общины</Action681>
+   </Nav681>
+   <Nav681 className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
+    {bookmarks.map(([id,label,full,icon])=><Action681 key={id} data-campaign171-tab={id==="goal"&&!!facts?.campaign171||undefined} aria-label={full} aria-pressed={id===chapter||(chapter==="memory"&&id==="records")}
+      onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</Action681>)}
+   </Nav681>
    <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
     {facts?.intro224&&rescueReplay224&&<RescueReplay224 intro={facts.intro224} onClose={()=>setRescueReplay224(false)}/>}
     {chapter==="goal"?<>
@@ -270,10 +272,10 @@ export function ChronicleBookModal(){
     </dl>:recipes.length?<ul className="chronicle-recipes">{recipes.map(r=><li key={r.recipe_code}><Goods code={r.recipe_code} name={r.name}/></li>)}</ul>:
       <p className="chronicle-empty">Разгаданных чертежей пока нет.</p>}
    </section>
-   <nav className="chron097-tools" aria-label="Приложения к летописи">
-    {wisdom266Enabled&&<GameButton data-wisdom266-open icon={<Sigil kind="story"/>} onClick={openWisdom266}>Правила мира</GameButton>}
-    {tools.map(([id,label,icon])=><GameButton key={id} aria-pressed={chapter===id} icon={<Sigil kind={icon}/>} onClick={()=>turn(id)}>{label}</GameButton>)}
-   </nav>
-  </article>}
+   <Nav681 className="chron097-tools" aria-label="Приложения к летописи">
+    {wisdom266Enabled&&<Action681 data-wisdom266-open icon={<Sigil kind="story"/>} onClick={openWisdom266}>Правила мира</Action681>}
+    {tools.map(([id,label,icon])=><Action681 key={id} aria-pressed={chapter===id} icon={<Sigil kind={icon}/>} onClick={()=>turn(id)}>{label}</Action681>)}
+   </Nav681>
+  </Frame681>}
  </dialog>;
 }

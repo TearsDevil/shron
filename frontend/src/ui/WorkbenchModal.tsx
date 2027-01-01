@@ -1,3 +1,5 @@
+import {Action681,Meter681} from "./gameKit681/GameKit681";
+import "./storage682.css";
 import "./visual678.css";
 import {Yard335} from "./Yard335";
 import {FirstWorkbenchLesson220} from "./FirstWorkbenchLesson220";
@@ -164,7 +166,7 @@ export const WorkbenchModal: React.FC = () => {
     finally{pending.current=false;setBusy(false);}
   };
   return (
-    <GameWindow data-visual678="workbench" label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
+    <GameWindow data-kit682="workbench" data-visual678="workbench" label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
       canClose={!busy} onClose={()=>setActiveModal("NONE")}>
       {close=><>
         <GameMedallion type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={close}>✕</GameMedallion>
@@ -188,20 +190,20 @@ export const WorkbenchModal: React.FC = () => {
             <WorkshopScene160 choose={selectFocus} busy={busy}/>
             {advice&&<details className="workshop161-recipe-filter"><summary>Совет мастера</summary><section className="workshop161-master-advice" aria-label="Совет мастера">
               <div><p>{advice.text}</p></div>
-              <GameButton disabled={busy} onClick={()=>advice.focus?selectFocus(advice.focus):advice.equip?openGearPrep160({code:advice.equip.kind,label:advice.text,recipeCode:advice.equip.item.template_code,action:"craft",itemId:advice.equip.item.id}):undefined}>{advice.action}</GameButton>
+              <Action681 disabled={busy} onClick={()=>advice.focus?selectFocus(advice.focus):advice.equip?openGearPrep160({code:advice.equip.kind,label:advice.text,recipeCode:advice.equip.item.template_code,action:"craft",itemId:advice.equip.item.id}):undefined}>{advice.action}</Action681>
             </section></details>}
-            {!lesson&&<GameButton disabled={busy} icon={<Art220 name="recipe" size={22}/>} onClick={()=>setLesson(true)}>Помощь по ремеслу</GameButton>}
+            {!lesson&&<Action681 disabled={busy} icon={<Art220 name="recipe" size={22}/>} onClick={()=>setLesson(true)}>Помощь по ремеслу</Action681>}
             {token&&<VoicePoint token={token} ids={["first_workbench"]}/>}
           </>}
-          {expanded&&<GameButton className="recipe220-to-stations" disabled={busy} onClick={()=>{setExpanded(false);setMore(false);setBooksOpen(false);setReceipt(null)}}>‹ Рабочие места</GameButton>}
+          {expanded&&<Action681 className="recipe220-to-stations" disabled={busy} onClick={()=>{setExpanded(false);setMore(false);setBooksOpen(false);setReceipt(null)}}>‹ Рабочие места</Action681>}
           <details className="workshop161-all-sections" open={more} onToggle={e=>setMore(e.currentTarget.open)}>
             <summary>{expanded?"Сменить раздел · "+sectionName:"Все разделы"}</summary>
             <div className="stations bench-modes workshop160-modes" role="group" aria-label="Разделы мастерской">
-              {tabs.map(([id,label])=><GameButton type="button" tone="quiet" key={id}
-                disabled={busy} aria-pressed={expanded&&mode===id} onClick={()=>selectFocus({mode:id})}>{label}</GameButton>)}
+              {tabs.map(([id,label])=><Action681 type="button" tone="quiet" key={id}
+                disabled={busy} aria-pressed={expanded&&mode===id} onClick={()=>selectFocus({mode:id})}>{label}</Action681>)}
             </div>
           </details>
-          {!expanded&&!craftingBook&&<div className="bench-book-status"><p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>{bookStatus==="error"&&<GameButton onClick={()=>void reloadBook(true)}>Повторить загрузку</GameButton>}</div>}
+          {!expanded&&!craftingBook&&<div className="bench-book-status"><p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>{bookStatus==="error"&&<Action681 onClick={()=>void reloadBook(true)}>Повторить загрузку</Action681>}</div>}
         </>}
         {receipt&&!repair&&<div ref={receiptRef}><WorkshopReceipt160View receipt={receipt} busy={busy}
           closeBag={()=>setActiveModal("BAG")} back={()=>{setReceipt(null);requestAnimationFrame(()=>recipePanel.current?.scrollIntoView({block:"start"}));}}
@@ -212,7 +214,7 @@ export const WorkbenchModal: React.FC = () => {
           {!!damaged.length&&<div className="inv080-repair-pick" aria-label="Повреждённые предметы">{damaged.map(i=><button type="button" className="repair254-tile" disabled={busy} key={i.id} aria-label={i.name} aria-pressed={repairItem?.id===i.id} onClick={()=>{chooseRepair(i.id);setRepaired(null);}}><Goods code={artCode160(i)} variant={i.equipment160?.id??i.genetics.equipment160} name={i.name} rarity={rarity160(i)} relicPhase={i.equipment160?.relic252?.phase} cudgelAppearance267={i.cudgelAppearance267}/></button>)}</div>}
           {repairItem?<div className="inv080-repair-body">
             <div className="inv080-repair-art repair254-summary"><Goods code={artCode160(repairItem)} variant={repairItem.equipment160?.id??repairItem.genetics.equipment160} name={repairItem.name} rarity={rarity160(repairItem)} relicPhase={repairItem.equipment160?.relic252?.phase} cudgelAppearance267={repairItem.cudgelAppearance267}/>
-             <GameMeter label="Прочность" value={repairItem.durability} max={repairItem.max_durability}/>
+             <Meter681 label="Прочность" current={repairItem.durability} max={repairItem.max_durability} kind="wear"/>
              <strong className="repair249-durability">После починки: {repairItem.max_durability} / {repairItem.max_durability}</strong>
              {repairItem.equipped_slot&&<small>Надето на героя</small>}
             </div>
@@ -259,9 +261,9 @@ export const WorkbenchModal: React.FC = () => {
             {mode!=="upgrade"&&<details className="workshop161-recipe-filter" open={booksOpen} onToggle={e=>setBooksOpen(e.currentTarget.open)}>
               <summary>Книга · {bookName}</summary>
               <div className="workshop160-book-tabs" role="group" aria-label="Книги рецептов">
-               <GameButton disabled={busy} aria-pressed={area==="native"} onClick={()=>{setArea("native");setCategory("all");setFocusRecipe(undefined);setFocusJob(undefined);setBooksOpen(false);}}>Обычные чертежи</GameButton>
-               {gearBook&&<GameButton disabled={busy} aria-pressed={area==="gear"} onClick={()=>{setArea("gear");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Трофейные изделия</GameButton>}
-               {craftingBook.workshop125&&<GameButton disabled={busy} aria-pressed={area==="supplies"} onClick={()=>{setArea("supplies");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Припасы</GameButton>}
+               <Action681 disabled={busy} aria-pressed={area==="native"} onClick={()=>{setArea("native");setCategory("all");setFocusRecipe(undefined);setFocusJob(undefined);setBooksOpen(false);}}>Обычные чертежи</Action681>
+               {gearBook&&<Action681 disabled={busy} aria-pressed={area==="gear"} onClick={()=>{setArea("gear");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Трофейные изделия</Action681>}
+               {craftingBook.workshop125&&<Action681 disabled={busy} aria-pressed={area==="supplies"} onClick={()=>{setArea("supplies");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Припасы</Action681>}
               </div></details>}
             {mode!=="upgrade"&&area!=="supplies"&&<WorkshopCategories160 category={category} choose={setCategory} busy={busy}/>}
             {area==="native"&&mode!=="upgrade"&&<Practice key={focusEpoch} book={craftingBook} resources={resources} items={inventory} bench={wbLevel}
@@ -305,11 +307,11 @@ export const WorkbenchModal: React.FC = () => {
                 ["CATALYST","4. Катализатор",catalystItem],
               ] as const).map(([slot,label,item])=>{
                 const locked=slot==="CATALYST"&&!catalystUnlocked;
-                return <GameButton type="button" tone="quiet" key={slot} className={`wb-slot ${locked?"wb-slot--locked":item?"wb-slot--filled":""}`}
+                return <Action681 type="button" tone="quiet" key={slot} className={`wb-slot ${locked?"wb-slot--locked":item?"wb-slot--filled":""}`}
                   disabled={busy||locked} onClick={()=>setPickingSlot(slot)}>
                   <span>{label}{locked?" · Ур. 2":""}</span>
                   <strong>{locked?"Нужно улучшение":item?<Goods code={item.template_code} name={item.genetics.custom_name} variant={item.equipment160?.id??item.genetics.equipment160} rarity={rarity160(item)} cudgelAppearance267={item.cudgelAppearance267}/>:"+ Выбрать"}</strong>
-                </GameButton>;
+                </Action681>;
               })}
             </div>
             {pickingSlot && (
@@ -344,7 +346,7 @@ export const WorkbenchModal: React.FC = () => {
               <Goods code={current.code} name={current.name}/> · {job?.name} {current.need} · {requirements220(wbLevel,current.level,"Верстак")}<br/>
               Качество {catalystItem?current.catLow:current.low}–{catalystItem?current.catHigh:current.high} · {forecast(current,!!catalystItem)}
               </> : "Пробная сборка · возможна потеря сырья"}</p>}
-            <GameButton
+            <Action681
               type="button"
               tone="primary"
               className="iron-btn"
@@ -352,7 +354,7 @@ export const WorkbenchModal: React.FC = () => {
               onClick={() => void handleCraft()}
             >
               Испытать сборку
-            </GameButton>
+            </Action681>
           </details>
         ):null}
         </div>
