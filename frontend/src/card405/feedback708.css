@@ -1,0 +1,57 @@
+/* The existing arena/rig/drawn-card animations receive the same accepted cue;
+   these two small companion effects never change layout or capture input. */
+.card708-playmark{position:absolute;z-index:5;pointer-events:none;top:45%;left:50%;max-width:82%;padding:5px 11px;transform:translate(-50%,-50%);border:1px solid #d9ac63;border-radius:4px;background:linear-gradient(#352318,#1b140d);color:#f9e5ae;font:700 .88rem/1.15 Georgia,serif;text-align:center;overflow-wrap:anywhere;text-shadow:0 2px #000;box-shadow:0 3px 8px #0009}
+.card708-playmark{display:flex;align-items:center;gap:7px}.card708-playmark img{width:clamp(29px,9vw,44px);height:clamp(29px,9vw,44px);object-fit:contain;border:1px solid #af8650;border-radius:3px;filter:drop-shadow(0 2px 3px #0008)}.card708-playmark span{min-width:0}.card708-playmark small{display:block;color:#c8aa75;font:.65rem/1.2 system-ui,sans-serif}
+.card708-turncue{position:absolute;z-index:5;pointer-events:none;top:38%;left:50%;transform:translate(-50%,-50%);max-width:86%;padding:6px 14px;color:#fbe7ad;font:700 1.1rem/1.1 Georgia,serif;text-align:center;text-shadow:0 2px 3px #000;background:linear-gradient(90deg,transparent,#392716f0 15%,#392716f0 85%,transparent)}
+.card708-guardflash{position:absolute;z-index:3;pointer-events:none;left:17%;bottom:14%;width:35%;height:45%;border:3px solid #cadfdbb0;border-radius:50%;box-shadow:inset 0 0 20px #d0eaf37a,0 0 10px #d0eaf37a;transform:scale(.85)}
+.card708-defeatmark{position:fixed;z-index:1600;pointer-events:none;top:calc(env(safe-area-inset-top) + 91px);left:50%;width:min(82vw,370px);transform:translateX(-50%);color:#ffe8ad;text-align:center;padding:12px 18px;background:linear-gradient(90deg,transparent,#20140df5 14%,#20140df5 86%,transparent);border-block:1px solid #a98149;font:700 1.1rem/1.15 Georgia,serif;text-shadow:0 2px 4px #000}
+.card708-defeatmark b{display:block;font-size:.86rem;overflow-wrap:anywhere;color:#e7c990}
+@media(prefers-reduced-motion:no-preference){
+ .card708-playmark{animation:card708-play .55s ease-out both}
+ .card708-turncue{animation:card708-turn .60s ease-out both}
+ .card708-guardflash{animation:card708-guard .50s ease-out both}
+ .card708-defeatmark{animation:card708-victory .70s ease-out both}
+}
+@keyframes card708-play{0%{opacity:0;transform:translate(-50%,-35%) scale(.91)}22%,62%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-68%) scale(1.01)}}
+@keyframes card708-turn{from{opacity:0;transform:translate(-50%,-42%)}20%,66%{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-58%)}}
+@keyframes card708-guard{0%{opacity:0;transform:scale(.6)}32%{opacity:1}to{opacity:0;transform:scale(1.14)}}
+@keyframes card708-victory{0%{opacity:0;transform:translate(-50%,8px)}24%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+@media(prefers-reduced-motion:reduce){.card708-playmark,.card708-turncue,.card708-guardflash,.card708-defeatmark{display:none}}
+
+/* Short 200% viewport: the central arena scrolls first. Existing 44dvh
+   cap clipped the bottom retreat/sync row; give controls room and keep
+   the independent footer scroll as emergency access. */
+@media(max-width:360px) and (max-height:500px){
+ .card523-shell[data-card682][data-card702] .card681-footer{max-height:58dvh;padding:3px 7px 5px;overflow:auto}
+ .card523-shell[data-card682][data-card702] .card681-footer>p{max-height:1.24em;margin-bottom:2px}
+ .card523-shell[data-card682][data-card702] .card702-pile i{display:none}
+ .card523-shell[data-card682][data-card702] .card702-pile{padding:3px;flex-basis:20%;align-self:stretch}
+ .card523-shell[data-card682][data-card702] .card681-footer button{line-height:1.1;padding-block:5px}
+}
+
+
+/* Accepted exact regional background, the previous fallback stays below it. */
+.card523-shell[data-card682] .card523-arena[data-arena706] .card681-depth-scene{
+ background:linear-gradient(180deg,#1022225e,transparent 22%,transparent 70%,#141b17bc),radial-gradient(ellipse,#b9d1c20a 25%,#0b171e73 100%),var(--card708-landscape,none) center 54%/cover,var(--card523-landscape,none) center 54%/cover;
+}
+.card708-defeated-art{display:block;width:min(144px,42vw);height:72px;object-fit:contain;object-position:center bottom;margin:-5px auto 0;filter:drop-shadow(0 3px 4px #000a)}
+@media(max-height:500px){.card708-defeated-art{height:46px}}
+
+/* Extremely short screens: keep the full enemy name, numerical health and
+   phase, but leave a lower region for the two actual actors. No font scaling
+   override; the action rail and scrollable main remain independent. */
+@media(max-height:500px){
+ .card523-shell[data-card682][data-card702=retained] .card523-arena[data-pose708] .card523-enemy-head{
+  inset:2px 6px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,28%);column-gap:4px;
+  align-items:start;padding:0 3px 2px;background:linear-gradient(#181811c9,transparent);
+ }
+ .card523-shell[data-card682][data-card702=retained] .card523-arena[data-pose708] .card523-enemy-head>[data-kit681=meter]{min-width:0;width:100%}
+ .card523-shell[data-card682][data-card702=retained] .card523-arena[data-pose708] .card523-enemy-head .kit681-meter-caption{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;align-items:start;text-align:left;overflow-wrap:anywhere;line-height:1.04
+ }
+ .card523-shell[data-card682][data-card702=retained] .card523-arena[data-pose708] .card523-enemy-head .kit681-meter-caption strong{white-space:nowrap;align-self:start}
+ .card523-shell[data-card682][data-card702=retained] .card523-arena[data-pose708] .card523-enemy-head .kit681-meter-track{min-height:8px;height:8px}
+ .card523-shell[data-card682][data-card702=retained] .card523-arena[data-pose708] .card523-enemy-head [data-kit681=plate]{
+  min-width:0;max-width:100%;padding:2px 5px;text-align:center;overflow-wrap:anywhere;line-height:1.1;align-self:start
+ }
+}

@@ -74,6 +74,9 @@ import { Goods, Gauge } from "./Artwork";
 import {flushSync} from "react-dom";
 import React,{lazy,Suspense,useEffect,useRef,useState} from "react";
 const RoadCard431=lazy(()=>import("../card405/RoadCard431"));
+import {acceptedCardFeedback708,type CardFeedback708} from "../card405/feedback708";
+import {ambientFrame708} from "../card405/ambientArt708";
+import "../card405/feedback708.css";
 import { request,gameApi } from "../api/client";
 import { useGameStore } from "../store/useGameStore";
 import { art,followRoute,LivingWorldStage,resident124Art,type Resident124Id,type Point } from "../game/LivingWorldStage";
@@ -414,9 +417,15 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const cardPost538=useRef<AbortController>();
   const cardFence538=useRef(false);
   const [cardRecovery538,setCardRecovery538]=useState(false);
+  const [cardFeedback708,setCardFeedback708]=useState<CardFeedback708>();
+  useEffect(()=>{
+    if(!cardFeedback708)return;
+    const timer=window.setTimeout(()=>setCardFeedback708(current=>current===cardFeedback708?undefined:current),700);
+    return()=>window.clearTimeout(timer);
+  },[cardFeedback708]);
   const fenceCard538=(value:boolean)=>{cardFence538.current=value;setCardRecovery538(value)};
   function recoverCard538(){
-    fenceCard538(true);fail("Сверяем бой без дополнительного хода…");
+    setCardFeedback708(undefined);fenceCard538(true);fail("Сверяем бой без дополнительного хода…");
     if(gate.current){pending.current=true;cardPost538.current?.abort();return}
     void sync();
   }
@@ -470,7 +479,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     try {
       const latest=await request<Story>("/v030/snapshot",token,undefined,controller.signal);
       if(ticket!==seq.current||controller.signal.aborted||!apply(latest))return;
-      fenceCard538(false);
+      setCardFeedback708(undefined);fenceCard538(false);
       rememberAutoReturn161(latest,lastState.current);
       fail("");
       if(latest.edge){
@@ -501,7 +510,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
         syncRead.current=undefined;
         read?.abort();
         sideRead.current?.abort();
-        motion.current?.cancel();
+        motion.current?.cancel();setCardFeedback708(undefined);
       }
     };
     const unsubscribe=subscribeForeground136(wake);
@@ -553,7 +562,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     wait(true);fail("");
     const controller=new AbortController();
     const cardAction538=!!state.edge?.card431&&action.startsWith("card431:");
-    if(cardAction538)cardPost538.current=controller;
+    if(cardAction538){cardPost538.current=controller;setCardFeedback708(undefined);}
     const timeout=window.setTimeout(()=>controller.abort(),12000);
     try{
       const entering=state.done&&!state.edge&&isDeparture137(action);
@@ -646,7 +655,12 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       rememberAutoReturn161(next,state);
       flushSync(()=>{
         setTravelQuip(line?{revision:next.revision,line}:undefined);
-        walk(false);apply(next);if(next.edge || next.room!=="izba")closeWorldMap();
+        walk(false);
+        const applied=apply(next);
+        if(applied&&cardAction538&&!controller.signal.aborted&&!cardFence538.current&&isForeground136())
+          setCardFeedback708(acceptedCardFeedback708(state,next,action));
+        else setCardFeedback708(undefined);
+        if(next.edge || next.room!=="izba")closeWorldMap();
         if(PRIVATE_PROLOGUE225&&state.firstEvening224&&!state.done&&next.revision===state.revision+1){
           const burning=next.personalStove224?.toLowerCase()==="burning";
           if(action==="stove_inspected")setHearthBeat225(burning?"burning":"embers");
@@ -1357,7 +1371,10 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
         prepareGear={prepareGear}
         mire={{open:!!state?.mireStory?.canOpen,reopen:state?.mireStory?.mustResume,action:()=>{closeWorldMap();enterMire();}}}
         ridge={{open:!!state?.ridgeStory?.canOpen,reopen:state?.ridgeStory?.mustResume,action:()=>{closeWorldMap();enterRidge();}}}/>
-    </Suspense>}{screen}</>;
+    </Suspense>}{screen}
+      {cardFeedback708?.victory&&cardFeedback708.revision===state?.revision&&
+        <div key={cardFeedback708.revision} className="card708-defeatmark" data-card-defeat708="committed" aria-hidden="true">{(()=>{const defeated=ambientFrame708(cardFeedback708.victory?.enemyName,true,"defeated");return defeated?<img className="card708-defeated-art" src={defeated.url} alt="" onError={e=>e.currentTarget.hidden=true}/>:null;})()}Путь свободен<b>{cardFeedback708.victory.enemyName} · повержен</b></div>}
+    </>;
   if(openingIntro224&&state?.intro224)return withMap(<RescuePrologue224 key={player.id} viewer={player.id} intro={state.intro224}
     busy={busy} error={error} prepareNext={()=>warmCreation230(player.id,state.presets??[])} onRetry={()=>void sync()} onComplete={()=>void command("intro224_seen")}/>);
   if(state?.presets?.length)return withMap(<HeroCreation viewer={state.intro224?player.id:undefined} key={player.id} presets={state.presets} origins={state.origins??[]}
@@ -1380,7 +1397,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   if(openMire)return withMap(<MireEntry key={player.id} viewerId={player.id} token={token} onClose={leaveMire} forced={forceMire} heroPreset={player.appearance?.preset??state?.preset??fallbackPreset}/>);
   if(activeHunt)return withMap(<Suspense fallback={<p role="status">Ищем охотничью тропу…</p>}><Hunt key={player.id} token={token}
     region={activeHunt} preset={player.appearance?.preset??state?.preset??fallbackPreset} initial={huntState} onChange={saveHunt} onClose={leaveHunt}/></Suspense>);
-  if(state?.edge?.card431)return withMap(<Suspense fallback={<p role="status">Открываем закреплённый бой…</p>}><RoadCard431 v={state.edge.card431} revision={state.revision} busy={busy||cardRecovery538} notice={error||state.edge.notice} send={action=>void command(action)} sync={recoverCard538}/></Suspense>);
+  if(state?.edge?.card431)return withMap(<Suspense fallback={<p role="status">Открываем закреплённый бой…</p>}><RoadCard431 v={state.edge.card431} revision={state.revision} busy={busy||cardRecovery538} notice={error||state.edge.notice} send={action=>void command(action)} sync={recoverCard538} feedback={cardFeedback708}/></Suspense>);
   if(state?.edge&&(fighting143(state.done,state.stage,state.edge)||
     (!state.done&&state.stage===3&&state.edge.shishigaOutcome143&&dismissedDuel143!==state.revision))){
     const edge=state.edge;

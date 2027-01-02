@@ -12,7 +12,10 @@ export const cardArt405 = {
   "c454_038": "assets/card097/c454_038.webp",
   "c454_053": "assets/card097/c454_053.webp",
   "c454_081": "assets/card097/c454_081.webp",
-  "c454_101": "assets/card097/c454_101.webp"
+  "c454_101": "assets/card097/c454_101.webp",
+  "c454_022": "assets/card097/c454_022.webp",
+  "c454_031": "assets/card097/c454_031.webp",
+  "c454_103": "assets/card097/c454_103.webp"
 } as Record<string,string>,
   "frames": {
     "wax_seals": "",
@@ -45,3 +48,14 @@ export const cardArt405 = {
     "consumable": "wax_seals"
   }
 } as const;
+
+
+// Exact approved 705 artwork uses the actual native source. Old pinned decks
+// and broken/unknown equipment keep the existing category glyph if unmatched.
+export function cardArtwork708(code:string,source:{weapon?:string;weaponUsable:boolean;shieldUsable:boolean}):string|undefined{
+ if(!Object.hasOwn(cardArt405.cards,code))return undefined;
+ if(Object.hasOwn(cardArt405.conditionalCards,code)&&!source.shieldUsable)return undefined;
+ if(code==="c454_022"&&(!source.weaponUsable||source.weapon!=="iron_cleaver"))return undefined;
+ if((code==="c454_031"||code==="c454_103")&&(!source.weaponUsable||!(source.weapon==="hunter_spear"||source.weapon==="polearm_pike")))return undefined;
+ return cardArt405.cards[code];
+}

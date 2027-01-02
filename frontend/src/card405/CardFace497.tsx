@@ -2,7 +2,7 @@ import {AfterPlay700,type afterPlay700} from "./AfterPlay700";
 import {Indicator452} from "./CombatIndicators452";
 import {cardArt405} from "./art";
 import {frame681} from "./frame681";
-import type {CSSProperties} from "react";
+import {useState,type CSSProperties} from "react";
 export type Preview497={label:string;value?:number|string;condition?:string;detail?:string};
 export type CardPreview497={id:string;code:string;name:string;cost:number;staminaCost?:number;description:string;enabled:boolean;sourceRole?:string;sourceTemplate?:string;sourceName?:string;preview?:Preview497[];previewReasons?:string[]};
 const roles:Record<string,string>={weapon:"оружие",shield:"щит",armor:"броня",boots:"обувь",body:"тело",skill:"умение",supply:"припас",magic:"наговор",memory:"память вещи"};
@@ -26,12 +26,14 @@ function Effect497({effect,extended=false,primary=false}:{effect:Preview497;exte
  return <li className={"card497-effect"+(primary?" card523-primary":"")}><span>{glyph&&<span className="card523-glyph" aria-hidden="true">{glyph} </span>}{label}{value(effect.value)!==null&&<> <b>{effect.value}</b></>}</span>{effect.condition&&<small title={effect.condition}>{!extended&&effect.condition.length>32?"Условно · подробнее":effect.condition}</small>}{extended&&effect.detail&&<small>{effect.detail}</small>}</li>;
 }
 export function CardFace497({card,art,selected,disabled,six,retained=false,drawn=false,onChoose}:{card:CardPreview497;art?:string;selected:boolean;disabled:boolean;six:boolean;retained?:boolean;drawn?:boolean;onChoose:()=>void}){
+ const [failedArt,setFailedArt]=useState<string>();
+ const shownArt=art&&art!==failedArt?art:undefined;
  const kind=category(card),frame=cardArt405.frames[cardArt405.frameCategories[kind]],rows=faceRows523(card,six);
  const blockedReason=!card.enabled?card.previewReasons?.[0]:undefined;
  const material=frame681(kind),area=material?.aperture;
  const frameStyle=material&&area?{"--frame681":`url("${material.url}")`,"--art-x681":100*area.x/416+"%","--art-y681":100*area.y/624+"%","--art-w681":100*area.w/416+"%","--art-h681":100*area.h/624+"%"} as CSSProperties:undefined;
  return <button type="button" className="card405-card card497-face" data-card-category={kind} data-card-available={card.enabled} data-frame681={material?.role} data-drawn702={drawn||undefined} style={frameStyle} aria-pressed={selected} disabled={disabled} onClick={onChoose}>
-  <span className="card497-picture" style={frame?{backgroundImage:`url("${import.meta.env.BASE_URL+frame}")`}:undefined}>{art?<img src={import.meta.env.BASE_URL+art} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>:<span className="card497-noart" aria-hidden="true">{marks667[kind]}</span>}<span className="card523-category">{labels523[kind]}</span><span className="card497-cost" aria-label={(retained&&card.staminaCost!=null?"Силы: ":six?"Усилие: ":"Силы: ")+(retained&&card.staminaCost!=null?card.staminaCost:card.cost)}>{retained&&card.staminaCost!=null?card.staminaCost:card.cost}<small>{retained&&card.staminaCost!=null?"сил":six?"усил.":"сил" }</small></span></span>
+  <span className="card497-picture" style={frame?{backgroundImage:`url("${import.meta.env.BASE_URL+frame}")`}:undefined}>{shownArt?<img src={import.meta.env.BASE_URL+shownArt} alt="" loading="lazy" decoding="async" onError={()=>setFailedArt(shownArt)}/>:<span className="card497-noart" aria-hidden="true">{marks667[kind]}</span>}<span className="card523-category">{labels523[kind]}</span><span className="card497-cost" aria-label={(retained&&card.staminaCost!=null?"Силы: ":six?"Усилие: ":"Силы: ")+(retained&&card.staminaCost!=null?card.staminaCost:card.cost)}>{retained&&card.staminaCost!=null?card.staminaCost:card.cost}<small>{retained&&card.staminaCost!=null?"сил":six?"усил.":"сил" }</small></span></span>
   <span className="card681-wordplate">
   <span className="card497-title">{retained?card.name.replace("Перехватить","Перехва\u00adтить").replace("Пригнуться","Пригнуть\u00adся"):card.name}</span>
 

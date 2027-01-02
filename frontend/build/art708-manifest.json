@@ -1,0 +1,264 @@
+{
+  "schema": "art708-approved-v1",
+  "items": [
+    {
+      "path": "frontend/public/assets/enemy704/forest_ghoul-idle.webp",
+      "id": "forest_ghoul",
+      "pose": "idle",
+      "sha256": "2d0763974323282bba6e6bcd7a48323d85b6b9faeaaf47aa703c13646be24d81",
+      "bytes": 45612
+    },
+    {
+      "path": "frontend/public/assets/enemy704/forest_ghoul-warning.webp",
+      "id": "forest_ghoul",
+      "pose": "warning",
+      "sha256": "006146b5c479f2cc9645501c31e6d0c6979dfde16f8f36d58c44a6d0154a13dc",
+      "bytes": 49134
+    },
+    {
+      "path": "frontend/public/assets/enemy704/forest_ghoul-attack.webp",
+      "id": "forest_ghoul",
+      "pose": "attack",
+      "sha256": "68e60e7d03a6f665db5f7911edabc73eacf4278ea9eb81140be4c518b372a0fe",
+      "bytes": 49622
+    },
+    {
+      "path": "frontend/public/assets/enemy704/forest_ghoul-defeated.webp",
+      "id": "forest_ghoul",
+      "pose": "defeated",
+      "sha256": "719678bc755b953c3cbf76fc2e220cf69bc51ee890deae4e2b1069483435832d",
+      "bytes": 31684
+    },
+    {
+      "path": "frontend/public/assets/enemy704/graveyard_ghoul-idle.webp",
+      "id": "graveyard_ghoul",
+      "pose": "idle",
+      "sha256": "074b33a39e69d0455af80fb7554c6295e358d6730cb0a887275d029ea1fce772",
+      "bytes": 34826
+    },
+    {
+      "path": "frontend/public/assets/enemy704/graveyard_ghoul-warning.webp",
+      "id": "graveyard_ghoul",
+      "pose": "warning",
+      "sha256": "57b79b41d4d96eee416e2d87e59c94d50aeb5db18d6b7d2a02fa4464a43e937a",
+      "bytes": 37700
+    },
+    {
+      "path": "frontend/public/assets/enemy704/graveyard_ghoul-attack.webp",
+      "id": "graveyard_ghoul",
+      "pose": "attack",
+      "sha256": "fc62c4da89109a82869bfb80ac3542c67064db32567e309faf0381c5dd3e6f73",
+      "bytes": 40090
+    },
+    {
+      "path": "frontend/public/assets/enemy704/graveyard_ghoul-defeated.webp",
+      "id": "graveyard_ghoul",
+      "pose": "defeated",
+      "sha256": "fba3261fcdd8832ffd46fa9cd8adb2de5d2cf8cfa6af4f252b0281705bd9169b",
+      "bytes": 27370
+    },
+    {
+      "path": "frontend/public/assets/enemy704/feral_dog-idle.webp",
+      "id": "feral_dog",
+      "pose": "idle",
+      "sha256": "6ba07fbb46c6d507b5a953c8783e13c23cbfe88142bf23c1aaa1e034b3d68b5e",
+      "bytes": 40732
+    },
+    {
+      "path": "frontend/public/assets/enemy704/feral_dog-warning.webp",
+      "id": "feral_dog",
+      "pose": "warning",
+      "sha256": "cdc2249e6107ef4dc21e402d7b7b28df474a470febdef57169abd63c1bf77c5f",
+      "bytes": 39596
+    },
+    {
+      "path": "frontend/public/assets/enemy704/feral_dog-attack.webp",
+      "id": "feral_dog",
+      "pose": "attack",
+      "sha256": "293440dda58f651614704e69f9ab388d1574e54e69ff7d8af02eab1bc169de00",
+      "bytes": 38326
+    },
+    {
+      "path": "frontend/public/assets/enemy704/feral_dog-defeated.webp",
+      "id": "feral_dog",
+      "pose": "defeated",
+      "sha256": "48711a2b4dcb3ad7e97ddaa368e6f1c0c809e7a61498916f7ca5c0926b8b2cbd",
+      "bytes": 27180
+    },
+    {
+      "path": "frontend/public/assets/enemy704/stone_guardian-idle.webp",
+      "id": "stone_guardian",
+      "pose": "idle",
+      "sha256": "2c455739550e70bf87949132079147333edd786c428dfb4d3e7bed6c6caf76e7",
+      "bytes": 55482
+    },
+    {
+      "path": "frontend/public/assets/enemy704/stone_guardian-warning.webp",
+      "id": "stone_guardian",
+      "pose": "warning",
+      "sha256": "c355613b89364f1f84a88956379511bb8078d9f89ca29577456ea68ffa9372ae",
+      "bytes": 56082
+    },
+    {
+      "path": "frontend/public/assets/enemy704/stone_guardian-attack.webp",
+      "id": "stone_guardian",
+      "pose": "attack",
+      "sha256": "33d0e4b7063787a5ea5078cde43655a8ce3090a6d7d654264e42a394a106131b",
+      "bytes": 66334
+    },
+    {
+      "path": "frontend/public/assets/enemy704/stone_guardian-defeated.webp",
+      "id": "stone_guardian",
+      "pose": "defeated",
+      "sha256": "39f73edda2e3d4100aa4d1668c81c8992c86adbca84bc4ee48b8b56a1531e903",
+      "bytes": 41680
+    },
+    {
+      "path": "frontend/public/assets/enemy704/water_ghoul-idle.webp",
+      "id": "water_ghoul",
+      "pose": "idle",
+      "sha256": "a1725215a44264309201ece9e6b92a6e687b4941800dd712ebc66736e10644e9",
+      "bytes": 57926
+    },
+    {
+      "path": "frontend/public/assets/enemy704/water_ghoul-warning.webp",
+      "id": "water_ghoul",
+      "pose": "warning",
+      "sha256": "d950e4d2884cfe7200634efc07a3b60a4f7c915f7a406b7f7e0122137f03a16f",
+      "bytes": 59020
+    },
+    {
+      "path": "frontend/public/assets/enemy704/water_ghoul-attack.webp",
+      "id": "water_ghoul",
+      "pose": "attack",
+      "sha256": "7dd20f70244061ea9df31d699fcb3f094a09410067b58ec47248dcba32922c66",
+      "bytes": 73108
+    },
+    {
+      "path": "frontend/public/assets/enemy704/water_ghoul-defeated.webp",
+      "id": "water_ghoul",
+      "pose": "defeated",
+      "sha256": "2ee13b8e8cac218e6f7835c2bf39fefdcf43b6ced8893c139e11fe50590113c2",
+      "bytes": 40666
+    },
+    {
+      "path": "frontend/public/assets/enemy704/defiled_guard-idle.webp",
+      "id": "defiled_guard",
+      "pose": "idle",
+      "sha256": "eac85634af768506039e73a32a3ade25a16020973913e7f008685036b388eae7",
+      "bytes": 44836
+    },
+    {
+      "path": "frontend/public/assets/enemy704/defiled_guard-warning.webp",
+      "id": "defiled_guard",
+      "pose": "warning",
+      "sha256": "1e6953ffda5b0f6f4072aa3833eeef411664f6dfc1ae0df21efe1d49d8eebda9",
+      "bytes": 52824
+    },
+    {
+      "path": "frontend/public/assets/enemy704/defiled_guard-attack.webp",
+      "id": "defiled_guard",
+      "pose": "attack",
+      "sha256": "1871e97ef5311622b7c35609cae832b0f2ddddb1815081f0f4c0a73b46e7a90c",
+      "bytes": 50614
+    },
+    {
+      "path": "frontend/public/assets/enemy704/defiled_guard-defeated.webp",
+      "id": "defiled_guard",
+      "pose": "defeated",
+      "sha256": "f5673b776b3452020a96221af206f464ea0d96eedb5455217a7eb9d5e001f211",
+      "bytes": 38114
+    },
+    {
+      "path": "frontend/public/assets/enemy704/rift_creature-idle.webp",
+      "id": "rift_creature",
+      "pose": "idle",
+      "sha256": "bde5c02eb8e5eba895a644be4ea8a8a2c5dfcb2c315bb1d7c29fbfc36f9e9eed",
+      "bytes": 54516
+    },
+    {
+      "path": "frontend/public/assets/enemy704/rift_creature-warning.webp",
+      "id": "rift_creature",
+      "pose": "warning",
+      "sha256": "0f18d8b993e32b452dbe513c96c7799e691ada8a6136f7ba92285f7e48038107",
+      "bytes": 68190
+    },
+    {
+      "path": "frontend/public/assets/enemy704/rift_creature-attack.webp",
+      "id": "rift_creature",
+      "pose": "attack",
+      "sha256": "9ecb5d7e236bb28f31037630b3939c2ea1598bf2b2ee5fece2d7985c0633b49b",
+      "bytes": 66514
+    },
+    {
+      "path": "frontend/public/assets/enemy704/rift_creature-defeated.webp",
+      "id": "rift_creature",
+      "pose": "defeated",
+      "sha256": "fbc6c08f44d9d2d2ffaea17df3e899357e873af1a68cd96c75412f6b9f4cd844",
+      "bytes": 49138
+    },
+    {
+      "path": "frontend/public/assets/enemy704/sluice_shadow-idle.webp",
+      "id": "sluice_shadow",
+      "pose": "idle",
+      "sha256": "e10f6571ed437eaef472731413e4a2abea854de31160ae273c7c59ae349b11c3",
+      "bytes": 56764
+    },
+    {
+      "path": "frontend/public/assets/enemy704/sluice_shadow-warning.webp",
+      "id": "sluice_shadow",
+      "pose": "warning",
+      "sha256": "2663dab8c2458fcc9af967f5de9dccfacc68a53ba7e3a8622026b15037f22b9b",
+      "bytes": 73012
+    },
+    {
+      "path": "frontend/public/assets/enemy704/sluice_shadow-attack.webp",
+      "id": "sluice_shadow",
+      "pose": "attack",
+      "sha256": "5988878288d03eaba4afe1a29626c0f3a56499ad8c17868017fb5dff92c7b07a",
+      "bytes": 99730
+    },
+    {
+      "path": "frontend/public/assets/enemy704/sluice_shadow-defeated.webp",
+      "id": "sluice_shadow",
+      "pose": "defeated",
+      "sha256": "4101bf57320929baf3aced884828735e7881a302a62b821a8d3b0a446298b414",
+      "bytes": 52808
+    },
+    {
+      "path": "frontend/public/assets/arena706-approved/root-rift.webp",
+      "id": "root-rift",
+      "pose": null,
+      "sha256": "0653f4f432268a1c716ecb299c58e04836ebd26252ca18dad1b82f796bcd4b2f",
+      "bytes": 117822
+    },
+    {
+      "path": "frontend/public/assets/arena706-approved/tikhovodie.webp",
+      "id": "tikhovodie",
+      "pose": null,
+      "sha256": "e3ae0bd1f122bbaba32c5bd538fe7f4dc54dd8e66da703283f18f401dda5a851",
+      "bytes": 111354
+    },
+    {
+      "path": "frontend/public/assets/card097/c454_022.webp",
+      "id": "c454_022",
+      "pose": null,
+      "sha256": "2b1b9d497ada73aa1ceebeef824a752af39f1c8a012e06bd6714eb1bbb275733",
+      "bytes": 54810
+    },
+    {
+      "path": "frontend/public/assets/card097/c454_031.webp",
+      "id": "c454_031",
+      "pose": null,
+      "sha256": "f5d6aa247bc04b81c426c6106d4634d82bc6cd04a2d8d9da4fdf1643139e6611",
+      "bytes": 52784
+    },
+    {
+      "path": "frontend/public/assets/card097/c454_103.webp",
+      "id": "c454_103",
+      "pose": null,
+      "sha256": "80acbd62e758cadf089b27f345f200eedc39c5f51231ddd0cc0ac6e093efca6b",
+      "bytes": 55338
+    }
+  ]
+}
