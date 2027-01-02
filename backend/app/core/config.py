@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     enable_elite226: bool = False  # newly started road Lovchiy, no global difficulty changes
     enable_raid_damage249: bool = False  # isolated balance: explicit damage only; small-party acceptance required
     enable_siege226: bool = False  # closed 226 watch; no legacy attendance-derived costs
+    enable_card702_dead_village: bool = False
+    enable_card702_drowned_mill: bool = False
+    enable_card702_idol_shrine: bool = False
+    enable_card702_tikhovodie: bool = False
+    enable_card702_graveyard: bool = False  # new ambient Graveyard only; independent drain
+    enable_card702_retained: bool = False  # new encounters only; pinned sessions drain independently
     enable_card663_release: bool = False  # fresh verified ambient admission only
     enable_card631_quality: bool = False  # exact role quality pilot, admissions only
     enable_card603_quality: bool = False  # exact standard weapon craft successor; old pins unchanged

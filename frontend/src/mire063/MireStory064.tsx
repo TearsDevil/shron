@@ -90,11 +90,11 @@ function ChoiceButtons({choices,busy,send}:{choices:Choice[];busy:boolean;send:(
   <span>{c.label}</span><i aria-hidden="true"/>
  </button>)}</div>;
 }
-function Goal({story,pulse,hideNote=false}:{story:Mire;pulse?:StoryPulse;hideNote?:boolean}){
- return <section className="mire-goal" aria-label="Текущая цель" data-fresh={pulse?.goal||undefined}>
+function Goal({story,pulse,hideNote=false,compact702=false}:{story:Mire;pulse?:StoryPulse;hideNote?:boolean;compact702?:boolean}){
+ return <section className="mire-goal" aria-label="Текущая цель" data-compact702={compact702||undefined} data-fresh={pulse?.goal||undefined}>
   {story.campaign171?<HearthSigil171 className="campaign171-native-sigil"/>:<img src="/assets/042/tracks.webp" alt="" decoding="async"/>}
-  <div><small>{story.campaign171?"ПОСЛЕДНИЙ ОЧАГ · ГЛАВА "+story.campaign171.chapter.number:"СЕЙЧАС"}</small><h2>{story.objective}</h2>{!hideNote&&story.note&&story.note!==story.epilogue&&<p role="status">{story.note}</p>}
-   {story.campaign171&&<><CampaignProgress171 campaign={story.campaign171}/><details className="campaign171-native-book"><summary>Книга «Последний очаг»</summary><div className="campaign171-story-pocket"><CampaignBook171 campaign={story.campaign171}/></div></details></>}</div>
+  <div><small>{story.campaign171?"ПОСЛЕДНИЙ ОЧАГ · ГЛАВА "+story.campaign171.chapter.number:"СЕЙЧАС"}</small><h2>{story.objective}</h2>{!hideNote&&story.note&&story.note!==story.epilogue&&(compact702?<details><summary>Сведения о пути</summary><p>{story.note}</p></details>:<p role="status">{story.note}</p>)}
+   {story.campaign171&&<>{!compact702&&<CampaignProgress171 campaign={story.campaign171}/>}<details className="campaign171-native-book"><summary>Книга «Последний очаг»</summary><div className="campaign171-story-pocket"><CampaignBook171 campaign={story.campaign171}/></div></details></>}</div>
  </section>;
 }
 function Combat({story,battle,blocked,send,command,pending,reaction,pulse,livingCue,finishing,onSync,syncing,error}:{story:Mire;battle:Battle;blocked:boolean;send:(action:string,opts?:CommandOptions)=>void;command?:ActionId;pending?:ActionId;reaction?:TurnEvent;pulse?:StoryPulse;livingCue?:LivingCue;finishing?:"victory"|"defeat";onSync:()=>void;syncing:boolean;error?:string}){
@@ -282,7 +282,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    outcome={<>{result&&(result==="home"?<Outcome084 compact kind="home" note={story.note}/>:
     <BattleReceipt153 compact region="mire" receipt={{kind:result,enemyId:story.activeEnemy}} battle={story.combat}
      life={story.lifeOutcome153} note={story.note} objective={story.objective} adviceKey={"mire:"+story.revision} adviceVitals={story.combat?.player??story.vitals}/>)}
-    {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}
+    {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163} hideRepeatedTitle702={story.decisionResult163.title===title}/>}
     {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}</>}
    scene={isDiscovery?<img className="mire-discovery095" src={enemyFrame("gatekeeper","idle").url} alt="Гатейник в полный рост" width={512} height={512} decoding="async"/>:undefined}
    pressure={<>{pulse&&<StorySignal pulse={pulse}/>}{(error||resync)&&<div className="story095-sync"><span role="alert">{error}</span> <button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}</>}
@@ -305,8 +305,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
   {!story&&!error&&<p className="mire-loading" role="status"><img src="/assets/055/crest.png" alt=""/>Сверяем записи у гати…</p>}
   {story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse} onSync={syncBattle} syncing={syncing} error={error}/> :
-  story&&prepare?<div className="mire-preparing">{story.decisionResult163&&<DecisionResult163 result={story.decisionResult163}/>}
-    {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}<Goal story={story} pulse={pulse} hideNote={!!story.decisionResult163}/><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
+  story&&prepare?<div className="mire-preparing" data-story702-preparing><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);
      if(n<0)return idx<0?values:values.filter((_,i)=>i!==idx);
@@ -318,6 +317,9 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     {!!fight&&["backwater","sluice"].includes(story.episode??"")&&<DuoInvite157 disabled={blocked}/>}
     {!!story.chapter145?.prepared?.length&&<ChapterPreparation145 notes={story.chapter145.prepared}/>}
     <ChoiceButtons choices={story.choices.filter(c=>c.id!=="fight")} busy={blocked} send={send}/>
+    <Goal story={story} pulse={pulse} compact702 hideNote={!!story.decisionResult163}/>
+    {story.decisionResult163&&<DecisionResult163 result={story.decisionResult163} compact702/>}
+    {story.trait169_notice&&!story.decisionResult163?.text.includes(story.trait169_notice)&&!story.note?.includes(story.trait169_notice)&&<p className="trait169-proc" role="status">{story.trait169_notice}</p>}
     {voices?.(story.revision)}
    {remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send} inline/>}
    </div>:

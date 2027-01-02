@@ -70,9 +70,10 @@ async def advance(db,char,raw,edge,items,action,region):
     supply=exact_ref(pack261.items_available(edge,items),char,ref)
     if code!='band' or supply.template_code!='field_wrap' or supply.equipped_slot or supply.quantity!=1:raise engine.RuleError('Припас недоступен')
     if gear663.active(b) and gear663.quote_wrap(supply,raw,region['id'])!=a[gear663.KEY]['supplyQuotes'][str(k)]:raise HTTPException(409,'Свойства перевязи изменились. Сверь бой или отступи.')
-   if not (char.hp<char.max_hp or edge.get('bleed') or injuries261.can_treat(raw,edge,supply.template_code,char)):raise engine.RuleError('Лечение не нужно')
+    if not (char.hp<char.max_hp or edge.get('bleed') or injuries261.can_treat(raw,edge,supply.template_code,char)):raise engine.RuleError('Лечение не нужно')
    six.play(b,k);char.stamina-=budget
   elif action.startswith('card431:redraw:'):
+   if six.retained(b):raise engine.RuleError('В этой схватке карты остаются в руке до розыгрыша')
    k=token(action.removeprefix('card431:redraw:'));budget=debit(char,1)
    if budget>char.stamina:raise engine.RuleError('Не хватает сил')
    six.redraw(b,k);char.stamina-=budget;card_name='Смена хвата'

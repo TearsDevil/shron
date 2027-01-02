@@ -29,6 +29,8 @@ import {JourneyRemains155,remainsTerrain157a,type JourneyRemains155Data} from ".
 import {JourneyMapNotes163} from "./JourneyMapNotes163";
 import type {JourneyVisited163} from "./journeyMap163";
 import "./journey094.css";
+import "./story702.css";
+import {Frame681} from "./gameKit681/GameKit681";
 import {ExplorationObject225,ExplorationChoices225,privateExplore225} from "./ExplorationObject225";
 import {encounterObject225} from "./exploration225";
 import "./adventure164.css";
@@ -208,13 +210,13 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {action("expedition.remains.pass","Пройти мимо","back",0,{},undefined,undefined,false,false,true)}
      </>}/>}
    </div>
-   <div className="travel094-deck" ref={adventureDeck} tabIndex={mode==="event"?0:undefined} role={mode==="event"?"region":undefined} aria-label={mode==="event"?"Решения и последствия":undefined}>
+   <div className="travel094-deck" data-story702-deck={mode==="event"||undefined} ref={adventureDeck} tabIndex={mode==="event"?0:undefined} role={mode==="event"?"region":undefined} aria-label={mode==="event"?"Решения и последствия":undefined}>
      {/* Authored narrative transitions are shown in the order they happened:
          the committed result, then the newly reached scene and its choices.
          The same receipt component is used once; no independent UI reward. */}
-     {adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><h3>Последнее решение</h3><DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
-     {mode==="event"&&e.event&&!sameRelicReceipt&&<section className="travel207-story" data-story220-inline data-buffy246-portrait={knownBuffyPortrait246(adventure?.portrait245)||undefined} aria-label="Текущая сцена"><BuffyPortrait246 key={adventure?.portrait245?.src} portrait={adventure?.portrait245}/><JourneyReading153 key={sceneKey} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined}/><BuffyMotif246 key={adventure?.motif245?.src} motif={adventure?.motif245}/></section>}
-     {!adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><h3>Последнее решение</h3><DecisionResult163 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
+     {adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><DecisionResult163 compact702 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
+     {mode==="event"&&e.event&&!sameRelicReceipt&&<Frame681 as="section" tone="leather" className="travel207-story" data-story220-inline data-buffy246-portrait={knownBuffyPortrait246(adventure?.portrait245)||undefined} aria-label="Текущая сцена"><BuffyPortrait246 key={adventure?.portrait245?.src} portrait={adventure?.portrait245}/><JourneyReading153 compact702 key={sceneKey} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign} onReadFlavor={loreId&&viewerId?()=>readEvent144(viewerId,loreId,revision):undefined}/><BuffyMotif246 key={adventure?.motif245?.src} motif={adventure?.motif245}/></Frame681>}
+     {!adventure&&e.decisionResult163&&<div className="travel217-receipt" aria-label="Последнее завершённое действие"><DecisionResult163 compact702 result={e.decisionResult163} hideArt={!showReceiptArt165} artFallback={artFallback165}/></div>}
      {e.trait169_notice&&!e.decisionResult163?.text.includes(e.trait169_notice)&&(e.decisionResult163||!e.notice?.includes(e.trait169_notice))&&<p className="trait169-proc" role="status">{e.trait169_notice}</p>}
      {remains155&&!showRemains&&<button type="button" className="journey155-fold journey155-reopen" onClick={()=>foldRemains(undefined)}>Последний след</button>}
      {terminalFight&&<BattleReceipt153 key={revision+"-battle"} receipt={terminalFight} life={e.lifeOutcome153}

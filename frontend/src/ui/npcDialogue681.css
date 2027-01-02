@@ -36,3 +36,16 @@
  .hearth .story-panel[data-npc681=true] .npc681-choices{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.npc681-conversation *{scroll-behavior:auto}}
+/* 702: the portrait inhabits the room, the physical leather panel only frames
+   dialogue and controls. One scroll container still owns all content. */
+.hearth .story-panel[data-npc681=true].npc681-conversation{
+ border:0;background:none;box-shadow:none;padding:4px 5px 7px;
+ max-height:calc(100% - max(100px,var(--headroom,0px)) - var(--safe-bottom,0px) - 12px);
+}
+.hearth .story-panel[data-npc681=true] .npc681-portrait-stage{margin:0;padding:0 0 12px;background:none}
+.hearth .story-panel[data-npc681=true] .npc681-portrait-stage img.npc681-portrait{width:min(84vw,315px);max-height:min(40dvh,315px);object-fit:contain}
+.hearth .story-panel[data-npc681=true] .npc702-copy[data-kit681=frame]{padding:9px 12px 12px}
+.hearth .story-panel[data-npc681=true] .npc681-choices{grid-template-columns:1fr;gap:5px}
+.hearth .story-panel[data-npc681=true] .npc681-choices>button[data-kit681=action]{font:700 1rem/1.22 Georgia,serif;justify-content:flex-start;text-align:left;padding-block:8px;min-height:44px}
+.hearth .story-panel[data-npc681=true] .npc681-utterance .story702-read{font:700 .82rem/1.2 Georgia,serif;background:none;box-shadow:none;border:0;color:#efd6a1;padding:5px 0}
+@media(max-height:620px){.hearth .story-panel[data-npc681=true] .npc681-portrait-stage img.npc681-portrait{max-height:25dvh}}

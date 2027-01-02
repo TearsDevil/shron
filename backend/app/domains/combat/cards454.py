@@ -28,14 +28,14 @@ def remap(codes,meta,family):
   out.append(card)
  return out
 
-def start_fixture(build='balanced',enemy='ordinary',seed=1,size=24,retain=False,hp=None,power=None,*,supplies=True,mods=None,deck_policy='useful-v1',_rules=None,_family=None,_prototype=None,_finite=None):
+def start_fixture(build='balanced',enemy='ordinary',seed=1,size=24,retain=False,hp=None,power=None,*,supplies=True,mods=None,deck_policy='useful-v1',_rules=None,_family=None,_prototype=None,_finite=None,hand_rules=None):
  counts=core.scaled(build,size);family={'balanced':'blunt','attack':'short','guard':'blunt','survival':'long'}[build] if _family is None else _family
  if family not in WEAPON:raise e.RuleError('Неизвестный физический источник')
  defense={'balanced':('ward','c454_053','parry','c454_081'),'attack':('parry','duck'),'guard':('ward','c454_053','parry'),'survival':('c454_081','duck','parry')}[build]
  codes=[];roles=[];tactics=tactic_pool(family,deck_policy)
  for pool,n,role in zip((WEAPON[family] if family!='none' else ('jab','duck'),defense,tactics,('band',) if supplies else tactics),counts,('weapon' if family!='none' else 'body','defense','skill','supply' if supplies else 'skill')):
   codes.extend(pool[i%len(pool)] for i in range(n));roles.extend([role]*n)
- return e.start((1,0,0),seed,card_codes=codes,max_hp=72 if hp is None else hp,power=4 if power is None else power,mods=mods or {},**args(enemy),six={'rule':_rules or VERSION,'retain':retain,'roles':roles,'build':build,'refs':[None]*size,'deckPolicy454':deck_policy,**({'family454':family} if _rules else {}),**({'prototype500':{'id':_prototype}} if _prototype is not None else {}),**({'finite530':_finite} if _finite is not None else {})})
+ return e.start((1,0,0),seed,card_codes=codes,max_hp=72 if hp is None else hp,power=4 if power is None else power,mods=mods or {},**args(enemy),six={'rule':_rules or VERSION,'retain':retain,'roles':roles,'build':build,'refs':[None]*size,'deckPolicy454':deck_policy,**({core.HAND_KEY:hand_rules} if hand_rules is not None else {}),**({'family454':family} if _rules else {}),**({'prototype500':{'id':_prototype}} if _prototype is not None else {}),**({'finite530':_finite} if _finite is not None else {})})
 
 def build(char,items,size=24,*,magic=True,road=False,_rules=None):
  from .cards440_catalog import build as old_build
@@ -56,7 +56,7 @@ def build(char,items,size=24,*,magic=True,road=False,_rules=None):
  meta['rule']=VERSION;meta['family454']=family;meta['deckPolicy454']='useful-v1'
  return codes,meta,sources
 
-def start(char,items,seed,*,size=24,retain=False,enemy='ordinary',enemy_hp=None,enemy_rules=None,magic=True,road=False,_rules=None):
+def start(char,items,seed,*,size=24,retain=False,enemy='ordinary',enemy_hp=None,enemy_rules=None,magic=True,road=False,_rules=None,hand_rules=None):
  from .cards391_stats import derive
  from .appearance_120 import combat_appearance
  from .visual186 import combat_kit186
@@ -67,7 +67,7 @@ def start(char,items,seed,*,size=24,retain=False,enemy='ordinary',enemy_hp=None,
  profile=args(enemy).copy()
  if enemy_hp is not None:profile['enemy_hp']=enemy_hp
  if enemy_rules is not None:profile['enemy_rules']=deepcopy(enemy_rules)
- s=e.start((1,0,0),seed,card_codes=codes,max_hp=max(1,char.max_hp if road else min(72,char.max_hp)),power=capacity,mods=stats['mods'],sources=sources,**profile,six={**meta,'rule':_rules or VERSION,'retain':retain,'build':'native','road454':road})
+ s=e.start((1,0,0),seed,card_codes=codes,max_hp=max(1,char.max_hp if road else min(72,char.max_hp)),power=capacity,mods=stats['mods'],sources=sources,**profile,six={**meta,'rule':_rules or VERSION,'retain':retain,'build':'native','road454':road,**({core.HAND_KEY:hand_rules} if hand_rules is not None else {})})
  s['hp']=max(1,min(s['maxHp'],char.hp));s['conditions']=conditions
  s['weaponWear']=(sources['weapon'] or {}).get('durability',0);s['magic']=deepcopy(sources['magic'])
  if sources['magic']:sources['magic']={k:v for k,v in sources['magic'].items() if k not in ('allocations','staminaAvailable','spent')}

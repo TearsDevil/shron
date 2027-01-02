@@ -1,0 +1,58 @@
+/* SHR-702: the open chest is one physical object, not a repeated item list.
+   Existing approved assets only; no new slot, item or server contract. */
+.storage612-window.ui096-window[data-kit682][data-visual678]{
+ border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 fill / 12px stretch;
+ background:linear-gradient(90deg,#170e09b3,#26180a9e,#170e09b3),url('/assets/041/oak.webp') center/cover;
+ padding:12px;color:#f6e4ba;
+}
+.storage612-window[data-kit682] .storage612-detail{margin:0;padding-top:0}
+.storage702-lid{
+ display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:8px;
+ padding:12px 42px 12px 5px;min-width:0;
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 fill / 11px stretch;
+ background:linear-gradient(#4c3219a3,#21160cd9),url('/assets/041/oak.webp') center/cover;
+}
+.storage702-lid>img{width:100%;max-height:78px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}
+.storage702-heading[data-kit681=plate]{display:block;text-align:center;max-width:100%;padding:6px}
+.storage702-heading h3{margin:0!important;font-size:clamp(17px,5.1vw,24px)!important;overflow-wrap:anywhere}
+.storage702-capacity{display:block;text-align:center;font:700 .9rem/1.3 Georgia,serif;color:#ffe4b4;margin-top:4px}
+.ui096-window[data-kit682][data-visual678] .storage702-tabs{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:3px;margin:5px 0}
+.ui096-window[data-kit682][data-visual678] .storage702-tabs>button{min-width:0;padding:4px 6px}
+.ui096-window[data-kit682][data-visual678] .storage702-grid{
+ grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px;margin:0;
+ background:#20160f;padding:6px;border:1px solid transparent;
+ border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 fill / 8px stretch;
+}
+.ui096-window[data-kit682][data-visual678] .storage702-grid button[data-kit681=slot]{min-width:44px;min-height:44px;aspect-ratio:1}
+.ui096-window[data-kit682][data-visual678] .storage702-grid .kit681-slot-art{
+ min-height:0;aspect-ratio:1;position:relative;display:grid;align-items:center;background-size:100% 100%;
+}
+.ui096-window[data-kit682][data-visual678] .storage702-grid button[aria-pressed=true] .kit681-slot-art{
+ outline:2px solid #f7be61;outline-offset:-3px;box-shadow:inset 0 0 12px #ffc55e45,0 0 6px #ffb44f80
+}
+.storage702-grid .kit681-count{font:700 clamp(12px,4vw,17px)/1 Georgia,serif;text-shadow:0 1px 3px #000}
+.storage702-selection{margin-top:10px;min-width:0;padding:8px}
+.ui096-window[data-kit682][data-visual678] .storage702-picked{grid-template-columns:74px minmax(0,1fr);padding:0;border:none;margin-top:0;gap:8px}
+.storage702-picked>.goods,.storage702-picked .socket{max-width:74px;max-height:74px}
+.storage702-picked img{max-width:68px;max-height:68px}
+.storage702-picked strong{font:700 1.12rem/1.2 Georgia,serif;color:#ffe4b4}
+.storage702-empty{padding:8px;text-align:center;color:#e0caa0;margin:0}
+.storage702-selection .storage612-actions>button[data-kit681=action][data-tone681=primary]{
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#ffe4a1;
+}
+@container(max-width:17rem){
+ .ui096-window[data-kit682][data-visual678] .storage702-grid{grid-template-columns:repeat(4,minmax(44px,1fr))}
+ .ui096-window[data-kit682][data-visual678] .storage702-tabs{grid-template-columns:repeat(2,minmax(44px,1fr))}
+ .storage702-lid{grid-template-columns:52px minmax(0,1fr)}
+ .ui096-window[data-kit682][data-visual678] .storage702-picked{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Portaled storage is outside .tma-shell: retain the real atlas-cell crop. */
+.storage612-window[data-kit682] .goods .atlas-cell img{
+ position:absolute!important;width:400%!important;height:500%!important;
+ max-width:none!important;max-height:none!important;object-fit:fill!important
+}
+.storage612-window[data-kit682] .storage702-picked>.goods{max-width:74px;width:74px;display:grid;place-items:center}
+.storage612-window[data-kit682] .storage702-picked .socket{max-width:74px;max-height:74px;width:74px;height:74px}
+.storage612-window[data-kit682] .storage702-picked .socket>img{height:80%;width:80%;max-width:68px;max-height:68px;object-fit:contain}
+.storage702-picked .ui096-rarity{display:block;margin:3px 0}

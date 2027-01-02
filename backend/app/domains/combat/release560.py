@@ -8,7 +8,7 @@ from app.core.config import settings
 from app.models.game import ItemCategory
 from app.domains.world import mire063,fate200,curse202,pack261,balance275,relic252,injuries261
 from app.domains.hut import orders252
-from . import cards483, cards389 as engine, gear586, gear603, gear631, gear663
+from . import release702e, release702c, cards439, cards483, cards389 as engine, gear586, gear603, gear631, gear663
 KEY='release560'
 REGIONS={'REG_045_BLACKWOODS':('ordinary',10),'REG_045_ROTTEN_MIRE':('fast',14),
          'REG_045_STONE_MEZHA':('heavy',18),'REG_045_ROOT_RIFT':('magic',22)}
@@ -50,8 +50,13 @@ def role_code(b,c,role,ref):
 def valid(pin):
  try:
   b=pin['battle']; a=b['six439']; expected=REGIONS.get(pin.get('region'))
+  engine.validate(b)
+  if cards439.HAND_KEY in a or cards439.HAND_KEY in pin:
+   if not cards439.retained(b) or pin.get(cards439.HAND_KEY)!=cards439.HAND702:return False
+  if expected is None and cards439.retained(b):
+   expected=release702c.ENEMY.get(pin.get('region')) or (release702e.ENEMY.get(pin.get('region')) if release702e.valid(pin) else None)
   return bool(pinned_profile(pin,b,a) and expected and pin.get('road471') is True and not any(pin.get(k) for k in ('story471','wolfCard504','magic477','fateClock505','native545')) and not b.get('targets') and not b.get('magic') and b['version']==cards483.VERSION and (b['enemyKind'],b['enemyMax'])==expected and a.get('build')=='native' and a.get('road454') is True and not any(k in a for k in ('finite530','prototype500','reach514','memory489','memory457','memory515')) and len(b['cards'])==24==len(a['roles'])==len(a['refs']) and all(role_code(b,c,role,ref) for c,role,ref in zip(b['cards'],a['roles'],a['refs'])))
- except (KeyError,TypeError,AttributeError):return False
+ except (KeyError,TypeError,AttributeError,AssertionError):return False
 
 def drain(db,pin):return scope(db) and valid(pin)
 def fresh(char,raw,edge):
@@ -60,14 +65,14 @@ def fresh(char,raw,edge):
 def spec_for(edge,region):
  from app.domains.world import expedition,cargo350,regional364
  from . import road431
- spec=SPECS.get(region['id']);
+ spec=SPECS.get(region['id']) or (release702c.SPECS.get(region['id']) if release702c.enabled() else None) or (release702e.SPECS.get(region['id']) if release702e.enabled(region['id']) else None);
  if not spec:return None
  kind,tier,prefix,name,rules=spec; ident=edge.get('encounter') or ''
- if region['tier']!=tier or edge.get('foe')!=6+4*tier or not ident.startswith(('EVT_045_'+prefix+'_','EVT_045_R1A_'+prefix+'_')) or expedition.events.get(ident,{}).get('region_id')!=region['id'] or edge.get('visited',[])[-1:]!=[ident] or any(k in edge for k in (cargo350.MARK,regional364.MARK,'wolf341',road431.KEY)):return None
+ if region['tier']!=tier or edge.get('foe')!=6+4*tier or not ident.startswith(release702e.allowed_prefix(region['id'],prefix)) or expedition.events.get(ident,{}).get('region_id')!=region['id'] or edge.get('visited',[])[-1:]!=[ident] or any(k in edge for k in (cargo350.MARK,regional364.MARK,'wolf341',road431.KEY)):return None
  return spec
 
 def eligible(char,raw,edge,items,region):
- if region['id'] not in REGIONS or not fresh(char,raw,edge) or edge.get(balance275.MARK) or orders252.ready(edge,'spare_wrap'):return False
+ if (region['id'] not in REGIONS and not (release702c.enabled() and region['id'] in release702c.ENEMY) and not release702e.enabled(region['id'])) or not release702e.city_admitted(raw,edge,region['id']) or not fresh(char,raw,edge) or edge.get(balance275.MARK) or orders252.ready(edge,'spare_wrap'):return False
  rows=pack261.items_available(edge,items)
  allowed,_=profile(char,rows)
  if not allowed:return False
@@ -93,8 +98,8 @@ def pre_battle(char,edge,pin):
 def verify(pin,stamina_before,stamina_after,expected,slots_before,action,b):
  if not valid(pin) or not 0<=stamina_after<=stamina_before or stamina_before-stamina_after!=expected:raise HTTPException(409,'Расход сил не совпал')
  a=b['six439'];slots=a['slots']
- if len(b['hand'])>6 or not 0<=slots<=3 or ((action.startswith('card431:play:') or action.startswith('card431:redraw:')) and slots!=slots_before-1):raise HTTPException(409,'Розыгрыш не совпал')
- return {'contract':pin[KEY],'staminaQuoted':expected,'staminaActual':stamina_before-stamina_after,'slotsBefore':slots_before,'slotsAfter':slots}
+ if len(b['hand'])>cards439.hand_limit(b) or not 0<=slots<=3 or ((action.startswith('card431:play:') or action.startswith('card431:redraw:')) and slots!=slots_before-1):raise HTTPException(409,'Розыгрыш не совпал')
+ return {'contract':pin[KEY],**({'rulesVersion':cards439.HAND702} if cards439.retained(b) else {}),'staminaQuoted':expected,'staminaActual':stamina_before-stamina_after,'slotsBefore':slots_before,'slotsAfter':slots}
 def admit(db,char,raw,edge,items,region):
  from app.domains.world import wisdom266
  from . import road431
@@ -103,7 +108,7 @@ def admit(db,char,raw,edge,items,region):
  kind,_,_,name,rules=spec;rows=pack261.items_available(edge,items)
  allowed,quality=profile(char,rows)
  if not allowed:return False
- b=cards483.start(char,rows,road431.secrets.randbits(32),size=24,retain=False,enemy=kind,enemy_hp=edge['foe'],enemy_rules=rules,road=True,magic=False)
+ b=cards483.start(char,rows,road431.secrets.randbits(32),size=24,retain=False,enemy=kind,enemy_hp=edge['foe'],enemy_rules=rules,road=True,magic=False,hand_rules=cards439.HAND702 if settings.enable_card702_retained else None)
  if b['version']!=cards483.VERSION or not deck_matches(char,edge,items,b):return False
  a=b['six439'];supplies=set()
  for code,role,ref in zip(b['cards'],a['roles'],a['refs']):
@@ -119,8 +124,10 @@ def admit(db,char,raw,edge,items,region):
  b.update(hp=char.hp,maxHp=char.max_hp);a['ashThirst456']='ash_thirst' in curse202.active_codes(char);a['healAllowed456']=bool(edge.get('bleed') or injuries261.can_treat(raw,edge,'field_wrap',char))
  if quality is not None:a[{gear663.VERSION:gear663.KEY,gear631.VERSION:gear631.KEY,gear603.VERSION:gear603.KEY,gear586.VERSION:gear586.KEY}[quality['contract']]]=quality
  pin={'battle':b,'encounter':edge['encounter'],'region':region['id'],'hp':char.hp,'stamina':char.stamina,'gearPin':road431.gear_pin(items),'road471':True,'enemyName':name,'magic477':False,KEY:quality['contract'] if quality is not None else VERSION}
+ if cards439.retained(b):pin[cards439.HAND_KEY]=cards439.HAND702
+ if region['id'] in release702e.VERSIONS:pin[release702e.KEY]=release702e.VERSIONS[region['id']]
  if not valid(pin):return False
- wisdom266.mark(raw,'card_road456','card_road471','card_face497','card_contact483')
+ wisdom266.mark(raw,'card_road702' if cards439.retained(b) else 'card_road456','card_road471','card_face497','card_contact483')
  if quality is not None:wisdom266.mark(raw,{gear663.VERSION:'card_quality663',gear631.VERSION:'card_quality631',gear603.VERSION:'card_quality603',gear586.VERSION:'card_quality586'}[quality['contract']])
  edge[road431.KEY]=pin
  return True

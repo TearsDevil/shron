@@ -36,7 +36,8 @@ def deal(s):
   pool=[i for i in range(len(rule[3])) if p!=s["phase"] or i!=s["last"]]
   if not pool:pool=list(range(len(rule[3])))
   k=pool[int(rng(s)*len(pool))];s["last"]=k;s["seq"]=list(rule[3][k])
- s["phase"]=p;s["intent"]=s["seq"].pop(0);s["hand"]=[];s["block"]=0
+ from .cards439 import retained
+ s["phase"]=p;s["intent"]=s["seq"].pop(0);s["hand"]=s.get("hand",[]) if retained(s) else [];s["block"]=0
  penalty=int(s.pop("nextPowerPenalty",0))
  if "rhythm" in s:
   from .cards414 import next_power
@@ -227,7 +228,10 @@ def end(s, *, incoming_override=None):
  if not s["hp"]:s["result"]="loss"
  elif s["turn"]==30:s["result"]="draw"
  else:
-  s["discard"]+=s["hand"];s["turn"]+=1;deal(s);s["dealt"]+=len(s["hand"])
+  from .cards439 import retained
+  kept=len(s["hand"]) if retained(s) else 0
+  if not retained(s):s["discard"]+=s["hand"]
+  s["turn"]+=1;deal(s);s["dealt"]+=len(s["hand"])-kept
  cost(s,prior)
  return {"damageTaken":loss,**({"qualityAdjustment":quality_adjustment} if gear631.active(s) else {}),**({"armorAdjustment":armor_adjustment} if gear663.active(s) else {})}
 

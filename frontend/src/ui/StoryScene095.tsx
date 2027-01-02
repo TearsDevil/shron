@@ -7,6 +7,8 @@ import {JourneyReading153} from "./JourneyReading153";
 import {StoryMeters094,type StoryVitals094} from "./StoryVitals094";
 import {ArtTrailIcon as TravelIcon} from "./TrailIcon095";
 import "./storyScene095.css";
+import {Frame681,Plate681} from "./gameKit681/GameKit681";
+import "./story702.css";
 
 export type StorySceneKey="map"|"read"|"clues"|"weather"|"campaign"|"memory196";
 const iconFor={map:"map",read:"note",clues:"eye",weather:"road",campaign:"note",memory196:"note",close:"close"} as const;
@@ -34,7 +36,7 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
  }
  return <div className="story095-stage" data-story095-stage data-remains155={!!remains||undefined}>
   <div className="story095-hud" data-story095-hud>
-   <div className="story095-top"><h1 data-campaign171-native={!!campaign||undefined}>{region}</h1>
+   <div className="story095-top"><h1 data-campaign171-native={!!campaign||undefined}><Plate681>{region}</Plate681></h1>
     <div className="story095-tools" aria-label="Сведения о пути">{tools.map(pocket=><button type="button" className="story095-medal"
       key={pocket.id} aria-label={pocket.label} title={pocket.label} aria-haspopup="dialog" aria-expanded={active===pocket.id} data-story095-tool={pocket.id} onClick={event=>open(event,pocket.id)}>{pocket.id==="campaign"?<HearthSigil171 className="campaign171-native-sigil"/>:pocket.id==="memory196"?<img src="/assets/041/book.webp" alt="" width={24} height={24}/>:<TravelIcon name={iconFor[pocket.id]}/>}</button>)}</div>
    </div>
@@ -42,15 +44,17 @@ export function StoryScene095({region,title,description,note,vitals,weather,acti
    <SparksHud/>
   </div>
   <div className="story095-view" data-story095-view>{scene}{remains}{pressure}</div>
-  <div className="story095-dock" data-story095-dock>
-   {outcome}
+  <Frame681 tone="leather" as="section" className="story095-dock" data-story095-dock>
+   {!conversation&&outcome}
    <div className="story095-caption">
-    <div className="story095-caption-top"><h2>{title}</h2></div>
-    {(description||note)&&<JourneyReading153 key={title+":"+description} title={title} text={description||note||""} sign={description?note:undefined}/>}
+    <div className="story095-caption-top"><h2><Plate681>{title}</Plate681></h2></div>
+    {(description||note)&&(conversation?<details className="story702-previous-talk"><summary>Событие и приметы</summary><JourneyReading153 expanded title={title} text={description||note||""}/></details>:<JourneyReading153 key={title+":"+description} title={title} compact702 text={description||note||""} sign={description?note:undefined}/>)}
+    {conversation&&description&&note&&<p className="story702-required-sign">{note}</p>}
    </div>
    {conversation}
    <div className="story095-rail">{actions}{exit}</div>
-  </div>
+   {conversation&&outcome}
+  </Frame681>
   {selected&&<dialog ref={dialog} className="story095-sheet" aria-label={selected.label} onCancel={event=>{event.preventDefault();close();}}>
    <div className="story095-sheet-top"><h2>{selected.label}</h2><button type="button" className="story095-medal" aria-label="Закрыть сведения" autoFocus onClick={close}><TravelIcon name="close"/></button></div>
    <div className="story095-sheet-content" tabIndex={0} role="region" aria-label="Текст и сведения">{selected.content}</div>

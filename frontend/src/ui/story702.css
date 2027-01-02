@@ -1,0 +1,63 @@
+/* SHR-702D: current theatrical scene, one physical writing surface, actual authored copy.
+   No new atlases, hidden mechanics or static mockups. */
+.story220-reader[data-compact702] .story220-scroll{max-height:none;padding-inline-end:0}
+.story220-reader[data-compact702]:not([data-unfold702]) .story702-prose-source{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.story220-reader[data-compact702] .story220-scroll-track{display:none}
+.story702-read{min-height:44px;display:block;padding:4px 8px;color:#f5d7a0;font:700 .8rem/1.25 Georgia,serif;text-align:left;background:none;border:0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.story220-reader[data-unfold702] .story220-scroll{max-height:none}
+.story095-stage>.story095-dock[data-kit681]{margin-inline:6px;max-height:53dvh;padding:8px 12px calc(var(--story-safe-bottom) + 9px);border-image-width:12px;overflow-y:auto;overflow-x:hidden;align-content:start}
+.story095-dock[data-kit681]::before{display:none}
+.story095-caption-top h2{text-align:center}
+.story095-caption-top h2 [data-kit681=plate]{font:700 clamp(18px,4.8vw,24px)/1.14 Georgia,serif;max-width:100%;padding:8px 22px}
+.story095-top h1 [data-kit681=plate]{font:700 1rem/1.1 Georgia,serif;max-width:100%;overflow-wrap:anywhere}
+.story095-stage .story095-top{flex-wrap:wrap}
+.story095-stage .story095-tools{flex-wrap:wrap}
+.story095-stage .story095-medal{border-radius:2px;border:0;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 9px stretch;background:none}
+.story095-dock[data-kit681] :is(.ridge-actions,.mire063-actions){grid-template-columns:1fr;max-height:none;overflow:visible}
+.story095-dock[data-kit681] button:is([data-ridge-action],.mire-step){min-height:44px;grid-template-columns:32px minmax(0,1fr);padding:8px 13px;border:1px solid transparent;border-radius:0;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 12px 16px stretch;background:none;font:700 1rem/1.24 Georgia,serif;overflow-wrap:anywhere}
+.story095-dock[data-kit681] button:is([data-ridge-action],.mire-step):active{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp')}
+.story095-dock[data-kit681] button:is([data-ridge-action],.mire-step):disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');color:#c8bca9}
+.story095-dock[data-kit681] button .story095-art,.story095-dock[data-kit681] .mire-step-mark{width:30px;height:30px}
+.story095-dock[data-kit681] button .story095-art img,.story095-dock[data-kit681] .mire-step-mark img{width:28px;height:28px}
+.story095-dock[data-kit681] .story095-rail{align-items:start}
+.story095-dock[data-kit681] .mire145-dialogue button.mire-step{display:flex;justify-content:flex-start}
+.story095-dock[data-kit681] .mire145-dialogue button.mire-step>span{grid-column:auto}
+.story095-dock[data-kit681] .mire145-dialogue{margin:0;padding:8px}
+.story702-previous-talk>summary{min-height:44px;padding-block:10px;cursor:pointer;color:#e1c696}
+.hearth .travel094[data-travel094-mode=event] .travel094-deck[data-story702-deck]{padding:5px 10px 9px;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 12px stretch;gap:4px;max-height:53dvh;align-content:start}
+.hearth .travel094[data-travel094-mode=event] .travel094-deck[data-story702-deck] .travel207-story[data-kit681]{border:0;background:none;padding:0;text-shadow:0 1px 3px #0c0805}
+.story702-scene-name{width:max-content;max-width:100%;font:700 1rem/1.16 Georgia,serif;text-align:center;justify-self:center}
+.hearth .journey-scene.travel094[data-travel094-mode=event] .travel094-actions{grid-template-columns:1fr}
+.hearth .journey-scene.travel094[data-travel094-mode=event] .travel094-actions button.travel094-action:not([data-lite]){font-family:Georgia,serif;min-height:44px;grid-template-columns:32px minmax(0,1fr);padding:7px 12px;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 12px 16px stretch;background:none;border-radius:0;box-shadow:none}
+.hearth .journey-scene.travel094[data-travel094-mode=event] .travel094-actions button.travel094-action:not([data-lite]) strong{font:700 1rem/1.24 Georgia,serif;overflow-wrap:anywhere}
+.hearth .journey-scene.travel094[data-travel094-mode=event] .travel094-actions button.travel094-action:not([data-lite]):disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp')}
+[data-compact-receipt702] .decision163-event-title{font-size:.93rem}
+.hearth .story-panel[data-npc681=true] .npc681-choices{grid-template-columns:1fr}
+.hearth .npc681-portrait-stage img.npc681-portrait{width:min(82vw,312px);max-height:min(38dvh,310px)}
+.hearth .story-panel[data-npc681=true] .npc681-choices>button[data-kit681=action]{justify-content:flex-start;text-align:left;font:700 1rem/1.2 Georgia,serif}
+.hearth .story-panel[data-npc681=true] .npc681-utterance .story220-reader{--story220-cap:unset}
+.prep-landmark[data-story702-prep]{min-height:clamp(230px,44dvh,385px);padding:9px 12px;background:linear-gradient(to bottom,#121b17a1 0%,transparent 20%,transparent 60%,#100d08e5 100%),url('/assets/042/bg_rotting_marsh.webp') center/cover}
+.prep-landmark[data-story702-prep] img{inset:0 0 28px;width:100%;height:calc(100% - 28px);object-position:center bottom;opacity:1;object-fit:contain;filter:drop-shadow(0 8px 7px #080a07b0)}
+.prep-landmark[data-story702-prep]>div{max-width:none;text-align:center;z-index:1}
+.prep-landmark[data-story702-prep] h1>[data-kit681=plate]{max-width:100%;font:700 clamp(20px,5.8vw,30px)/1.1 Georgia,serif;padding:10px 23px}
+.prep-landmark[data-story702-prep] p{font:normal .9rem/1.3 Georgia,serif;overflow-wrap:anywhere;padding:4px 6px;background:#1a130cda}
+.prep-chest[data-story702-kit]{padding:12px;min-width:0;border:1px solid transparent;border-image-width:12px;background:none}
+.prep-chest[data-story702-kit] .prep-kit-body{grid-template-columns:56px minmax(0,1fr)}
+.prep-chest[data-story702-kit] .prep-worn{background: none;border:0;min-width:0}
+.prep-chest[data-story702-kit] .prep-worn .prep-mark{background:url('/assets/inventory080-private/inventory_slot_empty.webp') center/100% 100%;width:46px;height:46px;padding:6px;border:0}
+.prep-chest[data-story702-kit] .prep-worn strong{overflow-wrap:anywhere}
+.combat-prep .prep-footer button[data-kit681=action]{border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 12px 16px stretch;background:none;box-shadow:none;font:700 1.15rem/1.2 Georgia,serif;min-height:48px}
+@media(max-width:350px){.prep-chest[data-story702-kit] .prep-kit-body>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:620px){.hearth .npc681-portrait-stage img.npc681-portrait{max-height: min(30dvh,156px)}.prep-landmark[data-story702-prep]{min-height:190px}.story095-stage>.story095-dock[data-kit681]{max-height:55dvh}}
+.mire-preparing[data-story702-preparing]>.mire-goal[data-compact702]{padding:8px 11px;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 10px stretch;background:none}
+.mire-preparing[data-story702-preparing]>.mire-goal[data-compact702] h2{font:700 1rem/1.2 Georgia,serif;overflow-wrap:anywhere}
+.mire-preparing[data-story702-preparing]>.mire-goal[data-compact702] summary{min-height:44px;padding-block:12px;cursor:pointer}
+.story095-stage .story095-dock[data-kit681] .mire145-dialogue[data-kit681=frame]{border:0;background:none;padding:0}
+.story095-stage .story095-dock[data-kit681] .story702-previous-talk{margin:0}
+.story095-stage .story095-dock[data-kit681] .story702-previous-talk summary{padding:5px 0;min-height:44px;align-content:center}
+.story095-stage .story095-dock[data-kit681] .mire145-turns{margin-block:0}
+.story095-stage .story095-dock[data-kit681] .mire145-dialogue h3{margin:1px 0}
+.mire-preparing[data-story702-preparing] .combat-prep{gap:5px}
+.mire-preparing[data-story702-preparing] .prep-footer{position:sticky;bottom:0;z-index:5;margin:0 5px;padding:4px 0;background:#1d180fe5}
+.mire-preparing[data-story702-preparing] .prep-landmark[data-story702-prep]{min-height:clamp(205px,35dvh,310px)}
+.story095-caption .story702-required-sign{display:block;overflow:visible;-webkit-line-clamp:unset;max-height:none;font-style:italic;color:#e4c998}

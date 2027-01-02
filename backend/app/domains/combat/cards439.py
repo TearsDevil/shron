@@ -5,6 +5,11 @@ from copy import deepcopy
 from . import cards389 as e, cards454_rules as rules454, cards468_rules as tempo, cards500_rules as prototype, cards530_rules as finite
 from .cards392_enemies import args
 VERSION='439-training-6x3-v1:'+e.VERSION.split(':')[-1]
+HAND702='702-retained-5x3-v1'
+HAND_KEY='handRules702'
+
+def retained(s):return s.get('six439',{}).get(HAND_KEY)==HAND702
+def hand_limit(s):return 5 if retained(s) else 6
 # Ordered physical multiset: Python engine's existing verified effects.
 BUILDS={
  'balanced': ('knock oak club','ward parry rip','aim counter breath439','band'),
@@ -37,7 +42,7 @@ def deck_rand(s):
 
 def draw(s,n):
  for _ in range(n):
-  if len(s['hand'])>=6:break
+  if len(s['hand'])>=hand_limit(s):break
   if not s['draw']:
    s['draw'],s['discard']=s['discard'],[]
    for i in range(len(s['draw'])-1,0,-1):
@@ -50,7 +55,7 @@ def deal(s):
  if rules454.compatible(s):rules454.reset(s)
  if tempo.active(s):tempo.reset(s)
  if a['kept'] is not None:s['hand'].append(a['kept']);a['kept']=None
- draw(s,6-len(s['hand']));a['turns']+=1;a['maxHand']=max(a['maxHand'],len(s['hand']))
+ draw(s,hand_limit(s)-len(s['hand']));a['turns']+=1;a['maxHand']=max(a['maxHand'],len(s['hand']))
  cs=[s['cards'][k] for k in s['hand']]
  if rules454.compatible(s):
   cs=[s['cards'][k] for k in s['hand'] if e.legal(s,k)]
@@ -84,7 +89,7 @@ def play(s,index,target=None):return e.play(s,index,target)
 
 def redraw(s,index):
  a=s['six439']
- if s['result'] or type(index) is not int or index not in s['hand'] or not a['slots'] or not s['power'] or a['redrew'] or not s['draw']:raise e.RuleError('Смена хвата недоступна')
+ if retained(s) or s['result'] or type(index) is not int or index not in s['hand'] or not a['slots'] or not s['power'] or a['redrew'] or not s['draw']:raise e.RuleError('Смена хвата недоступна')
  if finite.active(s):finite.spend(s,'redraw')
  s['hand'].remove(index);s['discard'].append(index);s['power']-=1;a['redrew']=True;a['redraws']+=1;on_play(s,'redraw');draw(s,1)
  return {'card':'redraw'}
@@ -92,7 +97,7 @@ def redraw(s,index):
 def end(s,keep=None):
  a=s['six439']
  if keep is not None:
-  if s['result'] or not a['retain'] or s['turn']>=30 or type(keep) is not int or keep not in s['hand']:raise e.RuleError('Сохранить карту нельзя')
+  if retained(s) or s['result'] or not a['retain'] or s['turn']>=30 or type(keep) is not int or keep not in s['hand']:raise e.RuleError('Сохранить карту нельзя')
   block=tempo.effective_block(s,s['block']) if tempo.active(s) else s['block']
   if e.incoming(s)-block>=s['hp']: # still resolve; keep remains in hand on terminal loss
    keep=None
@@ -116,10 +121,10 @@ def details(s):
    if kit.get(slot):kit[slot]['condition']=min(kit[slot].get('condition') or 0,100*condition//max(1,row.get('maxDurability') or 1))
  more={'catalogVersion':'454-character-v1','targets':[{k:v for k,v in row.items() if k!='mark'} for row in s.get('targets',[])],'family':a.get('family454')} if rules454.compatible(s) else {}
  if tempo.active(s):more.update(tempo.details(s))
- return {**more,'trainingRules':'6x3','slotsRemaining':a['slots'],'handLimit':6,'playLimit':3,'keepOne':a['retain'],'canRedraw':bool(not s['result'] and a['slots'] and s['power'] and not a['redrew'] and s['draw'] and (not finite.active(s) or finite.can_pay(s,'redraw'))),'deckSize':len(s['cards']),'shieldCondition':a.get('shieldWear'),'hero':s.get('hero'),'heroKit186':kit,'sparks':s.get('sparksAtStart'), 'deckSources':[{'code':code,'name':e.C[code][0],'source':role,'count':sum(c==code and r==role for c,r in zip(s['cards'],a['roles']))} for code,role in sorted(set(zip(s['cards'],a['roles'])))]}
+ return {**more,**({'rulesVersion':HAND702,'drawCount':len(s['draw']),'discardCount':len(s['discard']),'spentCount':len(s['used'])} if retained(s) else {}),'trainingRules':'5x3' if retained(s) else '6x3','slotsRemaining':a['slots'],'handLimit':hand_limit(s),'playLimit':3,'keepOne':a['retain'] and not retained(s),'canRedraw':bool(not retained(s) and not s['result'] and a['slots'] and s['power'] and not a['redrew'] and s['draw'] and (not finite.active(s) or finite.can_pay(s,'redraw'))),'deckSize':len(s['cards']),'shieldCondition':a.get('shieldWear'),'hero':s.get('hero'),'heroKit186':kit,'sparks':s.get('sparksAtStart'), 'deckSources':[{'code':code,'name':e.C[code][0],'source':role,'count':sum(c==code and r==role for c,r in zip(s['cards'],a['roles']))} for code,role in sorted(set(zip(s['cards'],a['roles'])))]}
 
 def projection(s):return e.projection(s)
 
 def validate(s):
- a=s['six439'];assert (s['version']==VERSION or rules454.compatible(s)) and 0<=a['slots']<=3 and len(s['hand'])<=6 and not s['guard'] and len(s['cards'])==len(a['roles'])==len(a['refs']) and a['kept'] is None
+ a=s['six439'];assert (s['version']==VERSION or rules454.compatible(s)) and 0<=a['slots']<=3 and len(s['hand'])<=hand_limit(s) and (HAND_KEY not in a or (retained(s) and not a['retain'] and not a['redraws'])) and not s['guard'] and len(s['cards'])==len(a['roles'])==len(a['refs']) and a['kept'] is None
  if finite.active(s):finite.validate(s)

@@ -1,7 +1,7 @@
 import {Action681} from "../ui/gameKit681/GameKit681";
 import "../ui/storage682.css";
 import "../ui/visual678.css";
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useLayoutEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {request} from "../api/client";
 import {GameHeading,GameMedallion,GameWindow,GameNotice} from "../ui/GameUi096";
@@ -21,6 +21,22 @@ const chestLayout:Layout[]=[
 
 export default function StorageRoom648({token,covered,disabled,onSlot,onMove,chestOpen,heroPosition,compactCamera}:{token:string;covered:boolean;disabled:boolean;onSlot:(slot:number,point:Point)=>void;onMove:(action:string)=>void;chestOpen:boolean;heroPosition:Point;compactCamera:boolean}){
  const [view,setView]=useState<View>(),[list,setList]=useState(false),[error,setError]=useState("");
+ const indexButton=useRef<HTMLButtonElement>(null);
+ // The station shortcut remains available where the real HUD stops. Neither
+ // world coordinates nor the chest hitboxes are changed to make room.
+ useLayoutEffect(()=>{
+  const button=indexButton.current,header=document.querySelector<HTMLElement>(".hud218-header"),footer=document.querySelector<HTMLElement>("footer.home");
+  const stage=button?.offsetParent as HTMLElement|null;
+  if(!button||!stage)return;
+  const position=()=>{
+   const bounds=stage.getBoundingClientRect(),top=(header?.getBoundingClientRect().bottom??bounds.top)-bounds.top+6;
+   const bottom=Math.min(footer?.getBoundingClientRect().top??bounds.bottom,bounds.bottom)-bounds.top-button.getBoundingClientRect().height-6;
+   button.style.top=Math.max(0,Math.min(Math.max(top,bounds.height*.31),Math.max(top,bottom)))+"px";
+  };
+  const observer=new ResizeObserver(position);observer.observe(stage);if(header)observer.observe(header);if(footer)observer.observe(footer);
+  position();window.addEventListener("resize",position);window.visualViewport?.addEventListener("resize",position);
+  return()=>{observer.disconnect();window.removeEventListener("resize",position);window.visualViewport?.removeEventListener("resize",position)};
+ },[]);
  useEffect(()=>{if(covered)return;const c=new AbortController(),t=window.setTimeout(()=>c.abort(),8000);
   setError("");request<View>("/hut/personal-storage612/scene",token,undefined,c.signal).then(r=>{if(!c.signal.aborted)setView(r)}).catch(e=>{if(!c.signal.aborted){setView(undefined);setError(String(e.message||"Сундуки недоступны"))}}).finally(()=>clearTimeout(t));return()=>{c.abort();clearTimeout(t)};
  },[token,covered]);
@@ -52,7 +68,7 @@ export default function StorageRoom648({token,covered,disabled,onSlot,onMove,che
   <button type="button" className="workshop648-prop workshop648-common" data-workshop648-fixture="chest" aria-label="Общий ларь" style={style([425,861],100,73)} disabled={blocked} onClick={e=>{e.stopPropagation();onMove("storage648:chest")}}><img className="workshop648-object" alt="" src={oldArt+(chestOpen?"chest_open":"chest_closed")+".webp"} decoding="async"/><span className="workshop648-nameplate">Общий ларь</span></button>
   {/* Tiny/far artwork remains physically present; this is an accessible
       alternative to hit-test small rear locations, not a replacement room. */}
-  <button type="button" className="workshop648-index" aria-label="Список сундуков мастерской" disabled={blocked} onClick={e=>{e.stopPropagation();setList(true)}}><img src={oldArt+"chest_closed.webp"} alt="" aria-hidden="true"/>Закрома</button>
+  <button type="button" ref={indexButton} className="workshop648-index" aria-label="Список сундуков мастерской" disabled={blocked} onClick={e=>{e.stopPropagation();setList(true)}}><img src={oldArt+"chest_closed.webp"} alt="" aria-hidden="true"/>Закрома</button>
   {error&&<span className="workshop648-notice" role="status">{error}. Выход доступен.</span>}
   {list&&createPortal(<GameWindow data-kit682="index" data-visual678="index" label="Закрома мастерской" className="workshop648-index-dialog" onClick={e=>e.stopPropagation()} onClose={()=>setList(false)}>{close=><><GameMedallion className="wax-close" aria-label="Закрыть" onClick={close}>✕</GameMedallion><GameHeading title="Именные сундуки" eyebrow="Мастерская"/><p>Выбери сундук. Герой дойдёт до него по свободному проходу.</p>{!view?.admissionOpen&&<GameNotice>Новые вклады закрыты. Свои вещи можно забрать.</GameNotice>}<div className="workshop648-index-tools">{[["Верстак","storage648:bench"],["Общий ларь","storage648:chest"],["В клеть","storage648:exit"]].map(([title,action])=><Action681 key={action} disabled={blocked} onClick={e=>{e.stopPropagation();setList(false);onMove(action)}}>{title}</Action681>)}</div><div className="workshop648-index-list">{(view?.slots??[]).map(slot=><Action681 key={slot.slot} data-workshop648-index-slot={slot.slot} aria-label={`Сундук ${slot.slot}: ${slot.name||"свободный"}`} disabled={blocked} onClick={e=>{e.stopPropagation();select(slot)}}><img src={oldArt+"chest_closed.webp"} alt="" decoding="async"/><span>№ {slot.slot} · {slot.name||"Свободен"}<small>{slot.isOwner?"Твой · ":""}Витрина {slot.displayCount}/5</small></span></Action681>)}</div></>}</GameWindow>,document.body)}
  </>;

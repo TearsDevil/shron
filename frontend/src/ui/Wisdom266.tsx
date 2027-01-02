@@ -3,6 +3,7 @@ import {request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
 import {useForeground136} from "../lifecycle/foreground136";
 import {GameButton,GameHeading,GameNotice} from "./GameUi096";
+import {Action681} from "./gameKit681/Action681";
 import {interfaceIcon267} from "./itemArt267";
 import {DecoArt267} from "./DecoArt267";
 import "./wisdom266.css";
@@ -70,7 +71,7 @@ export function Wisdom266Host({paused=false}:{paused?:boolean}){
  const changes=state?.changes;
  const selected=tab==="history"?state?.history:state?.rules;
  return <>
-  {pending&&<aside className="wisdom266-toast" style={dock} data-wisdom266-pending={pending.id} aria-label="Мудрость выжившего"><strong>{pending.title}</strong><p>{pending.text}</p><div><GameButton disabled={busy} onClick={()=>void mark(pending.id,"read")}>Запомнить</GameButton><GameButton disabled={busy} onClick={()=>void mark(pending.id,"skipped")}>Пропустить</GameButton></div>{note&&<small role="status">{note}</small>}</aside>}
+  {pending&&<aside className="wisdom266-toast" style={dock} data-wisdom266-pending={pending.id} aria-label="Мудрость выжившего"><strong>{pending.title}</strong><p>{pending.text}</p><div><Action681 tone="primary" disabled={busy} onClick={()=>void mark(pending.id,"read")}>Запомнить</Action681><Action681 disabled={busy} onClick={()=>void mark(pending.id,"skipped")}>Пропустить</Action681></div>{note&&<small role="status">{note}</small>}</aside>}
   {dialog&&<dialog ref={dialogRef} className="wisdom266" aria-label={dialog==="changes"?"Что изменилось":"Правила мира"} onCancel={e=>{e.preventDefault();e.stopPropagation();close()}}>
    <GameHeading title={dialog==="changes"?"Что изменилось":"Мудрость выжившего"} eyebrow="Летопись" art={<DecoArt267 src={interfaceIcon267("wisdom",import.meta.env.VITE_SHRON267_PRIVATE_ART==="1")} fallback="/assets/041/book.webp"/>}><GameButton aria-label="Закрыть правила" disabled={busy} onClick={close}>✕</GameButton></GameHeading>
    {dialog==="rules"&&<nav aria-label="Страницы правил">{([['rules','Правила мира'],['history','Прочитанное'],['changes','Изменения']] as const).map(([id,label])=><GameButton key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</GameButton>)}</nav>}

@@ -102,6 +102,7 @@ TOPICS = {
     "card_face497": ("Цена приёма", "На карте написан эффект при нынешней стойке и цене сил. Открой её, чтобы узнать источник и условия: чтение ничего не тратит, а условный эффект не обещает победы."),
     "card_contact483": ("Цена открытой стойки", "После серии ударов противник может переменить стойку. Читай намерение, сочетай удар с защитой и не трать силы напрасно; уставший вооружённый герой может заслужить короткое окно усилия, встретив тяжёлый замах."),
     "card_road471": ("Разные угрозы на дороге", "Пиявочник, сторож и лесная тварь предупреждают о движении по-разному. Не всякая рука подходит для удара: приготовься, прикройся или отступи, пока хватает сил."),
+    "card_road702": ("Пять карт в руке", "За ход можно разыграть три карты, а перевязь расходует настоящий припас. Оставшиеся карты не сбрасываются; при завершении хода добираются недостающие до пяти. Сверить бой или отступить можно без розыгрыша."),
     "card_road456": ("Схватка на шесть карт", "В этой схватке три розыгрыша за ход, даже если в руке остаются карты. Смена хвата тратит розыгрыш и силы, перевязь — настоящий припас. Конец хода и отступление доступны всегда."),
     "unique_rewards": ("Особые находки", "У некоторых подарков и находок есть своя история. Береги то, что уже заслужил: повтор встречи не обещает второй такой же вещи."),
 }
@@ -236,7 +237,7 @@ def project(char,items):
         # avoid describing experimental features as active.
         if key in {"storage648","spark_loss396","spark_restore396","character358","raid366","aftermath365","regional364","campaign396","cargo350","roof_visit349","housing347","yard335","author323t"} and key not in seen and key not in done:continue
         if key in {"blood275","venom275","account276","craft277","voice281","relic284"} and key not in seen and key not in done:continue
-        if key in {'card_road456', 'card_road471', 'card_face497', 'card_contact483', 'card_quality586', 'card_quality603', 'card_quality631', 'card_quality663'} and key not in seen and key not in done:continue
+        if key in {'card_road702', 'card_road456', 'card_road471', 'card_face497', 'card_contact483', 'card_quality586', 'card_quality603', 'card_quality631', 'card_quality663'} and key not in seen and key not in done:continue
         if key=="wear_story274" and key not in seen and key not in done:continue
         if key in {"village301","village314","village315","village316","village317"} and key not in seen and key not in done:continue
         if key in {"depth288","custody286","links285","depth284","economy280","context279","detour275","detour278","city268","city_loss268","city_unlocked268"} and key not in seen and key not in done:continue

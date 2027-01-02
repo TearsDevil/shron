@@ -14,3 +14,11 @@
 body:has(.battle098[data-battle098="active"],.card523-shell[data-native523="true"],.duo157[data-coop157-status="active"],.duo546) .wisdom266-toast {
   display:none;
 }
+/* Same actual wood/iron artwork as the game rail; never turn a lesson into a
+   full-screen wall of text. Existing dock observer and scroll remain intact. */
+.wisdom266-toast{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 12px stretch;
+ border-radius:0;background:none;padding:12px;box-shadow:0 6px 10px #08060386;
+}
+.wisdom266-toast p{font:max(13px,.86rem)/1.35 Georgia,serif;overflow-wrap:break-word}
+.wisdom266-toast>div>button[data-kit681="action"]{min-height:44px;min-width:44px;white-space:normal;padding:6px 8px}

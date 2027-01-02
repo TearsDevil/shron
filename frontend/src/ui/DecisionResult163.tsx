@@ -68,7 +68,7 @@ function Loot({result}:{result:DecisionResult163Data}){
   </div>)}</div>}</>;
 }
 /** A read-only view of the committed receipt; no new game command. */
-export function DecisionResult163({result,hideArt=false,fullText=false,artFallback="/assets/041/forest.webp"}:{result:DecisionResult163Data;hideArt?:boolean;fullText?:boolean;artFallback?:string}){
+export function DecisionResult163({result,hideArt=false,fullText=false,compact702=false,hideRepeatedTitle702=false,artFallback="/assets/041/forest.webp"}:{result:DecisionResult163Data;hideArt?:boolean;fullText?:boolean;compact702?:boolean;hideRepeatedTitle702?:boolean;artFallback?:string}){
  const reader=useRef<HTMLDialogElement>(null);
  const origin=useRef<HTMLElement|null>(null);
  const restoreParent=useRef<(()=>void)|undefined>();
@@ -89,10 +89,10 @@ export function DecisionResult163({result,hideArt=false,fullText=false,artFallba
   if(area)area.scrollTop=0;
   if(selected!==undefined)reader.current?.querySelector<HTMLElement>('[data-effect-index="'+selected+'"]')?.scrollIntoView({block:"nearest"});
  },[readerOpen,selected]);
- return <section className="decision163" data-decision-result163={result.id} aria-label="Итог предыдущего решения" data-full-text={fullText||undefined}>
-   <h3 className="decision163-event-title">{readable(result.title)}</h3>
+ return <section className="decision163" data-decision-result163={result.id} aria-label="Итог предыдущего решения" data-full-text={fullText||undefined} data-compact-receipt702={compact702||undefined}>
+   {!hideRepeatedTitle702&&<h3 className="decision163-event-title">{readable(result.title)}</h3>}
    <div className="decision163-main">
-    <JourneyReading153 key={result.id} title={result.title} text={readable(result.text)} result expanded={fullText}/>
+    <JourneyReading153 key={result.id} title={result.title} text={readable(result.text)} result compact702={compact702} expanded={fullText}/>
     {!hideArt&&validAdventureArt165(result.art165)&&<div className="decision163-controls"><AdventureArt165 key={result.id} art={result.art165} fallback={artFallback} title={readable(result.title)} compact/></div>}
    </div>
    {!!rows.length&&<ul className="decision163-effects" aria-label="Что изменилось">{rows.map((row,i)=><li key={row.kind+":"+row.code+":"+i} data-change={row.kind} data-delta={row.delta}>

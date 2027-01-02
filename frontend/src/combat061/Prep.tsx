@@ -1,3 +1,5 @@
+import "../ui/story702.css";
+import {Frame681,Plate681,Action681} from "../ui/gameKit681/GameKit681";
 import {GearWarning160} from "../ui/GearWarning160";
 import type {GearWarning160 as GearWarning} from "../ui/gearPrepIntent160";
 import {useState} from "react";
@@ -34,17 +36,16 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,stor
  const opponent=battle.enemyProfiles?.find(mode=>mode.id===profile);
  const appearance=opponent?.ordinary&&opponent.id!=="pressure"&&opponent.id!=="bulwark"?opponent.id:"gatekeeper";
  return <section className="combat-prep" aria-label="Подготовка к бою">
-  <header className="prep-landmark" data-full-boss={story&&battle.enemy.id==="gatekeeper"?true:undefined}>
+  <header className="prep-landmark" data-story702-prep data-full-boss={story&&battle.enemy.id==="gatekeeper"?true:undefined}>
    <img src={story?.portrait??enemyFrame(appearance,"warning").url} alt=""/>
-   <div><small>ПЕРЕД БОЕМ</small><h1>{story?.enemyName??opponent?.name??"Гатейник"}</h1>
-   <p><b>Опасность высокая.</b> {story?.note??(opponent?.ordinary?opponent.note:"Прочитай замах, прежде чем выбрать ход.")}</p></div>
+   <div><h1><Plate681>{story?.enemyName??opponent?.name??"Гатейник"}</Plate681></h1><p>{story?.note??(opponent?.ordinary?opponent.note:"Прочитай замах, прежде чем выбрать ход.")}</p></div>
   </header>
   {!story&&!!battle.enemyProfiles?.length&&<fieldset className="prep-enemy-modes"><legend>Противник и манера боя</legend>
    {battle.enemyProfiles.map(mode=><label key={mode.id}><input type="radio" name="enemy-profile" value={mode.id} checked={profile===mode.id}
     onChange={()=>chooseProfile(mode.id)} disabled={busy}/><span><b>{mode.label}</b>{!mode.ordinary&&<small>{mode.note}</small>}</span></label>)}
   </fieldset>}
   <GearWarning160 warnings={story?.warnings}/>
-  <div className="prep-chest"><section className="prep-kit" aria-label="Снаряжение героя">
+  <Frame681 tone="leather" as="div" className="prep-chest" data-story702-kit><section className="prep-kit" aria-label="Снаряжение героя">
    <div className="prep-section-title"><h2>Снаряжение героя</h2>{load&&<span>{profileNames[load.profile]}</span>}</div>
    <div className="prep-kit-body"><img className="prep-hero" data-portrait={!!portrait||undefined} src={portrait??heroFrame(heroIdentity(battle),"right","idle").url} alt={portrait?"Портрет героя":""} onError={()=>{if(portrait)failPortrait(portrait);}}/>
     <div><GearSlot gear={load?.weapon} label="Оружие" condition={battle.player.condition?.weapon} fallback="⚔"/>
@@ -66,8 +67,8 @@ export function Prep({battle,picked,choose,start,busy,profile,chooseProfile,stor
     })}
     {!!battle.supplies?.length&&<p>Припасы расходуются только при применении. Выбор нельзя изменить посреди боя.</p>}
    </>:<p>Доступ к сумке в этом режиме выключен.</p>}
-  </section></div>
-  <div className="prep-footer"><button type="button" className="combat-start" data-choice={story?"fight":undefined} disabled={busy||!(story?.canStart??action?.enabled)} onClick={start}><span aria-hidden="true"><ArtTrailIcon name="blade"/></span>{story?.startLabel??action?.label??"Начать бой"}</button>
+  </section></Frame681>
+  <div className="prep-footer"><Action681 tone="primary" className="combat-start" data-choice={story?"fight":undefined} disabled={busy||!(story?.canStart??action?.enabled)} onClick={start}><span aria-hidden="true"><ArtTrailIcon name="blade"/></span>{story?.startLabel??action?.label??"Начать бой"}</Action681>
    {action?.reason&&<small>{action.reason}</small>}</div>
  </section>;
 }

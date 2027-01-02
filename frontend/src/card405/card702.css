@@ -1,0 +1,57 @@
+/* 702: dynamic retained-hand combat. The frame/plate/wood texture are the
+   already-approved GameKit rasters, never a flattened reference image. */
+.card523-shell[data-card702] .card702-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.card523-shell[data-card702] .card702-conditions{min-width:0;width:100%;border:0;background:transparent;padding:0;text-align:left}
+.card523-shell[data-card702] .card702-conditions summary{min-height:44px;display:flex;align-items:center;color:#e8cfa2;cursor:pointer;font-size:.84rem}
+.card523-shell[data-card702] .card702-conditions ul{margin:.25rem 0;padding-inline-start:1.2rem;font-size:.85rem}
+.card523-shell[data-card702=retained] .card523-status:not(:has(.card702-conditions)){display:none}
+.card523-shell[data-card702=retained] .card682-actionrail{min-height:44px;padding-inline:12px;font-size:.9rem}
+.card523-shell[data-card702=retained] .card682-actionrail small{font-size:1rem}
+.card523-shell[data-card702] .card702-turnrow{display:flex;align-items:stretch;gap:4px}
+.card523-shell[data-card702] .card702-turnrow .card497-end{flex:1;min-width:0;line-height:1.12;color:#fff0c1;text-shadow:0 1px 3px #0d0a03;background:radial-gradient(ellipse at 50% 75%,#a44c1f80,transparent 78%);border-image-width:12px}
+.card523-shell[data-card702] .card702-pile{min-width:0;flex:0 1 20%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.72rem;line-height:1.1;text-align:center;color:#e2c79a;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 7px 9px stretch;padding:5px}
+.card523-shell[data-card702] .card702-pile i{font-style:normal;font-size:1.3rem;color:#c39c5a}
+.card523-shell[data-card702=retained] .card523-arena{height:clamp(180px,42dvh,440px)}
+.card523-shell[data-card702=retained] .card523-enemy-head{inset:6px 6px auto 34%}
+.card523-shell[data-card702=retained] .card523-enemy-head .kit681-meter-caption{font-size:.88rem}
+.card523-shell[data-card702=retained] .card523-encounter>.card523-intent{margin:0 6px 5px 34%;min-height:36px}
+.card523-shell[data-card702=retained] .card405-hand{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px 1px}
+.card523-shell[data-card702=retained] .card497-face{padding:8% 7% 7%;justify-content:flex-start;min-height:144px;height:auto;gap:1px;transition:outline-color .13s,box-shadow .13s;}
+.card523-shell[data-card702=retained] .card497-face[data-frame681] .card497-picture{position:relative;left:auto;top:auto;width:100%;height:auto;aspect-ratio:1/1;min-height:44px;max-height:100px;overflow:visible;flex:none}
+.card523-shell[data-card702=retained] .card497-face .card681-wordplate{flex:1;justify-content:flex-start;padding-inline:1px}
+.card523-shell[data-card702=retained] .card497-face .card523-category{display:none}
+.card523-shell[data-card702=retained] .card497-face .card497-cost{right:0;top:0;min-width:24px}
+.card523-shell[data-card702=retained] .card497-title{font-size:.75rem;line-height:1.05}
+.card523-shell[data-card702=retained] .card497-face .card523-primary{font-size:.79rem;line-height:1.1}
+.card523-shell[data-card702=retained] .card497-face .card497-effect{font-size:.68rem;line-height:1.1}
+.card523-shell[data-card702=retained] .card497-face .card497-effect small{font-size:.59rem}
+.card523-shell[data-card702=retained] .card497-face .card667-blocked-reason{font-size:.67rem}
+.card523-shell[data-card702=retained] .card497-face .card497-actualcost{font-size:.65rem}
+.card523-shell[data-card702=retained] .card497-face[aria-pressed=true]{transform:none}
+.card523-shell[data-card702] .card681-footer button[data-kit681=action]{min-height:44px}
+@media(max-height:700px){.card523-shell[data-card702=retained] .card523-arena{height:clamp(125px,32dvh,230px)}}
+@media(max-height:500px){.card523-shell[data-card702=retained] .card523-arena{height:130px}.card523-shell[data-card702=retained] .card523-enemy-head{inset:3px 4px auto 28%}}
+/* At 320px or large preferred font, don't sacrifice readable numbers or
+   attempt a miniature hand. Cards wrap in equal rows, central pane scrolls. */
+@container(max-width:23rem){
+ .card523-shell[data-card702=retained] .card405-hand{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .card523-shell[data-card702=retained] .card497-face{min-height:160px}
+ .card523-shell[data-card702=retained] .card497-title{font-size:.88rem}
+}
+@container(max-width:17rem){.card523-shell[data-card702=retained] .card405-hand{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:12rem){.card523-shell[data-card702=retained] .card405-hand{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card523-shell[data-card702] .card497-face{transition:none}}
+@media(prefers-reduced-motion:no-preference){
+ .card523-shell[data-card702=retained] .card497-face[data-drawn702=true]{animation:card702-draw .30s ease-out both}
+}
+@keyframes card702-draw {from{opacity:.2;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@media(min-height:701px){
+ .card523-shell[data-card702=retained] .card523-arena{height:clamp(220px,42dvh,440px)}
+}
+.card523-shell[data-card702=retained] .card497-title{hyphens:auto;}
+.card523-shell[data-card702=retained] .card702-turnrow .card497-end{color:#ffdf8d;background:radial-gradient(ellipse,#a55c1a70,#3c2316 80%);letter-spacing:.01em;filter:brightness(1.18)}
+
+/* Actual long native intent must leave the full first hand readable on
+   standard 390×844; the short path still has independent footer access. */
+.card523-shell[data-card702=retained] .card497-face .card681-wordplate{padding-inline:0}
+.card523-shell[data-card702=retained] .card497-title{overflow-wrap:anywhere;word-break:normal}

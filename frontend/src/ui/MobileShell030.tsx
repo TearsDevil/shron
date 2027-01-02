@@ -24,6 +24,7 @@ import {readGuide142,writeGuide142} from "./firstSteps142";
 import "../styles/first-steps142.css";
 import {Goal141} from "./Goal141";
 import {NavigationArt217} from "./NavigationArt217";
+import {ActionRail702,RailEntry702} from "./gameKit681/GameKit681";
 import {requestCampaign171} from "./campaignIntent171";
 import {RecipeGoal160} from "./RecipeTracking160";
 import {publishAdmission160,useTrackingProgress160} from "../workshop160/tracking";
@@ -383,6 +384,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const [walking,walk] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
   const house=useGameStore(s=>s.snapshot!.hut);
+  const cellarOpen702=useGameStore(s=>s.snapshot?.rooms.some(r=>r.room_code==="cellar_1"&&r.is_unlocked)??false);
   const catServerTime=useGameStore(s=>s.snapshot?.serverTime);
   const [buffyOpen245,setBuffyOpen245]=useState(false);
   const departureFeedback=useRef<{before:Story;after:Story;action:string}>();
@@ -1465,6 +1467,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
           <div className="hud218-condition-row">
             <span className="hud218-period" data-hud218-time>{state.done&&conditions?<>{partLabel130[conditions.part]}<WorldBadge130 conditions={conditions} location="cabin"/></>:(state.edge?.phase?.toUpperCase() ?? phase)==="DAY"?"День":"Ночь"}</span>
             <SparksHud cabin={state.room==="izba"&&!state.edge&&!sleeping251} explain={!state.done&&state.dialogueId142==="node_key_riddle"}/>
+            {state.done&&state.room==="izba"&&!state.edge&&!sleeping251&&cellarOpen702&&panel==="NONE"&&!worldMapOpen&&!returned&&!journal&&!kitView&&<RailEntry702 className="kit702-short-stairs" disabled={busy||walking} onClick={()=>void command("down")} aria-label="Спуститься в клеть">В клеть ↓</RailEntry702>}
           </div>
         </div>:state&&<SparksHud cabin={state.room==="izba"&&!state.edge&&!sleeping251} explain={state.dialogueId142==="node_key_riddle"}/>}
       </div>
@@ -1560,14 +1563,14 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
           <button type="button" disabled={busy} onClick={()=>{setKitView(undefined);void command("first_weapon_equipped");}}>Взять дубину в руку</button>}
         <button type="button" onClick={()=>{store().clearToast();setKitView(undefined);}}>К делу</button>
       </section>
-    : state.done&&sleeping251 ? <footer className="home bed-home251" aria-label="Герой спит">
-      <button className="map nav217-entry" type="button" onClick={()=>showBed(true)}><img src="/assets/052/bed.png" alt=""/>Лежанка</button>
-      <button className="bag nav217-entry" type="button" onPointerDown={warmBag148} onClick={()=>openEquipment093()}><NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>Снаряжение</button>
-      <button className="book nav217-entry" type="button" onClick={()=>store().setActiveModal("CHRONICLE")}><NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>Летопись</button>
-    </footer> : state.done ? <footer className="home">{state.room==="sanctum_5"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up5")}>В чулан</button>}{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <button className="map nav217-entry" onClick={()=>openWorldMap()}><NavigationArt217 name="map" fallback={<img src="/assets/041/map.webp" alt=""/>}/>{spirit153?"К очагу":"Вылазка"}</button>}<button className="bag nav217-entry" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")}><NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>Сумка</button>
-      <button className="hut nav217-entry" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":house.phase==="DAY"&&house.night226?.morning?"Община: утренняя сводка":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")}><NavigationArt217 name="community" fallback={<img src="/assets/041/hut.webp" alt=""/>}/>Община</button>
+    : state.done&&sleeping251 ? <ActionRail702 as="footer" className="home bed-home251" aria-label="Герой спит">
+      <RailEntry702 className="map nav217-entry" type="button" onClick={()=>showBed(true)} icon={<img src="/assets/052/bed.png" alt=""/>}>Лежанка</RailEntry702>
+      <RailEntry702 className="bag nav217-entry" type="button" onPointerDown={warmBag148} onClick={()=>openEquipment093()} icon={<NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>}>Снаряжение</RailEntry702>
+      <RailEntry702 className="book nav217-entry" type="button" onClick={()=>store().setActiveModal("CHRONICLE")} icon={<NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>}>Летопись</RailEntry702>
+    </ActionRail702> : state.done ? <ActionRail702 as="footer" className="home" aria-label="Игровая навигация">{state.room==="sanctum_5"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up5")}>В чулан</button>}{state.room==="herbalist_4"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up4")}>В плавильню</button>}{state.room==="smeltery_3"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up3")}>В погреб</button>}{state.room==="butchery_2"&&<button type="button" className="floor172-footer-up" disabled={busy||walking} onClick={()=>void command("up2")}>В клеть</button>}{state.room==="izba" && <RailEntry702 className="map nav217-entry" onClick={()=>openWorldMap()} icon={<NavigationArt217 name="map" fallback={<img src="/assets/041/map.webp" alt=""/>}/>}>{spirit153?"К очагу":"Вылазка"}</RailEntry702>}<RailEntry702 className="bag nav217-entry" onPointerDown={warmBag148} onFocus={warmBag148} onClick={()=>store().setActiveModal("BAG")} icon={<NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>}>Сумка</RailEntry702>
+      <RailEntry702 className="hut nav217-entry" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":house.phase==="DAY"&&house.night226?.morning?"Община: утренняя сводка":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")} icon={<NavigationArt217 name="community" fallback={<img src="/assets/041/hut.webp" alt=""/>}/>}>Община</RailEntry702>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
-      <button className="book nav217-entry" onClick={()=>store().setActiveModal("CHRONICLE")}><NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>Летопись</button></footer>
+      <RailEntry702 className="book nav217-entry" onClick={()=>store().setActiveModal("CHRONICLE")} icon={<NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>}>Летопись</RailEntry702></ActionRail702>
     : talk ? state.stage!==8&&talk.speaker==="Борислав" ? <NpcDialogue681 key={state.revision} talk={talk} dialogueId={state.dialogueId142} firstSteps={firstSteps} firstEvening={state.firstEvening224} busy={busy} choose={id=>void command(id)}>
         {state.dialogueId142==="node_stove_briefing"&&<VoicePoint token={token} ids={["meet_borislav"]} version={state.revision} inline/>}
       </NpcDialogue681> : <section key={state.revision} className={"story-panel first217-conversation"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141 data-night-event={state.stage===8||undefined} data-art217={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>

@@ -57,3 +57,48 @@ button[data-kit681="slot"]{
 [data-kit681="sparks"] img{width:19px;height:19px;object-fit:contain}
 [data-kit681="sparks"] img[data-lit681=false]{filter:grayscale(1) brightness(.58);opacity:.75}
 .ui096-window[data-kit681=dialog]{border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 24 24 24 fill / 12px stretch;background:none;border-radius:0;padding:12px;color:#efddbd}
+
+/* SHR-702 shared oak/iron rail. The raster is a real, existing material and
+   edge slices, not a full reference mockup. Only opt-in components are styled. */
+[data-kit681="readout702"]{display:inline-flex;align-items:center;gap:.35em;flex-wrap:wrap;min-width:0;padding:.25em .65em;color:#efdfbd;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 22 52 fill / 8px 13px stretch;font:600 .8rem/1.18 system-ui,sans-serif}
+.kit702-readout-icon{width:20px;height:20px;display:grid;place-items:center;flex:none}
+.kit702-readout-icon>img,.kit702-readout-icon>svg{max-width:100%;max-height:100%;object-fit:contain}
+.kit702-readout-label{color:#d4bd94;overflow-wrap:anywhere}
+[data-kit681="readout702"]>strong{color:#fff0ca;font-variant-numeric:tabular-nums}
+[data-kit681="rail702"]{display:flex;flex-wrap:wrap;align-items:stretch;gap:2px;min-width:0}
+[data-kit681="rail-entry702"]{position:relative;min-width:44px;min-height:44px}
+[data-kit681="rail-entry702"] .kit702-rail-label{min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home[data-kit681="rail702"]{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 8px stretch;padding:5px 7px 7px;
+ background:none;box-shadow:0 -5px 16px #07050172;
+}
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home[data-kit681="rail702"]>button[data-kit681="rail-entry702"]{
+ background:none;border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 8px 11px stretch;padding:4px 4px 6px;color:#ffe6b6;font:650 .79rem/1.15 system-ui,sans-serif;
+}
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home[data-kit681="rail702"]>button[data-kit681="rail-entry702"]:active{
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#fff5d7;background:none;
+}
+[data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home[data-kit681="rail702"]>button[data-kit681="rail-entry702"]:disabled{
+ border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');color:#bcb3a3;
+}
+[data-kit681="rail-entry702"]:focus-visible{outline:2px solid #f4d391;outline-offset:-3px}
+/* Four ordinary home destinations use two compact horizontal rows on a short viewport.
+   Extra floor/tutorial commands keep the proven adaptive grid. */
+@media(max-height:520px){
+ [data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home[data-kit681="rail702"]:has(>button.nav217-entry:nth-child(4):last-child):not(:has(>button:not(.nav217-entry))){
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:4px;
+ }
+ [data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home[data-kit681="rail702"]>button[data-kit681="rail-entry702"]{padding:4px 6px;min-height:44px;flex-direction:row;justify-content:center;gap:6px}
+ [data-visual677=true] .hearth:not(:has(.workshop648-scene)) footer.home[data-kit681="rail702"]>button[data-kit681="rail-entry702"]>img{width:24px;height:24px;flex:none}
+}
+/* The physical hatch remains interactive normally. A short-screen fallback
+   issues the identical native route command and requires the unlocked room
+   projection; no teleport, no bypass of permission or movement. */
+.hearth .kit702-short-stairs{display:none}
+@media(max-height:520px){
+ .hearth .hud218-condition-row>.kit702-short-stairs{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;min-width:44px;
+  padding:4px 12px;color:#ffe3b5;background:none;border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 8px 11px stretch;font:650 .78rem/1.15 system-ui,sans-serif
+ }
+ .hearth .hud218-condition-row>.kit702-short-stairs:disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');color:#bcb3a3}
+}

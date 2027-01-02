@@ -40,3 +40,16 @@ export function Notice681({children,className}:{children:ReactNode;className?:st
  return <Frame681 tone="leather" as="aside" role="status" className={className}>{children}</Frame681>
 }
 export const Rarity681=GameRarity;
+
+/** Compact reusable material readout. Values are caller-projected, never guessed. */
+export function Readout702({label,value,icon,className,...props}:HTMLAttributes<HTMLSpanElement>&{label:string;value:ReactNode;icon?:ReactNode}){
+ return <span {...props} className={className} data-kit681="readout702">{icon&&<span aria-hidden="true" className="kit702-readout-icon">{icon}</span>}<span className="kit702-readout-label">{label}</span><strong>{value}</strong></span>;
+}
+/** Existing buttons keep their native commands and availability. Material rail
+ * may wrap instead of clipping, and is also safe for the legacy footer geometry. */
+export function ActionRail702({children,as:Tag="nav",className,...props}:HTMLAttributes<HTMLElement>&{as?:"nav"|"footer"|"section"}){
+ return <Tag {...props} data-kit681="rail702" className={className}>{children}</Tag>;
+}
+export const RailEntry702=forwardRef<HTMLButtonElement,ButtonHTMLAttributes<HTMLButtonElement>&{icon?:ReactNode}>(function RailEntry702({icon,children,type="button",...props},ref){
+ return <button {...props} ref={ref} type={type} data-kit681="rail-entry702">{icon}<span className="kit702-rail-label">{children}</span></button>;
+});

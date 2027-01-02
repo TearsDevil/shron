@@ -9,7 +9,7 @@ import {Meter497} from "./CardFace497";
 
 export type Intent523="strike"|"heavy"|"brace";
 type V={enemyName:string;enemyKind?:string;enemyHealth:number;enemyMaxHealth:number;health:number;maxHealth:number;block?:number;turn:number;phase:string;phaseNumber?:number;intent:string;intentCode?:Intent523;hero?:{model?:"male"|"female"|"neutral";preset?:string};heroKit186?:Hero179dKit;weaponCondition?:number;shieldCondition?:number;sources?:{weapon?:{template:string};shield?:{template:string}}};
-const maps:Record<string,string>={"Лесные упыри-следопыты":"blackwoods","Берестяной сторож":"blackwoods","Болотный пиявочник":"rotten_mire","Каменный сторож":"stone_mezha","Тень у ограды":"dead_village","Волчья стая":"blackwoods"};
+const maps:Record<string,string>={"Лесные упыри-следопыты":"blackwoods","Берестяной сторож":"blackwoods","Болотный пиявочник":"rotten_mire","Каменный сторож":"stone_mezha","Тень у ограды":"dead_village","Волчья стая":"blackwoods","Погостные упыри":"graveyard","Одичавшие псы":"dead_village","Водяные упыри":"drowned_mill","Осквернённые стражи":"outer_shrine"};
 export function canonicalEnemy523(v:Pick<V,"enemyName"|"phaseNumber"|"enemyKind">,native:boolean):EnemyArtId|undefined{
  if(v.phaseNumber!=null&&v.enemyName==="Гатейник"||!native&&v.enemyKind==="gatekeeper"&&v.enemyName==="Гатейник")return "gatekeeper";
  // Existing mire063 pilot_leech is the canonical Piyavochnik; no human
@@ -24,10 +24,10 @@ export function intentVisual523(intent:Intent523|undefined,active:boolean):{pose
  if(intent==="strike")return {pose:"idle",warning:false,code:intent};
  return {pose:"idle",warning:false};
 }
-export function CardArena523({view:v,revision,active,native}:{view:V;revision:number;active:boolean;native:boolean}){
+export function CardArena523({view:v,revision,active,native,retained=false}:{view:V;revision:number;active:boolean;native:boolean;retained?:boolean}){
  const foe=canonicalEnemy523(v,native),vis=intentVisual523(v.intentCode,active);
  const background=foe==="gatekeeper"?"rotten_mire":native&&Object.prototype.hasOwnProperty.call(maps,v.enemyName)?maps[v.enemyName]:undefined;
- const landscape=background?import.meta.env.BASE_URL+"assets/shron221-private/backgrounds/"+background+".webp":native&&v.enemyName==="Порождение разлома"?import.meta.env.BASE_URL+"assets/042/bg_night_thicket.webp":undefined;
+ const landscape=background?import.meta.env.BASE_URL+"assets/shron221-private/backgrounds/"+background+".webp":native&&v.enemyName==="Порождение разлома"?import.meta.env.BASE_URL+"assets/042/bg_night_thicket.webp":native&&v.enemyName==="Тени под затворами"?import.meta.env.BASE_URL+"assets/042/bg_rotting_marsh.webp":undefined;
  const old=useRef({revision,enemy:v.enemyHealth,health:v.health,block:v.block??0});
  const scene=useRef<HTMLDivElement>(null);
  const [size,setSize]=useState({w:0,h:0});
@@ -44,7 +44,7 @@ export function CardArena523({view:v,revision,active,native}:{view:V;revision:nu
   return()=>window.clearTimeout(timer)
  },[revision,v.enemyHealth,v.health,v.block]);
  const rig=native&&rigModel179d(v.hero?.model,v.hero?.preset);
- const actorHeight=Math.min(size.h*.47,size.w*.34,156),ground=size.h*(native ? .94 : .79);
+ const actorHeight=retained?Math.min(size.h*.57,size.w*.46,200):Math.min(size.h*.47,size.w*.34,156),ground=size.h*(native ? .94 : .79);
  const nativeCue:Hero179dCue|undefined=exchange?{revision:exchange.revision,pose:exchange.enemy<0?"attack":exchange.health<0?"hurt":exchange.health>0?"consume":"guard",hit:exchange.enemy<0}:undefined;
  const enemyKey=foe&&enemyFrame(foe,exchange&&exchange.health<0?"attack":vis.pose,v.phaseNumber);
  const enemyScale=enemyKey&&Math.min(size.h*.56/(enemyKey.bounds[3]-enemyKey.bounds[1]),size.w*.62/(enemyKey.bounds[2]-enemyKey.bounds[0]));
