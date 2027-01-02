@@ -55,6 +55,12 @@ export const cardArt405 = {
 export function cardArtwork708(code:string,source:{weapon?:string;weaponUsable:boolean;shieldUsable:boolean;sourceRole?:string;sourceTemplate?:string;armorUsable?:boolean}):string|undefined{
  // 710 explicitly requires both the authoritative card source and a usable
  // corresponding item. Old projections lacking these fields keep glyphs.
+ if(source.weapon==="spiked_club"&&(code==="c454_001"||code==="c454_002"||code==="c454_003")){
+  // Exact existing transparent item illustration in lieu of a mismatched
+  // plain wooden cudgel action painting. Keep the approved attack category.
+  if(source.sourceRole!=="weapon"||source.sourceTemplate!=="spiked_club"||!source.weaponUsable)return undefined;
+  return "assets/041/spiked_club.webp";
+ }
  if(code==="c454_021"||code==="c454_026"){
   if(source.sourceRole!=="weapon"||source.sourceTemplate!=="iron_cleaver"||source.weapon!=="iron_cleaver"||!source.weaponUsable)return undefined;
   return code==="c454_021"?"assets/art710-approved/c454_021.webp":"assets/art710-approved/c454_026.webp";

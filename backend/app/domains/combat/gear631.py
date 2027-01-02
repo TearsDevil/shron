@@ -29,10 +29,11 @@ def digest(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',
 def _stats_obj(row,stats,genes):
  return SimpleNamespace(template_code=row.template_code,category=row.category,equipped_slot=row.equipped_slot,quantity=1,durability=1,genetics={'stats':stats,'perks':genes})
 
-def quote(i):
- if i is None or i.template_code not in TEMPLATES:return None
+def quote(i, *, extension711=False):
+ templates={**TEMPLATES,'spiked_club':('weapon',('COMMON','FINE'))} if extension711 else TEMPLATES
+ if i is None or i.template_code not in templates:return None
  if type(i.durability) is not int or type(i.max_durability) is not int or not 0<=i.durability<=i.max_durability or i.max_durability<=0:return None
- role,grades=TEMPLATES[i.template_code]
+ role,grades=templates[i.template_code]
  expected_category=ItemCategory.WEAPON if role=='weapon' else ItemCategory.ARMOR
  if i.category!=expected_category or i.quantity!=1 or i.equipped_slot!=ROLES[role] or i.rarity is None or fate200.protected(i) or fate200.variant(i)!=i.template_code:return None
  g=i.genetics or {}
@@ -63,6 +64,11 @@ def quote(i):
    if not lo<=stats[k]<=hi:return None
   if i.max_durability!=max(8,round(recipe.base_durability*grade.durability_multiplier)):return None
  actual=mastery.benefits([_stats_obj(i,stats,genes)]);baseline=mastery.benefits([_stats_obj(i,base,[])])
+ if extension711 and i.template_code=='spiked_club':
+  # The identical blunt-card family is anchored to the canonical cudgel.
+  # Include the stronger club's actual native melee benefit once, not just
+  # its quality differential within the club template.
+  baseline=mastery.benefits([_stats_obj(i,dict(cfg.recipes_riddles.recipes['knotted_cudgel'].base_stats),[])])
  data={'uuid':str(i.id),'template':i.template_code,'rarity':i.rarity.value,'quality':q,'maxDurability':i.max_durability}
  return {**data,'fingerprint':digest({**data,'stats':stats,'genes':genes,'materials':g.get('materials'),'slot':i.equipped_slot}),
   'plain':plain,'armorActual':stats.get('armor',0),'armorBase':base.get('armor',0),

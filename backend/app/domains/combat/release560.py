@@ -30,14 +30,18 @@ ROLE_CODES={'weapon':{'c454_001','c454_002','c454_003','c454_021','c454_022','c4
 
 def scope(db):return mire063.binding_scope(db.get_bind().url)=='live'
 def enabled(db):return settings.enable_card560_ambient and settings.enable_card663_release and scope(db)
-def profile(char,rows):
- q=gear663.profile(char,rows)
+def profile(char,rows,region=None):
+ extension711=bool(region and region['id']=='REG_045_BLACKWOODS' and settings.enable_card702_retained and settings.enable_card711_spiked_club)
+ q=gear663.profile(char,rows,extension711=extension711)
  return (q is not None,q)
 
 def pinned_profile(pin,b,a):
  versions=(gear586,gear603,gear631,gear663)
  if pin.get(KEY)==VERSION:return not any(x.KEY in a for x in versions)
- return any(pin.get(KEY)==x.VERSION and x.valid(b) and not any(y.KEY in a for y in versions if y is not x) for x in versions)
+ if pin.get(KEY)==gear663.VERSION711:
+  spec=SPECS['REG_045_BLACKWOODS']
+  return pin.get('region')=='REG_045_BLACKWOODS' and pin.get('enemyName')==spec[3] and pin.get('encounter','').startswith(release702e.allowed_prefix('REG_045_BLACKWOODS',spec[2])) and b.get('enemyRules')==spec[4] and cards439.retained(b) and a.get(gear663.KEY,{}).get('contract')==gear663.VERSION711 and gear663.valid(b) and not any(x.KEY in a for x in versions if x is not gear663)
+ return any(pin.get(KEY)==x.VERSION and (x is not gear663 or a.get(x.KEY,{}).get('contract')==gear663.VERSION) and x.valid(b) and not any(y.KEY in a for y in versions if y is not x) for x in versions)
 
 def role_code(b,c,role,ref):
  mod=gear663 if gear663.active(b) else gear631
@@ -74,7 +78,7 @@ def spec_for(edge,region):
 def eligible(char,raw,edge,items,region):
  if (region['id'] not in REGIONS and not (release702c.enabled() and region['id'] in release702c.ENEMY) and not release702e.enabled(region['id'])) or not release702e.city_admitted(raw,edge,region['id']) or not fresh(char,raw,edge) or edge.get(balance275.MARK) or orders252.ready(edge,'spare_wrap'):return False
  rows=pack261.items_available(edge,items)
- allowed,_=profile(char,rows)
+ allowed,_=profile(char,rows,region)
  if not allowed:return False
  supplies=[i for i in rows if i.category==ItemCategory.CONSUMABLE and i.quantity>0]
  if len(supplies)>4 or any(i.template_code!='field_wrap' or i.quantity!=1 or not pack261.eligible(i) or fate200.protected(i) for i in supplies):return False
@@ -106,7 +110,7 @@ def admit(db,char,raw,edge,items,region):
  if not(enabled(db) and char.hp>0 and eligible(char,raw,edge,items,region)):return False
  if not (spec:=spec_for(edge,region)):return False
  kind,_,_,name,rules=spec;rows=pack261.items_available(edge,items)
- allowed,quality=profile(char,rows)
+ allowed,quality=profile(char,rows,region)
  if not allowed:return False
  b=cards483.start(char,rows,road431.secrets.randbits(32),size=24,retain=False,enemy=kind,enemy_hp=edge['foe'],enemy_rules=rules,road=True,magic=False,hand_rules=cards439.HAND702 if settings.enable_card702_retained else None)
  if b['version']!=cards483.VERSION or not deck_matches(char,edge,items,b):return False
@@ -116,18 +120,18 @@ def admit(db,char,raw,edge,items,region):
    row=next((x for x in rows if str(x.id)==ref),None)
    if row is None or ref in supplies or row.template_code!='field_wrap' or row.equipped_slot or row.quantity!=1 or fate200.protected(row):return False
    supplies.add(ref)
-   if quality and quality['contract']==gear663.VERSION:
+   if quality and quality['contract'] in (gear663.VERSION,gear663.VERSION711):
     q=gear663.quote_wrap(row,raw,region['id'])
     if q is None:return False
     k=str(next(i for i,r in enumerate(a['refs']) if r==ref and a['roles'][i]=='supply'))
     quality['supplyQuotes'][k]=q;a['heals'][k]=q['amount']
  b.update(hp=char.hp,maxHp=char.max_hp);a['ashThirst456']='ash_thirst' in curse202.active_codes(char);a['healAllowed456']=bool(edge.get('bleed') or injuries261.can_treat(raw,edge,'field_wrap',char))
- if quality is not None:a[{gear663.VERSION:gear663.KEY,gear631.VERSION:gear631.KEY,gear603.VERSION:gear603.KEY,gear586.VERSION:gear586.KEY}[quality['contract']]]=quality
+ if quality is not None:a[{gear663.VERSION:gear663.KEY,gear663.VERSION711:gear663.KEY,gear631.VERSION:gear631.KEY,gear603.VERSION:gear603.KEY,gear586.VERSION:gear586.KEY}[quality['contract']]]=quality
  pin={'battle':b,'encounter':edge['encounter'],'region':region['id'],'hp':char.hp,'stamina':char.stamina,'gearPin':road431.gear_pin(items),'road471':True,'enemyName':name,'magic477':False,KEY:quality['contract'] if quality is not None else VERSION}
  if cards439.retained(b):pin[cards439.HAND_KEY]=cards439.HAND702
  if region['id'] in release702e.VERSIONS:pin[release702e.KEY]=release702e.VERSIONS[region['id']]
  if not valid(pin):return False
  wisdom266.mark(raw,'card_road702' if cards439.retained(b) else 'card_road456','card_road471','card_face497','card_contact483')
- if quality is not None:wisdom266.mark(raw,{gear663.VERSION:'card_quality663',gear631.VERSION:'card_quality631',gear603.VERSION:'card_quality603',gear586.VERSION:'card_quality586'}[quality['contract']])
+ if quality is not None:wisdom266.mark(raw,{gear663.VERSION:'card_quality663',gear663.VERSION711:'card_quality663',gear631.VERSION:'card_quality631',gear603.VERSION:'card_quality603',gear586.VERSION:'card_quality586'}[quality['contract']])
  edge[road431.KEY]=pin
  return True

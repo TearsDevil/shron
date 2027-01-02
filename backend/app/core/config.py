@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     enable_card702_idol_shrine: bool = False
     enable_card702_tikhovodie: bool = False
     enable_card702_graveyard: bool = False  # new ambient Graveyard only; independent drain
+    enable_card711_spiked_club: bool = False  # closed Blackwoods-only crafted club gate
     enable_card702_retained: bool = False  # new encounters only; pinned sessions drain independently
     enable_card663_release: bool = False  # fresh verified ambient admission only
     enable_card631_quality: bool = False  # exact role quality pilot, admissions only

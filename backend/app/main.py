@@ -120,7 +120,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.16.9",
+    version="0.9.16.10",
     lifespan=lifespan,
 )
 
@@ -354,6 +354,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "card702IdolShrine": settings.enable_card702_idol_shrine and settings.enable_card702_retained and settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)=="live",
         "card702Tikhovodie": settings.enable_card702_tikhovodie and settings.enable_card702_retained and settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)=="live",
         "card702Graveyard": settings.enable_card702_graveyard and settings.enable_card702_retained and settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)=="live",
+        "card711SpikedClub": settings.enable_card711_spiked_club and settings.enable_card702_retained and settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)=="live",
         "card702": settings.enable_card702_retained and settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)=="live",
         "card663": settings.enable_card560_ambient and settings.enable_card663_release and mire063.binding_scope(engine.url)=="live",
         "depth284": adventure164.enabled() and settings.enable_depth284,

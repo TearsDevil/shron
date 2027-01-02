@@ -35,3 +35,17 @@ test("same projection reached from sync never generates a sprite, accepted local
  assert.deepEqual(combatCues711(acceptedCardFeedback708(before,after,"sync"),11,true),[]);
  assert.deepEqual(combatCues711(acceptedCardFeedback708(before,after,"card431:play:id"),11,true),[{kind:"hit",side:"enemy"}]);
 });
+
+// Source-specific fallback: existing precise item illustration, not another weapon or new art.
+import {cardArtwork708} from "../frontend/src/card405/art.ts";
+test("spiked club cards depict exact existing usable source only",()=>{
+ const exact={weapon:"spiked_club",weaponUsable:true,shieldUsable:false,sourceRole:"weapon",sourceTemplate:"spiked_club"};
+ for(const c of ["c454_001","c454_002","c454_003"]){
+  assert.equal(cardArtwork708(c,exact),"assets/041/spiked_club.webp");
+  assert.equal(cardArtwork708(c,{...exact,weaponUsable:false}),undefined);
+  assert.equal(cardArtwork708(c,{...exact,sourceTemplate:"knotted_cudgel"}),undefined);
+  assert.equal(cardArtwork708(c,{...exact,sourceRole:"body"}),undefined);
+ }
+ assert.equal(cardArtwork708("jab",{...exact,weaponUsable:false,sourceRole:"body"}),"assets/card097/jab.webp");
+ assert.equal(cardArtwork708("c454_001",{...exact,weapon:"knotted_cudgel",sourceTemplate:"knotted_cudgel"}),"assets/card097/c454_001.webp");
+});

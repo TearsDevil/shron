@@ -53,7 +53,7 @@ async def advance(db,char,raw,edge,items,action,region):
  if mod.active(b):
   for role,q in a[mod.KEY]['rows'].items():
    row=exact_ref(items,char,q['uuid'],equipped=mod.ROLES[role])
-   if gear631.quote(row)!=q or row.durability!=mod.condition(b,role):raise HTTPException(409,'Качество снаряжения изменилось. Сверь бой или отступи.')
+   if gear631.quote(row,extension711=(mod is gear663 and a[mod.KEY]['contract']==gear663.VERSION711))!=q or row.durability!=mod.condition(b,role):raise HTTPException(409,'Качество снаряжения изменилось. Сверь бой или отступи.')
  if action.startswith('card431:evade:'):
   allowed=next((x for x in release560.pre_battle(char,edge,pin) if x['id']==action and x['enabled']),None)
   if not allowed:raise HTTPException(409,'Так пройти уже нельзя')

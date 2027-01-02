@@ -16,17 +16,21 @@ CONTRACT={'rules':'663-native-residual-v1','sources':'exact gear631 recipes/cano
  'wear':'actual native condition; broken source has no contribution','limits':[6,3],'migrate':False}
 VERSION=CONTRACT['rules']+':'+hashlib.sha256(json.dumps(CONTRACT,sort_keys=True).encode()).hexdigest()[:16]
 
-def profile(char,items):
+CONTRACT711={**CONTRACT,'rules':'711-spiked-club-v1','only':'Blackwoods retained-hand ambient; canonical COMMON/FINE crafted spiked_club','attack':'actual native club melee contribution relative to canonical blunt cudgel anchor, once','cudgelAttackAnchor':4,'limits':[5,3]}
+VERSION711=CONTRACT711['rules']+':'+hashlib.sha256(json.dumps(CONTRACT711,sort_keys=True).encode()).hexdigest()[:16]
+
+def profile(char,items,*,extension711=False):
  if not settings.enable_card663_release:return None
  worn=[i for i in curse202.suppress_weapon(char,fate200.available_items(char,curse202.state(char),items)) if i.equipped_slot and i.durability>0]
  if len({i.equipped_slot for i in worn})!=len(worn):return None
  rows={}
+ use711=extension711 and any(i.template_code=='spiked_club' for i in worn)
  for i in worn:
-  q=gear631.quote(i)
+  q=gear631.quote(i,extension711=use711)
   if q is None:return None
-  rows[gear631.TEMPLATES[i.template_code][0]]=q
+  rows[('weapon' if use711 and i.template_code=='spiked_club' else gear631.TEMPLATES[i.template_code][0])]=q
  if any(q['attackActual'] or q['attackBase'] for role,q in rows.items() if role!='weapon'):return None
- return {'contract':VERSION,'rows':rows,'armorWear':next((i.durability for i in worn if i.equipped_slot=='BODY'),0),'supplyQuotes':{}}
+ return {'contract':VERSION711 if use711 else VERSION,'rows':rows,'armorWear':next((i.durability for i in worn if i.equipped_slot=='BODY'),0),'supplyQuotes':{}}
 
 def quote_wrap(i,raw,region):
  from app.models.game import ItemCategory
@@ -45,12 +49,15 @@ def active(b):return KEY in (b.get('six439') or {})
 def valid(b):
  try:
   a=b['six439'];pin=a[KEY];rows=pin['rows'];quotes=pin['supplyQuotes']
-  if set(pin)!={'contract','rows','armorWear','supplyQuotes'} or pin['contract']!=VERSION or not isinstance(rows,dict) or set(rows)-set(ROLES):return False
+  if set(pin)!={'contract','rows','armorWear','supplyQuotes'} or pin['contract'] not in (VERSION,VERSION711) or not isinstance(rows,dict) or set(rows)-set(ROLES):return False
+  use711=pin['contract']==VERSION711
+  templates={**gear631.TEMPLATES,'spiked_club':('weapon',('COMMON','FINE'))} if use711 else gear631.TEMPLATES
+  if use711 and (rows.get('weapon',{}).get('template')!='spiked_club' or rows['weapon']['rarity'] not in ('COMMON','FINE') or rows['weapon'].get('plain') is not False or rows['weapon'].get('attackBase')!=CONTRACT711['cudgelAttackAnchor']):return False
   if not all((b['sources'].get(role) is not None)==(role in rows) for role in ROLES):return False
   for role,q in rows.items():
    source=b['sources'][role]
    if set(q)!={'uuid','template','rarity','quality','maxDurability','fingerprint','plain','armorActual','armorBase','attackActual','attackBase'}:return False
-   if q['template'] not in gear631.TEMPLATES or gear631.TEMPLATES[q['template']][0]!=role or not all(q[k]==source[k] for k in ('uuid','template','rarity','quality','maxDurability')):return False
+   if q['template'] not in templates or templates[q['template']][0]!=role or not all(q[k]==source[k] for k in ('uuid','template','rarity','quality','maxDurability')):return False
    if type(q['plain']) is not bool or len(q['fingerprint'])!=64:return False
    if any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=20 for k in ('armorActual','armorBase')):return False
    if any(type(q[k]) is not int or not 0<=q[k]<=13 for k in ('attackActual','attackBase')):return False
