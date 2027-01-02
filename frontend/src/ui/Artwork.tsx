@@ -128,7 +128,10 @@ export function Goods({code,name,rarity,artCode,variant,category,relicPhase,cudg
   const village315=/^story_dv315_(clasp|flute|steed|discs)$/.test(code)?"/assets/village315-private/"+code.slice(12)+".webp":undefined;
   const exact346=import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&code==="tikh_gate_hook"?"/assets/art346-private/items/tikh_gate_hook.webp":undefined;
   const exact342=import.meta.env.VITE_SHRON346_PRIVATE_ART!=="1"?undefined:code==="tikh_sluice_ward"?"/assets/art342-private/items/tikh_sluice_ward.webp":(actualVariant??code)==="160_night_moon_coat"?"/assets/art342-private/items/160_night_moon_coat.webp":undefined;
-  const candidates=[...(exact342?[exact342]:[]),...(exact346?[exact346]:[]),...(village315?[village315]:[]),...(exact273?[exact273]:[]),...(cudgelExact?[cudgelExact]:[]),...(prepExact?[prepExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
+  // Exact owner-approved standalone rags art. Existing vector stays the first
+  // fallback and the new raster is never used as another template’s proxy.
+  const rags041=code==="rags"?["/assets/art041-approved/rags.webp","/assets/0519/rags.svg"]:[];
+  const candidates=[...rags041,...(exact342?[exact342]:[]),...(exact346?[exact346]:[]),...(village315?[village315]:[]),...(exact273?[exact273]:[]),...(cudgelExact?[cudgelExact]:[]),...(prepExact?[prepExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
     ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
     ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
   ])];

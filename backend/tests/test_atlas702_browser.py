@@ -1,5 +1,5 @@
 """Read-only signed synthetic bag, passport, recipe atlas crop checks."""
-import json,os
+import hashlib,json,os
 from pathlib import Path
 from urllib.parse import urlsplit
 import pytest
@@ -9,6 +9,15 @@ from app.models.game import Character,HutRoom,Item,ItemCategory,ItemRarity
 from .test_buffy246_browser import open_browser,page_for,start_server,signed_fixture
 from .test_package5_integration import test_client,fresh_hut_per_test
 from .test_mire060 import make_hero,items_by_code
+
+def test_exact_rags041_public_derivative():
+  # One approved file only, not the original multi-item atlas or its neighbours.
+  assets=Path(__file__).resolve().parents[2]/"frontend/public/assets/art041-approved"
+  assert {p.name for p in assets.iterdir()}=={"rags.webp"}
+  raw=(assets/"rags.webp").read_bytes()
+  assert len(raw)==299260
+  assert hashlib.sha256(raw).hexdigest()=="b87b6fb18be27dfa117f941f0c22917dfa4f0a0c97a35a8dacda360781d72af0"
+
 
 @pytest.mark.asyncio
 async def test_actual_atlas_passport_and_recipe(test_client,fresh_hut_per_test,monkeypatch):
@@ -41,7 +50,7 @@ async def test_actual_atlas_passport_and_recipe(test_client,fresh_hut_per_test,m
     async def measure(loc,where,code,w,h):
       await loc.wait_for()
       img=loc.locator('img').first;await img.evaluate("e=>e.decode()")
-      info=await loc.evaluate("""e=>{const c=e.querySelector('.atlas-cell'),i=c?.querySelector('img')??e.querySelector('img'),r=i.getBoundingClientRect(),cr=c?.getBoundingClientRect(),s=getComputedStyle(i);return {src:i.currentSrc,atlas:!!c,img:[r.width,r.height],cell:cr?[cr.width,cr.height]:null,ratio:cr?[r.width/cr.width,r.height/cr.height]:null,position:s.position,offset:[s.left,s.top],overflow:c?getComputedStyle(c).overflow:null}}""")
+      info=await loc.evaluate("""e=>{const c=e.querySelector('.atlas-cell'),i=c?.querySelector('img')??e.querySelector('img'),r=i.getBoundingClientRect(),cr=c?.getBoundingClientRect(),s=getComputedStyle(i);return {src:i.currentSrc,natural:[i.naturalWidth,i.naturalHeight],atlas:!!c,img:[r.width,r.height],cell:cr?[cr.width,cr.height]:null,ratio:cr?[r.width/cr.width,r.height/cr.height]:null,position:s.position,offset:[s.left,s.top],overflow:c?getComputedStyle(c).overflow:null}}""")
       results.append(dict(code=code,where=where,size=[w,h],**info))
       return info
     for w,h in [(390,844),(320,420)]:
@@ -72,14 +81,44 @@ async def test_actual_atlas_passport_and_recipe(test_client,fresh_hut_per_test,m
       await measure(art,"recipe",code,390,844)
       await page.screenshot(path=str(out/f"390-{code}-recipe.png"))
       await bench.get_by_role("button",name="Назад",exact=False).click()
+    # Real template code appears as a material in native recipes, not a new item.
+    for w,h in [(390,844),(320,420)]:
+      await page.set_viewport_size({"width":w,"height":h});await page.evaluate("(h)=>document.documentElement.style.setProperty('font-size',h<500?'150%':'100%','important')",h)
+      await bench.get_by_role("button",name="Все рабочие места").click()
+      await bench.locator('[data-station="materials"]').click()
+      supply=bench.locator('[data-recipe220="washed_rag_wrap"]');await supply.scroll_into_view_if_needed()
+      await measure(supply.locator('[data-goods-code="rags"]').first,"provision_catalog", "rags",w,h)
+      await supply.click()
+      mat=bench.locator('.recipe220-detail [data-goods-code="rags"]').first
+      await measure(mat,"provision_detail","rags",w,h)
+      await mat.scroll_into_view_if_needed();await page.screenshot(path=str(out/f"{w}x{h}-rags-provision.png"))
+      await bench.get_by_role("button",name="Назад",exact=False).click()
+    # Confirm exact served payload and image-error fallback in a fresh bag mount.
+    url_asset=next(row["src"] for row in results if row["code"]=="rags")
+    response=await page.request.get(url_asset);assert response.ok
+    assert hashlib.sha256(await response.body()).hexdigest()=="b87b6fb18be27dfa117f941f0c22917dfa4f0a0c97a35a8dacda360781d72af0"
     assert not errors,errors;assert not writes,writes;assert not assets,assets
+    await ctx.close();await browser.close()
+    browser=await open_browser(pw,os.environ["SHRON249_CHROME"])
+    ctx,page=await page_for(browser,url,320,420,signed)
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:writes.append(urlsplit(r.url).path) if r.method=="POST" and "/crafting/" in r.url else None)
+    await ctx.route("**/art041-approved/rags.webp",lambda route:route.abort())
+    await page.goto(url,wait_until="domcontentloaded")
+    await page.locator("footer.home button.bag").click();bag=page.locator(".ui096-inventory");await bag.wait_for()
+    fallback=bag.locator('.pack-grid button').filter(has=page.locator('[data-goods-code="rags"]')).first.locator('[data-goods-code="rags"] img')
+    await fallback.wait_for();await fallback.evaluate("e=>e.decode().catch(()=>{})")
+    await page.wait_for_function("document.querySelector('.pack-grid [data-goods-code=\"rags\"] img')?.currentSrc.includes('rags.svg')")
+    await fallback.evaluate("e=>e.decode()")
+    await page.screenshot(path=str(out/"rags-network-fallback.png"))
+    assert not errors,errors;assert not writes,writes
     await ctx.unroute_all(behavior="ignoreErrors");await ctx.close();await browser.close()
    assert await items_by_code(sessions,hero)==before
    (out/"ratios.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
    assert sum(row["atlas"] for row in results)==18
-   assert sum(row["code"]=="rags" for row in results)==4
+   assert sum(row["code"]=="rags" for row in results)==8
    for row in results:
     if row["atlas"]:
       assert abs(row["ratio"][0]-4)<.15 and abs(row["ratio"][1]-5)<.15,row
-    if row["code"]=="rags":assert "rags.svg" in row["src"],row
+    if row["code"]=="rags":assert "/art041-approved/rags.webp" in row["src"] and row["natural"]==[512,512] and not row["atlas"],row
   finally:server.should_exit=True;await run
