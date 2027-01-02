@@ -5,7 +5,7 @@ import {resolve} from "node:path";
 const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const assets=resolve(process.argv[2]??"frontend/public/assets");
 const payload=readFileSync(new URL("./art711-manifest.json",import.meta.url));
-assert.equal(sha(payload),"c2c057b0c91b25ea415ff9f2d4ffb26158e83d472f50fe6f3229eb35a27c4fab","reviewed art711 manifest changed");
+assert.equal(sha(payload),"0722775a7eab4d1ee85df4f22218663bf447e039e3ee8a2c2d181efb3a21af70","reviewed art711 manifest changed");
 const {schema,items}=JSON.parse(payload);
 assert.equal(schema,"art711-approved-v1");
 const expected={"combat-vfx711":["hit","guard","heal"],category711:["attack","defense","dodge","counter","tactical","spell","curse","consumable"]};
@@ -28,4 +28,4 @@ for(const x of items){
  assert.equal(bytes.length,x.bytes);
  assert.equal(sha(bytes),x.sha256);
 }
-console.log("SHR-711 exact 3 effect strips + 8 category symbols; "+items.reduce((sum,x)=>sum+x.bytes,0)+" B. No masters or extras.");
+console.log("SHR-711/712 exact 3 effect strips + 8 category symbols; "+items.reduce((sum,x)=>sum+x.bytes,0)+" B. No masters or extras.");

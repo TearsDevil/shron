@@ -1,5 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {combatCues711,categorySymbol711} from "../frontend/src/card405/art711.ts";
 import {acceptedCardFeedback708} from "../frontend/src/card405/feedback708.ts";
 const row=(code)=>({name:code,id:"id",code,shieldUsable:false});
@@ -48,4 +50,21 @@ test("spiked club cards depict exact existing usable source only",()=>{
  }
  assert.equal(cardArtwork708("jab",{...exact,weaponUsable:false,sourceRole:"body"}),"assets/card097/jab.webp");
  assert.equal(cardArtwork708("c454_001",{...exact,weapon:"knotted_cudgel",sourceTemplate:"knotted_cudgel"}),"assets/card097/c454_001.webp");
+});
+
+
+// 712: only corrected category derivatives use dark wood, not the other six.
+// Guard pins the complete manifest; explicitly prove expected new bytes and
+// source URL continuity, then retain previous behavioral tests.
+test("712 uses precisely the two reviewed light symbols and narrow contrast treatment",()=>{
+ const reviewed={dodge:"48f3aa59ed91127219bea82f583253a83d9e09d6fb6834b2b162549ed4603093",curse:"dff45e3d8142a906533975d34b71ca525309a0fd1a55c24fd1f72a35f074c91a"};
+ for(const [id,sha] of Object.entries(reviewed)){
+  const path=categorySymbol711(id);
+  assert.equal(path,"assets/category711/"+id+".webp");
+  const file=readFileSync(new URL("../frontend/public/"+path,import.meta.url));
+  assert.equal(createHash("sha256").update(file).digest("hex"),sha);
+ }
+ const css=readFileSync(new URL("../frontend/src/card405/art711.css",import.meta.url),"utf8");
+ assert.match(css,/\.card711-category:is\(\[data-category711=dodge\],\[data-category711=curse\]\)\s*\{\s*background:radial-gradient\(#49392a,#201911\)/);
+ assert.match(css,/display:block;background:radial-gradient\(#d7b988,#80613c\)/);
 });

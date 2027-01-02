@@ -46,8 +46,8 @@
       "id": "dodge",
       "width": 96,
       "height": 96,
-      "bytes": 6510,
-      "sha256": "9ea700733c6faa509d20415b37a6cc6b0bf92aa09711712dd71c614d152c06b0"
+      "bytes": 6220,
+      "sha256": "48f3aa59ed91127219bea82f583253a83d9e09d6fb6834b2b162549ed4603093"
     },
     {
       "path": "frontend/public/assets/category711/counter.webp",
@@ -78,8 +78,8 @@
       "id": "curse",
       "width": 96,
       "height": 96,
-      "bytes": 5800,
-      "sha256": "cc3266380f8fcd15dcdf9961f9883ea96dadaa533116b75367ac7927c57bedc3"
+      "bytes": 6656,
+      "sha256": "dff45e3d8142a906533975d34b71ca525309a0fd1a55c24fd1f72a35f074c91a"
     },
     {
       "path": "frontend/public/assets/category711/consumable.webp",

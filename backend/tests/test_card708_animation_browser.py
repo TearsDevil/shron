@@ -67,6 +67,30 @@ async def test_card708_authoritative_motion(test_client,fresh_hut_per_test,monke
             for badge in await badges.all():
                 assert await badge.evaluate("async e=>{await e.decode();return e.naturalWidth===96&&e.naturalHeight===96}")
                 r=await badge.bounding_box();assert r and 0<r["width"]<=26 and r["x"]>=0 and r["x"]+r["width"]<=width+1,r
+        if os.getenv("SHRON712_ONLY")=="1":
+            # Use a naturally admitted native fight but stop before playing a
+            # card. Curse is verified as a file, not opened as a new ability.
+            dodge=shell.locator('[data-category711="dodge"]').first
+            await dodge.wait_for()
+            actual_bg=await dodge.evaluate("e=>getComputedStyle(e).backgroundImage")
+            assert "rgb(73, 57, 42)" in actual_bg and "rgb(32, 25, 17)" in actual_bg,actual_bg
+            warm=shell.locator('[data-category711="tactical"]').first
+            assert "rgb(215, 185, 136)" in await warm.evaluate("e=>getComputedStyle(e).backgroundImage")
+            assets=await page.evaluate("""async()=>{const result={};for(const id of ['dodge','curse']){const href='/assets/category711/'+id+'.webp';const img=new Image();img.src=href;await img.decode();const r=await fetch(href);if(!r.ok)throw Error('missing '+href);const b=await r.arrayBuffer();const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');result[id]={bytes:b.byteLength,sha:h,width:img.naturalWidth,height:img.naturalHeight};}return result;}""")
+            assert assets=={"dodge":{"bytes":6220,"sha":"48f3aa59ed91127219bea82f583253a83d9e09d6fb6834b2b162549ed4603093","width":96,"height":96},"curse":{"bytes":6656,"sha":"dff45e3d8142a906533975d34b71ca525309a0fd1a55c24fd1f72a35f074c91a","width":96,"height":96}},assets
+            await page.screenshot(path=str(out/f"{mark}-712-dodge-native.png"))
+            # Fresh signed browser context: deny one image to exercise actual
+            # fallback, without playing a turn or touching real accounts.
+            ctx2,p2=await page_for(browser,origin,width,height,signed)
+            await p2.route("**/assets/category711/dodge.webp",lambda route:route.abort())
+            await p2.goto(origin,wait_until="domcontentloaded")
+            await p2.locator('[data-category711="dodge"] .card712-fallback[aria-label="Манёвр"]').first.wait_for()
+            assert await p2.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            await p2.screenshot(path=str(out/f"{mark}-712-dodge-fallback.png"))
+            assert (await game_view(client,headers))["revision"]==v["revision"]
+            assert not writes and not errors
+            (out/f"{mark}-712.json").write_text(json.dumps({"assets":assets,"actualDodgeBackground":actual_bg,"fallback":"actual signed image failure","curse":"asset only; no native curse ability enabled","noGameplayWrites":True,"physicalTelegram":False},ensure_ascii=False,indent=2))
+            await browser.close();return
         async def sprite(kind,side="hero"):
             cue=page.locator(f'[data-art711-cue="{kind}"][data-side711="{side}"][data-loaded711=true]')
             await cue.wait_for(state="attached")

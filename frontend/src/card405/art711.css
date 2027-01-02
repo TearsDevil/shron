@@ -9,6 +9,15 @@
  position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);
  object-fit:contain;object-position:center;filter:none;border:0;box-shadow:none;
 }
+/* 712: light corrected dodge silhouette and pale curse contour need a dark
+   wood backing. Old parchment remains unchanged for all other categories. */
+.card523-shell .card497-picture .card711-category:is([data-category711=dodge],[data-category711=curse]){
+ background:radial-gradient(#49392a,#201911);
+}
+.card523-shell .card497-picture .card711-category .card712-fallback{
+ display:grid;place-items:center;height:100%;color:#f9e3b2;
+ font:700 min(1rem,16px)/1 Georgia,serif;text-shadow:0 1px 2px #100b07;
+}
 /* Old six-card/other card views retain their textual category tag; put the
    ornament opposite it. In retained-hand 5x3 use the lower left of the art. */
 .card523-shell:not([data-card702=retained]) .card497-picture .card711-category{left:auto;right:1px}
