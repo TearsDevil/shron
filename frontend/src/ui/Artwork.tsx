@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useCallback,useState} from "react";
 import {EnergyIcon220} from "./Art220";
 import {RarityArt160} from "./RarityArt160";
 import {rarity160,rarityLabel160} from "./rarity160";
@@ -69,10 +69,26 @@ const aliases: Record<string,string> = {
 const cells:Record<string,number>={smith_hammer:8,field_wrap:9,antivenom:10,tonic:11,hide_coat:12,
   iron_cleaver:13,hunter_spear:14,whetstone_strap:15,dried_catch:16,wild_game:17,bone_hook:18,wolf_sinew:19};
 export function AtlasCell({cell,defer=false,onFail}:{cell:number;defer?:boolean;onFail?:()=>void}){
-  return <span className="atlas-cell" aria-hidden="true"><img src="/assets/0515/d5.webp" alt="" decoding="async" loading={defer?"lazy":undefined}
-    style={{left:-(cell%4)*100+"%",top:-Math.floor(cell/4)*100+"%"}}
+  // A D5 crop is component geometry, not a screen-specific item-image style.
+  // Dialogs portal outside .tma-shell; nested artwork can also be styled as
+  // a standalone image. Protect only the inner sheet and crop boundary, not
+  // the outer item's sizing, name, rarity, persistence or resource identity.
+  const crop=useCallback((node:HTMLSpanElement|null)=>{
+    if(!node)return;
+    node.style.setProperty("position","relative","important");
+    node.style.setProperty("overflow","hidden","important");
+  },[]);
+  const sheet=useCallback((node:HTMLImageElement|null)=>{
+    if(!node)return;
+    const geometry:Record<string,string>={position:"absolute",width:"400%",height:"500%",
+      "min-width":"0","min-height":"0","max-width":"none","max-height":"none",
+      "object-fit":"fill","pointer-events":"none",left:-(cell%4)*100+"%",top:-Math.floor(cell/4)*100+"%"};
+    for(const [key,value] of Object.entries(geometry))node.style.setProperty(key,value,"important");
+  },[cell]);
+  return <span ref={crop} className="atlas-cell" data-atlas703-cell={cell} aria-hidden="true"><img ref={sheet} src="/assets/0515/d5.webp" alt="" decoding="async" loading={defer?"lazy":undefined}
     onError={e=>{if(onFail)onFail();else e.currentTarget.hidden=true;}}/></span>;
 }
+
 export function itemName(code:string,name?:string){
   return name && !/^[a-z0-9_]+$/i.test(name)?readable(name):code==="wire"?translations.wire:icons[aliases[code]||code]||translations[code]||({"209_last_bank_oar":"Весло последнего берега","160_grip_club":"Дубина с плотным хватом","160_hunter_buckler":"Щиток костяного зацепа","160_road_coat":"Дорожный кожаный поддоспешник","160_firm_lapti":"Двойные ходовые лапти","160_wolf_coat":"Куртка волчьей тропы","160_raven_boots":"Сапоги обходчика колоколов","160_bark_ward":"Берестяной знак очага","160_frost_ward":"Оберег последней оттепели"} as Record<string,string>)[code]||(/[а-яё]/i.test(code)?code:"Находка");
 }
