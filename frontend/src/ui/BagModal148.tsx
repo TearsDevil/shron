@@ -15,6 +15,7 @@ import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,Gam
 import {TravelIcon} from "./TrailIcon095";
 import {Frame681,Action681,Slot681,Plate681,Nav681} from "./gameKit681/GameKit681";
 import "./inventory681.css";
+import "./workshop702Surfaces.css";
 import {ItemIdentity689} from "./ItemIdentity689";
 import {EquipmentHero097,savedPortrait097} from "./EquipmentHero097";
 import {approvedLooks} from "./approvedLooks211a";
@@ -176,7 +177,7 @@ export const BagModal: React.FC = () => {
   if(!hasSnapshot)return null;
   return <GameWindow label="Сумка и снаряжение" canClose={!busy} onClose={()=>setActiveModal("NONE")}
     className="carry treasures074 inv080 inv080-carry ui096-inventory" data-inventory-art={inventoryTheme}
-    data-kit681-inventory={true} data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
+    data-kit681-inventory={true} data-gear702={true} data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
     {close=><div className="birch-card">
       <GameHeading title={gear?"Снаряжение":"Рюкзак"} eyebrow={totals+" шт."}
         className="pack-art" art={<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
@@ -206,7 +207,6 @@ export const BagModal: React.FC = () => {
         })}>Надеть</Action681>
         <Action681 data-wardrobe-cancel disabled={busy} onClick={()=>setPreviewId(null)}>Отменить примерку</Action681>
       </div>}
-      <ProfessionCard132 rows={professions}/>
       <div className="slot-caption"><Plate681>{slot?itemSlots[slot]:"Всё снаряжение"}</Plate681>{slot&&<GameButton onClick={()=>{filter("");reset()}}>Все вещи</GameButton>}</div></>:
       <div className="ui096-pack-tools">
         <Nav681 className="inv080-categories" aria-label="Категория предметов">
@@ -240,6 +240,19 @@ export const BagModal: React.FC = () => {
           </div>
           <GameMedallion className="fold-item" aria-label="Свернуть описание" title="Свернуть описание" icon={<TravelIcon name="close"/>} onClick={fold}/>
         </div>
+        {equippable&&item.max_durability>0&&<ItemIdentity689 item={item}/>}
+        {(!material||item.category!=="RESOURCE")&&<ItemInfo item={item} items={items}/>}
+        {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
+          {!specialRepair266&&!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
+          {!specialRepair266&&!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
+          {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<Action681 tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
+           disabled={busy||(!item.equipped_slot&&((item.durability<=0&&!managedCudgel266)||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
+            {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
+          </Action681>}
+          {salvageable&&<Action681 className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</Action681>}
+        </div>}
+        {gear&&!preview&&trySlot(item)&&<GameButton disabled={busy} onClick={()=>{setPreviewId(item.id);kitPanel.current?.scrollIntoView({block:"start"});}}>Примерить</GameButton>}
+        {part&&salvageable&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}
         {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
           item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
         {item.template_code==="story_buffy_swallow"&&<p className="item-note-summary">Оберег на шею. На обычной переправе один раз за поход помогает сохранить до двух сил.</p>}
@@ -262,28 +275,16 @@ export const BagModal: React.FC = () => {
           {material.repair&&<p>Подходит для починки снаряжения.</p>}
         </details>}
         {weaponDisabled&&item.category==="WEAPON"&&<small>Мёртвая кисть: оружие недоступно</small>}
-        {equippable&&item.max_durability>0&&<ItemIdentity689 item={item}/>}
         <TraitCard169 item={item}/>
         {managedCudgel266&&<Cudgel266 key={item.id} itemId={item.id} readOnly disabled={busy}/>}
-        {(!material||item.category!=="RESOURCE")&&<ItemInfo item={item} items={items}/>}
         {!!item.genetics.perks?.length&&<div className="ui096-perks">
           <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>
         </div>}
-        {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
-          {!specialRepair266&&!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
-          {!specialRepair266&&!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
-          {!preview&&(equippable||!!(item.expedition_item&&item.equipped_slot))&&<Action681 tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
-           disabled={busy||(!item.equipped_slot&&((item.durability<=0&&!managedCudgel266)||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);setPreviewId(null);if(gear){select(null);kitPanel.current?.scrollIntoView({block:"nearest"});}})}>
-            {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
-          </Action681>}
-          {salvageable&&<Action681 className="iron-btn" tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</Action681>}
-        </div>}
-        {gear&&!preview&&trySlot(item)&&<GameButton disabled={busy} onClick={()=>{setPreviewId(item.id);kitPanel.current?.scrollIntoView({block:"start"});}}>Примерить</GameButton>}
-        {part&&salvageable&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}
         {confirm&&salvageable&&<GameConfirm title={valuable?"Разобрать ценную вещь?":"Разобрать вещь?"}
           description={(valuable?"Редкий предмет восстановить нельзя. ":"")+itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}
           ok={valuable?"Разобрать редкую":"Разобрать"} busy={busy||(confirm==="component"&&!part)} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id,confirm==="component",valuable);askConfirm(null)})}/>}
       </Frame681></div>}
+      {gear&&<ProfessionCard132 rows={professions}/>}
     </div>}
   </GameWindow>;
 };

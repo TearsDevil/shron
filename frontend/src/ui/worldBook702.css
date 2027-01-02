@@ -1,0 +1,57 @@
+/* Book and council: one material vocabulary, no new masters. Content all authored and dynamic. */
+.chron097-book[data-book702][data-kit682][data-visual668]:not([data-full-bestiary=true]) .chron097-binding[data-kit681=frame]{padding:7px;gap:0}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-cover.ui096-heading{padding:2px 4px 5px;min-height:50px}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>small{font:italic .75rem/1.15 Georgia,serif;color:#d8c299}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-cover .ui096-heading-copy>h2{font:700 clamp(19px,5.3vw,25px)/1.1 Georgia,serif}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs[data-kit681=nav]{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;padding:2px 0 3px;
+}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs button[data-kit681=action]{
+ flex:auto;min-width:0;min-height:44px;color:#e9d4ac;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 8px 10px stretch;
+ padding:5px 4px;display:flex;flex-direction:column;justify-content:center;gap:2px;font:700 .8rem/1.1 Georgia,serif;
+ white-space:normal;overflow-wrap:anywhere;
+}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs button[data-kit681=action][aria-pressed=true]{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#fff1c8}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs .kit681-action-icon{width:19px;height:19px}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-pages{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-padding:10px 0;isolation:isolate}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron702-index{margin-top:12px;padding-top:8px;border-top:2px double #997043}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tools[data-kit681=nav]{display:grid;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:2px 0}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tools button[data-kit681=action]{display:flex;flex-wrap:wrap;min-width:0;min-height:44px;font:700 .87rem/1.2 Georgia,serif;white-space:normal;overflow-wrap:anywhere;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 12px stretch}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tools button[data-kit681=action][aria-pressed=true]{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp')}
+.chron097-book[data-book702] .chron097-section-title{font-size:1.15rem;line-height:1.17}
+.chron097-book[data-book702] .chron097-front{min-height:clamp(160px,27dvh,230px);border-radius:0}
+.chron097-book[data-book702] .chron097-chapters>li{border:0;border-bottom:1px solid #a27b4e;grid-template-columns:minmax(78px,38%) minmax(0,1fr);padding:4px 0;background:none}
+.chron097-book[data-book702] .chron097-chapters>li>img{height:96px;border-radius:2px;object-fit:cover}
+.chron097-book[data-book702] .campaign171-book-head h2{font-size:1.15rem}
+.chron097-book[data-book702] .campaign171-book .campaign217-chapter{margin:2px 0;padding-block:4px}
+.chron097-book[data-book702] details.chron097-latest-fate>summary{min-height:44px}
+@media(max-width:350px){
+ .chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs[data-kit681=nav]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs button[data-kit681=action]{flex-direction:row;gap:3px;font-size:.8rem}
+ .chron097-book[data-book702] .chron097-chapters>li>img{height:72px}
+}
+.tma-shell .community[data-community702] .council097-board[data-kit681=frame]{border:1px solid transparent;border-image-width:12px;background:none;border-radius:0;padding:12px 9px}
+.tma-shell .community[data-community702] .council097-board[data-kit681=frame]::before{display:none}
+.tma-shell .community[data-community702] .council[data-kit681=nav]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;border:0;margin:5px 0 9px;padding:0}
+.tma-shell .community[data-community702] .council .council-marker[data-kit681=action]{min-height:48px;min-width:0;display:flex;flex-direction:column;gap:2px;word-break:normal;overflow-wrap:anywhere;font:700 .92rem/1.15 Georgia,serif;padding:5px;border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 13px stretch;background:none;box-shadow:none}
+.tma-shell .community[data-community702] .council .council-marker[data-kit681=action]::before{display:none}
+.tma-shell .community[data-community702] .council .council-marker[data-kit681=action][aria-pressed=true]{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#fff1ba}
+.tma-shell .community[data-community702] .kin{max-height:none;overflow:visible;grid-template-columns:1fr;gap:4px}
+.tma-shell .community[data-community702] .kin button.kin702-person{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:70px;padding:6px 8px;color:#f7e3bd;text-align:left;border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 12px stretch;background:none;border-radius:0;box-shadow:none}
+.tma-shell .community[data-community702] .kin button.kin702-person::before{display:none}
+.tma-shell .community[data-community702] .kin button.kin702-person[aria-pressed=true]{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp')}
+.tma-shell .community[data-community702] .kin button.kin702-person .kin-face{width:49px;height:56px;overflow:hidden;border-radius:0;border:0}
+.tma-shell .community[data-community702] .kin button.kin702-person .kin-face img{width:100%;height:100%;object-fit:cover;object-position:center 10%;position:static;transform:none}
+.tma-shell .community[data-community702] .kin button.kin702-person b{font:700 1rem/1.23 Georgia,serif;overflow-wrap:anywhere}
+.world079 .world093__sheet .world093__card-head h3 [data-kit681=plate]{font:700 clamp(15px,4.4vw,21px)/1.13 Georgia,serif;max-width:100%;overflow-wrap:anywhere;padding:6px 13px}
+.world079 .world093__sheet .world093__sheet-actions button[data-kit681=action],.world079 .world093__sheet button[data-map-action=preparation261][data-kit681=action]{border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 14px stretch;background:none;color:#f5e0b7;min-height:44px;font:700 .96rem/1.2 Georgia,serif;padding:7px 11px;min-width:0;overflow-wrap:anywhere}
+.world079 .world093__sheet .world093__sheet-actions button[data-kit681=action]:disabled,.world079 .world093__sheet button[data-kit681=action]:disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');color:#c8bda6}
+.world079 .world093__sheet .world093__sheet-actions button[data-kit681=action][data-tone681=primary]{filter:brightness(1.14)}
+.world079 .world093__sheet .world093__sheet-actions button[data-kit681=action] .kit681-action-text{min-width:0;white-space:normal}
+.world079 .world093__sheet .world093__sheet-actions button[data-kit681=action] .kit681-action-text svg{vertical-align:middle;width:20px;height:20px;margin-right:3px}
+.chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs[data-kit681=nav]{grid-template-columns:repeat(6,minmax(0,1fr))}
+.chron097-book[data-book702] .chron097-action.ui096-button{display:flex;justify-content:center;min-height:44px;color:#f7e0b1;border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 12px 16px stretch;background:none;box-shadow:none;font:700 .95rem/1.2 Georgia,serif;padding:7px 15px;border-radius:0}
+.chron097-book[data-book702] .campaign171-task .chron097-action.ui096-button{width:100%}
+@media(max-width:365px){
+ .chron097-book[data-book702][data-kit682][data-visual668] .chron097-tabs[data-kit681=nav]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

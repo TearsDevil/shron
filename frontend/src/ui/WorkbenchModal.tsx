@@ -1,3 +1,4 @@
+import "./workshop702Surfaces.css";
 import {Action681,Meter681} from "./gameKit681/GameKit681";
 import "./storage682.css";
 import "./visual678.css";
@@ -166,28 +167,19 @@ export const WorkbenchModal: React.FC = () => {
     finally{pending.current=false;setBusy(false);}
   };
   return (
-    <GameWindow data-kit682="workbench" data-visual678="workbench" label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
+    <GameWindow data-kit682="workbench" data-visual678="workbench" data-workbench702={true} label="Верстак" className="workbench-modal treasures074 inv080" data-art100="bench" data-art101="workbench" data-inventory-art={inventoryTheme}
       canClose={!busy} onClose={()=>setActiveModal("NONE")}>
       {close=><>
         <GameMedallion type="button" aria-label="Закрыть" className="wax-close" disabled={busy} onClick={close}>✕</GameMedallion>
         <div className="inv081-bench-scroll">
-        <GameHeading title="Верстак" eyebrow={roomLocation==="storage_648"?"Личная мастерская":"Сырая клеть"} className="bench-header" art={import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&!isStep3Tutorial&&[1,2,3].includes(actualWbLevel??0)?<img src={"/assets/art342-private/furniture/bench_"+actualWbLevel+".webp"} alt="" decoding="async" onError={e=>{if(!e.currentTarget.src.endsWith("/assets/056/workbench.png"))e.currentTarget.src="/assets/056/workbench.png"}}/>:<NavigationArt217 name="forge" fallback={<img src="/assets/056/workbench.png" alt="" decoding="async"/>}/>}>
-          <span className="bench-level096">Ур. {wbLevel}</span>
+        <GameHeading title="Верстак" eyebrow={(roomLocation==="storage_648"?"Личная мастерская":"Сырая клеть")+" · Ур. "+wbLevel} className="bench-header" art={import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&!isStep3Tutorial&&[1,2,3].includes(actualWbLevel??0)?<img src={"/assets/art342-private/furniture/bench_"+actualWbLevel+".webp"} alt="" decoding="async" onError={e=>{if(!e.currentTarget.src.endsWith("/assets/056/workbench.png"))e.currentTarget.src="/assets/056/workbench.png"}}/>:<NavigationArt217 name="forge" fallback={<img src="/assets/056/workbench.png" alt="" decoding="async"/>}/>}>
 
         </GameHeading>
-        {!isStep3Tutorial&&<details className="bench-extra">
-          <summary>Личные запасы · {personalStock.length} видов сырья</summary>
-          <p>Здесь показано сырьё в сумке. Общий ларь сам по себе не оплачивает ремесло; допустимые материалы и недостача указаны в карточке выбранного рецепта.</p>
-          <div className="bench-stock320">{personalStock.map(([code,qty])=><div key={code}><Goods code={code} defer/><b>×{qty}</b></div>)}</div>
-        </details>}
-        {!isStep3Tutorial&&token&&viewer&&actualWbLevel!==undefined&&<Suspense fallback={null}><PersonalStorage612 token={token} playerId={viewer} open={storage612Open} setOpen={setStorage612Open} disabled={busy} onWorkbench={()=>{void reloadBook(true)}} onExit={()=>setActiveModal("NONE")} onReconcile={()=>{void reloadBook(true)}}/></Suspense>}
-        {!isStep3Tutorial&&token&&roomLocation!=="storage_648"&&<Yard335 token={token}/>}
-        {!isStep3Tutorial&&cudgel266Enabled&&<Cudgel266 disabled={busy} onBusy={setBusy}/>}
         {!isStep3Tutorial&&<>
           {!expanded&&<>
-            <p className="room-object-purpose">Выбери рабочее место. На карточках видно, чего достаточно и чего не хватает.</p>
-            {lesson&&<FirstWorkbenchLesson220 mode="repeat" busy={busy} materials={lessonMaterials} onCraft={()=>selectFocus({mode:"craft",area:"native",recipe:"knotted_cudgel"})} onExit={closeLesson}/>}
+            <p className="room-object-purpose">Выбери рабочее место.</p>
             <WorkshopScene160 choose={selectFocus} busy={busy}/>
+            {lesson&&<FirstWorkbenchLesson220 mode="repeat" busy={busy} materials={lessonMaterials} onCraft={()=>selectFocus({mode:"craft",area:"native",recipe:"knotted_cudgel"})} onExit={closeLesson}/>}
             {advice&&<details className="workshop161-recipe-filter"><summary>Совет мастера</summary><section className="workshop161-master-advice" aria-label="Совет мастера">
               <div><p>{advice.text}</p></div>
               <Action681 disabled={busy} onClick={()=>advice.focus?selectFocus(advice.focus):advice.equip?openGearPrep160({code:advice.equip.kind,label:advice.text,recipeCode:advice.equip.item.template_code,action:"craft",itemId:advice.equip.item.id}):undefined}>{advice.action}</Action681>
@@ -205,6 +197,16 @@ export const WorkbenchModal: React.FC = () => {
           </details>
           {!expanded&&!craftingBook&&<div className="bench-book-status"><p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>{bookStatus==="error"&&<Action681 onClick={()=>void reloadBook(true)}>Повторить загрузку</Action681>}</div>}
         </>}
+        {!isStep3Tutorial&&<details className="bench-extra workshop702-supplies"><summary>Запасы и хозяйство</summary>
+        {!isStep3Tutorial&&<details className="bench-extra">
+          <summary>Личные запасы · {personalStock.length} видов сырья</summary>
+          <p>Здесь показано сырьё в сумке. Общий ларь сам по себе не оплачивает ремесло; допустимые материалы и недостача указаны в карточке выбранного рецепта.</p>
+          <div className="bench-stock320">{personalStock.map(([code,qty])=><div key={code}><Goods code={code} defer/><b>×{qty}</b></div>)}</div>
+        </details>}
+        {!isStep3Tutorial&&token&&viewer&&actualWbLevel!==undefined&&<Suspense fallback={null}><PersonalStorage612 token={token} playerId={viewer} open={storage612Open} setOpen={setStorage612Open} disabled={busy} onWorkbench={()=>{void reloadBook(true)}} onExit={()=>setActiveModal("NONE")} onReconcile={()=>{void reloadBook(true)}}/></Suspense>}
+        {!isStep3Tutorial&&token&&roomLocation!=="storage_648"&&<Yard335 token={token}/>}
+        {!isStep3Tutorial&&cudgel266Enabled&&<Cudgel266 disabled={busy} onBusy={setBusy}/>}
+        </details>}
         {receipt&&!repair&&<div ref={receiptRef}><WorkshopReceipt160View receipt={receipt} busy={busy}
           closeBag={()=>setActiveModal("BAG")} back={()=>{setReceipt(null);requestAnimationFrame(()=>recipePanel.current?.scrollIntoView({block:"start"}));}}
           equip={()=>void pendingEquip()}/></div>}

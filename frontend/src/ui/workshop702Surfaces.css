@@ -1,0 +1,38 @@
+/* SHR-702: use the same wood/iron physical language as personal storage,
+   while keeping native inventory and recipe commands unchanged. */
+.tma-shell .ui096-inventory[data-gear702]>.birch-card{gap:6px}
+.tma-shell .ui096-inventory[data-gear702] .pack-art{
+ min-height:52px;background:linear-gradient(90deg,#21150a9e,#452c1b),url('/assets/041/oak.webp') center/cover;
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 fill / 9px stretch;
+}
+.tma-shell .ui096-inventory[data-gear702] .pack-art .ui096-heading-art{width:46px;height:46px}
+.tma-shell .ui096-inventory[data-gear702] .pack-grid{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 fill / 9px stretch;
+ background:radial-gradient(ellipse at 50% 0,#352618,#17100b);padding:7px;
+}
+.tma-shell .ui096-inventory[data-gear702] .kit681-anchor .kit{
+ background:radial-gradient(ellipse at 50% 65%,#bb8b4930,transparent 70%),linear-gradient(#110e0b28,#100a05af),url('/assets/056/vault.jpg') center 65%/cover;
+}
+.tma-shell .ui096-inventory[data-gear702] .inspect-item{
+ padding:9px;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 24 24 24 fill / 12px stretch;
+}
+.tma-shell .ui096-inventory[data-gear702] .inspect-item .item-note-title{min-width:0}
+.tma-shell .ui096-inventory[data-gear702] .inspect-item .item-note-heading{margin-bottom:5px}
+.tma-shell .ui096-inventory[data-gear702] .inspect-item .inv081-item-actions{
+ gap:5px;display:flex;flex-wrap:wrap;align-items:stretch;margin:8px 0
+}
+.tma-shell .ui096-inventory[data-gear702] .inspect-item .inv081-item-actions>button{
+ flex:1 1 7rem;min-height:44px;max-width:100%;min-width:44px;overflow-wrap:anywhere
+}
+.tma-shell .ui096-inventory[data-gear702] .inspect-item .inv081-item-actions>button[data-tone681=primary]{
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#ffe0a4
+}
+.tma-shell .workbench-modal[data-workbench702] .bench-header{
+ background:linear-gradient(90deg,#21150a9e,#452c1b),url('/assets/041/oak.webp') center/cover;border:1px solid transparent;
+ border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 fill / 9px stretch;
+}
+.tma-shell .workbench-modal[data-workbench702] .workshop702-supplies>summary{
+ color:#f0d6a5;padding:9px;min-height:44px;overflow-wrap:anywhere;
+ background:url('/assets/shron220-private/ui/wood-normal.webp') center/100% 100% no-repeat;
+}
+.tma-shell .workbench-modal[data-workbench702] .workshop160-scene{margin:4px 0 8px}

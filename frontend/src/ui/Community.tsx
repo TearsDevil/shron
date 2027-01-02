@@ -1,4 +1,4 @@
-import {Action681,Slot681,Nav681} from "./gameKit681/GameKit681";
+import {Action681,Slot681,Nav681,Frame681,Plate681} from "./gameKit681/GameKit681";
 import {useForeground136} from "../lifecycle/foreground136";
 import {savedHeroPortrait180} from "../combat061/hero179dModel";
 import {wantsWatch,resetWatch} from "./modalIntent128";
@@ -21,6 +21,7 @@ import "../styles/community.css";
 import "../styles/community097.css";
 import "../styles/community101.css";
 import "../styles/chest096.css";
+import "./worldBook702.css";
 
 function whereabouts(r:ResidentPublic){
  if(r.status==="INFIRMARY")return "В лазарете";
@@ -50,30 +51,30 @@ export function CommunityModal(){
  const aid=residents.filter(r=>r.has_chill||r.status==="INFIRMARY").length;
  const open=rooms.filter(r=>r.is_unlocked);
  const chronicle=hut.world_flags.chronicle||[];
- return <GameWindow label="Община" className="community community097" data-art101="community" onClose={close}>{dismiss=><>
-   <div className="birch-card council097-board">
+ return <GameWindow label="Община" className="community community097" data-art101="community" data-community702="true" onClose={close}>{dismiss=><>
+   <Frame681 tone="leather" as="div" className="birch-card council097-board">
     <div className="night230-board-head">
       <GameHeading title="Община" eyebrow={`Жители · ${residents.length}/${hut.max_players}`}
        art={<img src="/assets/042/palisade.webp" alt=""/>}/>
       <button className="wax-close" aria-label="Закрыть" onClick={dismiss}>✕</button>
     </div>
-    <div className="council" aria-label="Разделы общины">{[
+    <Nav681 className="council" aria-label="Разделы общины">{[
       ["Изба","/assets/058/hearth.png"],["Запасы","/assets/041/chest.webp"],
       [hut.phase==="DAY"&&!hut.night226?"Обмен":"Дозор","/assets/058/watch.png"],
-    ].map(([label,art],i)=><GameButton className="council-marker" key={i} aria-pressed={tab===i}
-      onClick={()=>pick(i)}><img src={art} alt=""/><span>{label}</span></GameButton>)}</div>
+    ].map(([label,art],i)=><Action681 className="council-marker" key={i} aria-pressed={tab===i}
+      onClick={()=>pick(i)} icon={<img src={art} alt=""/>}>{label}</Action681>)}</Nav681>
     {tab===0 && <>
       {hut.night226&&<GameButton icon={<img src="/assets/058/watch.png" alt=""/>} onClick={()=>pick(2)}>{hut.phase==="DAY"&&hut.night226.morning?"Утренняя сводка":"Подготовка дозора"}</GameButton>}
       <CommunityNeeds170/>
       <CommunityOrders252/>
       <section className="hut-residents">
-      <div className="hut-section-heading"><h3>Жители</h3><span className="hut-chip">На связи · {here}</span>
+      <div className="hut-section-heading"><h3><Plate681>Жители</Plate681></h3><span className="hut-chip">На связи · {here}</span>
         {aid>0&&<span className="hut-chip hut-danger">Нужна помощь · {aid}</span>}</div>
       <div className="kin">
         {residents.map(r=>{
           const icon=r.on_road||!r.in_home?"journey":(r.room_location==="cellar_1"||r.room_location==="butchery_2"||r.room_location==="smeltery_3"||r.room_location==="herbalist_4"||r.room_location==="sanctum_5")||r.status==="CRAFTING"?"work":hut.phase==="NIGHT"&&r.night_duty!=="SLEEP"?"watch":"hearth";
           const preset=residentPreset(r);
-          return <GameButton key={r.id} aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
+          return <GameButton className="kin702-person" key={r.id} aria-pressed={chosen===r.id} onClick={()=>choose(chosen===r.id?"":r.id)}>
             <span className="kin-face" role="img" aria-label={r.is_online?"На связи":"Не в сети"} data-online={r.is_online}>{preset&&<img alt="" src={contentAsset147(savedHeroPortrait180(preset)??("/assets/0.3.0/characters/"+preset+".png"))}/>}</span>
             <span><b>{r.name}</b><small>{whereabouts(r)}</small>
               {(r.has_chill||r.status==="INFIRMARY")&&<em>{r.has_chill?"Озноб":"Лечение"}</em>}
@@ -101,7 +102,7 @@ export function CommunityModal(){
       <Community/>
     </>}
     {tab===2 && <HutPhaseActions/>}
-   </div>
+   </Frame681>
  </>}</GameWindow>;
 }
 

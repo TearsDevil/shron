@@ -1,3 +1,5 @@
+import {Action681,Plate681} from "./gameKit681/GameKit681";
+import "./worldBook702.css";
 import "./visual668.css";
 import type {RoadDuration065} from "./roadDurations065";
 import {locationPlate221} from "./locationArt221";
@@ -378,7 +380,7 @@ export default function LivingWorldMap({preparation261Enabled=false,departureNot
      {selectedCardArt&&<img key={selectedCardArt} className="world079__sheet-art" alt="" draggable={false} src={selectedCardArt} decoding="async" onError={e=>{
        const im=e.currentTarget;if(cardPlate&&current.image&&!im.dataset.fallback065){im.dataset.fallback065="true";im.src=current.image;}else im.hidden=true;
      }}/>}
-     <div><h3>{current.title}</h3>
+     <div><h3><Plate681>{current.title}</Plate681></h3>
       {current.id===storyGoal&&<span className="world093__campaign-label"><HearthSigil171/>Последний очаг</span>}
       {(current.danger||current.goal)&&<div className="world093__badge">{current.goal&&current.id!==storyGoal?"◆ Цель":""}{current.goal&&current.id!==storyGoal&&current.danger?" · ":""}{current.danger}</div>}
      </div>
@@ -422,16 +424,16 @@ export default function LivingWorldMap({preparation261Enabled=false,departureNot
     </div>}
    </div>
    <div className="world093__sheet-actions" data-story-primary={!!current.storyAction&&!readOnly&&!browseRegion||undefined}>
-    {current.storyAction&&!readOnly&&!browseRegion&&<button type="button" className="world079__action world173__story-action" data-map-action={current.storyAction.id??"story"} data-world-action={current.storyAction.id??"story"}
-      disabled={busy||current.storyAction.disabled} onClick={current.storyAction.action}><HearthSigil171/>{current.storyAction.label}</button>}
-    {current.primary&&<button className="world079__action" type="button" data-map-action={current.primary.id??"primary"} data-world-action={current.primary.id??"primary"} aria-label={current.id==="shelter"?"Вернуться в избу":undefined} onClick={selectedDuration?.action??current.primary.action}
-     disabled={busy||current.primary.disabled}>{current.primary.label}</button>}
-    {current.gatherAction&&<button className="world079__action world065__gather" type="button" data-map-action={current.gatherAction.id} data-world-action={current.gatherAction.id}
-     onClick={current.gatherAction.action} disabled={busy||current.gatherAction.disabled}>{current.gatherAction.label}</button>}
-    {current.alternatives?.filter(a=>a.id?.startsWith("hunt:")).map(a=><button type="button" key={a.id} className="world079__action" data-hunt-region={a.id!.slice(5)} data-map-action={a.id} data-world-action={a.id}
-     onClick={a.action} disabled={busy||a.disabled}>{a.label}</button>)}
+    {current.storyAction&&!readOnly&&!browseRegion&&<Action681 tone="primary" className="world079__action world173__story-action" data-map-action={current.storyAction.id??"story"} data-world-action={current.storyAction.id??"story"}
+      disabled={busy||current.storyAction.disabled} onClick={current.storyAction.action}><HearthSigil171/>{current.storyAction.label}</Action681>}
+    {current.primary&&<Action681 tone={current.storyAction?"quiet":"primary"} className="world079__action" data-map-action={current.primary.id??"primary"} data-world-action={current.primary.id??"primary"} aria-label={current.id==="shelter"?"Вернуться в избу":undefined} onClick={selectedDuration?.action??current.primary.action}
+     disabled={busy||current.primary.disabled}>{current.primary.label}</Action681>}
+    {current.gatherAction&&<Action681 icon={<img src="/assets/shron220-private/ui/hand.webp" alt=""/>} className="world079__action world065__gather" data-map-action={current.gatherAction.id} data-world-action={current.gatherAction.id}
+     onClick={current.gatherAction.action} disabled={busy||current.gatherAction.disabled}>{current.gatherAction.label}</Action681>}
+    {current.alternatives?.filter(a=>a.id?.startsWith("hunt:")).map(a=><Action681 key={a.id} className="world079__action" data-hunt-region={a.id!.slice(5)} data-map-action={a.id} data-world-action={a.id}
+     onClick={a.action} disabled={busy||a.disabled}>{a.label}</Action681>)}
    </div>
-   {visible&&!readOnly&&!browseRegion&&preparation261Enabled&&<button type="button" className="world065__duration-toggle" data-map-action="preparation261" disabled={busy} onClick={()=>setPrepOpen261(true)}>Подготовить припасы</button>}
+   {visible&&!readOnly&&!browseRegion&&preparation261Enabled&&<Action681 icon={<img src="/assets/shron217-private/icons/backpack.webp" alt=""/>} className="world065__duration-toggle" data-map-action="preparation261" disabled={busy} onClick={()=>setPrepOpen261(true)}>Подготовить припасы</Action681>}
    {(travelDurations.length>1||complete>0||!!current.marshPoints?.length||!!current.details?.length||current.alternatives?.some(a=>!a.id?.startsWith("hunt:")))&&
     <div className="world065__settings">
      {travelDurations.length>1&&<button className="world065__duration-toggle" type="button" data-map-action="duration065" aria-expanded={durationOpen} disabled={busy}

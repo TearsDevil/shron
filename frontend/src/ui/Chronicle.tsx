@@ -17,6 +17,7 @@ import {TravelIcon} from "./TrailIcon095";
 import {useChronicle097,takeRecords141,type ChronicleProjection097} from "./chronicle097Data";
 import "../styles/chronicle097.css";
 import "../styles/chronicle101.css";
+import "./worldBook702.css";
 import {takeCampaign171} from "./campaignIntent171";
 import {CampaignBook171} from "./Campaign171";
 import {Adventure164Chronicle} from "./Adventure164Chronicle";
@@ -164,6 +165,7 @@ export function ChronicleBookModal(){
  },[me?.id]);
  const ref=useRef<HTMLDialogElement>(null);
  const page=useRef<HTMLElement>(null);
+ const appendices=useRef<HTMLDivElement>(null);
  useEffect(()=>{
    const el=ref.current,origin=document.activeElement;
    if(el&&!el.open)el.showModal();
@@ -185,7 +187,7 @@ export function ChronicleBookModal(){
  const feedback=document.querySelector<HTMLMetaElement>('meta[name="shron-feedback"]')?.content;
  const entryNoun=count%10===1&&count%100!==11?"запись":count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?"записи":"записей";
  function turn(id:Page){if(id==="bestiary"){previous.current=chapter;chooseEnemy(undefined);}setChapter(id);}
- return <dialog ref={ref} className="chronicle-book chron097-book" data-kit682="chronicle" data-art101="chronicle" data-visual668="true" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
+ return <dialog ref={ref} className="chronicle-book chron097-book" data-kit682="chronicle" data-art101="chronicle" data-visual668="true" data-book702="true" data-full-bestiary={chapter==="bestiary"} aria-label={chapter==="bestiary"?"Бестиарий":"Летопись"}
    onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
   {chapter==="bestiary"?<Suspense fallback={<div className="b085-opening" role="status"><p>Открываем книгу…</p><GameMedallion className="wax-close" aria-label="Закрыть" icon={<TravelIcon name="close"/>} onClick={close}/></div>}>
    {token&&<Bestiary084 token={token} viewer={me.id} requested={enemy} back={()=>{chooseEnemy(undefined);setChapter(previous.current);}} close={close}/>}
@@ -194,13 +196,10 @@ export function ChronicleBookModal(){
     art={<img src="/assets/041/book.webp" alt="" width={65} height={59} decoding="async"/>}>
      <GameMedallion className="wax-close" aria-label="Закрыть" autoFocus icon={<TravelIcon name="close"/>} onClick={close}/>
    </GameHeading>
-   <Nav681 className="chron217-scope" aria-label="Чья летопись">
-    <Action681 disabled aria-pressed={true} aria-label="Моя летопись">Моя</Action681>
-    <Action681 data-chron158-open aria-label="Летопись общины" onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Общины</Action681>
-   </Nav681>
    <Nav681 className="chronicle-tabs chron097-tabs" aria-label="Разделы летописи">
     {bookmarks.map(([id,label,full,icon])=><Action681 key={id} data-campaign171-tab={id==="goal"&&!!facts?.campaign171||undefined} aria-label={full} aria-pressed={id===chapter||(chapter==="memory"&&id==="records")}
       onClick={()=>turn(id)} icon={<Sigil kind={icon}/>}>{label}</Action681>)}
+    <Action681 aria-label="Перейти к приложениям летописи" onClick={()=>appendices.current?.scrollIntoView({block:"start"})} icon={<img src="/assets/shron217-private/icons/chronicle.webp" alt=""/>}>Ещё</Action681>
    </Nav681>
    <section ref={page} className="chronicle-pages chron097-pages" aria-label={pageName}>
     {facts?.intro224&&rescueReplay224&&<RescueReplay224 intro={facts.intro224} onClose={()=>setRescueReplay224(false)}/>}
@@ -271,11 +270,13 @@ export function ChronicleBookModal(){
       {traits.map(([code,label,icon])=><div key={code}><dt><Sigil kind={icon}/>{label}</dt><dd>{me.traits?.[code]??0}</dd></div>)}
     </dl>:recipes.length?<ul className="chronicle-recipes">{recipes.map(r=><li key={r.recipe_code}><Goods code={r.recipe_code} name={r.name}/></li>)}</ul>:
       <p className="chronicle-empty">Разгаданных чертежей пока нет.</p>}
-   </section>
+    <div className="chron702-index" ref={appendices}><h3 className="chron097-section-title">Приложения</h3>
    <Nav681 className="chron097-tools" aria-label="Приложения к летописи">
+    <Action681 data-chron158-open aria-label="Летопись общины" icon={<img src="/assets/shron217-private/icons/community.webp" alt=""/>} onClick={()=>setActiveModal("COMMUNITY_CHRONICLE")}>Общины</Action681>
     {wisdom266Enabled&&<Action681 data-wisdom266-open icon={<Sigil kind="story"/>} onClick={openWisdom266}>Правила мира</Action681>}
     {tools.map(([id,label,icon])=><Action681 key={id} aria-pressed={chapter===id} icon={<Sigil kind={icon}/>} onClick={()=>turn(id)}>{label}</Action681>)}
-   </Nav681>
+   </Nav681></div>
+   </section>
   </Frame681>}
  </dialog>;
 }
