@@ -1,0 +1,201 @@
+name: Shron 0.9.16.5 approved standalone ART041 and item passports
+on:
+  push:
+    branches: ['release/shr-09165-703art041-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_AUTO_WATCH: 'false'
+      SHRON_EXPECTED_VERSION: '0.9.16.5'
+      RUNTIME_SHA: e96212cc5fcd2c3d8068522748c437fa8f767003
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin exact 702 runtime and live parent
+        run: |
+          test "$(git rev-parse "$RUNTIME_SHA^{tree}")" = 21c453742ff18caca3836b77ec31ad7f5f8a8901
+          test "$(git rev-parse "$RUNTIME_SHA^")" = 72b5d0b8ec121e2d44b63ba673ef9f3659882d3d
+          mkdir "$RUNNER_TEMP/0971-ci"
+          git fetch --no-tags origin 730210037d89c8211be031fb6d3ae02a01a4f536
+          git archive 730210037d89c8211be031fb6d3ae02a01a4f536 qa/release0971_ci | tar -x -C "$RUNNER_TEMP/0971-ci" --strip-components=2
+          git checkout --detach "$RUNTIME_SHA"
+          git diff-tree --no-commit-id --name-only -r HEAD | LC_ALL=C sort > "$RUNNER_TEMP/700-paths.txt"
+          cat > "$RUNNER_TEMP/700-expected.txt" <<'EOF'
+          .gitignore
+          CHANGELOG.md
+          Dockerfile.dockerignore
+          PROJECT_STATE.md
+          backend/app/main.py
+          backend/pyproject.toml
+          backend/tests/test_atlas702_browser.py
+          backend/tests/test_inventory702_r1_browser.py
+          frontend/package-lock.json
+          frontend/package.json
+          frontend/public/assets/art041-approved/antivenom.webp
+          frontend/public/assets/art041-approved/bone_hook.webp
+          frontend/public/assets/art041-approved/dried_catch.webp
+          frontend/public/assets/art041-approved/field_wrap.webp
+          frontend/public/assets/art041-approved/hide_coat.webp
+          frontend/public/assets/art041-approved/hunter_spear.webp
+          frontend/public/assets/art041-approved/iron_cleaver.webp
+          frontend/public/assets/art041-approved/marsh_slime.webp
+          frontend/public/assets/art041-approved/smith_hammer.webp
+          frontend/public/assets/art041-approved/tonic.webp
+          frontend/public/assets/art041-approved/ui_recipes.webp
+          frontend/public/assets/art041-approved/ui_supplies.webp
+          frontend/public/assets/art041-approved/whetstone_strap.webp
+          frontend/public/assets/art041-approved/wolf_sinew.webp
+          frontend/public/assets/art041-approved/ws_forge.webp
+          frontend/public/assets/art041-approved/ws_leatherwork.webp
+          frontend/public/assets/art041-approved/ws_repair.webp
+          frontend/public/assets/art041-approved/ws_salvage.webp
+          frontend/src/ui/Artwork.tsx
+          frontend/src/ui/BagModal148.tsx
+          frontend/src/ui/Workshop160.tsx
+          frontend/src/ui/art041.ts
+          frontend/src/ui/inventory702R1.css
+          qa/703/.gitignore
+          qa/703/ArtRegistryHarness.tsx
+          qa/703/audit-harness.html
+          qa/703/check_regression.py
+          qa/703/classify_audit.py
+          qa/703/inventory_catalog.py
+          qa/703/run_browser_audit.py
+          qa/art041/contract.test.mjs
+          qa/art041/runtime-assets.json
+          qa/atlas703.browser.mjs
+          qa/atlas703_seed.py
+          EOF
+          diff -u "$RUNNER_TEMP/700-expected.txt" "$RUNNER_TEMP/700-paths.txt"
+          test "$(git ls-tree -r HEAD | wc -l)" -eq 3948
+          python - <<'PY'
+          import hashlib,json,subprocess
+          from pathlib import Path
+          expected={'frontend/public/assets/card097/c454_101.webp':(35872,'8996a22a1ca99f8631337830de098df4d09ea965b7714029f7d89299ff3e52df'),'frontend/public/assets/card097/heal_wisps_687.webp':(23130,'462edda6bb7cede692a486bf2212ed29b2ddb261c279452633aa19abe38d3f5d'),'frontend/public/assets/hearth683/fire-loop.webp':(88344,'11772150903fc6ddd119b9eae0d01eab6d95048754132c683c169bccbb1328aa')}
+          baseline=subprocess.check_output(['git','ls-tree','-r','72b5d0b8ec121e2d44b63ba673ef9f3659882d3d','frontend/public']).decode().splitlines()
+          candidate=subprocess.check_output(['git','ls-tree','-r','HEAD','frontend/public']).decode().splitlines()
+          path=lambda row:row.split('\t',1)[1]
+          prior={path(v):v for v in baseline}
+          current={path(v):v for v in candidate}
+          new=json.load(open('qa/art041/runtime-assets.json'))['cells']
+          approved={v['path'] for v in new}
+          assert len(approved)==18 and set(current)-set(prior)==approved
+          assert all(current.get(p)==v for p,v in prior.items())
+          assert sum(v['bytes'] for v in new)==844938
+          for v in new:
+              b=Path(v['path']).read_bytes()
+              assert len(b)==v['bytes'] and hashlib.sha256(b).hexdigest()==v['sha256'] and b[:4]==b'RIFF' and b[8:12]==b'WEBP'
+          rags=Path('frontend/public/assets/art041-approved/rags.webp').read_bytes()
+          assert len(rags)==299260 and hashlib.sha256(rags).hexdigest()=='b87b6fb18be27dfa117f941f0c22917dfa4f0a0c97a35a8dacda360781d72af0'
+          for p,(n,d) in expected.items():
+              b=Path(p).read_bytes()
+              assert len(b)==n and hashlib.sha256(b).hexdigest()==d and b[:4]==b'RIFF' and b[8:12]==b'WEBP'
+          print('Rechecked earlier public assets plus 18 exact approved WebPs; prior three total',sum(x[0] for x in expected.values()),'bytes; all earlier public paths unchanged')
+          PY
+          echo "GAME_DATA_DIR=$GITHUB_WORKSPACE/game_data" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> "$GITHUB_ENV"
+      - name: Build actual client/server and exact art guards
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx
+          npm --prefix frontend ci --no-audit --no-fund
+          node frontend/build/card681FrameGuard.mjs frontend/public/assets
+          node frontend/build/release097WorkshopGuard.mjs frontend/public/assets
+          node frontend/build/release097CardGuard.mjs frontend/public/assets
+          node frontend/build/release588Guard.mjs frontend/public/assets
+          node qa/art041/contract.test.mjs
+          node --check qa/atlas703.browser.mjs
+          python -m py_compile qa/atlas703_seed.py
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+          python - <<'PY'
+          import asyncio,hashlib,json
+          from pathlib import Path
+          import httpx
+          from app.main import app,static_dist
+          async def check():
+              from app.core.game_data import game_data_manager
+              await game_data_manager.reload(trigger='qa697-approved-art')
+              refs=json.loads((static_dist/'.vite/content-assets147.json').read_text())
+              items={'card097/c454_101.webp':(35872,'8996a22a1ca99f8631337830de098df4d09ea965b7714029f7d89299ff3e52df'),'card097/heal_wisps_687.webp':(23130,'462edda6bb7cede692a486bf2212ed29b2ddb261c279452633aa19abe38d3f5d'),'hearth683/fire-loop.webp':(88344,'11772150903fc6ddd119b9eae0d01eab6d95048754132c683c169bccbb1328aa'),'art041-approved/rags.webp':(299260,'b87b6fb18be27dfa117f941f0c22917dfa4f0a0c97a35a8dacda360781d72af0')}
+              items.update({v["path"].split("frontend/public/assets/",1)[1]:(v["bytes"],v["sha256"]) for v in json.load(open("qa/art041/runtime-assets.json"))["cells"]})
+              async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://local.invalid',trust_env=False) as c:
+                  for file,(n,d) in items.items():
+                      p='assets/'+file
+                      assert p in refs
+                      for url in ('/'+p,'/assets/by-content/'+refs[p]+'/'+p):
+                          res=await c.get(url)
+                          assert res.status_code==200 and res.headers['content-type'].startswith('image/webp')
+                          assert len(res.content)==n and hashlib.sha256(res.content).hexdigest()==d
+                          if 'by-content' in url:assert res.headers['cache-control']=='public, max-age=31536000, immutable'
+              print('Approved assets: 22 direct + 22 immutable paths exact SHA/bytes')
+          asyncio.run(check())
+          PY
+      - name: Actual PostgreSQL 17 approved art and pinned battle
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          mkdir -p qa/release663 qa/release659
+          cp "$RUNNER_TEMP/0971-ci/native_suite.py" qa/release663/native_suite.py
+          cp "$RUNNER_TEMP/0971-ci/card_storage_bound.py" qa/release659/card_storage_bound.py
+          cp "$RUNNER_TEMP/0971-ci"/test_*.py backend/tests/
+          python qa/release663/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55463 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-native.log" tests/test_atlas702_browser.py::test_exact_art041_public_derivatives tests/test_workshop125.py::test_recipe_contract_and_resource_sinks tests/test_card702.py::test_native_old_pin_keeps_old_deal_when_new_flag_on || { tail -100 "$RUNNER_TEMP/0971-native.log"; exit 1; }
+      - name: Preserve exact game data, combat and migrations
+        run: |
+          git diff --exit-code 72b5d0b8ec121e2d44b63ba673ef9f3659882d3d HEAD -- game_data backend/app/domains backend/alembic frontend/src/card405 backend/app/domains/crafting/mastery.py backend/tests/test_craft_043.py
+      - name: Docker exact runtime and isolated startup
+        run: |
+          mkdir "$RUNNER_TEMP/shron0971-context"
+          git archive "$RUNTIME_SHA" | tar -x -C "$RUNNER_TEMP/shron0971-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron703art041-09165:ci "${opts[@]}" "$RUNNER_TEMP/shron0971-context"
+          python "$RUNNER_TEMP/0971-ci/augment_card_smoke.py"
+          python - <<'PY2'
+          from pathlib import Path
+          p=Path('qa/release096/container_smoke.py')
+          s=p.read_text()
+          old="for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files)):"
+          assert s.count(old)==1
+          s=s.replace(old,"frame_files = ('birch.webp','blades.webp','iron.webp','rope.webp','wax_seals.webp')\n        card_files += ('c454_101.webp','heal_wisps_687.webp')\n        hearth_files = ('fire-loop.webp',)\n        for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files),('card681-frames', frame_files),('hearth683', hearth_files),('art041-approved', ('rags.webp', 'smith_hammer.webp', 'hide_coat.webp', 'iron_cleaver.webp', 'field_wrap.webp', 'antivenom.webp', 'tonic.webp', 'whetstone_strap.webp', 'hunter_spear.webp', 'dried_catch.webp', 'bone_hook.webp', 'wolf_sinew.webp', 'marsh_slime.webp', 'ws_forge.webp', 'ws_repair.webp', 'ws_salvage.webp', 'ws_leatherwork.webp', 'ui_supplies.webp', 'ui_recipes.webp'))):")
+          old="assert client.get(url+'/assets/card097/original.zip').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\n        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404\n        assert client.get(url+'/assets/card681-frames/original.zip').status_code == 404\n        assert client.get(url+'/assets/hearth683/master.png').status_code == 404\n        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404")
+          old="'new_assets':len(rows)+len(village_files)+len(workshop_files)+len(card_files)"
+          assert s.count(old)==1
+          s=s.replace(old,old+"+len(frame_files)+len(hearth_files)+19")
+          old="        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,"        assert len(rows)+len(village_files)+len(workshop_files)+len(card_files)+len(frame_files)+len(hearth_files)+19==95\n"+old)
+          s=s.replace("        assert health.get('storage612') is True", "        assert all(health.get(k) is False for k in ('card702','card702Graveyard','card702DeadVillage','card702DrownedMill','card702IdolShrine','card702Tikhovodie'))\n        assert health.get('storage612') is True")
+          old="        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\n        b=client.get(url+'/assets/art041-approved/rags.webp').content\n        assert len(b)==299260 and hashlib.sha256(b).hexdigest()=='b87b6fb18be27dfa117f941f0c22917dfa4f0a0c97a35a8dacda360781d72af0'\n        assert client.get(url+'/assets/art041-approved/K01-original.png').status_code==404\n        assert client.get(url+'/assets/art041-approved/ui_item_history.webp').status_code==404\n        assert client.get(url+'/assets/art041-approved/wild_game.webp').status_code==404\n        for v in json.load(open('qa/art041/runtime-assets.json'))['cells']:\n            path='/'+v['path'].split('frontend/public/',1)[1]\n            res=client.get(url+path); assert res.status_code==200 and len(res.content)==v['bytes'] and hashlib.sha256(res.content).hexdigest()==v['sha256']")
+          p.write_text(s)
+          PY2
+          python qa/release096/container_smoke.py --image shron703art041-09165:ci --expected-version 0.9.16.5 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0971-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron703art041-09165-proof
+          path: |
+            ${{ runner.temp }}/0971-*.log
+            ${{ runner.temp }}/0971-container-smoke.json
+          if-no-files-found: warn
