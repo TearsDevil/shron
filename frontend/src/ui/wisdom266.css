@@ -22,3 +22,15 @@ body:has(.battle098[data-battle098="active"],.card523-shell[data-native523="true
 }
 .wisdom266-toast p{font:max(13px,.86rem)/1.35 Georgia,serif;overflow-wrap:break-word}
 .wisdom266-toast>div>button[data-kit681="action"]{min-height:44px;min-width:44px;white-space:normal;padding:6px 8px}
+
+/* Short cellar: the actual workbench stays physically reachable while the
+   pending teaching is visible as an optional control, never auto-dismissed. */
+.wisdom266-toast[data-wisdom702-compact=true]{
+ left:auto;right:8px;transform:none;width:auto;max-width:45vw;padding:0;
+ border:0;border-image:none;background:none;box-shadow:none;overflow:visible;
+}
+.wisdom266-toast .wisdom702-reveal,.wisdom266-toast .wisdom702-collapse{
+ min-height:44px;min-width:44px;max-width:100%;font-size:clamp(13px,1rem,17px);
+ white-space:normal;overflow-wrap:normal;padding:5px 10px;
+}
+.wisdom266-toast .wisdom702-collapse{display:block;margin-left:auto;margin-bottom:3px}

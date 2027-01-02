@@ -158,7 +158,7 @@ export default function Character201(){
     <Frame681 tone="wood" as="div" className="character201-overview">
       <div className="character201-model kit" aria-label="Текущая экипировка героя">
        {foreground&&profile?<EquipmentHero097 preset={preset} gender={gender} key={preset+":"+gender}
-        silhouette={inventoryArt("equipment_body_silhouette")} kit={kit} portraitMode702/>:<div className="character201-paused" aria-hidden="true"/>}
+        silhouette={inventoryArt("equipment_body_silhouette")} kit={kit} presentation681/>:<div className="character201-paused" aria-hidden="true"/>}
       </div>
       <div className="character201-summary">
        {profile?<>

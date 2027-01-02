@@ -15,7 +15,7 @@ import {HomeAdvice161,dismissAdvice161,openCurrentHomeAdvice161,readyAdviceAtHom
 import {homeAdvice161} from "./battleAdviceModel161";
 import {isCoopOpen157,useCoop157} from "../coop157/session";
 import {openGearPrep160,type GearWarning160} from "./gearPrepIntent160";
-import {refreshCoop156,useCoop156} from "../coop156/session";
+import {refreshCoop156,useCoop156,isCoopOpen156} from "../coop156/session";
 import {SparksHud} from "../sparks153/SparksHud";
 import {publishSparks153} from "../sparks153/projection";
 import type {SparksState153} from "../sparks153/model";
@@ -178,6 +178,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const spirit153=player.sparks153?.enabled&&player.sparks153.spirit===true;
   const postBattle161=useBattleAdvice161(player.id);
   const duoBusy161=useCoop157(s=>isCoopOpen157(s.session)||s.visible);
+  const sharedBusy702=useCoop156(s=>isCoopOpen156(s.session)||s.visible||s.busy);
   const fallbackPreset=player.gender==="FEMALE"?"preset_f_scout_0":"preset_m_wanderer_0";
   const [state,set] = useState<Story>();
   const sleeping251=!spirit153&&(!!state?.bedRest?.sleepUntil||!!player.sleeping251);
@@ -1396,6 +1397,11 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   const authoredJourneyArt=!!state?.done&&!!state.edge&&!state.edge.enemy&&
     (state.edge.event?validAdventureArt165(state.edge.adventure164?.art165):
       !state.edge.remains155&&validAdventureArt165(state.edge.decisionResult163?.art165));
+  const reloadSafe702=!!state?.done&&!state.edge&&adviceAtHome161&&foreground&&!busy&&!walking&&!descending
+    &&!gate.current&&!pending.current&&!cardRecovery538&&!sleeping251&&!sharedBusy702&&panel==="NONE"
+    &&!worldMapOpen&&!returned&&!bedOpen&&!journal&&!kitView&&!residentTalk&&!mireTalk&&!buffyOpen245&&!hearthBeat225
+    &&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194
+    &&!firstBenchLesson220&&player.status==="IDLE"&&player.in_home===true&&!player.on_road;
   return withMap(<main ref={sceneRoot} data-first-steps142={firstSteps||undefined} data-first-evening224={state?.firstEvening224||undefined} data-first-action142={firstSteps?state?.action:undefined} aria-busy={busy} data-outer-part={state?.done?conditions?.part:undefined} style={!state?.done&&state?.edge?.scene ? {"--landscape":"url(/assets/042/bg_"+state.edge.scene+".webp)"} as React.CSSProperties : undefined} className={"tma-shell hearth"+(state?.edge?" woodland":"")+(state?.edge&&state.done?" active-travel081":"")}>
     {roomArt217Enabled&&state&&!state.done&&state.edge&&<JourneyStage intro217 land="forest" scene={state.edge.scene}
       preset={player.appearance?.preset??state.preset??fallbackPreset} inventory={player.inventory}
@@ -1451,7 +1457,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
         ?()=>showMireTalk(true):undefined} interact={interactStory} />}
     {(buffyAtHome245||state?.done&&state.room==="cellar_1"&&!state.edge&&!worldMapOpen&&!returned&&panel==="NONE"&&!journal&&!kitView&&foreground&&!floorPanel172&&!floorStation172&&!floorPanel174&&!floorStation174&&!floorPanel176&&!floorStation176&&!floorPanel194)&&state?.home341Offer&&!sleeping251&&<button type="button" className="fate215-hearth-entry" style={{position:"absolute",zIndex:12,left:"12px",bottom:"180px",maxWidth:"55%",whiteSpace:"normal"}} disabled={busy||walking} onClick={()=>void command(state.home341Offer!.id)}>{state.home341Offer.name}</button>}
     {!(state?.edge&&state.done)&&<header className="hud218-header">
-      <SoundSettings/>{state?.done&&!sleeping251&&<Talk key={player.id}/>}
+      <SoundSettings reloadSafe702={reloadSafe702}/>{state?.done&&!sleeping251&&<Talk key={player.id}/>}
       <div><small>{state?.done?(player.fate201_enabled===true?<button type="button" className="fate201-open-hero" aria-label="Персонаж" aria-description={player.fate230_progress?.unspent?("Очки развития: "+player.fate230_progress.unspent):undefined} onClick={()=>store().setActiveModal("CHARACTER201")}><span className="hero230-name">Герой: {player.name}</span><FreePoints230 progress={player.fate230_progress}/></button>:player.name):"ПОСЛЕДНИЙ ОЧАГ"}
         {state?.done&&state.room==="izba"&&!state.edge&&!sleeping251&&player.fate215_discovery&&(player.fate201_enabled||player.fate201_tale_saved)&&
          <button type="button" className="fate215-hearth-entry" data-fate215-open
@@ -1571,15 +1577,9 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
       <RailEntry702 className="hut nav217-entry" data-needs170-active={house.needs170?.active||undefined} aria-label={house.needs170?.active?"Община: нужна помощь":house.phase==="DAY"&&house.night226?.morning?"Община: утренняя сводка":"Община"} onClick={()=>store().setActiveModal("COMMUNITY")} icon={<NavigationArt217 name="community" fallback={<img src="/assets/041/hut.webp" alt=""/>}/>}>Община</RailEntry702>
       {player.onboarding_step>0 && player.onboarding_step<5 && <button className="hatch" onClick={()=>{if(player.onboarding_step===2)void store().unlockHatch();else store().setActiveModal(player.onboarding_step===1?"MAP":player.onboarding_step===3?"WORKBENCH":"CHEST")}}>Продолжить</button>}
       <RailEntry702 className="book nav217-entry" onClick={()=>store().setActiveModal("CHRONICLE")} icon={<NavigationArt217 name="chronicle" fallback={<img src="/assets/041/book.webp" alt=""/>}/>}>Летопись</RailEntry702></ActionRail702>
-    : talk ? state.stage!==8&&talk.speaker==="Борислав" ? <NpcDialogue681 key={state.revision} talk={talk} dialogueId={state.dialogueId142} firstSteps={firstSteps} firstEvening={state.firstEvening224} busy={busy} choose={id=>void command(id)}>
+    : talk ? <NpcDialogue681 key={state.revision} talk={talk} dialogueId={state.dialogueId142} firstSteps={firstSteps} firstEvening={state.firstEvening224} busy={busy} sceneEvent={state.stage===8} choose={id=>void command(id)}>
         {state.dialogueId142==="node_stove_briefing"&&<VoicePoint token={token} ids={["meet_borislav"]} version={state.revision} inline/>}
-      </NpcDialogue681> : <section key={state.revision} className={"story-panel first217-conversation"+(firstSteps?" first142-dialogue":"")} data-goal-dialogue141 data-night-event={state.stage===8||undefined} data-art217={import.meta.env.VITE_SHRON217_PRIVATE_ART==="1"||undefined}>
-         <h2>{talk.speaker}</h2>
-         {talk.narration&&((state.dialogueId142==="prologue_wake"||state.firstEvening224)?<p className="first217-narration">{talk.narration}</p>:<details><summary>Прислушаться</summary><p>{talk.narration}</p></details>)}
-         <p>{talk.text}</p>
-        {state.dialogueId142==="node_stove_briefing"&&<VoicePoint token={token} ids={["meet_borislav"]} version={state.revision} inline/>}
-        <div className="first217-responses" data-choice-count={talk.choices.length}>{talk.choices.map(c=><button key={c.id} data-prologue-choice={c.id} disabled={busy} onClick={()=>command(c.id)}>{c.label}</button>)}</div>
-      </section>
+      </NpcDialogue681>
     : <footer>
         {firstSteps&&<div className="first142-inset">
           {opening&&!guideOff&&<p data-first142-quip>«Тепло само не придёт. Я пробовал ждать.»</p>}

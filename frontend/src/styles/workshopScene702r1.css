@@ -1,0 +1,90 @@
+/* One close view of the actual room and physical fixture, not the old hotspot
+   painting; working-section icons are the real inventory/UI sprites. */
+.tma-shell .workbench-modal .workshop702-scene,
+.workbench-modal .workshop702-scene{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;position:relative;aspect-ratio:auto;
+ margin:2px 0 5px;padding:0;min-width:0;overflow:hidden;isolation:isolate;
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 fill / 9px stretch;
+ background:#21170e;border-radius:0;box-shadow:none
+}
+.workshop702-tableau{position:relative;isolation:isolate;display:grid;place-items:end center;
+ height:clamp(125px,45vw,192px);min-width:0;overflow:hidden;
+ background:radial-gradient(ellipse at 45% 30%,#6b4730,#21140c 72%);}
+.workshop702-scene[data-workshop702-scene=full] .workshop702-tableau{height:clamp(120px,42vw,176px)}
+.workshop702-scene .workshop702-tableau .workshop160-room{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;filter:brightness(.88);z-index:0}
+.workshop702-tableau::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(0deg,#1a100a66,transparent 26%),radial-gradient(ellipse at 50% 47%,transparent 55%,#140b0760 100%)}
+.workshop702-contact{position:absolute;bottom:4%;left:14%;width:72%;height:13%;border-radius:50%;background:#0b0706a0;filter:blur(7px);z-index:1}
+.workshop702-table{position:relative;z-index:2;display:block;width:auto;height:94%;max-width:90%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 3px #1a0b0740)}
+.workshop702-scene[data-workshop702-room=storage_648] .workshop702-table{width:88%;height:auto;max-height:98%}
+.tma-shell .workbench-modal .workshop702-scene figcaption,.workbench-modal .workshop702-scene figcaption{
+ position:relative;inset:auto;background:linear-gradient(#4c3020b0,#21170e),url('/assets/041/oak.webp') center/cover;
+ color:#f2dcad;padding:6px;text-align:center;border-top:1px solid #af845252;
+ font:700 .9rem/1.15 Georgia,serif;border-radius:0
+}
+.workshop702-scene .workshop160-stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;inset:auto;padding:4px;gap:4px}
+.tma-shell .workbench-modal .workshop702-scene .workshop160-hotspot,.workbench-modal .workshop702-scene .workshop160-hotspot{
+ position:relative;inset:auto;transform:none;min-width:0;max-width:none;width:100%;min-height:58px;display:grid;place-content:center;justify-items:center;gap:2px;
+ color:#f6e0b0;white-space:normal;overflow-wrap:anywhere;text-align:center;font:700 .76rem/1.18 Georgia,serif;
+ background:linear-gradient(160deg,#43302178,#1a140e),url('/assets/041/oak.webp') center/cover;
+ border:1px solid #8a633aad;border-radius:3px;box-shadow:inset 0 1px #97724827;padding:4px 2px
+}
+.workshop702-station-art{width:40px;height:40px;display:block;object-fit:contain;filter:drop-shadow(0 2px 2px #0c0805)}
+.workshop702-scene .workshop160-hotspot span{white-space:normal;overflow-wrap:anywhere}
+.workshop702-scene .workshop160-hotspot:focus-visible,.workshop702-scene .workshop160-hotspot[data-selected]{border-color:#ffd18a;box-shadow:inset 0 0 8px #c578304d;outline:1px solid #ffcf82;outline-offset:-2px}
+@media(max-height:570px){.workshop702-tableau,.workshop702-scene[data-workshop702-scene=full] .workshop702-tableau{height:clamp(82px,30vh,125px)}.workshop702-station-art{width:33px;height:33px}}
+@media(max-width:350px){.workshop702-scene .workshop160-stations{gap:3px}.workshop702-scene .workshop160-hotspot{padding:3px 1px}}
+/* Explicitly outrank the old landscape-hotspot geometry. The catalogue
+   art fills a single physical hero box; no empty aspect-ratio remainder.
+   The released 217 fixture is canonical, including in vanilla builds. */
+.tma-shell .workbench-modal[data-workbench702] .workshop702-scene[data-workshop702-scene]{
+ aspect-ratio:auto;height:auto;min-height:0;max-height:none;grid-auto-rows:auto;align-content:start;grid-template-rows:auto
+}
+.tma-shell .workbench-modal[data-workbench702] .workshop702-scene[data-workshop702-scene=hero] .workshop702-tableau{
+ height:clamp(140px,65vw,248px);min-height:0;max-height:none
+}
+.tma-shell .workbench-modal[data-workbench702] .workshop702-scene[data-workshop702-scene=full] .workshop702-tableau{
+ height:clamp(128px,45vw,182px);min-height:0
+}
+.workshop702-scene .workshop702-tableau .workshop160-room{object-position:50% 63%;filter:brightness(.96)}
+.workshop702-table{height:90%;max-width:91%;margin-bottom:3%;object-position:center bottom;filter:drop-shadow(1px 3px 3px #160c075e)}
+.workshop702-contact{bottom:4%;left:19%;width:62%;height:12%;filter:blur(5px);background:#10090478}
+.tma-shell .workbench-modal[data-workbench702] .workshop702-scene[data-workshop702-scene] .workshop160-stations{
+ display:grid;position:relative;inset:auto;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;min-width:0;gap:4px;padding:4px
+}
+.tma-shell .workbench-modal[data-workbench702][data-visual678] .workshop702-scene[data-workshop702-scene] .workshop160-hotspot{
+ position:relative;inset:auto;transform:none;width:100%;max-width:none;min-width:0;
+ background:linear-gradient(160deg,#43302178,#1a140e),url('/assets/041/oak.webp') center/cover;
+ border:1px solid #8a633aad;min-height:62px;box-shadow:inset 0 1px #97724827
+}
+@media(max-height:570px){
+ .tma-shell .workbench-modal[data-workbench702] .workshop702-scene[data-workshop702-scene=hero] .workshop702-tableau,
+ .tma-shell .workbench-modal[data-workbench702] .workshop702-scene[data-workshop702-scene=full] .workshop702-tableau{height:clamp(90px,31vh,142px)}
+}
+
+/* R1 final responsive framing: fill the spare normal station sheet with the
+   real room, while short windows reserve height for actionable recipes. */
+.tma-shell .workbench-modal[data-workbench702][data-workbench-r1] .workshop702-scene[data-workshop702-scene=full] .workshop702-tableau{
+ height:clamp(180px,33dvh,290px)
+}
+.tma-shell .workbench-modal[data-workbench702][data-workbench-r1] .workshop702-scene[data-workshop702-scene] .workshop160-hotspot,
+.tma-shell .workbench-modal[data-workbench702][data-workbench-r1] .workshop702-scene[data-workshop702-scene] .workshop160-hotspot span{
+ overflow-wrap:normal;word-break:normal;white-space:normal
+}
+@media(max-height:500px){
+ .tma-shell .workbench-modal[data-workbench702][data-workbench-r1] .workshop702-scene[data-workshop702-scene] .workshop702-tableau{
+  height:clamp(76px,22dvh,96px)
+ }
+ .tma-shell .workbench-modal[data-workbench702][data-workbench-r1] .workshop702-scene[data-workshop702-scene] .workshop160-stations{
+  grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+}
+@media(max-width:350px){
+ .tma-shell .workbench-modal[data-workbench702][data-workbench-r1] .workshop702-scene[data-workshop702-scene] .workshop160-stations{
+  grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+}
+@container(max-width:16rem){
+ .tma-shell .workbench-modal[data-workbench702][data-workbench-r1] .workshop702-scene[data-workshop702-scene] .workshop160-stations{
+  grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+}

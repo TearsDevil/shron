@@ -39,6 +39,16 @@ export function Wisdom266Host({paused=false}:{paused?:boolean}){
  }
  function close(){if(busy)return;if(dialog==="changes"&&state?.versionStatus==="new")void mark(state.version,"skipped");else setDialog(null)}
  const pending=state?.enabled&&!dialog&&!quiet&&!paused&&foreground&&activeModal==="NONE"?state.pending:null;
+ // On a very short workshop scene the full floating explanation can cover
+ // the real workbench. Offer a deliberate expansion instead: the pending
+ // server lesson is not marked read or skipped merely by working.
+ const room=useGameStore(s=>s.snapshot?.me.room_location);
+ const [short,setShort]=useState(()=>window.matchMedia("(max-height: 520px)").matches);
+ const [expanded,setExpanded]=useState(false);
+ const compact=short&&room==="cellar_1";
+ useEffect(()=>{const media=window.matchMedia("(max-height: 520px)");const update=()=>setShort(media.matches);media.addEventListener("change",update);return()=>media.removeEventListener("change",update)},[]);
+ useEffect(()=>setExpanded(false),[pending?.id,room,activeModal]);
+
  // A contextual lesson is non-modal. Its position must follow the actual
  // navigation dock, which grows with system text and short-screen wrapping.
  const [dock,setDock]=useState<{bottom:number;maxHeight:number}>();
@@ -71,7 +81,12 @@ export function Wisdom266Host({paused=false}:{paused?:boolean}){
  const changes=state?.changes;
  const selected=tab==="history"?state?.history:state?.rules;
  return <>
-  {pending&&<aside className="wisdom266-toast" style={dock} data-wisdom266-pending={pending.id} aria-label="Мудрость выжившего"><strong>{pending.title}</strong><p>{pending.text}</p><div><Action681 tone="primary" disabled={busy} onClick={()=>void mark(pending.id,"read")}>Запомнить</Action681><Action681 disabled={busy} onClick={()=>void mark(pending.id,"skipped")}>Пропустить</Action681></div>{note&&<small role="status">{note}</small>}</aside>}
+  {pending&&<aside className="wisdom266-toast" style={dock} data-wisdom266-pending={pending.id} data-wisdom702-compact={compact&&!expanded||undefined} aria-label="Мудрость выжившего">
+   {compact&&!expanded?<Action681 className="wisdom702-reveal" aria-label={"Совет: "+pending.title} aria-expanded={false} onClick={()=>setExpanded(true)}>Совет</Action681>:<>
+    {compact&&<Action681 className="wisdom702-collapse" aria-label="Свернуть подсказку" aria-expanded={true} onClick={()=>setExpanded(false)}>Свернуть</Action681>}
+    <strong>{pending.title}</strong><p>{pending.text}</p><div><Action681 tone="primary" disabled={busy} onClick={()=>void mark(pending.id,"read")}>Запомнить</Action681><Action681 disabled={busy} onClick={()=>void mark(pending.id,"skipped")}>Пропустить</Action681></div>{note&&<small role="status">{note}</small>}
+   </>}
+  </aside>}
   {dialog&&<dialog ref={dialogRef} className="wisdom266" aria-label={dialog==="changes"?"Что изменилось":"Правила мира"} onCancel={e=>{e.preventDefault();e.stopPropagation();close()}}>
    <GameHeading title={dialog==="changes"?"Что изменилось":"Мудрость выжившего"} eyebrow="Летопись" art={<DecoArt267 src={interfaceIcon267("wisdom",import.meta.env.VITE_SHRON267_PRIVATE_ART==="1")} fallback="/assets/041/book.webp"/>}><GameButton aria-label="Закрыть правила" disabled={busy} onClick={close}>✕</GameButton></GameHeading>
    {dialog==="rules"&&<nav aria-label="Страницы правил">{([['rules','Правила мира'],['history','Прочитанное'],['changes','Изменения']] as const).map(([id,label])=><GameButton key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</GameButton>)}</nav>}

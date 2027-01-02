@@ -29,10 +29,10 @@ export function forecast(r:Pattern,amber=false){
   return plainStatLabel220(f.key,key)+" "+fmtStat220(f.key,f.minimum)+"–"+fmtStat220(f.key,f.maximum);
 }
 const recipeKey=(r:Pattern)=>r.code+":"+r.slots.join(",");
-export function Practice({book,resources,bench,busy,craft,actionDock,items=resources,category="all",favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusJob,focusRecipe,focusMaterial,respectKnownRecipes=false,previewLimit,openCatalog,onChooseRecipe}:{
+export function Practice({book,resources,bench,busy,craft,actionDock,items=resources,category="all",favorites=new Set<string>(),toggleFavorite=()=>{},favoriteOnly=false,focusJob,focusRecipe,focusMaterial,respectKnownRecipes=false,previewLimit,openCatalog,onChooseRecipe,onBackRecipe,showJobFilter=true}:{
  book:CraftingBook;resources:InventoryItem[];bench:number;busy:boolean;craft:(ids:string[],recipe?:Pattern)=>void;actionDock?:HTMLElement|null;
  items?:InventoryItem[];category?:WorkshopCategory160;favorites?:ReadonlySet<string>;toggleFavorite?:(key:string)=>void;
- favoriteOnly?:boolean;focusJob?:string;focusRecipe?:string;focusMaterial?:string;respectKnownRecipes?:boolean;previewLimit?:number;openCatalog?:()=>void;onChooseRecipe?:()=>void;
+ favoriteOnly?:boolean;focusJob?:string;focusRecipe?:string;focusMaterial?:string;respectKnownRecipes?:boolean;previewLimit?:number;openCatalog?:()=>void;onChooseRecipe?:(id:string)=>void;onBackRecipe?:()=>void;showJobFilter?:boolean;
 }){
  const initial=book.catalog.find(r=>r.code===focusRecipe||recipeKey(r)===focusRecipe);
  const [id,choose]=useState(initial?.job??focusJob??"");
@@ -77,6 +77,16 @@ export function Practice({book,resources,bench,busy,craft,actionDock,items=resou
    return {recipe,key:recipeKey(recipe),ids,blockers,needs:materialRows220(recipe.slots,stock.totals),variant:(variants.get(recipe.code)??0)>1};
   }).sort((a,b)=>a.blockers.length-b.blockers.length);
  },[bench,recipes,stock,book.jobs,book.unlocked_recipes,respectKnownRecipes]);
+ // On the physical catalogue show one of each distinct result before
+ // alternatives; variants stay selectable with their original exact slot key.
+ const catalogRows=useMemo(()=>{
+  if(!onChooseRecipe)return cards;
+  const first:typeof cards=[],alternatives:typeof cards=[],seen=new Set<string>();
+  for(const row of cards){
+   if(seen.has(row.recipe.code))alternatives.push(row);else{seen.add(row.recipe.code);first.push(row);}
+  }
+  return [...first,...alternatives];
+ },[cards,onChooseRecipe]);
  const card=cards.find(r=>r.key===pattern);
  const selected=card?.recipe;
  const selectedJob=book.jobs.find(j=>j.id===selected?.job)??activeJob;
@@ -84,33 +94,36 @@ export function Practice({book,resources,bench,busy,craft,actionDock,items=resou
  const needs=card?.needs??[];
  const hammer=items.find(i=>i.template_code==="smith_hammer"&&i.equipped_slot==="BELT"&&i.durability>0);
  const bonus=hammer?(hammer.durability*3<hammer.max_durability?Math.floor(Math.round(hammer.genetics.stats?.craft??0)/2):Math.round(hammer.genetics.stats?.craft??0)):0;
+ const missingNeeds=needs.filter(m=>m.have<m.quantity);
+ const quoteReason=missingNeeds.length===1?"Не хватает: "+itemName(missingNeeds[0].code,missingNeeds[0].name)+" ×"+(missingNeeds[0].quantity-missingNeeds[0].have):missingNeeds.length>1?"Не хватает сырья ("+missingNeeds.length+")":blockers[0];
  const make=card&&<GameButton type="button" className="iron-btn bench-submit art220-craft-button" aria-label="Смастерить предмет" tone="primary" icon={<Art220 name="craft" fallback={<img src="/assets/059/anvil.png" alt="" decoding="async"/>}/>} disabled={busy||blockers.length>0}
-   onClick={()=>craft(card.ids,card.recipe)}>{busy?"Собираем…":<span>Смастерить · {card.recipe.name}</span>}</GameButton>;
+   onClick={()=>craft(card.ids,card.recipe)}>{busy?"Собираем…":<span>{onChooseRecipe?<><span className="wb-r1-wide">Изготовить</span><span className="wb-r1-compact">Создать</span></>:"Смастерить · "+card.recipe.name}</span>}</GameButton>;
  return <div className="practice bench-practice">
-  {!previewLimit&&!favoriteOnly&&!focusJob&&!selected&&<details className="workshop161-recipe-filter"><summary>Ремесло · {activeJob?.name??"Все"}</summary><div className="guild" role="group" aria-label="Ремёсла"><GameButton disabled={busy} aria-pressed={!activeJob} onClick={e=>{choose("");const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>Все</GameButton>{book.jobs.map(j=><GameMedallion key={j.id} type="button" aria-label={j.name} title={j.name}
+  {showJobFilter&&!previewLimit&&!favoriteOnly&&!focusJob&&!selected&&<details className="workshop161-recipe-filter"><summary>Ремесло · {activeJob?.name??"Все"}</summary><div className="guild" role="group" aria-label="Ремёсла"><GameButton disabled={busy} aria-pressed={!activeJob} onClick={e=>{choose("");const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>Все</GameButton>{book.jobs.map(j=><GameMedallion key={j.id} type="button" aria-label={j.name} title={j.name}
     disabled={busy} aria-pressed={j.id===activeJob?.id} onClick={e=>{choose(j.id);select("");const panel=e.currentTarget.closest("details");if(panel)panel.open=false;}}>
     <img alt="" src={"/assets/043/"+j.id+".webp"} decoding="async"/></GameMedallion>)}</div></details>}
-  {!favoriteOnly&&activeJob&&<div className="bench-trade"><strong>{activeJob.name} · ранг {activeJob.rank}</strong>
+  {!favoriteOnly&&activeJob&&(!onChooseRecipe||!selected)&&<div className="bench-trade"><strong>{activeJob.name} · ранг {activeJob.rank}</strong>
     {!!activeJob.target&&<small>Опыт {activeJob.xp}/{activeJob.target}</small>}</div>}
-  {!selected&&<RecipeCards220 compact={!!onChooseRecipe} label={activeJob?.name?"Рецепты · "+activeJob.name:"Рецепты"} cards={(previewLimit?cards.slice(0,previewLimit):cards).map(({recipe:r,key,blockers,needs,variant})=>({id:key,name:r.name,art:r.code,ready:!blockers.length,reason:blockers.join(" · "),materials:needs,variantLabel:variant?"Основа · "+r.parts[0]:undefined}))}
-    busy={busy} onChoose={key=>{select(key);onChooseRecipe?.();revealRecipe220();}} empty={favoriteOnly?"Здесь будут избранные обычные рецепты.":"Нет рецептов для этого ремесла и категории."}/>}
+  {!selected&&!(onBackRecipe&&focusRecipe)&&<RecipeCards220 compact={!!onChooseRecipe} label={activeJob?.name?"Рецепты · "+activeJob.name:"Рецепты"} cards={(previewLimit?catalogRows.slice(0,previewLimit):catalogRows).map(({recipe:r,key,blockers,needs,variant})=>({id:key,name:r.name,art:r.code,ready:!blockers.length,reason:blockers.join(" · "),materials:needs,variantLabel:variant?"Основа · "+r.parts[0]:undefined}))}
+    busy={busy} onChoose={key=>{select(key);if(onChooseRecipe)onChooseRecipe(key);else revealRecipe220();}} empty={favoriteOnly?"Здесь будут избранные обычные рецепты.":"Нет рецептов для этого ремесла и категории."}/>}
   {!selected&&previewLimit!==undefined&&cards.length>previewLimit&&<GameButton className="workbench702-catalog-all" disabled={busy} onClick={openCatalog}>Все рецепты · {cards.length}</GameButton>}
+  {!selected&&onBackRecipe&&focusRecipe&&<p role="status">Этот чертёж больше не доступен. Вернись к рецептам.</p>}
   {selected&&<section className="pattern bench-plan workshop160-recipe-detail recipe220-detail" aria-label="Выбранный рецепт">
-    <RecipeDetailBack220 back={()=>{select("");revealRecipe220();}} busy={busy}/>
+    {!onBackRecipe&&<RecipeDetailBack220 back={()=>{select("");revealRecipe220();}} busy={busy}/>}
     <header className="bench-product">
-      <Goods code={selected.code} name={selected.name}/>
+      <Goods code={selected.code} name={selected.name} cudgelAppearance267={selected.code==="knotted_cudgel"?"base":undefined}/>
       <small className="bench-forecast">Прогноз качества {selected.low}–{selected.high}</small>
-      <small>Редкость определится при изготовлении; качество и прочность учитываются отдельно.</small>
+      <small>Редкость — после изготовления.</small>
     </header>
+    <RecipeMaterialRows220 rows={needs} renderSource={row=><MaterialSource160 code={row.code} initiallyOpen={focusMaterial===row.code}/>}/>
     <div className="workshop160-requirements">
-      <small>{selected.slot?"Снаряжение для походов":"Расходуется при использовании"}</small>
+
       <div className="recipe220-requirement"><strong>{requirements220(bench,selected.level,"Верстак")}</strong><strong>{selectedJob?.name??"Ремесло"}: ранг {selectedJob?.rank??0}, нужен {selected.need}</strong></div>
-      <small>{hammer?"Молот мастера +"+bonus+" к качеству":"Надетый Молот мастера повышает качество"}</small>
+      {hammer&&<small>Молот мастера +{bonus} к качеству</small>}
       {!selected.slot&&<small>Базовые свойства по чертежу: {measures(selected.stats)}{selected.forecast?" · Возможное итоговое значение: "+forecast(selected):""}</small>}
     </div>
-    <RecipeMaterialRows220 rows={needs} renderSource={row=><MaterialSource160 code={row.code} initiallyOpen={focusMaterial===row.code}/>}/>
     {blockers.length>0&&<p className="bench-missing">{blockers.join(" · ")}</p>}
-    {actionDock?createPortal(make,actionDock):make}
+    {actionDock?createPortal(<div className="wb-r1-confirm">{quoteReason&&<small role="status" className="wb-r1-dock-reason">{quoteReason}</small>}{make}</div>,actionDock):make}
       <div className="workshop160-recipe-tools"><FavoriteButton160 id={"native:"+recipeKey(selected)} favorites={favorites} toggle={toggleFavorite} busy={busy}/>
       <RecipeTracking160 recipeId={"native:"+recipeKey(selected)} name={selected.name} needs={needs.map(({code,quantity})=>({code,quantity}))}/>
     </div>

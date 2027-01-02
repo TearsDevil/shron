@@ -1,0 +1,85 @@
+"""Read-only signed synthetic bag, passport, recipe atlas crop checks."""
+import json,os
+from pathlib import Path
+from urllib.parse import urlsplit
+import pytest
+from sqlalchemy import select
+from app.core.config import settings
+from app.models.game import Character,HutRoom,Item,ItemCategory,ItemRarity
+from .test_buffy246_browser import open_browser,page_for,start_server,signed_fixture
+from .test_package5_integration import test_client,fresh_hut_per_test
+from .test_mire060 import make_hero,items_by_code
+
+@pytest.mark.asyncio
+async def test_actual_atlas_passport_and_recipe(test_client,fresh_hut_per_test,monkeypatch):
+  if not os.environ.get("SHRON249_CHROME") or not os.environ.get("SHRON249_WORKSHOP_OUT"):pytest.skip("Isolated Chromium not configured")
+  from playwright.async_api import async_playwright
+  client,sessions=test_client
+  monkeypatch.setattr(settings,"app_env","development");monkeypatch.setattr(settings,"bot_token","123456:TEST_BOT_TOKEN")
+  hero,headers=await make_hero(client,sessions,roads=8,hp=85);signed=await signed_fixture(sessions,hero)
+  codes={"rags":ItemCategory.RESOURCE,"smith_hammer":ItemCategory.TOOL,"hide_coat":ItemCategory.ARMOR,"iron_cleaver":ItemCategory.WEAPON}
+  async with sessions() as db:
+    c=await db.get(Character,hero);room=await db.scalar(select(HutRoom).where(HutRoom.hut_id==c.hut_id,HutRoom.room_code=="cellar_1"))
+    room.is_unlocked=True;room.stations={"workbench":2}
+    for code,category in codes.items():
+      db.add(Item(owner_char_id=hero,hut_id=c.hut_id,template_code=code,category=category,quantity=2 if code=="rags" else 1,durability=15 if code!="rags" else 0,max_durability=30 if code!="rags" else 0,quality_score=40,rarity=ItemRarity.COMMON,genetics={"stats":{}}))
+    await db.commit()
+  before=await items_by_code(sessions,hero)
+  monkeypatch.setattr(settings,"app_env","production")
+  port=18819;url=f"http://127.0.0.1:{port}";server,run=await start_server(port)
+  out=Path(os.environ["SHRON249_WORKSHOP_OUT"]);out.mkdir(exist_ok=True,parents=True)
+  errors=[];assets=[];writes=[];results=[]
+  try:
+   async with async_playwright() as pw:
+    browser=await open_browser(pw,os.environ["SHRON249_CHROME"]);ctx,page=await page_for(browser,url,390,844,signed)
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("response",lambda r:assets.append([r.status,urlsplit(r.url).path]) if '/assets/' in r.url and r.status>=400 else None)
+    page.on("request",lambda r:writes.append(urlsplit(r.url).path) if r.method=="POST" and '/crafting/' in r.url else None)
+    await page.goto(url,wait_until="domcontentloaded")
+    await page.locator("footer.home button.bag").click()
+    bag=page.locator(".ui096-inventory");await bag.wait_for()
+    async def measure(loc,where,code,w,h):
+      await loc.wait_for()
+      img=loc.locator('img').first;await img.evaluate("e=>e.decode()")
+      info=await loc.evaluate("""e=>{const c=e.querySelector('.atlas-cell'),i=c?.querySelector('img')??e.querySelector('img'),r=i.getBoundingClientRect(),cr=c?.getBoundingClientRect(),s=getComputedStyle(i);return {src:i.currentSrc,atlas:!!c,img:[r.width,r.height],cell:cr?[cr.width,cr.height]:null,ratio:cr?[r.width/cr.width,r.height/cr.height]:null,position:s.position,offset:[s.left,s.top],overflow:c?getComputedStyle(c).overflow:null}}""")
+      results.append(dict(code=code,where=where,size=[w,h],**info))
+      return info
+    for w,h in [(390,844),(320,420)]:
+      await page.set_viewport_size({"width":w,"height":h});await page.evaluate("(h)=>document.documentElement.style.setProperty('font-size',h<500?'150%':'100%','important')",h)
+      for code in codes:
+        tile=bag.locator(".pack-grid button").filter(has=page.locator(f'[data-goods-code="{code}"]')).first
+        await tile.scroll_into_view_if_needed()
+        await measure(tile.locator(f'[data-goods-code="{code}"]').first,"bag",code,w,h)
+        await tile.click();passport=bag.get_by_role("region",name="Паспорт вещи")
+        art=passport.locator(".passport702-art .goods")
+        await measure(art,"passport",code,w,h)
+        await passport.locator(".passport702-altar").scroll_into_view_if_needed()
+        await page.screenshot(path=str(out/f"{w}x{h}-{code}-passport.png"))
+        await bag.get_by_role("button",name="Свернуть описание").click()
+        await bag.get_by_role("button",name="Сумка",exact=True).click()
+    await bag.get_by_role("button",name="Закрыть",exact=True).click();await bag.wait_for(state="hidden")
+    await page.set_viewport_size({"width":390,"height":844});await page.evaluate("document.documentElement.style.fontSize='100%'")
+    await page.locator(".fixture.hatch_stand").click();await page.locator(".workshop button.workbench").click()
+    bench=page.get_by_role("dialog",name="Верстак")
+    await bench.locator("[data-recipe220]").first.wait_for()
+    for code in ["smith_hammer","hide_coat","iron_cleaver"]:
+      tile=bench.locator(f'[data-recipe220^="{code}:"]').first
+      assert await tile.count(),code
+      await tile.scroll_into_view_if_needed()
+      await measure(tile.locator('.ui096-item-art .goods').first,"catalog",code,390,844)
+      await tile.click()
+      art=bench.locator(".recipe220-detail .bench-product .goods").first
+      await measure(art,"recipe",code,390,844)
+      await page.screenshot(path=str(out/f"390-{code}-recipe.png"))
+      await bench.get_by_role("button",name="Назад",exact=False).click()
+    assert not errors,errors;assert not writes,writes;assert not assets,assets
+    await ctx.unroute_all(behavior="ignoreErrors");await ctx.close();await browser.close()
+   assert await items_by_code(sessions,hero)==before
+   (out/"ratios.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
+   assert sum(row["atlas"] for row in results)==18
+   assert sum(row["code"]=="rags" for row in results)==4
+   for row in results:
+    if row["atlas"]:
+      assert abs(row["ratio"][0]-4)<.15 and abs(row["ratio"][1]-5)<.15,row
+    if row["code"]=="rags":assert "rags.svg" in row["src"],row
+  finally:server.should_exit=True;await run
