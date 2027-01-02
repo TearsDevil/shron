@@ -1,0 +1,162 @@
+name: Shron 0.9.16.14 scoped Mire P4/P4A
+on:
+  push:
+    branches: ['release/shr-091614-p4al-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_ENV: development
+      GAME_DATA_AUTO_WATCH: 'false'
+      SHRON_EXPECTED_VERSION: '0.9.16.14'
+      RUNTIME_SHA: 3e46976b3bacb1e701d10f9ce93f8b8cedc2807d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin exact runtime and public parent
+        run: |
+          test "$(git rev-parse "$RUNTIME_SHA^{tree}")" = fc45d216c4f99934c38d2712c0b642b2ebdd361a
+          test "$(git rev-parse "$RUNTIME_SHA^")" = e5c0fcad0e7c65b9354dc08fb644994942f6757f
+          mkdir "$RUNNER_TEMP/0971-ci" "$RUNNER_TEMP/p4-tests"
+          cp qa/p4-ci-tests/* "$RUNNER_TEMP/p4-tests/"
+          git fetch --no-tags origin 730210037d89c8211be031fb6d3ae02a01a4f536
+          git archive 730210037d89c8211be031fb6d3ae02a01a4f536 qa/release0971_ci | tar -x -C "$RUNNER_TEMP/0971-ci" --strip-components=2
+          git checkout --detach "$RUNTIME_SHA"
+          git diff-tree --no-commit-id --name-only -r HEAD | LC_ALL=C sort > "$RUNNER_TEMP/p4-paths.txt"
+          cat > "$RUNNER_TEMP/p4-expected.txt" <<'EOF'
+          CHANGELOG.md
+          PROJECT_STATE.md
+          backend/app/api/mire_063.py
+          backend/app/core/config.py
+          backend/app/domains/combat/cards389.py
+          backend/app/domains/combat/cards454.py
+          backend/app/domains/combat/mire_card714.py
+          backend/app/domains/combat/mire_card714_p4.py
+          backend/app/domains/combat/mire_p4_accessory.py
+          backend/app/domains/combat/mire_p4_intent.py
+          backend/app/domains/combat/mire_presentation714.py
+          backend/app/domains/combat/mire_release714.py
+          backend/app/domains/combat/mire_release714_accessory.py
+          backend/app/domains/world/wisdom266.py
+          backend/app/main.py
+          backend/pyproject.toml
+          frontend/package-lock.json
+          frontend/package.json
+          frontend/src/card405/CardArena523.tsx
+          frontend/src/card405/CardFace497.tsx
+          frontend/src/card405/RoadCard431.tsx
+          frontend/src/card405/feedback708.ts
+          frontend/src/card405/mireArt714.ts
+          frontend/src/mire063/MireStory064.tsx
+          frontend/src/mire063/api.ts
+          frontend/src/mire063/mire.css
+          frontend/src/ui/TerminalBattle714.tsx
+          ops/shron714_p4_rollback_preflight.sql
+          ops/shron714_p4a_rollback_preflight.sql
+          EOF
+          diff -u "$RUNNER_TEMP/p4-expected.txt" "$RUNNER_TEMP/p4-paths.txt"
+          test "$(git ls-tree -r HEAD | wc -l)" -eq 4073
+          git diff --exit-code "$RUNTIME_SHA^" HEAD -- game_data backend/alembic frontend/public
+          echo "GAME_DATA_DIR=$GITHUB_WORKSPACE/game_data" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> "$GITHUB_ENV"
+      - name: Exact runtime build and unchanged approved art
+        run: |
+          pip install ./backend 'pytest<9' 'pytest-asyncio<1' httpx playwright
+          npm --prefix frontend ci --no-audit --no-fund
+          node frontend/build/art710R1Guard.mjs frontend/public/assets
+          bash qa/release096/build_frontend.sh
+          python qa/release096/http_assets.py
+          cp "$RUNNER_TEMP/p4-tests/mire714_p4_art.test.mjs" qa/
+          node --experimental-strip-types --test qa/mire714_p4_art.test.mjs
+      - name: Actual PostgreSQL 17 and signed P4/P4A tests
+        run: |
+          if ! test -x /usr/lib/postgresql/17/bin/initdb; then
+            sudo apt-get update && sudo apt-get install -y postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -y postgresql-17 postgresql-client-17
+          fi
+          /usr/lib/postgresql/17/bin/postgres --version
+          mkdir -p qa/release663 qa/release659
+          cp "$RUNNER_TEMP/0971-ci/native_suite.py" qa/release663/native_suite.py
+          cp "$RUNNER_TEMP/0971-ci/card_storage_bound.py" qa/release659/card_storage_bound.py
+          cp "$RUNNER_TEMP/0971-ci"/test_*.py backend/tests/
+          cp "$RUNNER_TEMP/p4-tests"/test_*.py backend/tests/
+          python -m playwright install --with-deps chromium
+          CHROME="$(python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p: print(p.chromium.executable_path)
+          PY
+          )"
+          test -x "$CHROME"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('qa/release663/native_suite.py')
+          s=p.read_text()
+          target='env.update(SHRON246_CHROME=str(a.chrome),SHRON246_UI_OUT=str(a.browser_out.resolve()))'
+          assert target in s
+          s=s.replace(target,target+'\n    env.update(SHRON_P4_UI_CHROME=str(a.chrome),SHRON_P4_UI_OUT=str(a.browser_out.resolve()))')
+          p.write_text(s)
+          PY
+          python qa/release663/native_suite.py --pg-bin /usr/lib/postgresql/17/bin --port 55463 --database shron_mire063_ridge067 --out "$RUNNER_TEMP/0971-native.log" --chrome "$CHROME" --browser-out "$RUNNER_TEMP/714-browser" tests/test_mire_card714_p4.py tests/test_mire_card714_p4_accessory.py tests/test_mire_p4_intent.py tests/test_mire_release714.py tests/test_mire_release714_accessory.py tests/test_mire_p4_presentation714.py tests/test_card702.py::test_native_old_pin_keeps_old_deal_when_new_flag_on || { tail -100 "$RUNNER_TEMP/0971-native.log"; exit 1; }
+      - name: Preserve exact game data, migrations and assets
+        run: git diff --exit-code "$RUNTIME_SHA^" HEAD -- game_data backend/alembic frontend/public
+      - name: Docker exact runtime and isolated startup
+        run: |
+          mkdir "$RUNNER_TEMP/shron0971-context"
+          git archive "$RUNTIME_SHA" | tar -x -C "$RUNNER_TEMP/shron0971-context"
+          mapfile -t args < <(python -c 'import json; print("\n".join(json.load(open("qa/release096/release-flags.json"))["build_args_one"]))')
+          opts=(); for k in "${args[@]}"; do opts+=(--build-arg "$k=1"); done
+          docker build --tag shron714p4-091614:ci "${opts[@]}" "$RUNNER_TEMP/shron0971-context"
+          python "$RUNNER_TEMP/0971-ci/augment_card_smoke.py"
+          python - <<'PY2'
+          from pathlib import Path
+          p=Path('qa/release096/container_smoke.py')
+          s=p.read_text()
+          old="for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files)):"
+          assert s.count(old)==1
+          s=s.replace(old,"frame_files = ('birch.webp','blades.webp','iron.webp','rope.webp','wax_seals.webp')\n        card_files += ('c454_101.webp', 'heal_wisps_687.webp', 'c454_022.webp', 'c454_031.webp', 'c454_103.webp')\n        hearth_files = ('fire-loop.webp',)\n        for directory, filenames in (('village315-private', village_files),('workshop097', workshop_files),('card097', card_files),('card681-frames', frame_files),('hearth683', hearth_files),('art041-approved', ('rags.webp', 'smith_hammer.webp', 'hide_coat.webp', 'iron_cleaver.webp', 'field_wrap.webp', 'antivenom.webp', 'tonic.webp', 'whetstone_strap.webp', 'hunter_spear.webp', 'dried_catch.webp', 'bone_hook.webp', 'wolf_sinew.webp', 'marsh_slime.webp', 'ws_forge.webp', 'ws_repair.webp', 'ws_salvage.webp', 'ws_leatherwork.webp', 'ui_supplies.webp', 'ui_recipes.webp')),('art703-approved', ('284_bell.webp', '284_blade.webp', 'bell277.webp', 'clean_water261.webp', 'ritual_salt261.webp', 'rope261.webp', 'salve261.webp', 'smoke261.webp', 'splint261.webp', 'steam277.webp', 'tikh_gate_hook.webp', 'tikh_sluice_ward.webp')),('art707-approved', ('cudgel_binding266.webp', 'riddle_night_ward.webp', 'tikh_alder.webp', 'tikh_iron.webp', 'tikh_wax.webp', 'wire.webp')),('enemy704', ('forest_ghoul-idle.webp', 'forest_ghoul-warning.webp', 'forest_ghoul-attack.webp', 'forest_ghoul-defeated.webp', 'graveyard_ghoul-idle.webp', 'graveyard_ghoul-warning.webp', 'graveyard_ghoul-attack.webp', 'graveyard_ghoul-defeated.webp', 'feral_dog-idle.webp', 'feral_dog-warning.webp', 'feral_dog-attack.webp', 'feral_dog-defeated.webp', 'stone_guardian-idle.webp', 'stone_guardian-warning.webp', 'stone_guardian-attack.webp', 'stone_guardian-defeated.webp', 'water_ghoul-idle.webp', 'water_ghoul-warning.webp', 'water_ghoul-attack.webp', 'water_ghoul-defeated.webp', 'defiled_guard-idle.webp', 'defiled_guard-warning.webp', 'defiled_guard-attack.webp', 'defiled_guard-defeated.webp', 'rift_creature-idle.webp', 'rift_creature-warning.webp', 'rift_creature-attack.webp', 'rift_creature-defeated.webp', 'sluice_shadow-idle.webp', 'sluice_shadow-warning.webp', 'sluice_shadow-attack.webp', 'sluice_shadow-defeated.webp')),('arena706-approved', ('root-rift.webp', 'tikhovodie.webp')),('combat-vfx711', ('hit.webp', 'guard.webp', 'heal.webp')),('category711', ('attack.webp', 'defense.webp', 'dodge.webp', 'counter.webp', 'tactical.webp', 'spell.webp', 'curse.webp', 'consumable.webp')),('art710-approved', ('tikh_dry_boots.webp', 'c454_021.webp', 'c454_026.webp', 'parry.webp')),('art710-r1-approved', ('ember_brand.webp',))):")
+          old="assert client.get(url+'/assets/card097/original.zip').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\n        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404\n        assert client.get(url+'/assets/card681-frames/original.zip').status_code == 404\n        assert client.get(url+'/assets/hearth683/master.png').status_code == 404\n        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404")
+          old="'new_assets':len(rows)+len(village_files)+len(workshop_files)+len(card_files)"
+          assert s.count(old)==1
+          s=s.replace(old,old+"+len(frame_files)+len(hearth_files)+87")
+          old="        assert client.get(url+'/assets/card681-frames/master.png').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,"        assert len(rows)+len(village_files)+len(workshop_files)+len(card_files)+len(frame_files)+len(hearth_files)+87==166\n"+old)
+          s=s.replace("        assert health.get('storage612') is True", "        assert all(health.get(k) is False for k in ('card702','card702Graveyard','card702DeadVillage','card702DrownedMill','card702IdolShrine','card702Tikhovodie','card711SpikedClub'))\n        assert health.get('storage612') is True\n        assert health.get('mire_card714_p4_live') is False and health.get('mire_card714_p4a_live') is False")
+          old="        assert client.get(url+'/assets/hearth683/original.zip').status_code == 404"
+          assert s.count(old)==1
+          s=s.replace(old,old+"\n        b=client.get(url+'/assets/art041-approved/rags.webp').content\n        assert len(b)==299260 and hashlib.sha256(b).hexdigest()=='b87b6fb18be27dfa117f941f0c22917dfa4f0a0c97a35a8dacda360781d72af0'\n        assert client.get(url+'/assets/art041-approved/K01-original.png').status_code==404\n        assert client.get(url+'/assets/art041-approved/ui_item_history.webp').status_code==404\n        assert client.get(url+'/assets/art041-approved/wild_game.webp').status_code==404\n        assert client.get(url+'/assets/art703-approved/master.png').status_code==404\n        assert client.get(url+'/assets/art703-approved/original.zip').status_code==404\n        assert client.get(url+'/assets/art707-approved/tikh_dry_boots.webp').status_code==404\n        assert client.get(url+'/assets/art707-approved/ember_brand.webp').status_code==404\n        assert client.get(url+'/assets/art707-approved/L01_CITY_MATERIALS.png').status_code==404\n        assert client.get(url+'/assets/enemy704/SHR_ENEMY_704_L01_FOREST_GHOUL.png').status_code==404\n        assert client.get(url+'/assets/card097/c454_021.webp').status_code==404\n        assert client.get(url+'/assets/arena706-approved/measurer-hall.webp').status_code==404\n        assert client.get(url+'/assets/art710-approved/ember_brand.webp').status_code==404\n        assert client.get(url+'/assets/combat-vfx711/SHR_ART_708_01_PHYSICAL_HIT_SEQ.png').status_code==404\n        assert client.get(url+'/assets/category711/P01_COMBAT_CATEGORIES.png').status_code==404\n        for v in json.load(open('qa/art041/runtime-assets.json'))['cells']+json.load(open('qa/art703-reserve/runtime-assets.json'))['items']+json.load(open('qa/art707/runtime-assets.json'))['items']+json.load(open('frontend/build/art708-manifest.json'))['items']+json.load(open('frontend/build/art711-manifest.json'))['items']+json.load(open('frontend/build/art710-manifest.json'))['items']+json.load(open('frontend/build/art710-r1-manifest.json'))['items']:\n            path='/'+v['path'].split('frontend/public/',1)[1]\n            res=client.get(url+path); assert res.status_code==200 and len(res.content)==v['bytes'] and hashlib.sha256(res.content).hexdigest()==v['sha256']")
+          p.write_text(s)
+          PY2
+          python - <<'PY3'
+          from pathlib import Path
+          p=Path('qa/release096/container_smoke.py')
+          s=p.read_text()
+          target="        health=client.get(url+'/health').json()"
+          assert target in s
+          s=s.replace(target,target+"\n        assert health.get('mire_card714_p4_live') is False and health.get('mire_card714_p4a_live') is False")
+          p.write_text(s)
+          PY3
+          python qa/release096/container_smoke.py --image shron714p4-091614:ci --expected-version 0.9.16.14 --pg-bin /usr/lib/postgresql/17/bin --out "$RUNNER_TEMP/0971-container-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shron714p4-091614-proof
+          path: |
+            ${{ runner.temp }}/0971-*.log
+            ${{ runner.temp }}/0971-container-smoke.json
+          if-no-files-found: warn
