@@ -56,13 +56,21 @@ def build(char,items,size=24,*,magic=True,road=False,_rules=None):
  meta['rule']=VERSION;meta['family454']=family;meta['deckPolicy454']='useful-v1'
  return codes,meta,sources
 
-def start(char,items,seed,*,size=24,retain=False,enemy='ordinary',enemy_hp=None,enemy_rules=None,magic=True,road=False,_rules=None,hand_rules=None):
+def start(char,items,seed,*,size=24,retain=False,enemy='ordinary',enemy_hp=None,enemy_rules=None,magic=True,road=False,_rules=None,hand_rules=None,_body_parry714=False,_mire_layout714=None):
  from .cards391_stats import derive
  from .appearance_120 import combat_appearance
  from .visual186 import combat_kit186
  from app.domains.world import fate200,curse202,life153
  if road and enemy!='ordinary' and not _rules:raise e.RuleError('Нативная арена пока только обычная дорожная')
  codes,meta,sources=build(char,items,size,magic=magic,road=road,_rules=_rules)
+ if _body_parry714:
+  # Only the isolated Mire P2 successor requests this. Replace every other
+  # pre-shuffle body slot with the already-existing 440 parry; never consult
+  # RNG or the dealt hand and do not touch any old/native ambient admission.
+  body=[i for i,role in enumerate(meta['roles']) if role=='body' and codes[i]=='duck']
+  for i in body[1::2]:codes[i]='parry'
+  meta['bodyParry714']=True
+ if _mire_layout714 is not None:_mire_layout714(codes,meta,sources)
  stats,conditions=derive(char);capacity=max(0,min(4,stats['power']+1))
  profile=args(enemy).copy()
  if enemy_hp is not None:profile['enemy_hp']=enemy_hp

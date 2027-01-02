@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     enable_card702_idol_shrine: bool = False
     enable_card702_tikhovodie: bool = False
     enable_card702_graveyard: bool = False  # new ambient Graveyard only; independent drain
+    enable_card714_mire_v4_live: bool = False  # separate exact cohort; authorized P4 pins drain even OFF
+    enable_card714_mire_v4_accessory_live: bool = False  # exact two shapes; separate P4AL provenance and drain
+    enable_card714_mire_v4_accessory_local: bool = False  # isolated accessory extension, not release admission
+    enable_card714_mire_v4_local: bool = False  # isolated P4 paid magic and curse/trait pilot
+    enable_card714_mire_v3_local: bool = False  # separate isolated P3 pilot; never live
+    enable_card714_mire_v2_local: bool = False  # successor of isolated Mire P2; never live
+    enable_card714_mire_local: bool = False  # isolated Mire P2 prototype; never live
     enable_card711_spiked_club: bool = False  # closed Blackwoods-only crafted club gate
     enable_card702_retained: bool = False  # new encounters only; pinned sessions drain independently
     enable_card663_release: bool = False  # fresh verified ambient admission only

@@ -125,3 +125,77 @@
 @media(min-height:700px){.mire-book .mire-cover{min-height:240px;padding-inline:14px}}
 
 .mire-cover img[data-full-boss]{object-fit:contain;object-position:right bottom;mask-image:none}
+
+/* P3 emergency single scroller. Below 270px the fixed HUD + footer
+   otherwise reduce the inner card pane to a few pixels and intercept
+   taps. Keep one scrolling surface and a reachable bottom action rail, with no
+   legacy/road layout changes. */
+@media(max-height:270px){
+ .card523-shell[data-mire714="true"]{
+  display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ }
+ .card523-shell[data-mire714="true"]>main{
+  min-height:100px;overflow:visible;container-type:inline-size;
+  padding-bottom:.5rem
+ }
+ .card523-shell[data-mire714="true"] .card523-arena{height:80px}
+ .card523-shell[data-mire714="true"]>.card681-hero-hud{position:relative;max-height:none;overflow:visible}
+ .card523-shell[data-mire714="true"]>.card681-footer{
+  position:relative;bottom:auto;max-height:none;overflow:visible;z-index:5;
+ }
+}
+
+/* On ordinary phones present the whole hand rather than giant arena + clipped
+   card values. Keep 3+2 faces with real scroll for larger preferred fonts;
+   no change to prior native/ambient card surfaces. */
+.card523-shell[data-mire714="true"] .mire714-hand-count{display:block;font-size:.72rem;line-height:1.15}
+@media(min-height:701px){
+ .card523-shell[data-mire714="true"] .card523-arena{
+  height:var(--mire714-arena-height,clamp(112px,calc(100dvh - 670px),235px))
+ }
+ .card523-shell[data-mire714="true"] .card497-face[data-frame681] .card497-picture{
+  max-height:76px
+ }
+ .card523-shell[data-mire714="true"] .card497-face{
+  min-height:148px
+ }
+}
+@container(min-width:17rem) and (max-width:31rem){
+ .card523-shell[data-mire714="true"] .card405-hand{
+  grid-template-columns:repeat(3,minmax(0,1fr))
+ }
+}
+
+@media(min-height:701px) and (max-width:375px){
+ .card523-shell[data-mire714="true"] .card497-face[data-frame681] .card497-picture{max-height:62px}
+}
+
+/* P4 visual provenance: actual item icons are clearly source illustrations,
+   never counterfeit action paintings. Category sign is explicitly a sign. */
+.card523-shell[data-mire-p4=true] .card497-face[data-mire-card-art=source] .card497-picture>img:first-child,
+.card523-shell[data-mire-p4=true] .card497-picture>.mire714-category-fallback{
+ object-fit:contain;padding:5px;background:radial-gradient(ellipse,#60523b8a,transparent 75%)
+}
+.card523-shell[data-mire-p4=true] .mire714-source-badge{
+ position:absolute;bottom:1px;right:1px;padding:1px 4px;background:#211b11dc;border:1px solid #8e7550;
+ color:#e8d7a9;font-size:.55rem;line-height:1.1
+}
+.card523-shell[data-mire-p4=true] .card497-face[data-mire-magic]{
+ outline:1px solid #cbb176;outline-offset:-2px
+}
+.card523-shell[data-mire-p4=true] .card497-face .card497-effects{gap:1px}
+
+/* At 200% text the complete ritual quote needs more than the tiny inner
+   scroll available at 320px height. Use the same emergency one-scroller
+   proven at 200px, P4 only, and keep footer reachable without overlapping. */
+@media(max-height:360px){
+ .card523-shell[data-mire-p4=true]{
+  display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ }
+ .card523-shell[data-mire-p4=true]>main{
+  min-height:100px;overflow:visible;container-type:inline-size;padding-bottom:.5rem
+ }
+ .card523-shell[data-mire-p4=true] .card523-arena{height:100px}
+ .card523-shell[data-mire-p4=true]>.card681-hero-hud{position:relative;max-height:none;overflow:visible}
+ .card523-shell[data-mire-p4=true]>.card681-footer{position:relative;bottom:auto;max-height:none;overflow:visible;z-index:5}
+}

@@ -2,6 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {Action681,Frame681,Meter681,Sparks681,Plate681} from "./gameKit681/GameKit681";
 import {HeroRig179d,rigModel179d,type Hero179dKit} from "../combat061/hero179d";
 import {savedHeroPortrait180} from "../combat061/hero179dModel";
+import {enemyFrame} from "../combat061/enemyArt063";
 import {ambientFrame708,ambientFit708} from "../card405/ambientArt708";
 import {BattleConsequences153} from "../sparks153/BattleReceipt153";
 import type {BattleReceipt153,LifeOutcome153} from "../sparks153/battleReceipt";
@@ -16,7 +17,7 @@ export type Presentation714={
  revision:number;region:string;hp:number;maxHp:number;stamina:number;maxStamina:number;sparks?:number;
  hero?:{model?:string;preset?:string};heroKit186?:Hero179dKit;
  gear:{code:string;name:string;now:number;max:number;lost?:number}[];wraps:number;
- bag:Loot714[];lostLoot?:Loot714[];
+ bag:Loot714[];lostLoot?:Loot714[];lootPending?:boolean;nativeEnemyId?:"bog_wraith";
 };
 const landscapes:Record<string,string>={
  REG_045_BLACKWOODS:"/assets/shron221-private/backgrounds/blackwoods.webp",
@@ -51,6 +52,9 @@ function Scene714({receipt,p,hard}:{receipt:BattleReceipt153;p:Presentation714;h
  const [failed,fail]=useState(false);
  const victory=receipt.kind==="victory";
  const enemy=victory?ambientFrame708(receipt.enemyName,true,"defeated"):undefined;
+ const nativeEnemy=victory&&p.nativeEnemyId==="bog_wraith"?enemyFrame("bog_wraith","defeated"):undefined;
+ const scale=nativeEnemy&&size.w>0&&size.h>0?Math.min(size.w*.46/(nativeEnemy.bounds[2]-nativeEnemy.bounds[0]),size.h*.58/(nativeEnemy.bounds[3]-nativeEnemy.bounds[1])):undefined;
+ const nativeStyle=nativeEnemy&&scale?{width:(nativeEnemy.axis??512)*scale,height:(nativeEnemy.axis??512)*scale,left:size.w*.30-nativeEnemy.ground[0]*scale,top:size.h*.86-nativeEnemy.ground[1]*scale}:undefined;
  const enemyStyle=enemy?ambientFit708(enemy,size.w,size.h,size.w*.30,size.h*.86,.64,.58):undefined;
  const rig=rigModel179d(p.hero?.model,p.hero?.preset);
  const portrait=savedHeroPortrait180(p.hero?.preset);
@@ -58,6 +62,7 @@ function Scene714({receipt,p,hard}:{receipt:BattleReceipt153;p:Presentation714;h
  const height=Math.min(size.h*.84,size.w*.47,290),ground=size.h*.9,left=size.w*(victory?.71:.52);
  const fallback=portrait?<img className="out714-hero-fallback" src={portrait} style={{left,bottom:size.h-ground,height}} alt="Облик героя"/>:undefined;
  return <div ref={ref} className="out714-scene" data-result-scene714={receipt.kind} style={{backgroundImage:`url("${landscapes[p.region]}")`}} aria-label="Место завершения боя">
+  {nativeEnemy&&nativeStyle&&!failed&&<img className="out714-enemy" src={nativeEnemy.url} alt="Поверженный Болотник" style={nativeStyle} onError={()=>fail(true)}/>}
   {enemy&&enemyStyle&&!failed&&<img className="out714-enemy" src={enemy.url} alt="Поверженный противник" style={enemyStyle} onError={()=>fail(true)}/>}
   {size.h>0&&rig?<HeroRig179d model={p.hero?.model} preset={p.hero?.preset} name="Герой" kit={p.heroKit186} left={left} ground={ground} height={height} cue={pose?{revision:p.revision,pose}:undefined} light facing={receipt.kind==="retreat"?-1:1} fallback={fallback}/>:fallback}
   <span className="out714-scene-caption">{receipt.enemyName??"Дорожная схватка"}</span>
@@ -80,6 +85,9 @@ export function TerminalBattle714({receipt,p,life,summary,close,primary,primaryL
  const caption=type==="hard"?"Цена сражения высока":type==="victory"?"Путь снова открыт":type==="retreat"?"Схватка оставлена позади":"Бой завершён";
  const gear=usedGear(p);
  const loot=receipt.loot??[];
+ const pendingOther=p.lootPending&&receipt.kind==="victory"
+   ?p.bag.map(item=>({...item,quantity:Math.max(0,item.quantity-loot.filter(gain=>gain.code===item.code).reduce((n,gain)=>n+gain.quantity,0))})).filter(item=>item.quantity>0)
+   :p.bag;
  return <dialog ref={ref} className="out714-dialog" data-outcome714={type} aria-label={title} aria-busy={busy} onCancel={e=>{e.preventDefault();if(!busy)close()}}>
   <article className="out714-shell">
    <Frame681 tone={type==="defeat"?"iron":"wood"} as="header" className="out714-header">
@@ -94,9 +102,9 @@ export function TerminalBattle714({receipt,p,life,summary,close,primary,primaryL
     <Scene714 receipt={receipt} p={p} hard={hard}/>
     <Frame681 tone="leather" className="out714-facts">
      <Frame681 tone="wood" as="div" className="out714-facts-title"><h3>{receipt.kind==="defeat"?"Последствия поражения":receipt.kind==="retreat"?"Последствия отхода":hard?"Износ и добыча":"Добыча"}</h3></Frame681>
-     {receipt.kind==="victory"&&(loot.length?<OutcomeLoot084 items={loot}/>:<p className="out714-note">Добыча в этой схватке не получена.</p>)}
+     {receipt.kind==="victory"&&(loot.length?<>{p.lootPending&&<p className="out714-note">Добыча найдена. Будет доставлена при возвращении в Схрон.</p>}<OutcomeLoot084 items={loot}/></>:<p className="out714-note">Добыча в этой схватке не получена.</p>)}
      {receipt.kind==="defeat"&&life&&<BattleConsequences153 life={life}/>}
-     {summary?<Pile714 label="Доставлено в Схрон" rows={summary.loot} empty="Ничего не принесено."/>:<Pile714 label="В походной сумке" rows={p.bag}/>}
+     {summary?<Pile714 label="Доставлено в Схрон" rows={summary.loot} empty="Ничего не принесено."/>:<Pile714 label={p.lootPending?(receipt.kind==="victory"?"Другие находки ожидают доставки":"Находки ожидают доставки"):"В походной сумке"} rows={pendingOther}/>}
      {receipt.kind==="retreat"&&!summary&&<Pile714 label="Утеряно при отходе" rows={p.lostLoot??[]} loss/>}
      {summary&&(summary.lostOnReturn>0)&&<p>Потеряно в пути: {summary.lostOnReturn} ед. сырья.</p>}
      {(gear.length>0||p.wraps>0)&&<div className="out714-costs">

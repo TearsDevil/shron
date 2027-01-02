@@ -185,7 +185,7 @@ def play(s,k,target=None):
  if not s["enemy"]:s["result"]="win"
  cost(s,prior,cid)
  return {"card":cid,"damage":old-s["enemy"],"block":block}
-def end(s, *, incoming_override=None):
+def end(s, *, incoming_override=None, mire_armor_points=None, mire_guard_reduction=0):
  if s["result"]:raise RuleError("Бой завершён")
  from .cards398 import before,cost
  prior=before(s)
@@ -199,8 +199,9 @@ def end(s, *, incoming_override=None):
  from . import gear631,gear663
  quality_adjustment=gear631.correction(s,loss)
  loss=max(0,loss+quality_adjustment)
- armor_adjustment=gear663.residual(s,loss)-loss
+ armor_adjustment=(max(1, loss-mire_armor_points) if loss else 0)-loss if mire_armor_points is not None else gear663.residual(s,loss)-loss
  loss+=armor_adjustment
+ native_guard=min(loss,mire_guard_reduction);loss-=native_guard
  if loss:
   mods=s["mods"]
   if gear663.active(s) and mods.get("cold",0):
@@ -233,7 +234,7 @@ def end(s, *, incoming_override=None):
   if not retained(s):s["discard"]+=s["hand"]
   s["turn"]+=1;deal(s);s["dealt"]+=len(s["hand"])-kept
  cost(s,prior)
- return {"damageTaken":loss,**({"qualityAdjustment":quality_adjustment} if gear631.active(s) else {}),**({"armorAdjustment":armor_adjustment} if gear663.active(s) else {})}
+ return {"damageTaken":loss,**({"nativeGuardReduction":native_guard} if mire_guard_reduction else {}),**({"qualityAdjustment":quality_adjustment} if gear631.active(s) else {}),**({"armorAdjustment":armor_adjustment} if gear663.active(s) else {})}
 
 def projection(s):
  cards=[]

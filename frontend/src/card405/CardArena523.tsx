@@ -14,11 +14,12 @@ import {CombatArt711} from "./CombatArt711";
 
 export type Intent523="strike"|"heavy"|"brace";
 type V={enemyName:string;enemyKind?:string;enemyHealth:number;enemyMaxHealth:number;health:number;maxHealth:number;block?:number;turn:number;phase:string;phaseNumber?:number;intent:string;intentCode?:Intent523;hero?:{model?:"male"|"female"|"neutral";preset?:string};heroKit186?:Hero179dKit;weaponCondition?:number;shieldCondition?:number;sources?:{weapon?:{template:string};shield?:{template:string}}};
-const maps:Record<string,string>={"Лесные упыри-следопыты":"blackwoods","Берестяной сторож":"blackwoods","Болотный пиявочник":"rotten_mire","Каменный сторож":"stone_mezha","Тень у ограды":"dead_village","Волчья стая":"blackwoods","Погостные упыри":"graveyard","Одичавшие псы":"dead_village","Водяные упыри":"drowned_mill","Осквернённые стражи":"outer_shrine"};
+const maps:Record<string,string>={"Болотник":"rotten_mire","Лесные упыри-следопыты":"blackwoods","Берестяной сторож":"blackwoods","Болотный пиявочник":"rotten_mire","Каменный сторож":"stone_mezha","Тень у ограды":"dead_village","Волчья стая":"blackwoods","Погостные упыри":"graveyard","Одичавшие псы":"dead_village","Водяные упыри":"drowned_mill","Осквернённые стражи":"outer_shrine"};
 export function canonicalEnemy523(v:Pick<V,"enemyName"|"phaseNumber"|"enemyKind">,native:boolean):EnemyArtId|undefined{
  if(v.phaseNumber!=null&&v.enemyName==="Гатейник"||!native&&v.enemyKind==="gatekeeper"&&v.enemyName==="Гатейник")return "gatekeeper";
  // Existing mire063 pilot_leech is the canonical Piyavochnik; no human
  // substitute and never relabel a generic fast or ordinary training enemy.
+ if(native&&v.enemyName==="Болотник")return "bog_wraith";
  if(native&&v.enemyName==="Болотный пиявочник")return "pilot_leech";
  return undefined;
 }
@@ -42,7 +43,7 @@ export function CardArena523({view:v,revision,active,native,retained=false,feedb
  // One local acknowledgement owns all cues. A GET or reconnect never creates
  // one, even if it happens to advance the projection by exactly one revision.
  const effect=feedback?.revision===revision&&!feedback.victory?feedback:undefined;
- const played=effect?.played,playedArt=played?cardArtwork708(played.code,{weapon:played.weapon,weaponUsable:played.weaponUsable===true,shieldUsable:played.shieldUsable,sourceRole:played.sourceRole,sourceTemplate:played.sourceTemplate,armorUsable:played.armorUsable}):undefined;
+ const played=effect?.played,playedArt=played?(played.exactArtP4?played.exactArt:cardArtwork708(played.code,{weapon:played.weapon,weaponUsable:played.weaponUsable===true,shieldUsable:played.shieldUsable,sourceRole:played.sourceRole,sourceTemplate:played.sourceTemplate,armorUsable:played.armorUsable})):undefined;
  const exchange=effect&&(effect.enemy!==0||effect.health!==0||effect.block>0)?effect:undefined;
  const rig=native&&rigModel179d(v.hero?.model,v.hero?.preset);
  const actorHeight=retained?Math.min(size.h*.57,size.w*.46,200):Math.min(size.h*.47,size.w*.34,156),ground=size.h*(native ? .94 : .79);

@@ -18,7 +18,7 @@ from app.domains.auth.telegram import bearer_claims, validate_owner_session
 from app.domains.combat.appearance_120 import combat_appearance
 from app.domains.combat.visual186 import combat_kit186
 from app.domains.combat import fate202_mire_magic as magic_mire
-from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies, wear222
+from app.domains.combat import gear_062 as gear, sandbox_061 as battle, supplies_062 as supplies, wear222, mire_card714
 from app.domains.combat.service import grant_item_to_character
 from app.domains.narrative import bestiary084
 from app.domains.narrative.repository_030 import restore
@@ -161,7 +161,7 @@ def story_vitals(char):
     return dict(hp=char.hp, maxHp=char.max_hp, stamina=char.stamina, maxStamina=char.max_stamina)
 
 
-def display(char, s, items, *, draining, applied=False):
+def display(char, s, items, *, draining, applied=False, url=None):
     from app.domains.world.visual182 import world_kit182
     data = story.content()
     episode = data["episodes"].get(s["episode"], {})
@@ -216,6 +216,17 @@ def display(char, s, items, *, draining, applied=False):
         response["discovery"] = discovery
     if s.get("discovered"):
         response["bossDiscovered"] = True
+    if mire_card714.KEY in s and s["status"]=="combat":
+        from app.domains.combat import mire_release714
+        response["cardMire714"] = (mire_card714.public(s,char,items)
+            if mire_release714.can_resume(url,s) else
+            {"blocked":True,"version":"unavailable","enemyName":"Болотник"})
+        if combat: combat["actions"] = []
+    if s.get("cardMireTerminal714"):
+        from app.domains.combat import mire_presentation714 as ui714
+        if terminal:=ui714.public(s):response[ui714.TERMINAL]=terminal
+    if s.get(mire_card714.RECEIPT):
+        response[mire_card714.RECEIPT] = s[mire_card714.RECEIPT]
     if combat:
         combat["commandApplied"] = applied
         response["combat"] = combat
@@ -239,7 +250,7 @@ def display(char, s, items, *, draining, applied=False):
 
 
 def chapter_response(char, s, items, *, draining, url, applied=False):
-    response = display(char,s,items,draining=draining,applied=applied)
+    response = display(char,s,items,draining=draining,applied=applied,url=url)
     response["campaign171"] = campaign171.native_projection(char,s,story.KEY,url=url)
     return response
 
@@ -322,11 +333,12 @@ async def combat_step(db,char,raw,s,body,items):
 
 async def settle_combat_result(db,char,raw,s,old,nxt,items,*,joint=False):
     """Apply the existing Mire encounter outcome, independent of turn engine."""
+    earned=0
     bestiary084.observe(char, s["activeEnemy"], nxt, won=nxt["status"] == "victory")
     if nxt["status"] == "victory":
         enemy = s["activeEnemy"]
         from app.domains.world import xp203
-        await xp203.award(db,char,"boss" if enemy==story.BOSS else "enemy",enemy)
+        earned=await xp203.award(db,char,"boss" if enemy==story.BOSS else "enemy",enemy)
         story.remember(s,"defeated",enemy)
         if enemy == story.BOSS:
             s.update(status="decision",rewardStatus="earned",note="Гатейник пал. Что делать со старой переправой?")
@@ -360,6 +372,7 @@ async def settle_combat_result(db,char,raw,s,old,nxt,items,*,joint=False):
                 s[life153.RECEIPT] = outcome
                 for key in life153.lost_entry_ids(entries, outcome):
                     del s["loot"][key]
+    return earned
 
 
 async def home(db,char,s,raw):
@@ -469,7 +482,10 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
         await legacy155.act(db, char, s, action=action, now=life153.now(), items=items)
     elif s["status"] == "combat":
         require(not s["atHut"] and (s.get("battle") or {}).get("status") == "active","Нет активной схватки")
-        await combat_step(db,char,raw,s,body,items)
+        if mire_card714.KEY in s:
+            await mire_card714.advance(db,char,raw,s,body,items,settle_combat_result)
+        else:
+            await combat_step(db,char,raw,s,body,items)
     else:
         testimony = action in mire145.options(s, draining)
         require(testimony or action in story.allowed(s,draining=draining,torch=mire060.usable_torch(items)),
@@ -517,6 +533,9 @@ async def command(body: Command, db: AsyncSession = Database, authorization: str
             magic_mire.pin(start,gear_rows(items).get("weapon"))
             s.update(status="combat",attempt=s["attempt"]+1,battle=start,gearRows=gear_rows(items))
             bestiary084.observe(char, s["activeEnemy"], start)
+            if mire_card714.try_start(db,char,s,items) and mire_card714.v3(s[mire_card714.KEY]):
+                from app.domains.combat import mire_presentation714 as ui714
+                ui714.start(char,s,items);ui714.admitted(raw)
         elif action == "use_torch" or (action == "skirt_leech" and "silt_path" not in s["optional"]):
             torch = next(i for i in items if i.template_code=="hearth_torch" and i.quantity>0 and i.durability>0)
             torch.durability = max(0,torch.durability-1)

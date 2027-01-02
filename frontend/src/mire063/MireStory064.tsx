@@ -1,3 +1,8 @@
+import {mireNative714} from "../card405/mireArt714";
+import {TerminalBattle714,presentation714} from "../ui/TerminalBattle714";
+import {acceptedCardFeedback708,type CardFeedback708} from "../card405/feedback708";
+import {signalWisdom266} from "../ui/Wisdom266";
+import RoadCard431 from "../card405/RoadCard431";
 import {isForeground136,subscribeForeground136} from "../lifecycle/foreground136";
 import {BorislavPortrait219} from "../ui/BorislavPortrait219";
 import {CampaignBook171,CampaignProgress171,HearthSigil171} from "../ui/Campaign171";
@@ -176,6 +181,8 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const [events,queue]=useState<TurnEvent[]>([]);
  const [livingCue,setLivingCue]=useState<LivingCue>();
  const [finishCue,setFinishCue]=useState<number>();
+ const [cardFeedback,setCardFeedback]=useState<CardFeedback708>();
+ const [dismissedTerminal,dismissTerminal]=useState<number>();
  useEffect(()=>{if(finishCue===undefined)return;const t=window.setTimeout(()=>setFinishCue(undefined),story?.combat?.enemy.id==="gatekeeper"?1750:["mavka","pilot_leech"].includes(story?.combat?.enemy.id??"")?1360:1200);return()=>window.clearTimeout(t);},[finishCue,story?.combat?.enemy.id]);
  const [pulse,setPulse]=useState<StoryPulse>();
  const current=useRef<Mire>(),running=useRef<AbortController>(),live=useRef(true);
@@ -198,7 +205,7 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    const next=action&&last?await transport.send(last.revision,action,opts,controller.signal,warmAfterHeaders):await transport.read(controller.signal);
    if(viewerId&&next.viewerId!==viewerId)throw new Error("Сеанс другого героя. Открой игру снова.");
    if(!live.current||running.current!==controller||last&&next.revision<last.revision)return;
-   if(action&&last?.status==="combat"&&next.commandApplied===true&&next.revision===last.revision+1){
+   if(action&&last?.status==="combat"&&!last.cardMire714&&next.commandApplied===true&&next.revision===last.revision+1){
     if(action==="incantation")action=(next.combat as {magicReceipt201?:{nativeAction?:string}}|undefined)?.magicReceipt201?.nativeAction??action;
     const turn=currentTurnEvents(next.combat);
     queue(turn.filter(event=>["damage","heal","block","dodge","opening","poison"].includes(event.type)).slice(0,3));
@@ -211,6 +218,14 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
     const changed=storyPulse(last,next);
     if(changed)setPulse(changed);
    }else if(!last||next.revision!==last.revision)setPulse(undefined);
+   // Only the accepted action may animate, never GET/reconnect.
+   if(action&&last?.cardMire714&&mireNative714(last.cardMire714.version)&&next.commandApplied===true&&next.revision===last.revision+1){
+    const play=/^card_mire_(?:play|cast)_([a-x])$/.exec(action);
+    const mapped=play?"card431:play:"+(play[1].charCodeAt(0)-97):action==="card_mire_end"?"card431:end":"";
+    if(/^card_mire_cast_[a-x]$/.test(action))signalWisdom266("card_mire_magic714:"+next.revision);
+    setCardFeedback(mapped?acceptedCardFeedback708({revision:last.revision,edge:{card431:last.cardMire714}},{revision:next.revision,edge:{card431:next.cardMire714,battleOutcome153:next.cardMireTerminal714,enemy:next.combat?.enemy.hp}},mapped):undefined);
+   }else setCardFeedback(undefined);
+   if(next.cardMire714&&!last?.cardMire714&&mireNative714(next.cardMire714.version))signalWisdom266("card_mire714:"+next.revision);
    publishSparks153(next.sparks153,next);
    current.current=next;show(next);requireSync(false);
   }catch(cause){
@@ -274,8 +289,20 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
  const routeJournal=chapter==="trail"||!!(story&&!story.atHut&&!combat&&!prepare&&story.status==="return");
  const remains=story?.remains155;
  const back=story?.choices.find(choice=>choice.id==="home"||choice.id==="cancel");
+ const terminalReceipt=story?.cardMireTerminal714,terminalPresentation=presentation714(terminalReceipt);
+ const terminalPrimary=story?.choices.find(c=>c.id==="proceed")??story?.choices.find(c=>c.id==="home");
+ const terminalSecondary=terminalPrimary?.id!=="home"?story?.choices.find(c=>c.id==="home"):undefined;
+ const terminalSeenKey=story?.viewerId&&terminalPresentation?"shron:mire714-seen:"+story.viewerId:undefined;
+ let terminalSeen=false;
+ try{terminalSeen=!!terminalSeenKey&&sessionStorage.getItem(terminalSeenKey)===String(terminalPresentation?.revision)}catch{/* storage may be disabled */}
+ const terminal=story&&terminalReceipt&&terminalPresentation&&terminalPrimary&&terminalPresentation.revision===story.revision&&!terminalSeen&&dismissedTerminal!==story.revision&&
+   <TerminalBattle714 key={story.revision} receipt={terminalReceipt} p={terminalPresentation} life={story.lifeOutcome153} busy={blocked}
+    close={()=>{dismissTerminal(story.revision);try{if(terminalSeenKey)sessionStorage.setItem(terminalSeenKey,String(story.revision))}catch{/* optional viewing preference only */}}} primary={()=>send(terminalPrimary.id)} primaryLabel={terminalPrimary.label}
+    secondary={terminalSecondary?()=>send(terminalSecondary.id):undefined} secondaryLabel={terminalSecondary?.label}
+    extra={<>{story.note&&<p className="out714-note">{story.note}</p>}{(error||resync)&&<p role="alert">{error}<button type="button" onClick={syncBattle}>Сверить с сервером</button></p>}</>}/>;
  if(story&&routeJournal)return <main ref={root} className="combat-shell mire-shell story-travel094" data-art095="trail" data-chapter094="trail" data-view="prep" aria-label="Хозяин мёртвой гати" data-status={story.status} data-revision={story.revision} data-travel081-mode="story">
   <JourneyStage land={landscape??"swamp-path"} scene="rotting_marsh" preset={heroPreset} move={busy} kit={story?.travelKit182} hp={story?.vitals?.hp} revision={story?.revision} walkKey={JSON.stringify([story?.episode,story?.visited])}/>
+  {terminal}
   <StoryScene095 key={story.episode+":"+story.status} campaign={story.campaign171} region="Гнилая Топь" title={story.status==="return"?"Путь домой":title} description={story.status==="return"?story.objective:story.episodeData?.text}
    note={!story.decisionResult163&&!result&&story.note&&story.note!==story.epilogue?story.note:undefined} vitals={story.vitals}
    remains={remains&&<JourneyRemains155Chapter terrain="swamp" data={remains} revision={story.revision} busy={blocked} send={send}/>}
@@ -298,13 +325,19 @@ export default function MireStory064({transport,viewerId,onClose,canCloseWhileLo
    ]}/>
  </main>;
  return <main ref={root} className="combat-shell mire-shell story-travel094" data-chapter094={chapter} data-view={combat?"battle":"prep"} aria-label="Хозяин мёртвой гати" data-status={story?.status} data-revision={story?.revision} data-travel081-mode={landscape?"story":undefined}>
+  {terminal}
   {landscape&&<JourneyStage land={landscape} scene="rotting_marsh" preset={heroPreset} move={busy} kit={story?.travelKit182} hp={story?.vitals?.hp} revision={story?.revision} walkKey={JSON.stringify([story?.episode,story?.visited])}/>}
   <header className="combat-mast"><span>СХРОН · СТАРАЯ ГАТЬ</span><span>{combat?`Раунд ${combat.round}`:story?.atHut?"В избе":"Гнилая Топь"}</span></header>
   {pulse&&!combat&&<StorySignal pulse={pulse}/>}
   {!combat&&(error||resync)&&<div className="mire-sync"><p role="alert">{error}</p><button type="button" onClick={()=>void refresh()} disabled={busy}>Сверить с сервером</button></div>}
   {!story&&canCloseWhileLoading&&onClose&&<button type="button" className="mire-backlink" onClick={close}>Назад в избу</button>}
   {!story&&!error&&<p className="mire-loading" role="status"><img src="/assets/055/crest.png" alt=""/>Сверяем записи у гати…</p>}
-  {story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse} onSync={syncBattle} syncing={syncing} error={error}/> :
+  {story?.status==="combat"&&story.cardMire714?<RoadCard431 v={story.cardMire714} revision={story.revision} busy={blocked} notice={error||story.note} sync={syncBattle} feedback={cardFeedback} send={action=>{
+    if(action==="card431:end")send("card_mire_end");
+    else if(action==="card431:retreat")send("card_mire_retreat");
+    else if(/^card_mire_cast_[a-x]$/.test(action)&&story.cardMire714&&mireNative714(story.cardMire714.version)&&story.cardMire714.hand.some(c=>c.castAction===action&&c.enabled&&c.sourceRole==="magic"))send(action);
+    else if(/^card431:play:(?:[0-9]|1[0-9]|2[0-3])$/.test(action))send("card_mire_play_"+"abcdefghijklmnopqrstuvwx"[Number(action.split(":")[2])]);
+  }}/> : story&&combat?<Combat story={story} battle={combat} blocked={blocked||!!finishing} livingCue={livingCue} finishing={finishing} send={send} command={attempt} pending={pending} reaction={reaction} pulse={pulse} onSync={syncBattle} syncing={syncing} error={error}/> :
   story&&prepare?<div className="mire-preparing" data-story702-preparing><Prep battle={prepare} busy={blocked} profile="pressure" chooseProfile={()=>{}} picked={picked}
     choose={(id,n)=>pick(values=>{
      const idx=values.lastIndexOf(id);

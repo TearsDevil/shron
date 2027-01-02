@@ -120,7 +120,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Схрон — Slavic Survival Idle RPG Backend",
-    version="0.9.16.13",
+    version="0.9.16.14",
     lifespan=lifespan,
 )
 
@@ -177,8 +177,14 @@ def mire_readiness() -> dict[str, str | bool]:
     if settings.enable_mire063_live and settings.mire063_mode in {"on","drain"} and scope != "live":
         raise HTTPException(503, "Конфигурация выпуска «Хозяин Гнилой Топи» не готова")
     enabled = scope == "live" and settings.enable_mire063_live and settings.mire063_mode == "on"
+    mire_card_readiness()
     return {"mire_story_enabled": enabled,
             "mire_story_mode": settings.mire063_mode if scope == "live" and settings.enable_mire063_live else "off"}
+
+
+def mire_card_readiness():
+    from app.domains.combat import mire_release714
+    return mire_release714.ready(engine.url)
 
 
 def fate_release_readiness():
@@ -366,6 +372,7 @@ async def health_check() -> dict[str, str | bool | int]:
         "game_data_revision": snapshot.revision_hash,
         "balance_version": snapshot.balance.meta.version,
         **mire_readiness(),
+        **mire_card_readiness(),
         "hunt087_accept_new": settings.hunt087_accept_new,
         "ridge_story_live": settings.enable_ridge067_live,
         "ridge_story_mode": settings.ridge067_mode if settings.enable_ridge067_live else "off",
