@@ -72,6 +72,8 @@ for o in obs['rows']:
         continue
     stem=pathlib.Path(path).stem if path else ''
     if key=='ember_brand' and path and '/hero183/' in path:status,note='WRONG_ASSET_KIND','Rig layer displayed as an inventory item; not a complete illustration.'
+    elif key in {"284_bell","284_blade"} and path and path.endswith("/art703-approved/"+key+".webp"):
+        status,note="EXACT_RASTER","Explicit owner variant disclosure, exact restored 286 art; public base-only context remains unchanged."
     elif key in EXPLICIT:status,note=EXPLICIT[key]
     elif not path:
         status,note=('SPECIFIC_VECTOR_CONTOUR','Individual temporary embedded vector, not raster art') if key in PREP else ('CATEGORY_PLACEHOLDER','Generic category silhouette, no depiction of actual item')

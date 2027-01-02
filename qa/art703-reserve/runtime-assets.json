@@ -1,0 +1,161 @@
+{
+  "approval": "SHR-703 exact 12 derivatives only",
+  "items": [
+    {
+      "id": "smoke261",
+      "base": "smoke261",
+      "path": "frontend/public/assets/art703-approved/smoke261.webp",
+      "sourcePath": "frontend/public/assets/items265-private/smoke261.webp",
+      "sha256": "48e99dfa171c45162607119dcbeb7be4c3aab27518eaf8ed87e65162da27f1f6",
+      "bytes": 34022,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "clean_water261",
+      "base": "clean_water261",
+      "path": "frontend/public/assets/art703-approved/clean_water261.webp",
+      "sourcePath": "frontend/public/assets/items265-private/clean_water261.webp",
+      "sha256": "b3827210a1a3ec0a5baef4a5e0dbaa5360069eb9ac91acae89b453166669e065",
+      "bytes": 36338,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "rope261",
+      "base": "rope261",
+      "path": "frontend/public/assets/art703-approved/rope261.webp",
+      "sourcePath": "frontend/public/assets/items265-private/rope261.webp",
+      "sha256": "a856cbaa1644870f7d152f76bde597fab5c59f26d75859e6aa43a84bb39a7388",
+      "bytes": 68148,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "splint261",
+      "base": "splint261",
+      "path": "frontend/public/assets/art703-approved/splint261.webp",
+      "sourcePath": "frontend/public/assets/items265-private/splint261.webp",
+      "sha256": "8089ffc495664c7701ec4572b45f18be052754fedd9c7ca3624b658f2b67a000",
+      "bytes": 34662,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "ritual_salt261",
+      "base": "ritual_salt261",
+      "path": "frontend/public/assets/art703-approved/ritual_salt261.webp",
+      "sourcePath": "frontend/public/assets/items265-private/ritual_salt261.webp",
+      "sha256": "9e7da7293b91812a71c62c52f4fda31dbfb2bae1d83d80cbffd80756cb31639d",
+      "bytes": 56704,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "salve261",
+      "base": "salve261",
+      "path": "frontend/public/assets/art703-approved/salve261.webp",
+      "sourcePath": "frontend/public/assets/items265-private/salve261.webp",
+      "sha256": "1695d8a5f4980ee7cc231df310d7de8dee56993c48288853162ab128ed7d55df",
+      "bytes": 50074,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "284_bell",
+      "base": "amber_ward_talisman",
+      "path": "frontend/public/assets/art703-approved/284_bell.webp",
+      "sourcePath": "frontend/public/assets/banks286-private/bell.webp",
+      "sha256": "ce7a229225c8250f66f894135c7bf66454e537f3804117486a6d91fb31fb27e9",
+      "bytes": 22798,
+      "dimensions": [
+        288,
+        288
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "284_blade",
+      "base": "iron_cleaver",
+      "path": "frontend/public/assets/art703-approved/284_blade.webp",
+      "sourcePath": "frontend/public/assets/banks286-private/blade.webp",
+      "sha256": "b983b6bc5f703ce4167b22e7e3d2dc0c502971341dad7aad79ab5e845e1b6489",
+      "bytes": 21956,
+      "dimensions": [
+        288,
+        288
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "bell277",
+      "base": "bell277",
+      "path": "frontend/public/assets/art703-approved/bell277.webp",
+      "sourcePath": "frontend/public/assets/hearth276-private/bell.webp",
+      "sha256": "f73ad1c9f0f84c90f9492d53231ad1a1ea3bc0e378444784da48c6e4c065f5b7",
+      "bytes": 17932,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "steam277",
+      "base": "steam277",
+      "path": "frontend/public/assets/art703-approved/steam277.webp",
+      "sourcePath": "frontend/public/assets/hearth276-private/steam.webp",
+      "sha256": "b17c8f7b8052adc80597854ebff1fc35915695c9f529d4b98e842ef893ff86dc",
+      "bytes": 18410,
+      "dimensions": [
+        256,
+        256
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "tikh_gate_hook",
+      "base": "tikh_gate_hook",
+      "path": "frontend/public/assets/art703-approved/tikh_gate_hook.webp",
+      "sourcePath": "frontend/public/assets/art346-private/items/tikh_gate_hook.webp",
+      "sha256": "bc5b0e98cbab61b16f126fb690179302790d0c06453af1b55402fbfe6172c50b",
+      "bytes": 37092,
+      "dimensions": [
+        416,
+        416
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "tikh_sluice_ward",
+      "base": "tikh_sluice_ward",
+      "path": "frontend/public/assets/art703-approved/tikh_sluice_ward.webp",
+      "sourcePath": "frontend/public/assets/art342-private/items/tikh_sluice_ward.webp",
+      "sha256": "88f7c51bb0c47c34e20d631c004ae06fb07881bd2b05664209f43b728181b5ee",
+      "bytes": 89966,
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA"
+    }
+  ]
+}

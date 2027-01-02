@@ -13,7 +13,7 @@ import {giftIcon243,giftNames243} from "./itemArt243";
 import {buffyIcon246,buffyItemNames246} from "./itemArt246";
 import {artKeys234s,baseSilhouetteNames252,equipmentBase234s,fallbackIcon234s,nightIcon234t} from "./itemArt234s";
 import {itemBases250,itemCode250,itemIcon250} from "./itemArt250";
-import {prepIcon265} from "./itemArt265";
+import {exactItemArt703} from "./art703";
 import {cudgelIcon267} from "./itemArt267";
 import {itemIcon273} from "./itemArt273";
 import {exactItemArt041} from "./art041";
@@ -137,24 +137,20 @@ export function Goods({code,name,rarity,artCode,variant,category,relicPhase,cudg
   const nightExact=accepted250?undefined:nightIcon234t(canonicalNight??code,artCode,variant,true);
   const giftExact=giftIcon243(code);
   const buffyExact=buffyIcon246(code,import.meta.env.VITE_SHRON246_PRIVATE_ART==="1");
-  const learned277=import.meta.env.VITE_SHRON276_PRIVATE_ART!=="1"?undefined:code==="bell277"?"/assets/hearth276-private/bell.webp":code==="steam277"?"/assets/hearth276-private/steam.webp":undefined;
-  const named286=variant??code;
-  const relic286=import.meta.env.VITE_SHRON286_PRIVATE_ART!=="1"?undefined:named286==="284_bell"?"/assets/banks286-private/bell.webp":named286==="284_blade"?"/assets/banks286-private/blade.webp":undefined;
-  const prepExact=relic286??learned277??prepIcon265(code,import.meta.env.VITE_SHRON265_PRIVATE_ART==="1");
   const cudgelExact=cudgelIcon267(code,cudgelAppearance267,import.meta.env.VITE_SHRON267_PRIVATE_ART==="1");
   const exact273=itemIcon273(code,import.meta.env.VITE_SHRON273_PRIVATE_ART==="1");
   const village315=/^story_dv315_(clasp|flute|steed|discs)$/.test(code)?"/assets/village315-private/"+code.slice(12)+".webp":undefined;
-  const exact346=import.meta.env.VITE_SHRON346_PRIVATE_ART==="1"&&code==="tikh_gate_hook"?"/assets/art346-private/items/tikh_gate_hook.webp":undefined;
-  const exact342=import.meta.env.VITE_SHRON346_PRIVATE_ART!=="1"?undefined:code==="tikh_sluice_ward"?"/assets/art342-private/items/tikh_sluice_ward.webp":(actualVariant??code)==="160_night_moon_coat"?"/assets/art342-private/items/160_night_moon_coat.webp":undefined;
+  const exact342=import.meta.env.VITE_SHRON346_PRIVATE_ART!=="1"?undefined:(actualVariant??code)==="160_night_moon_coat"?"/assets/art342-private/items/160_night_moon_coat.webp":undefined;
   // Exact owner-approved standalone rags art. Existing vector stays the first
   // fallback and the new raster is never used as another template’s proxy.
   const rags041=code==="rags"?["/assets/art041-approved/rags.webp","/assets/0519/rags.svg"]:[];
+  const approved703=exactItemArt703(code,variant??actualVariant,artCode);
   const accepted041=exactItemArt041(code,variant??actualVariant,artCode);
   // Existing complete 160×160 icon, not a rig-layer or rejected K04 cell.
   const crusher062=code==="marsh_crusher"&&(!variant||variant===code)&&(!artCode||artCode===code)?marshCrusher062:undefined;
   // 273 tonic is a canonical base illustration, not a variant. It remains
   // the exact fallback after the newer owner-approved standalone cell.
-  const candidates=[...rags041,...(exact342?[exact342]:[]),...(exact346?[exact346]:[]),...(village315?[village315]:[]),...(cudgelExact?[cudgelExact]:[]),...(prepExact?[prepExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...(accepted041?[accepted041]:[]),...(exact273?[exact273]:[]),...(crusher062?[crusher062]:[]),...keys.flatMap(key=>[
+  const candidates=[...rags041,...(exact342?[exact342]:[]),...(village315?[village315]:[]),...(cudgelExact?[cudgelExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...(approved703?[approved703]:[]),...(accepted041?[accepted041]:[]),...(exact273?[exact273]:[]),...(crusher062?[crusher062]:[]),...keys.flatMap(key=>[
     ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
     ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
   ])];
