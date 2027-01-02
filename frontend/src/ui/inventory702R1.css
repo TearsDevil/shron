@@ -1,0 +1,116 @@
+/* The native bag has three honest compositions: browsing, a single item,
+   and the existing live fit. A passport never sits under the whole bag. */
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702]{
+ height:calc(100dvh - 20px);max-height:100%;overflow:hidden;display:flex;flex-direction:column;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702]>.birch-card{
+ display:flex;flex-direction:column;flex:1;min-height:0;max-height:100%;padding:3px;gap:6px;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .pack-art{
+ min-height:44px;margin:0;flex:none;display:flex;align-items:center;padding:2px 5px;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .pack-art .ui096-heading-copy{flex:1;min-width:0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .pack-art .ui096-heading-copy h2{font-size:1.3rem;line-height:1.1}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .pack-art .ui096-heading-actions{position:static;display:flex;gap:3px;min-width:0;flex:none}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-back{width:44px;height:44px;flex:none;padding:4px}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-back svg{width:23px;height:23px}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .carry-tabs{flex:none;margin:0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-detail-scroll{
+ flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ padding:1px 3px 8px;scroll-padding-block:8px;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inspect-item[data-kit681=frame]{border:0;border-image:none;padding:0;background:none;box-shadow:none;margin:0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702{gap:8px}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-altar{
+ display:grid;grid-template-columns:1fr;gap:4px;padding:8px 10px 10px;min-width:0;
+ background:radial-gradient(ellipse at 50% 66%,#553c2059,#14100dbb 65%),url('/assets/041/oak.webp') center/cover;
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 / 11px stretch;
+ box-shadow:inset 0 2px 16px #090603b0;border-radius:0;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-art{min-height:0;height:clamp(138px,27dvh,220px);position:relative;filter:drop-shadow(0 7px 5px #080602aa)}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-art .goods{min-height:0;height:100%;justify-content:center}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-art .socket{
+ width:min(100%,210px)!important;height:auto!important;aspect-ratio:1;max-height:100%!important;box-shadow:none!important;border:0!important;background:none!important;outline:none!important;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-art .socket>img{object-fit:contain;max-width:none!important;max-height:none!important}
+/* The large altar is not another bag slot; rarity already has its truthful label. */
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-art .rarity160-frame{display:none}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-title{display:grid;justify-items:center;gap:4px;text-align:center}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-title>small{display:none}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-title h3{font-size:1.24rem;line-height:1.15;margin:0;overflow-wrap:break-word;word-break:normal}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .item689-identity{margin:0;padding:7px 8px;gap:6px}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-tabs{position:sticky;top:0;z-index:2;background:#261d13;padding:2px 0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-tabs button{border:0;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 9px 12px stretch;border-radius:0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-tabs button[aria-pressed=true]{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#fff1c7}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-detail-dock{flex:none;padding:3px 0 2px;background:#21180f;border-top:1px solid #9b78497a;min-width:0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-detail-dock:has(.inventory702-primary-actions:empty){display:none}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-primary-actions{display:flex;gap:5px;min-width:0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-primary-actions>button{flex:1;min-width:44px;min-height:44px;padding:4px 7px;line-height:1.2;word-break:normal;overflow-wrap:break-word}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-other-actions{display:grid;gap:5px;margin-top:4px;min-width:0}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-other-actions summary{min-height:44px;display:list-item;padding:8px 4px;color:#ecd4a2;cursor:pointer}
+@media(max-height:530px){
+ /* Short text zoom: no stacked redundant navigation above the first item. */
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .pack-art{display:flex;align-items:center;min-height:44px;padding:2px 4px;margin:0;gap:3px}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .pack-art .ui096-heading-copy{width:auto;min-width:0;flex:1}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .pack-art .ui096-heading-copy>small{min-height:0;padding:0;font-size:.65rem;margin:0}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .pack-art .ui096-heading-copy h2{font-size:1.05rem;line-height:1.12;overflow-wrap:normal;word-break:normal}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .pack-art .ui096-heading-actions{position:static;display:flex;gap:3px;flex:none}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .carry-tabs button[data-kit681=action]{min-height:44px;padding:3px 6px;font-size:.78rem}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .inv080-categories[data-kit681=nav]{display:none}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .kit681-category-compact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4px;align-items:end;min-width:0}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .kit681-category-compact label{min-width:0;font-size:.7rem}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .kit681-category-compact select{min-height:44px;font-size:.78rem}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .kit681-category-compact button[data-kit681=action]{min-height:44px;font-size:.7rem;line-height:1.2;padding:4px 5px;overflow-wrap:normal;word-break:normal}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702] .kit681-grid-jump{display:none}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-altar{grid-template-columns:minmax(74px,.85fr) minmax(0,1.15fr);padding:4px 6px;gap:5px;min-height:86px}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-art{height:88px}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-art .socket{width:min(100%,88px)!important}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-title{justify-items:start;text-align:left;min-width:0}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .passport702-title h3{font-size:.95rem;line-height:1.14}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .item689-heading{gap:2px}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .item689-identity{padding:4px 5px;gap:4px}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .item689-measures{gap:4px}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-primary-actions>button{font-size:.76rem;padding:3px 6px}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card{display:flex;flex-direction:column}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .pack-art{order:0}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .carry-tabs{order:1}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .wardrobe-preview179e{order:2;gap:4px;position:sticky;top:0;z-index:3;background:#261d14;padding:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .wardrobe-preview179e button{font-size:.72rem;word-break:normal;overflow-wrap:break-word}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .wardrobe-preview179e strong{font-size:.76rem;line-height:1.2}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .kit681-anchor{order:3}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .slot-caption{order:4}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .pack-grid{order:5}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702] .inspect-item{order:6}
+}
+
+/* Keep the familiar navigation compact, not an additional art panel. */
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702]>.birch-card>.pack-art{
+ min-height:46px!important;height:46px!important;flex:0 0 46px;padding:0 4px!important;margin:0!important;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702]>.birch-card>.carry-tabs>button[data-kit681=action]{
+ min-height:44px!important;height:auto!important;padding:3px 7px!important;line-height:1.15;
+}
+.tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inspect-item[data-kit681=frame]{border:0!important;border-image:none!important;padding:0!important;background:none!important;box-shadow:none!important;margin:0!important}
+@media(max-height:530px){
+ .tma-shell .ui096-window.ui096-inventory[data-gear702]>.birch-card>.pack-art{min-height:46px!important;max-height:56px!important;flex:none;padding:1px 4px!important}
+ .tma-shell .ui096-window.ui096-inventory[data-gear702]>.birch-card>.carry-tabs>button[data-kit681=action]{min-height:44px!important;height:auto!important;padding:3px 5px!important}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card>*{order:7}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card>.pack-art{order:0}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card>.carry-tabs{order:1}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card>.wardrobe-preview179e{order:2}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card>.kit681-anchor{order:3}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card>.slot-caption{order:4}
+ .tma-shell .ui096-window.ui096-inventory[data-fitting702]>.birch-card>.pack-grid{order:5}
+}
+
+.inventory702-short{display:none}
+@media(max-height:530px){
+ .inventory702-wide{display:none}.inventory702-short{display:inline}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .inventory702-primary-actions>button[data-kit681=action] .kit681-action-text{font-size:.70rem!important;line-height:1.2;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .item689-heading>[data-kit681=plate]{display:none}
+ .tma-shell .ui096-window.ui096-inventory[data-inventory-detail702] .item689-heading>strong{font-size:.72rem;line-height:1.2}
+ /* In a short/mobile stacked gear layout the floor must be in the actual
+    portrait alcove, not at the bottom of the much taller slot grid. */
+ .tma-shell[data-visual677=true] .ui096-window.ui096-inventory[data-gear702] .kit[data-kit681=frame]:has(.kit-live179e){background:linear-gradient(#352719,#1c150e),url('/assets/041/oak.webp') center/cover}
+ .tma-shell[data-visual677=true] .ui096-window.ui096-inventory[data-gear702] .kit .kit-live179e .wardrobe-stage179e{background:radial-gradient(ellipse at 48% 38%,#e9c08b2a,transparent 70%),url('/assets/056/vault.jpg') center 84%/cover}
+}

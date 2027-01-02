@@ -9,6 +9,7 @@ import {ItemInfo} from "./Practice";
 import { Goods, AtlasCell, itemName } from "./Artwork";
 import {Maintain} from "./Maintain";
 import React, { memo, useEffect, useMemo, useState } from "react";
+import {createPortal} from "react-dom";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
 import {Frame681,Action681,Slot681,Plate681,Nav681} from "./gameKit681/GameKit681";
@@ -24,6 +25,7 @@ import {ProfessionCard132} from "./ProfessionCard132";
 import "./inventory096.css";
 import "./bag100.css";
 import "./visual668.css";
+import "./inventory702R1.css";
 import "../fate201/nav201.css";
 import {FreePoints230} from "../fate201/Progress230";
 import {NavigationArt217} from "./NavigationArt217";
@@ -47,7 +49,7 @@ const BagTile096=memo(function BagTile096({item,current,onPick}:{item:InventoryI
    data-trophy={isStoryTrophy(item.template_code)||isHuntTrophy(item)} data-broken={wearing&&item.durability===0}
    broken={wearing&&item.durability===0} count={item.quantity} rarity={displayRarity(item)} equipped={!!item.equipped_slot}
    durability={wearing?{value:item.durability,max:item.max_durability}:undefined}
-   aria-label={itemCaption(item)+" ×"+item.quantity} aria-pressed={current} onClick={()=>onPick(item.id)}><ItemArt096 item={item} defer/></Slot681>;
+   data-bag-item702={item.id} aria-label={itemCaption(item)+" ×"+item.quantity} aria-pressed={current} onClick={()=>onPick(item.id)}><ItemArt096 item={item} defer/></Slot681>;
 });
 
 // A legacy save without a proven identity is never guessed from profession
@@ -99,6 +101,10 @@ export const BagModal: React.FC = () => {
   const salvageItem = useGameStore((s) => s.salvageItem);
   const [selected,select]=useState<string|null>(()=>pendingBagFocus160()??null);
   const [previewId,setPreviewId]=useState<string|null>(null);
+  const previewFromBag=React.useRef(false);
+  const [detailDock,setDetailDock]=useState<HTMLDivElement|null>(null);
+  const detailScroll=React.useRef<HTMLDivElement>(null);
+  const priorGridScroll=React.useRef(0);
   const kitPanel=React.useRef<HTMLDivElement>(null);
   const [confirm,askConfirm]=useState<"component"|"scrap"|null>(null);
   const inspection=React.useRef<HTMLDivElement>(null);
@@ -106,7 +112,7 @@ export const BagModal: React.FC = () => {
   const [gear,wear]=useState(wantsEquipment);
   // A selection may reveal the detail, but cancelling or confirming a
   // fitting must keep the newly dressed hero in view.
-  useEffect(()=>{if(previewId)kitPanel.current?.scrollIntoView({block:"start"});else if(selected)inspection.current?.scrollIntoView({block:"nearest"})},[selected,gear]);
+  useEffect(()=>{if(previewId&&gear){if(window.innerHeight<=530)document.querySelector(".ui096-inventory .wardrobe-preview179e")?.scrollIntoView({block:"nearest"});else kitPanel.current?.scrollIntoView({block:"nearest"});}else if(selected&&gear)inspection.current?.scrollIntoView({block:"nearest"});else if(selected)detailScroll.current?.scrollTo({top:0})},[selected,gear,previewId]);
   useEffect(resetEquipment,[]);
   const [busy,lock]=useState(false);
   const pending=React.useRef(false);
@@ -139,9 +145,11 @@ export const BagModal: React.FC = () => {
   const pick=React.useCallback((id:string)=>{
     selectionSource.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     const chosen=items.find(i=>i.id===id);
-    const trying=chosen&&trySlot(chosen);
+    const trying=gear&&chosen&&trySlot(chosen);
+    previewFromBag.current=false;
+    if(!gear)priorGridScroll.current=selectionSource.current?.closest(".ui096-window")?.scrollTop??0;
     if(selected===id){select(null);setPreviewId(null);}
-    else{select(id);setPreviewId(trying?id:null);if(trying&&!gear){wear(true);filter("");}}
+    else{select(id);setPreviewId(trying?id:null);}
     askConfirm(null);
   },[items,trySlot,selected,gear]);
   const visible=useMemo(()=>(gear?items.filter(i=>slot?slotOf(i)===slot:equipmentTypes.has(i.category)):
@@ -149,6 +157,9 @@ export const BagModal: React.FC = () => {
     sort==="original"?0:(sort==="quantity"?b.quantity-a.quantity:sort==="rarity"?raritySort160(b)-raritySort160(a):0)||a.name.localeCompare(b.name,"ru")||a.id.localeCompare(b.id)
   ),[items,slotOf,gear,slot,category,sort]);
   const item=visible.find(i=>i.id===selected);
+  // Bag inspections are a separate, full view. Choosing an item is not consent
+  // to switch sections or fit it. Explicit gear preview keeps its native rig.
+  const detail=!!item&&!gear;
   const previewSlot=gear&&item&&item.id===previewId?trySlot(item):undefined;
   const preview=previewSlot&&item?{id:item.id,slot:previewSlot}:null;
   const visualKit=useMemo(()=>wardrobeModel?wardrobeKit179e(weaponDisabled?inventory.filter(i=>i.category!=="WEAPON"):inventory,preview):undefined,[inventory,wardrobeModel,preview?.id,preview?.slot,weaponDisabled]);
@@ -161,10 +172,12 @@ export const BagModal: React.FC = () => {
   const valuable=item?.salvage_policy==="valuable";
   const art=inventoryArt("equipment_body_silhouette");
   function reset(){
-    askConfirm(null);select(null);setPreviewId(null);
+    askConfirm(null);select(null);setPreviewId(null);previewFromBag.current=false;
   }
   function fold(){
-    reset();if(selectionSource.current?.isConnected)selectionSource.current.focus({preventScroll:false});
+    const wasDetail=detail,id=item?.id;reset();
+    if(!wasDetail){if(selectionSource.current?.isConnected)selectionSource.current.focus({preventScroll:false});return;}
+    requestAnimationFrame(()=>{const node=document.querySelector<HTMLElement>(".ui096-inventory");if(!node)return;node.scrollTop=priorGridScroll.current;const target=id?Array.from(node.querySelectorAll<HTMLElement>(".pack-grid [data-bag-item702]")).find(x=>x.dataset.bagItem702===id):null;(target??(selectionSource.current?.isConnected?selectionSource.current:null))?.focus({preventScroll:true});});
   }
   async function perform(action:()=>Promise<void>){
     if(pending.current)return;
@@ -175,18 +188,19 @@ export const BagModal: React.FC = () => {
   if(!hasSnapshot)return null;
   return <GameWindow label="Сумка и снаряжение" canClose={!busy} onClose={()=>setActiveModal("NONE")}
     className="carry treasures074 inv080 inv080-carry ui096-inventory" data-inventory-art={inventoryTheme}
-    data-kit681-inventory={true} data-gear702={true} data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
+    data-kit681-inventory={true} data-gear702={true} data-inventory-detail702={detail||undefined} data-fitting702={!!preview||undefined} data-inventory101={gear?"equipment":"bag"} data-bag100={!gear||undefined}>
     {close=><div className="birch-card">
-      <GameHeading title={gear?"Снаряжение":"Рюкзак"} eyebrow={totals+" шт."}
-        className="pack-art" art={<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
+      <GameHeading title={detail?"Предмет":gear?"Снаряжение":"Рюкзак"} eyebrow={detail?undefined:totals+" шт."}
+        className="pack-art" art={detail?undefined:<img src="/assets/057/pack-097.webp" alt="" width="58" height="52" decoding="async"/>}>
+        {detail&&<GameMedallion className="inventory702-back" aria-label="Свернуть описание" title="Назад к рюкзаку" disabled={busy} icon={<TravelIcon name="back"/>} onClick={fold}/> }
         <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close}/>
       </GameHeading>
       <Nav681 className="carry-tabs" data-fate201={fate201Enabled||fate201Saved||undefined} aria-label="Разделы рюкзака">{[
         ["Сумка","/assets/057/pack-097.webp"], ["Надето","/assets/041/bark_buckler.webp"],
-      ].map(([label,icon],index)=><Action681 key={label} aria-label={index===1?"Снаряжение":label} aria-pressed={gear===!!index} onClick={()=>{wear(!!index);filter("");reset()}}>
+      ].map(([label,icon],index)=><Action681 key={label} aria-label={index===1?"Снаряжение":label} aria-pressed={gear===!!index} disabled={busy} onClick={()=>{wear(!!index);filter("");reset();requestAnimationFrame(()=>document.querySelector<HTMLElement>(".ui096-inventory")?.scrollTo({top:0}));}}>
         <NavigationArt217 name={index===1?"equipment":"backpack"} fallback={<img src={icon} width="26" height="26" alt="" decoding="async"/>}/><span>{label}</span>
       </Action681>)}{fate201Enabled&&<Action681 icon={<TravelIcon name="eye"/>} onClick={()=>setActiveModal("CHARACTER201")}>Герой<FreePoints230 progress={progress230}/></Action681>}{!sleeping251&&!fate201Enabled&&fate201Saved&&<Action681 icon={<TravelIcon name="note"/>} onClick={()=>setActiveModal("TALE201")}>Запись предания</Action681>}</Nav681>
-      {gear?<><div ref={kitPanel} className="kit681-anchor"><Frame681 as="div" tone="iron" className="kit" aria-label="Надетое снаряжение">
+      {!detail&&(gear?<><div ref={kitPanel} className="kit681-anchor"><Frame681 as="div" tone="iron" className="kit" aria-label="Надетое снаряжение">
         <EquipmentHero097 key={preset+":"+gender} preset={preset} gender={gender} silhouette={art} kit={visualKit} preview={!!preview} presentation681/>
         {Object.entries(itemSlots).map(([id,name],index)=>{
           const worn=equippedBySlot.get(id);
@@ -203,7 +217,7 @@ export const BagModal: React.FC = () => {
         <Action681 tone="primary" data-wardrobe-equip disabled={busy} onClick={()=>void perform(async()=>{
           await toggleEquip(item.id,true);setPreviewId(null);select(null);kitPanel.current?.scrollIntoView({block:"nearest"});
         })}>Надеть</Action681>
-        <Action681 data-wardrobe-cancel disabled={busy} onClick={()=>setPreviewId(null)}>Отменить примерку</Action681>
+        <Action681 data-wardrobe-cancel disabled={busy} onClick={()=>{setPreviewId(null);if(previewFromBag.current){previewFromBag.current=false;wear(false);}}}>Отменить примерку</Action681>
       </div>}
       <div className="slot-caption"><Plate681>{slot?itemSlots[slot]:"Всё снаряжение"}</Plate681>{slot&&<GameButton onClick={()=>{filter("");reset()}}>Все вещи</GameButton>}</div></>:
       <div className="ui096-pack-tools">
@@ -227,14 +241,20 @@ export const BagModal: React.FC = () => {
         {options&&<label className="inv080-sort">Сортировка <select value={sort} onChange={e=>setSort(e.target.value)}>
           <option value="original">Как в сумке</option><option value="name">По названию</option><option value="quantity">По количеству</option><option value="rarity">По редкости</option>
         </select></label>}
-      </div>}
-      {!!visible.length&&<div className="pack-grid">{visible.map(entry=><BagTile096 key={entry.id} item={entry} onPick={pick} current={item?.id===entry.id}/>)}</div>}
-      {!visible.length&&<p className="ui096-inventory-empty">{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
-      {item&&<div key={item.id} ref={inspection}><Frame681 as="div" tone="leather" className="inspect-item" role="region" aria-label="Карточка предмета">
-        <div className="item-note-heading inv081-item-heading">
+      </div>)}
+      {!detail&&!!visible.length&&<div className="pack-grid">{visible.map(entry=><BagTile096 key={entry.id} item={entry} onPick={pick} current={item?.id===entry.id}/>)}</div>}
+      {!detail&&!visible.length&&<p className="ui096-inventory-empty">{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
+      {item&&<div key={item.id} ref={detail?detailScroll:inspection} className={detail?"inventory702-detail-scroll":undefined}><Frame681 as="div" tone="leather" className="inspect-item" role="region" aria-label="Карточка предмета">
+        {!detail&&<div className="item-note-heading inv081-item-heading">
           <GameMedallion className="fold-item" aria-label="Свернуть описание" title="Свернуть описание" icon={<TravelIcon name="close"/>} onClick={fold}/>
-        </div>
-        <ItemPassport702 item={item} loadHistory actions={<>
+        </div>}
+        <ItemPassport702 item={item} loadHistory actions={detail?(detailDock?createPortal(<div className="inventory702-primary-actions" aria-label="Действия с вещью">
+          {(equippable||!!(item.expedition_item&&item.equipped_slot))&&<Action681 tone="primary" className="iron-btn" icon={<TravelIcon name="blade"/>}
+           disabled={busy||(!item.equipped_slot&&((item.durability<=0&&!managedCudgel266)||weaponDisabled&&item.category==="WEAPON"))} onClick={()=>void perform(async()=>{await toggleEquip(item.id,item.expedition_item?!!item.equip_slot&&item.equipped_slot!==item.equip_slot:!item.equipped_slot);})}>
+             {item.expedition_item&&item.equip_slot&&item.equipped_slot!==item.equip_slot?"Надеть на плечи":item.equipped_slot?"Снять":"Надеть"}
+          </Action681>}
+          {trySlot(item)&&<Action681 disabled={busy} aria-label="Примерить" onClick={()=>{previewFromBag.current=true;wear(true);filter("");setPreviewId(item.id);}}><span className="inventory702-wide">Примерить</span><span className="inventory702-short">Примерка</span></Action681>}
+        </div>,detailDock):null):<>
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
           {!specialRepair266&&!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
           {!specialRepair266&&!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
@@ -268,12 +288,18 @@ export const BagModal: React.FC = () => {
           {!!material.uses.length&&<p>Рецепты: {material.uses.join(" · ")}</p>}
           {material.repair&&<p>Подходит для починки снаряжения.</p>}
         </details>}
+        {detail&&((!specialRepair266&&!sleeping251&&((equippable&&item.durability<item.max_durability)||item.buffyNeedle245))||salvageable)&&<div className="inventory702-other-actions">
+          {!specialRepair266&&!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} disabled={busy} onBusy={lock} showCost/>}
+          {!specialRepair266&&!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} disabled={busy} onBusy={lock} buffyNeedle/>}
+          {salvageable&&<details><summary>Разбор вещи</summary><Action681 tone="danger" disabled={busy} onClick={()=>askConfirm("scrap")}>На утиль</Action681>{part&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}</details>}
+        </div>}
         {weaponDisabled&&item.category==="WEAPON"&&<small>Мёртвая кисть: оружие недоступно</small>}
         </ItemPassport702>
         {confirm&&salvageable&&<GameConfirm title={valuable?"Разобрать ценную вещь?":"Разобрать вещь?"}
           description={(valuable?"Редкий предмет восстановить нельзя. ":"")+itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}
           ok={valuable?"Разобрать редкую":"Разобрать"} busy={busy||(confirm==="component"&&!part)} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id,confirm==="component",valuable);askConfirm(null)})}/>}
       </Frame681></div>}
+      {detail&&<div className="inventory702-detail-dock" ref={setDetailDock}/>}
       {gear&&<ProfessionCard132 rows={professions}/>}
     </div>}
   </GameWindow>;

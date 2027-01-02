@@ -1,0 +1,130 @@
+{
+  "cells": [
+    {
+      "code": "smith_hammer",
+      "canonical_id": "smith_hammer",
+      "path": "frontend/public/assets/art041-approved/smith_hammer.webp",
+      "sha256": "4bf6af4b112395f7dcc4ed4ff332a7247bb08aaa37bae8fb8f47b32723633899",
+      "bytes": 29800
+    },
+    {
+      "code": "hide_coat",
+      "canonical_id": "hide_coat",
+      "path": "frontend/public/assets/art041-approved/hide_coat.webp",
+      "sha256": "0f3b09c234569aa7e6f99043445e767621847bf5228e775021b9467fa40f233c",
+      "bytes": 57662
+    },
+    {
+      "code": "iron_cleaver",
+      "canonical_id": "iron_cleaver",
+      "path": "frontend/public/assets/art041-approved/iron_cleaver.webp",
+      "sha256": "90c975f33bf5eb09a178fa351eea8195d3721d7444af167b8b4780cef7700ada",
+      "bytes": 30304
+    },
+    {
+      "code": "field_wrap",
+      "canonical_id": "field_wrap",
+      "path": "frontend/public/assets/art041-approved/field_wrap.webp",
+      "sha256": "72cda7cd86fb7a87fa7f61f6462047e4e3113b442dc796041f2343e20c4603f9",
+      "bytes": 61714
+    },
+    {
+      "code": "antivenom",
+      "canonical_id": "antivenom",
+      "path": "frontend/public/assets/art041-approved/antivenom.webp",
+      "sha256": "2d3cd7c609773fa4297ad5064730785d6f23ef2163a8357778256c0a7c00a4a1",
+      "bytes": 32740
+    },
+    {
+      "code": "tonic",
+      "canonical_id": "tonic",
+      "path": "frontend/public/assets/art041-approved/tonic.webp",
+      "sha256": "a7adcb158bc7252054e066d7434a25dafbabf45b625a5878d46b53ae9a3e7149",
+      "bytes": 47184
+    },
+    {
+      "code": "whetstone_strap",
+      "canonical_id": "whetstone_strap",
+      "path": "frontend/public/assets/art041-approved/whetstone_strap.webp",
+      "sha256": "78f7447eec3b4487625b251ae759a360474a1e3781acc6fed2e68e1016567696",
+      "bytes": 54028
+    },
+    {
+      "code": "hunter_spear",
+      "canonical_id": "hunter_spear",
+      "path": "frontend/public/assets/art041-approved/hunter_spear.webp",
+      "sha256": "5614a634656d67ed1e6a23599b110e9fa2d8d8a81700406ee54773b09dd2dc44",
+      "bytes": 26786
+    },
+    {
+      "code": "dried_catch",
+      "canonical_id": "dried_catch",
+      "path": "frontend/public/assets/art041-approved/dried_catch.webp",
+      "sha256": "0b2e6e5e85afe076cf59c21acd7a21a61a15a6f6e8ed7e742b7eb8bc54d59feb",
+      "bytes": 47376
+    },
+    {
+      "code": "bone_hook",
+      "canonical_id": "bone_hook",
+      "path": "frontend/public/assets/art041-approved/bone_hook.webp",
+      "sha256": "bbd5510e2caf27ca808ad5b72ce97e667518432dc036681406c2ace45ddc1dc6",
+      "bytes": 39538
+    },
+    {
+      "code": "wolf_sinew",
+      "canonical_id": "wolf_sinew",
+      "path": "frontend/public/assets/art041-approved/wolf_sinew.webp",
+      "sha256": "6073f45bacacba42912dd38a591c2494262a2906d105d1d3aba92b322cbbba89",
+      "bytes": 57932
+    },
+    {
+      "code": "marsh_slime",
+      "canonical_id": "marsh_slime",
+      "path": "frontend/public/assets/art041-approved/marsh_slime.webp",
+      "sha256": "ec6eb0903a16bb1cd16e3a46baadd6dbfb5d6065cd31e7eab5bb2811c50d9d96",
+      "bytes": 31806
+    },
+    {
+      "code": "ws_forge",
+      "canonical_id": "anvil",
+      "path": "frontend/public/assets/art041-approved/ws_forge.webp",
+      "sha256": "7bdb4af77204edb1669cb1d187d3bcab32cdfaf1a4ef7166477060a9efae6d45",
+      "bytes": 46238
+    },
+    {
+      "code": "ws_repair",
+      "canonical_id": "grindstone",
+      "path": "frontend/public/assets/art041-approved/ws_repair.webp",
+      "sha256": "81dc530460ae1592fb36d7346a244d2c043e282dc57c7ffcf44eac41bce280ea",
+      "bytes": 49976
+    },
+    {
+      "code": "ws_salvage",
+      "canonical_id": "tools",
+      "path": "frontend/public/assets/art041-approved/ws_salvage.webp",
+      "sha256": "37a9fc0e9863746aa2f6820bac7e3441e45b125fb393a500c412f0eafdb915be",
+      "bytes": 48174
+    },
+    {
+      "code": "ws_leatherwork",
+      "canonical_id": "leather",
+      "path": "frontend/public/assets/art041-approved/ws_leatherwork.webp",
+      "sha256": "90ca87c4571d7b50367fc94356fd5d23bc1812e4b88306ac551930f44e916cbf",
+      "bytes": 45862
+    },
+    {
+      "code": "ui_supplies",
+      "canonical_id": "materials",
+      "path": "frontend/public/assets/art041-approved/ui_supplies.webp",
+      "sha256": "e8225b6eabf98d47f9cc2d4ed98dbd728a99384f0df64a0ca9479daef0c91935",
+      "bytes": 70200
+    },
+    {
+      "code": "ui_recipes",
+      "canonical_id": "book",
+      "path": "frontend/public/assets/art041-approved/ui_recipes.webp",
+      "sha256": "2d2ba70574b524bba11e4c002e907b31e44350a55f69bf846f3c275dfe07a976",
+      "bytes": 67618
+    }
+  ]
+}

@@ -44,8 +44,8 @@ async def main():
                               "server_flags": ["first_night_survived"]},
             }
             recipes=json.loads((settings.game_data_dir/'recipes_riddles.json').read_text())['recipes']
-            for code,slot in [('smith_hammer','BELT'),('hide_coat','BODY'),('iron_cleaver','MAIN_HAND'),('bast_lapti','BOOTS'),('rawhide_satchel','BACK'),('bark_buckler','OFF_HAND'),('amber_ward_talisman','NECK'),('forest_snare','TRINKET'),('hunter_spear',None),('whetstone_strap',None),('wolf_sinew',None),('field_wrap',None),('rags',None)]:
-                rec=recipes.get(code,{'name':code,'category':'RESOURCE' if code in ('wolf_sinew','rags') else 'CONSUMABLE','base_durability':0,'base_stats':{}})
+            for code,slot in [('smith_hammer','BELT'),('hide_coat','BODY'),('iron_cleaver','MAIN_HAND'),('bast_lapti','BOOTS'),('rawhide_satchel','BACK'),('bark_buckler','OFF_HAND'),('amber_ward_talisman','NECK'),('forest_snare','TRINKET'),('hunter_spear',None),('whetstone_strap',None),('wolf_sinew',None),('field_wrap',None),('rags',None),('antivenom',None),('tonic',None),('dried_catch',None),('bone_hook',None),('marsh_slime',None),('wild_game',None),('ember_brand',None)]:
+                rec=recipes.get(code,{'name':code,'category':'RESOURCE' if code in ('wolf_sinew','rags','bone_hook','marsh_slime','wild_game') else 'CONSUMABLE','base_durability':0,'base_stats':{}})
                 dur=rec['base_durability']
                 db.add(Item(owner_char_id=c.id,hut_id=c.hut_id,template_code=code,category=ItemCategory(rec['category']),rarity=ItemRarity.COMMON,quantity=1,durability=dur,max_durability=dur,quality_score=80,genetics={'custom_name':rec['name'],'stats':rec['base_stats']},equipped_slot=slot))
             await db.flush()

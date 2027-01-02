@@ -5,6 +5,7 @@ import {rarity160,rarityLabel160} from "./rarity160";
 import {contentAsset147} from "../art/contentAssets147.ts";
 import mireTrophy074 from "../mire063/art/gatekeeper-trophy.webp";
 import ridgeTrophy074 from "../ridge067/art/ridge_trophy_clapper.webp";
+import marshCrusher062 from "../combat061/art/gear062/marsh_crusher.webp?url";
 import labels from "./labels042.json";
 import names from "./items041.json";
 import "./artwork217.css";
@@ -15,6 +16,7 @@ import {itemBases250,itemCode250,itemIcon250} from "./itemArt250";
 import {prepIcon265} from "./itemArt265";
 import {cudgelIcon267} from "./itemArt267";
 import {itemIcon273} from "./itemArt273";
+import {exactItemArt041} from "./art041";
 
 const icons: Record<string,string> = names;
 const translations:Record<string,string> = {...labels,mire_gatekeeper_sign:"Знак смотрителя гати",ridge_cracked_clapper:"Расколотое било",ridge_watch_felt:"Войлок дозорного",ridge_bell_bronze:"Колокольная бронза",ridge_slate:"Сланец",ridge_wind_cloak:"Ветровая накидка",ridge_signal_mallet:"Сигнальный молоточек",ridge_trail_marker:"Путевая метка",rags:"Ветошь",wolf_sinew:"Волчья жила",...{"knotted_cudgel":"Суковатая дубина","bast_lapti":"Крепкие онучи и лапти","bone_fishing_rod":"Костяная удочка","hearth_torch":"Смоляной факел","forest_snare":"Лесной силок","whetstone_strap":"Точильный ремень с костью","rawhide_satchel":"Укреплённая перемётная сума","spiked_club":"Окованная палица","marsh_crusher":"Костолом Топи","bark_buckler":"Окованный щиток","iron_pick_axe":"Кирка-мотыга","amber_ward_talisman":"Янтарный оберег межи","polearm_pike":"Окованный рогатинник","iron_cleaver":"Кузнечный тесак","ember_brand":"Клеймёный головёшковый посох","field_wrap":"Лыковая повязка","antivenom":"Отвар от яда","tonic":"Знахарский настой","trail_ration":"Паёк дозорного","dried_catch":"Вяленый улов","bark_sign":"Берестяной знак","smith_hammer":"Молот мастера","hunter_spear":"Копьё межи","hide_coat":"Куртка ходока","marsh_boots":"Болотные сапоги","iron_strip":"Железная полоса","wild_game":"Мелкая дичь","fresh_fish":"Свежая рыба"}};
@@ -111,7 +113,7 @@ const variantArt161:Readonly<Record<string,string>> = {
 };
 /** Only known paths. Never fabricate a URL from an unknown item code. */
 function itemSources234s(key:string):string[]{
- const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":key==="ember_brand"?"/assets/hero183/ember_brand.webp":provisions.has(key)?"/assets/059/"+key+".png":
+ const fallback=key==="mire_gatekeeper_sign"?mireTrophy074:key==="ridge_cracked_clapper"?ridgeTrophy074:key==="ash_dust"?"/assets/0520/ash_dust.webp":key==="ember_brand"?"/assets/0519/ember_brand.svg":provisions.has(key)?"/assets/059/"+key+".png":
     supplies.has(key)?"/assets/057/"+key+".png":
     forestArt.has(key)?"/assets/055/"+key+".png":
     craftArt.has(key)?"/assets/043/"+key+".webp":
@@ -147,7 +149,12 @@ export function Goods({code,name,rarity,artCode,variant,category,relicPhase,cudg
   // Exact owner-approved standalone rags art. Existing vector stays the first
   // fallback and the new raster is never used as another template’s proxy.
   const rags041=code==="rags"?["/assets/art041-approved/rags.webp","/assets/0519/rags.svg"]:[];
-  const candidates=[...rags041,...(exact342?[exact342]:[]),...(exact346?[exact346]:[]),...(village315?[village315]:[]),...(exact273?[exact273]:[]),...(cudgelExact?[cudgelExact]:[]),...(prepExact?[prepExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...keys.flatMap(key=>[
+  const accepted041=exactItemArt041(code,variant??actualVariant,artCode);
+  // Existing complete 160×160 icon, not a rig-layer or rejected K04 cell.
+  const crusher062=code==="marsh_crusher"&&(!variant||variant===code)&&(!artCode||artCode===code)?marshCrusher062:undefined;
+  // 273 tonic is a canonical base illustration, not a variant. It remains
+  // the exact fallback after the newer owner-approved standalone cell.
+  const candidates=[...rags041,...(exact342?[exact342]:[]),...(exact346?[exact346]:[]),...(village315?[village315]:[]),...(cudgelExact?[cudgelExact]:[]),...(prepExact?[prepExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...(accepted041?[accepted041]:[]),...(exact273?[exact273]:[]),...(crusher062?[crusher062]:[]),...keys.flatMap(key=>[
     ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
     ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
   ])];

@@ -1,0 +1,5 @@
+# Generated private QA artefacts and inventories; reusable source only.
+catalogue-input.json
+catalogue.json
+catalogue.csv
+observed*.json

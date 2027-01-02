@@ -17,6 +17,7 @@ const aM=await auth(sM),aF=await auth(sF);
 const people=JSON.parse(execFileSync(process.env.PYTHON??'python',[fileURLToPath(new URL('./atlas703_seed.py',import.meta.url)),aM.snapshot.me.id,aF.snapshot.me.id],{encoding:'utf8'}));
 const browser=await chromium.launch({executablePath:process.env.CHROME??await bin.executablePath(),args:[...(process.env.CHROME?['--no-sandbox','--disable-dev-shm-usage']:bin.args.filter(x=>x!=='--single-process')),'--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
 const results=[];
+const approved041=new Set(['rags','smith_hammer','hide_coat','iron_cleaver','field_wrap','antivenom','tonic','whetstone_strap','hunter_spear','dried_catch','bone_hook','wolf_sinew','marsh_slime']);
 const getSnapshot=async token=>{const r=await api.get('/hut/snapshot',{headers:{Authorization:'Bearer '+token}});assert.ok(r.ok(),await r.text());return r.json()};
 const projection=s=>JSON.stringify([s.me.id,s.me.inventory.map(x=>[x.id,x.template_code,x.quantity,x.durability,x.equipped_slot]).sort(),s.hut.shared_storage]);
 const prior=projection(await getSnapshot(aM.access_token));
@@ -39,9 +40,30 @@ async function geometry(loc){
  }))
 }
 async function record(session,label,loc,screenshot=true){
- const {p}=session;const cells=await geometry(loc);assert.ok(cells.length>0,label+' no visible atlas cells');
+ const {p}=session;
+ const imgs=loc.locator('.goods[data-goods-code] .socket>img:visible');
+ for(let i=0;i<await imgs.count();i++){const img=imgs.nth(i);await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode().catch(()=>{}));}
+ await loc.evaluate(e=>{e.scrollTop=0});
+ const cells=await geometry(loc);
+ const standalone=await loc.locator('.goods[data-goods-code] .socket>img:visible').evaluateAll(async nodes=>{
+   await Promise.all(nodes.map(i=>i.decode().catch(()=>{})));return nodes.map(i=>({code:i.closest('[data-goods-code]').dataset.goodsCode,src:i.currentSrc,natural:[i.naturalWidth,i.naturalHeight]}));
+ });
+ const accepted=standalone.filter(x=>approved041.has(x.code));
+ assert.ok(cells.length||accepted.length,label+' no visible item art');
+ if(stage==='after'){
+   assert.ok(accepted.every(x=>x.src.includes('/art041-approved/'+x.code+'.webp')&&x.natural[0]===512&&x.natural[1]===512),JSON.stringify({label,accepted}));
+   if(label.startsWith('foreign'))for(const code of ['smith_hammer','hide_coat','iron_cleaver'])assert.ok(accepted.some(x=>x.code===code),label+' missing '+code);
+   if(label==='bag320'){
+    for(const code of approved041)assert.ok(accepted.some(x=>x.code===code),label+' missing '+code);
+    assert.ok(cells.some(x=>x.code==='wild_game'),label+' lost legacy wild_game atlas');
+    assert.ok(standalone.some(x=>x.code==='ember_brand'&&x.src.includes('/assets/0519/ember_brand.svg')));
+   }
+   if(label==='gear320')assert.ok(cells.some(x=>x.code==='empty-slot'),label+' no empty slot atlas geometry');
+   assert.ok(!cells.some(x=>approved041.has(x.code)),JSON.stringify({label,cells}));
+ }
+
  if(screenshot)await p.screenshot({path:out+'/'+stage+'-'+label+'.png'});
- results.push({label,cells,geometry:await p.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth})),errors:session.errors,bad:session.bad});
+ results.push({label,cells,standalone:accepted,geometry:await p.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth})),errors:session.errors,bad:session.bad});
  if(stage==='after')assert.ok(cells.every(c=>c.good&&c.natural[0]===320&&c.natural[1]===400),JSON.stringify({label,cells}));
  console.log(stage,label,cells.map(c=>[c.code,c.good]))
 }

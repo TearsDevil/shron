@@ -178,3 +178,27 @@ frontend/public/assets/069-adventures/*
 # Closed 227 art (including 226 hearth), no publication.
 # Closed approved 227 atmosphere derivatives, not publishable.
 /frontend/public/assets/shron227-private/
+
+# Only the exact standalone approved 041 derivatives.
+/frontend/dist-audit703/
+/qa/art041/accepted-manifest.json
+/frontend/public/assets/art041-approved/*
+!/frontend/public/assets/art041-approved/rags.webp
+!/frontend/public/assets/art041-approved/smith_hammer.webp
+!/frontend/public/assets/art041-approved/hide_coat.webp
+!/frontend/public/assets/art041-approved/iron_cleaver.webp
+!/frontend/public/assets/art041-approved/field_wrap.webp
+!/frontend/public/assets/art041-approved/antivenom.webp
+!/frontend/public/assets/art041-approved/tonic.webp
+!/frontend/public/assets/art041-approved/whetstone_strap.webp
+!/frontend/public/assets/art041-approved/hunter_spear.webp
+!/frontend/public/assets/art041-approved/dried_catch.webp
+!/frontend/public/assets/art041-approved/bone_hook.webp
+!/frontend/public/assets/art041-approved/wolf_sinew.webp
+!/frontend/public/assets/art041-approved/marsh_slime.webp
+!/frontend/public/assets/art041-approved/ws_forge.webp
+!/frontend/public/assets/art041-approved/ws_repair.webp
+!/frontend/public/assets/art041-approved/ws_salvage.webp
+!/frontend/public/assets/art041-approved/ws_leatherwork.webp
+!/frontend/public/assets/art041-approved/ui_supplies.webp
+!/frontend/public/assets/art041-approved/ui_recipes.webp

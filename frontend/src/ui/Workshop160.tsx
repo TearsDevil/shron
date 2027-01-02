@@ -6,6 +6,7 @@ import {createPortal} from "react-dom";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {request} from "../api/client";
 import {contentAsset147} from "../art/contentAssets147";
+import {stationArt041} from "./art041";
 import "../styles/workshopScene702r1.css";
 import {useGameStore} from "../store/useGameStore";
 import type {CraftingBook,HutSnapshot,InventoryItem,Trait169} from "../types/game";
@@ -112,8 +113,8 @@ export function WorkshopScene160({choose,busy,variant="full"}:{choose:(focus:Wor
   {variant==="full"&&<div className="workshop160-stations" role="group" aria-label="Рабочие места">
     {stations.map(station=><button type="button" key={station.id} className="workshop160-hotspot" disabled={busy} aria-label={station.name+": "+station.label}
       data-station={station.id} data-selected={active===station.id||undefined} onClick={()=>{setActive(station.id);choose(station.focus)}}>
-       <img className="workshop702-station-art" src={contentAsset147(station.icon)} alt="" decoding="async"
-         onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback="1";e.currentTarget.src=station.fallback}else e.currentTarget.hidden=true}}/>
+       <img className="workshop702-station-art" src={contentAsset147(stationArt041(station.id)??station.icon)} alt="" decoding="async"
+         onError={e=>{const img=e.currentTarget;const stage=Number(img.dataset.fallback??0);if(stage===0&&stationArt041(station.id)){img.dataset.fallback="1";img.src=contentAsset147(station.icon)}else if(stage<2){img.dataset.fallback="2";img.src=contentAsset147(station.fallback)}else img.hidden=true}}/>
        <span>{station.label}</span>
      </button>)}
    </div>}

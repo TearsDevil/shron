@@ -1,0 +1,15 @@
+import React from "react";
+import {createRoot} from "react-dom/client";
+import {Goods} from "./ui/Artwork";
+import {HuntTrophyMark} from "./ui/HuntTrophy088";
+import "./styles/tactile.css";
+import "./styles/physical.css";
+import data from "../../qa/703/catalogue-input.json";
+const rows=data.identities;
+const scenarios=[...rows.map(r=>({...r,context:"owner",key:r.id})),...rows.filter(r=>r.trophy).map(r=>({...r,trophy:false,context:"trophy_goods",key:r.id+":goods"})),...rows.filter(r=>r.variant).map(r=>({...r,variant:null,artCode:null,context:"public_base_only",key:r.id+":public"})),...rows.filter(r=>r.recipeIds.length).map(r=>({...r,artCode:null,context:"recipe",key:r.id+":recipe"})),...["bound","donor","legacy"].map(mode=>({...rows.find(r=>r.id==="knotted_cudgel")!,context:"cudgel_"+mode,key:"knotted_cudgel:"+mode}))];
+const observed:Record<string,Set<string>>={};
+function mark(img:HTMLImageElement,error=false){const card=img.closest("[data-audit-id]");if(!card||!img.closest(".socket,.rarity160-trophy")||img.classList.contains("rarity160-frame")||img.closest(".rarity160-art"))return; const key=card.getAttribute("data-audit-id")!;const url=img.currentSrc||img.src;if(url&&!url.startsWith("data:"))(observed[key]??=new Set).add((error?"ERROR ":"")+url)}
+for(const event of ["load","error"]){document.addEventListener(event,e=>{if(e.target instanceof HTMLImageElement)mark(e.target,event==="error")},true)}
+const start=Number(new URLSearchParams(location.search).get("page")||0)*48;
+createRoot(document.getElementById("root")!).render(<main className="tma-shell"><h1>SHR-703 · реестр фактических изображений · {start/48+1}/{Math.ceil(scenarios.length/48)}</h1><div className="audit-grid">{scenarios.slice(start,start+48).map(r=><article data-audit-id={r.key} data-context={r.context} key={r.key}><small>{r.id}{r.context==="owner"?"":" · "+r.context}</small>{r.trophy?<HuntTrophyMark code={r.code} name={r.name}/>:<Goods code={r.code} artCode={r.artCode||undefined} variant={r.variant||undefined} category={r.category} name={r.name} rarity="COMMON" cudgelAppearance267={r.code==="knotted_cudgel"&&!r.variant?(r.context==="cudgel_legacy"?undefined:r.context==="cudgel_bound"?"bound":r.context==="cudgel_donor"?"donor":"base"):undefined}/>}</article>)}</div></main>);
+Object.assign(window,{auditTotal:scenarios.length,auditRows:()=>Array.from(document.querySelectorAll("[data-audit-id]")).map(card=>{const img=card.querySelector<HTMLImageElement>(".socket > img:first-child,.atlas-cell img,.cloak217-atlas img,.rarity160-trophy > img:first-child");const atlas=img?.closest(".atlas-cell"),key=card.getAttribute("data-audit-id")!;if(img)mark(img);return {key,context:card.getAttribute("data-context"),source:img?.currentSrc||img?.src||null,complete:img?.complete||false,width:img?.naturalWidth||0,height:img?.naturalHeight||0,cell:atlas&&img?(-parseInt(img.style.left)/100+4*(-parseInt(img.style.top)/100)):null,clip:atlas?getComputedStyle(atlas).overflow:null,category:card.querySelector("[data-goods-art]")?.getAttribute("data-goods-art"),attempted:[...(observed[key]||[])]}})});
