@@ -1,0 +1,56 @@
+{
+  "schema": "art710-r1-reviewed-v1",
+  "id": "ember_brand",
+  "source": {
+    "name": "ember_brand.png",
+    "sha256": "7dd966f4fb737e130d68b26afde677fb3df27f96ec6e064727ef95d88ab974b3",
+    "md5": "4f5a63bfa189e81656faab4ba5d8da76",
+    "bytes": 1563632,
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "mode": "RGBA"
+  },
+  "canonical": {
+    "path": "frontend/public/assets/hero183/ember_brand.webp",
+    "sha256": "62c4bc6a7ed7586630933fd1557285a582458345ace57c70d82819abbdbe8e7c"
+  },
+  "cleanup": {
+    "connectivity": 8,
+    "original_nonzero_alpha": 63294,
+    "original_components": 1841,
+    "detached_pixels_removed": 2761,
+    "detached_alpha_max": 4,
+    "retained_pixels": 60533,
+    "retained_bbox": [
+      54,
+      51,
+      972,
+      973
+    ],
+    "connected_rgba_unchanged": true,
+    "resize": "LANCZOS 1024→512",
+    "resize_detached_pixels_removed": 1,
+    "webp_alpha_exact": true
+  },
+  "items": [
+    {
+      "id": "ember_brand",
+      "path": "frontend/public/assets/art710-r1-approved/ember_brand.webp",
+      "sha256": "c3d6912922d01565af6bc6a0c4c66cdaeb54fcb94fd2633d3135215397450f35",
+      "bytes": 14510,
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bbox": [
+        25,
+        23,
+        488,
+        489
+      ]
+    }
+  ]
+}

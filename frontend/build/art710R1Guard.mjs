@@ -1,0 +1,20 @@
+// SHR-ART-710-R1 exact authorized detached-alpha-cleaned derivative ONLY.
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync,lstatSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {resolve} from 'node:path';
+const sha=raw=>createHash('sha256').update(raw).digest('hex');
+const assets=resolve(process.argv[2]||'public/assets');
+const manifest=readFileSync(new URL('./art710-r1-manifest.json',import.meta.url));
+assert.equal(sha(manifest),'134fbeb1f4fa857a3671d507b3ac9d6c10fab964225bb181d895d9e9378276ae');
+const {schema,canonical,items}=JSON.parse(manifest);
+assert.equal(schema,'art710-r1-reviewed-v1');assert.equal(items.length,1);
+const dir=resolve(assets,'art710-r1-approved');
+const [x]=items;
+assert.equal(x.id,'ember_brand');assert.equal(x.path,'frontend/public/assets/art710-r1-approved/ember_brand.webp');
+assert.deepEqual(readdirSync(dir).sort(),['ember_brand.webp']);
+const local=resolve(dir,'ember_brand.webp');
+assert.ok(lstatSync(local).isFile());const raw=readFileSync(local);
+assert.equal(raw.length,14510);assert.equal(x.bytes,14510);assert.equal(sha(raw),x.sha256);
+assert.equal(sha(readFileSync(resolve(assets,'hero183/ember_brand.webp'))),canonical.sha256);
+console.log('SHR-ART-710-R1 exactly one 14510 B reviewed derivative; held rig byte-identical; master absent.');

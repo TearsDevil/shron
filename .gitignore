@@ -270,3 +270,8 @@ frontend/public/assets/069-adventures/*
 !/frontend/public/assets/category711/spell.webp
 !/frontend/public/assets/category711/curse.webp
 !/frontend/public/assets/category711/consumable.webp
+
+# SHR-ART-710-R1: only corrected derivative, never source or reserve.
+!/frontend/public/assets/art710-r1-approved/
+/frontend/public/assets/art710-r1-approved/*
+!/frontend/public/assets/art710-r1-approved/ember_brand.webp

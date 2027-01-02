@@ -371,3 +371,10 @@ frontend/public/assets/village315-private/*
 !/frontend/public/assets/art710-approved/parry.webp
 !frontend/build/art710Guard.mjs
 !frontend/build/art710-manifest.json
+
+# SHR-ART-710-R1: only corrected derivative, never source or reserve.
+!/frontend/public/assets/art710-r1-approved/
+/frontend/public/assets/art710-r1-approved/*
+!/frontend/public/assets/art710-r1-approved/ember_brand.webp
+!frontend/build/art710R1Guard.mjs
+!frontend/build/art710-r1-manifest.json

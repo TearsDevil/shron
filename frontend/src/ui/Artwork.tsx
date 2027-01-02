@@ -16,6 +16,7 @@ import {itemBases250,itemCode250,itemIcon250} from "./itemArt250";
 import {exactItemArt703} from "./art703";
 import {exactItemArt707} from "./art707";
 import {exactItemArt710} from "./art710";
+import {exactItemArt710R1} from "./art710R1";
 import {cudgelIcon267} from "./itemArt267";
 import {itemIcon273} from "./itemArt273";
 import {exactItemArt041} from "./art041";
@@ -146,6 +147,7 @@ export function Goods({code,name,rarity,artCode,variant,category,relicPhase,cudg
   // Exact owner-approved standalone rags art. Existing vector stays the first
   // fallback and the new raster is never used as another template’s proxy.
   const rags041=code==="rags"?["/assets/art041-approved/rags.webp","/assets/0519/rags.svg"]:[];
+  const approved710R1=exactItemArt710R1(code,variant??actualVariant,artCode);
   const approved710=exactItemArt710(code,variant??actualVariant,artCode);
   const approved707=exactItemArt707(code,variant??actualVariant,artCode);
   const approved703=exactItemArt703(code,variant??actualVariant,artCode);
@@ -154,7 +156,7 @@ export function Goods({code,name,rarity,artCode,variant,category,relicPhase,cudg
   const crusher062=code==="marsh_crusher"&&(!variant||variant===code)&&(!artCode||artCode===code)?marshCrusher062:undefined;
   // 273 tonic is a canonical base illustration, not a variant. It remains
   // the exact fallback after the newer owner-approved standalone cell.
-  const candidates=[...rags041,...(exact342?[exact342]:[]),...(village315?[village315]:[]),...(cudgelExact?[cudgelExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...(approved703?[approved703]:[]),...(approved707?[approved707]:[]),...(approved710?[approved710]:[]),...(accepted041?[accepted041]:[]),...(exact273?[exact273]:[]),...(crusher062?[crusher062]:[]),...keys.flatMap(key=>[
+  const candidates=[...rags041,...(exact342?[exact342]:[]),...(village315?[village315]:[]),...(cudgelExact?[cudgelExact]:[]),...(exact250?[exact250]:[]),...(buffyExact?[buffyExact]:[]),...(giftExact?[giftExact]:[]),...(nightExact?[nightExact]:[]),...(localVariant?[localVariant]:[]),...(approved703?[approved703]:[]),...(approved707?[approved707]:[]),...(approved710?[approved710]:[]),...(approved710R1?[approved710R1]:[]),...(accepted041?[accepted041]:[]),...(exact273?[exact273]:[]),...(crusher062?[crusher062]:[]),...keys.flatMap(key=>[
     ...(Object.hasOwn(variantArt161,key)?[variantArt161[key]]:[]),
     ...(Object.hasOwn(cells,key)?["atlas:"+cells[key]]:[]),...itemSources234s(key),
   ])];
