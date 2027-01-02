@@ -22,6 +22,8 @@ import "../styles/community097.css";
 import "../styles/community101.css";
 import "../styles/chest096.css";
 import "./worldBook702.css";
+import "./community702a.css";
+import {backdrop217} from "../game/sceneArt217";
 
 function whereabouts(r:ResidentPublic){
  if(r.status==="INFIRMARY")return "В лазарете";
@@ -46,12 +48,13 @@ export function CommunityModal(){
  const [tab,pick]=useState(()=>wantsWatch()?2:0);
  useEffect(resetWatch,[]);
  const [chosen,choose]=useState("");
+ const orderAnchor=useRef<HTMLDivElement>(null);
  const active=residents.find(r=>r.id===chosen);
  const here=residents.filter(r=>r.in_home&&r.is_online&&!r.away).length;
  const aid=residents.filter(r=>r.has_chill||r.status==="INFIRMARY").length;
  const open=rooms.filter(r=>r.is_unlocked);
  const chronicle=hut.world_flags.chronicle||[];
- return <GameWindow label="Община" className="community community097" data-art101="community" data-community702="true" onClose={close}>{dismiss=><>
+ return <GameWindow label="Община" className="community community097" data-art101="community" data-community702="true" data-community702a="true" onClose={close}>{dismiss=><>
    <Frame681 tone="leather" as="div" className="birch-card council097-board">
     <div className="night230-board-head">
       <GameHeading title="Община" eyebrow={`Жители · ${residents.length}/${hut.max_players}`}
@@ -64,9 +67,16 @@ export function CommunityModal(){
     ].map(([label,art],i)=><Action681 className="council-marker" key={i} aria-pressed={tab===i}
       onClick={()=>pick(i)} icon={<img src={art} alt=""/>}>{label}</Action681>)}</Nav681>
     {tab===0 && <>
-      {hut.night226&&<GameButton icon={<img src="/assets/058/watch.png" alt=""/>} onClick={()=>pick(2)}>{hut.phase==="DAY"&&hut.night226.morning?"Утренняя сводка":"Подготовка дозора"}</GameButton>}
-      <CommunityNeeds170/>
-      <CommunityOrders252/>
+      <section className="community702a-lodge" aria-label="Изба общины">
+       <img className="community702a-room" alt="" src={contentAsset147(backdrop217("izba")??"/assets/052/"+(hut.phase==="NIGHT"?"night":"day")+".jpg")}/>
+       <div className="community702a-lodge-actions">
+        <Action681 icon={<img src="/assets/058/watch.png" alt=""/>} onClick={()=>pick(2)}>{hut.phase==="DAY"&&hut.night226?.morning?"Утренняя сводка":hut.phase==="DAY"&&!hut.night226?"К коробейнику":"Ночной дозор"}</Action681>
+        <Action681 icon={<img src="/assets/shron217-private/icons/quest.webp" alt=""/>} onClick={()=>{const button=orderAnchor.current?.querySelector<HTMLButtonElement>(".orders252-summary");if(button?.getAttribute("aria-expanded")==="false")button.click();orderAnchor.current?.scrollIntoView({block:"start",behavior:"instant"});button?.focus({preventScroll:true});}}>Заказы</Action681>
+        <Action681 icon={<img src="/assets/041/chest.webp" alt=""/>} onClick={()=>pick(1)}>Общий ларь</Action681>
+       </div>
+       <Plate681 className="community702a-room-state">{hut.phase==="NIGHT"?"Ночные сутки":"Дневные сутки"} · На связи {here}</Plate681>
+      </section>
+      <div className="community702a-deeds"><CommunityNeeds170/><div ref={orderAnchor}><CommunityOrders252/></div></div>
       <section className="hut-residents">
       <div className="hut-section-heading"><h3><Plate681>Жители</Plate681></h3><span className="hut-chip">На связи · {here}</span>
         {aid>0&&<span className="hut-chip hut-danger">Нужна помощь · {aid}</span>}</div>

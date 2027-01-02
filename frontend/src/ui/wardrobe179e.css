@@ -44,3 +44,11 @@
 .legacy-appearance211a [role="group"] button { display:flex; flex-direction:column; align-items:center; min-width:0; gap:.2rem; color:inherit; background:#34281f; border:1px solid #816744; border-radius:.3rem; padding:.25rem; font-size:.75rem; }
 .legacy-appearance211a [role="group"] button[aria-pressed="true"] { border-color:#efcf8c; outline:1px solid #efcf8c; }
 .legacy-appearance211a [role="group"] img { max-width:100%; height:auto; border-radius:.25rem; }
+/* 702-A: the equipment alcove still owns its live skeletal rig, canonical
+   item overlays and exact server-selected slots. Portrait mode only applies
+   to the separate progression sheet; zoom uses the same real rig. */
+.tma-shell .ui096-inventory[data-gear702] .kit .wardrobe-stage179e{background:radial-gradient(ellipse at 51% 40%,#f1c58032 0%,#cf944512 36%,transparent 71%)}
+.tma-shell .ui096-inventory[data-gear702] .kit .wardrobe-floor179e{height:9%;bottom:3%;background:radial-gradient(ellipse,#080603c0,transparent 72%)}
+.tma-shell .ui096-inventory[data-gear702] .kit button[data-slot][aria-pressed=true]{outline:2px solid #efc47c;box-shadow:0 0 10px #9b63324d}
+.tma-shell .ui096-inventory[data-gear702] .kit button[data-slot] .kit681-slot-caption{font-family:Georgia,serif;font-size:.77rem;line-height:1.13}
+.kit-live179e[data-portrait702] .wardrobe-view179e:not(:modal) .wardrobe-label179e{display:none}

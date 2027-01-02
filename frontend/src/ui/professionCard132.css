@@ -10,3 +10,16 @@
 .profession132-head>span,.profession132 small{font-size:.75rem;color:#ddc397}
 .profession132-progress>.ui096-meter{flex:1 0 70px}
 .profession132 small{line-height:1.35}
+/* 702-A: one physical mastery ribbon; real server rank, cumulative XP and
+   relative progress, no fictitious profession stages or perk model. */
+.profession132{padding:4px 5px;border:0;background:linear-gradient(#2d2114b3,#1a130eba);min-width:0;}
+.profession132>summary{min-height:44px;padding:4px 8px;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 8px 12px stretch;color:#f0d4a4;font:700 1.02rem/1.12 Georgia,serif;flex-wrap:wrap}
+.profession702-mark{display:block;width:28px;height:28px;flex:none}
+.profession702-mark img{width:100%;height:100%;object-fit:contain}
+.profession132-list{display:grid;gap:5px;padding:5px 0 2px;min-width:0}
+.profession132-list>[data-profession-132]{display:grid;gap:5px;padding:7px 9px;min-width:0;border-image:var(--kit681-frame) 24 24 fill / 8px stretch;background:linear-gradient(90deg,#2e2016be,#1b140de0)}
+.profession132-head strong{font:650 .94rem/1.15 Georgia,serif;overflow-wrap:anywhere}
+.profession132-head>span,.profession132 small{font-size:.78rem;overflow-wrap:anywhere;color:#e0c99f}
+.profession132-progress>[data-kit681=meter]{flex:1 1 130px;min-width:0}
+.profession132-progress .kit681-meter-caption{font-size:.7rem;gap:3px}
+.profession132-progress .kit681-meter-track{min-height:12px}

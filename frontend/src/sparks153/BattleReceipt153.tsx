@@ -5,6 +5,7 @@ import type {Battle} from "../combat061/api";
 import {Goods} from "../ui/Artwork";
 import {Outcome084,OutcomeLoot084,OutcomeTurn084} from "../ui/Outcome084";
 import {TravelIcon} from "../ui/TrailIcon095";
+import {Meter681,Readout702} from "../ui/gameKit681/GameKit681";
 import {opponent153,positiveAmount153,receiptLife153,wounds153,type BattleReceipt153 as Receipt,type LifeOutcome153} from "./battleReceipt";
 import "./battleReceipt153.css";
 
@@ -27,21 +28,28 @@ export function BattleConsequences153({life}:{life?:LifeOutcome153}){
 export function BattleReceipt153({receipt,life,battle,region,objective,note,compact=false,adviceKey,adviceVitals,adviceGear}:{
  receipt:Receipt;life?:LifeOutcome153;battle?:Battle;region?:"mire"|"ridge"|"edge";
  objective?:string;note?:string;compact?:boolean;
- adviceKey?:string;adviceVitals?:{hp?:number;maxHp?:number};adviceGear?:ProjectedGear161|null;
+ adviceKey?:string;adviceVitals?:{hp?:number;maxHp?:number;stamina?:number;maxStamina?:number};adviceGear?:ProjectedGear161|null;
 }){
  const consequence=receiptLife153(receipt,life);
  const foeId=receipt.enemyId??consequence?.enemyId;
  const opponent=opponent153(foeId,receipt.enemyName??battle?.enemy.name);
  const resultNote=note?.trim();
  const cause=consequence?.cause?.trim();
+ const terminalBattle=battle&&battle.status!=="active"&&battle.status!=="ready"?battle:undefined;
+ const vitals=terminalBattle?.player??adviceVitals;
+ const finalKind=consequence?.severity==="death"?"death":receipt.kind;
  const loot=receipt.loot??(receipt.kind==="victory"&&battle?.status==="victory"&&battle.reward?[battle.reward]:[]);
- return <Outcome084 kind={receipt.kind} label={opponent} enemyId={foeId} region={region??"edge"}
+ return <Outcome084 kind={finalKind} label={opponent} enemyId={foeId} region={region??"edge"}
     note={resultNote||cause} compact={compact}>
    <div className="battle153-ledger" data-battle-receipt153={receipt.kind}>
     {cause&&resultNote&&cause!==resultNote&&<p><b>Причина:</b> {cause}</p>}
+    {vitals&&<div className="outcome702-vitals" aria-label={terminalBattle?"Состояние в конце боя":"Состояние героя"}>
+     {typeof vitals.hp==="number"&&typeof vitals.maxHp==="number"&&vitals.maxHp>0&&<Meter681 label="Здоровье" current={vitals.hp} max={vitals.maxHp}/>}
+     {typeof vitals.stamina==="number"&&typeof vitals.maxStamina==="number"&&vitals.maxStamina>0&&<Meter681 kind="stamina" label="Силы" current={vitals.stamina} max={vitals.maxStamina}/>}
+    </div>}
     <BattleConsequences153 life={consequence}/>
     {receipt.kind==="victory"&&loot.length>0&&<OutcomeLoot084 items={loot}/>}
-    {positiveAmount153(receipt.experience)&&<p><b>Опыт:</b> +{receipt.experience}</p>}
+    {positiveAmount153(receipt.experience)&&<Readout702 label="Опыт" value={`+${receipt.experience}`}/>}
     <OutcomeTurn084 battle={battle}/>
     {adviceKey&&<BattleAdvice161 resultKey={adviceKey} result={receipt.kind} vitals={adviceVitals??battle?.player} gear={adviceGear??battle?.loadout} damaged={!!consequence?.worn?.some(i=>i.conditionLost>0)}/>}
     {objective&&<p className="battle153-next"><TravelIcon name="road"/><span><b>Дальше:</b> {objective}</span></p>}

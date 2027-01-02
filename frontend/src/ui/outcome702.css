@@ -1,0 +1,29 @@
+/* Same real outcome, now a scene and a readable receipt. Outer action dock
+   remains the authoritative Journey/Hunt/story control, not a second award path. */
+.outcome702 .outcome084-banner{min-height:clamp(140px,44vw,220px);align-items:end;padding:14px 10px 11px;gap:9px}
+.outcome702 .outcome084-copy>strong{font-size:clamp(1.4rem,7vw,2rem);line-height:1.06}
+.outcome702 .outcome084-copy>small{font-size:.84rem}
+.outcome702 .outcome084-motif{width:36px;height:36px}
+.outcome702 .outcome084-motif svg{width:22px;height:22px}
+.outcome702[data-outcome084=death],.outcome702[data-outcome084=defeat]{--outcome084-edge:#8b6254;--outcome084-accent:#d9a28d}
+.outcome702[data-outcome084=death] .outcome084-banner::after,.outcome702[data-outcome084=defeat] .outcome084-banner::after{background:linear-gradient(180deg,#160f1260,#190f10b0 63%,#100b0af5)}
+.outcome702[data-outcome084=retreat] .outcome084-banner::after{background:linear-gradient(180deg,#33332c24,#211f1b50 54%,#110e0bef)}
+.outcome702[data-compact] .outcome084-banner{min-height:clamp(86px,23vw,132px);padding:9px}
+.outcome702[data-compact] .outcome084-copy>strong{font-size:clamp(1.18rem,5vw,1.5rem)}
+.outcome702[data-compact] .outcome084-motif{width:30px;height:30px}
+.outcome702 .outcome084-summary{padding:9px 8px}
+.outcome702 .outcome084-note{font-size:.92rem}
+.outcome702 .outcome702-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.outcome702-vitals:empty{display:none}
+.outcome702 .outcome702-vitals [data-kit681=meter]{min-width:0}
+.outcome702 .kit681-meter-caption{flex-wrap:wrap;gap:3px}
+.outcome702 .outcome084-loot ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));gap:5px}
+.outcome702 .outcome084-loot li{min-width:0;display:grid;justify-items:center;gap:4px;padding:5px 3px;text-align:center}
+.outcome702-loot-art{display:grid;justify-items:center;width:100%;min-width:0;gap:3px}
+.outcome702-loot-art .goods-label{overflow-wrap:anywhere;max-width:100%}
+.outcome702-loot-art b{font-weight:700;color:#f4d29e}
+.outcome702 .outcome084-loot .trait169-card{min-width:0;grid-column:1/-1}
+@media(max-width:360px){.outcome702 .outcome702-vitals{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:450px){.outcome702[data-compact] .outcome084-banner{min-height:72px}.outcome702 .outcome084-banner{min-height:114px}}
+/* Emergency whole-panel scroll for the existing story rail at large type/short height. */
+@media(max-height:420px){.story095-stage:has(.outcome702){display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}.story095-stage:has(.outcome702)>.story095-hud{flex:none}.story095-stage:has(.outcome702)>.story095-view{flex:1 0 0;min-height:0}.story095-stage:has(.outcome702)>.story095-dock[data-kit681]{flex:none;max-height:none;overflow:visible}}

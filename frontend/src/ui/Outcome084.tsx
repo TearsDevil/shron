@@ -10,12 +10,13 @@ import {Goods,itemName} from "./Artwork";
 import {GameMedallion} from "./GameUi096";
 import {TravelIcon,type TrailIconName} from "./TrailIcon095";
 import "./outcome084.css";
+import "./outcome702.css";
 
-export type OutcomeKind="victory"|"defeat"|"retreat"|"home"|"trophy";
+export type OutcomeKind="victory"|"defeat"|"death"|"retreat"|"home"|"trophy";
 type Region="mire"|"ridge"|"edge";
 type Focus={name:string;code?:string;art?:ReactNode;quantity?:number;guaranteed?:boolean};
-const title:Record<OutcomeKind,string>={victory:"Победа",defeat:"Поражение",retreat:"Отступление",home:"Возвращение в схрон",trophy:"Редкий трофей"};
-const motifs:Record<OutcomeKind,TrailIconName>={victory:"blade",defeat:"fire",retreat:"back",home:"home",trophy:"bag"};
+const title:Record<OutcomeKind,string>={victory:"Победа",defeat:"Поражение",death:"Гибель",retreat:"Отступление",home:"Возвращение в схрон",trophy:"Редкий трофей"};
+const motifs:Record<OutcomeKind,TrailIconName>={victory:"blade",defeat:"fire",death:"fire",retreat:"back",home:"home",trophy:"bag"};
 const arts={
  victory_mire:"/assets/042/bg_rotting_marsh.webp",
  victory_ridge:ridgeVictory,
@@ -39,8 +40,8 @@ export function Outcome084({kind,region,enemyId,label,trophy,compact=false,note,
  if(kind==="trophy"&&!trophy)return null;
  if(kind==="victory"&&!region)return null;
  const trophyArt=trophy?.art??(trophy?.code&&<Goods code={trophy.code} name={trophy.name}/>);
- const stem=kind==="victory"?(region==="mire"?"victory_mire":region==="ridge"?"victory_ridge":"victory_edge"):kind==="home"?"return_home":kind==="trophy"?"rare_trophy":kind;
- return <Frame681 as="section" tone="leather" className="outcome084" data-outcome084={kind} data-compact={compact||undefined} aria-label={title[kind]}>
+ const stem=kind==="death"?"defeat":kind==="victory"?(region==="mire"?"victory_mire":region==="ridge"?"victory_ridge":"victory_edge"):kind==="home"?"return_home":kind==="trophy"?"rare_trophy":kind;
+ return <Frame681 as="section" tone="leather" className="outcome084 outcome702" data-outcome084={kind} data-compact={compact||undefined} aria-label={title[kind]}>
   <div className="outcome084-banner">
    <PlaquePicture key={stem} stem={stem}/>
    <span className="outcome084-motif"><TravelIcon name={motifs[kind]}/></span>
@@ -79,7 +80,7 @@ export function OutcomeLoot084({items}:{items:readonly {code:string;name:string;
  const rows=items.filter(item=>item.quantity>0);
  return rows.length>0&&<section className="outcome084-loot" aria-label="Добыча">
    <h3>Добыча</h3><ul>{rows.map(item=><li key={item.variant??item.code}>
-    <Goods code={item.code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code} variant={item.variant}/> <b>×{item.quantity}</b>{displayRarity(item)!=="COMMON"&&<GameRarity code={displayRarity(item)}/>}<RareReveal169 rarity={displayRarity(item)}/><TraitCard169 trait={item.trait169} heading="Свойство находки"/>
+    <div className="outcome702-loot-art"><Goods code={item.code} name={item.name} rarity={displayRarity(item)} artCode={item.art_code} variant={item.variant}/> <b>×{item.quantity}</b></div>{displayRarity(item)!=="COMMON"&&<GameRarity code={displayRarity(item)}/>}<RareReveal169 rarity={displayRarity(item)}/><TraitCard169 trait={item.trait169} heading="Свойство находки"/>
    </li>)}</ul>
  </section>;
 }
@@ -87,6 +88,7 @@ export function OutcomeLoot084({items}:{items:readonly {code:string;name:string;
 function turnDetail(event:TurnEvent){
  if(event.target==="player"&&event.type==="damage"&&event.amount)return `Урон герою: ${event.amount}`;
  if(event.target==="player"&&event.type==="heal"&&event.amount)return `Вылечено здоровья: ${event.amount}`;
+ if(event.target==="player"&&event.type==="stamina"&&event.before!=null&&event.after!=null&&event.before!==event.after)return `Силы: ${event.before} → ${event.after}`;
  if(event.target==="item"&&event.code&&event.type==="item_debit"&&event.amount)return `${itemName(event.code)} · потрачено ${event.amount}`;
  if(event.target==="item"&&event.type==="wear"&&event.before!=null&&event.after!=null&&event.before!==event.after)
   return `${event.code?itemName(event.code):"Броня"} · прочность ${event.before} → ${event.after}`;

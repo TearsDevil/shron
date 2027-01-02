@@ -6,7 +6,7 @@ import {missingText220,needText220,type RecipeMaterial220} from "../workshop160/
 import "../styles/workshop220.css";
 
 export type RecipeCard220={id:string;name:string;art:string;variant?:string;rarity?:string;ready:boolean;reason?:string|null;variantLabel?:string;materials:readonly RecipeMaterial220[]};
-export function RecipeCards220({cards,busy,onChoose,label="Рецепты",empty="Подходящих рецептов нет."}:{cards:readonly RecipeCard220[];busy:boolean;onChoose:(id:string)=>void;label?:string;empty?:string}){
+export function RecipeCards220({cards,busy,onChoose,label="Рецепты",empty="Подходящих рецептов нет.",compact=false}:{cards:readonly RecipeCard220[];busy:boolean;onChoose:(id:string)=>void;label?:string;empty?:string;compact?:boolean}){
  const host=useRef<HTMLElement>(null);
  return <section ref={host} className="workshop220-catalog" aria-label={label} data-recipe-catalog220>
   <h3>{label} <small>{cards.length}</small></h3>
@@ -14,9 +14,11 @@ export function RecipeCards220({cards,busy,onChoose,label="Рецепты",empty
     data-recipe220={row.id} data-ready={row.ready} art={<Goods code={row.art} variant={row.variant} name={row.name} rarity={row.rarity} defer/>}
     rarity={row.rarity} disabled={busy} onClick={()=>onChoose(row.id)}>
     {row.variantLabel&&<small className="recipe-base">{row.variantLabel}</small>}
-    {row.materials.length>0&&<span className="recipe220-materials">{row.materials.map(m=><span key={m.code} data-missing={m.have<m.quantity}>
+    {row.materials.length>0&&(compact?<span className="recipe220-compact-materials">{[...row.materials].sort((a,b)=>Number(b.have<b.quantity)-Number(a.have<a.quantity)).slice(0,3).map(m=><span key={m.code} data-missing={m.have<m.quantity} title={itemName(m.code,m.name)+": "+needText220(m)}>
+      <Goods code={m.code} name={m.name} defer/><small aria-label={needText220(m)}>{m.have}/{m.quantity}{m.have<m.quantity?" ×":" ✓"}</small>
+    </span>)}{row.materials.length>3&&<small>+{row.materials.length-3} мат.</small>}</span>:<span className="recipe220-materials">{row.materials.map(m=><span key={m.code} data-missing={m.have<m.quantity}>
       <span>{itemName(m.code,m.name)}</span><small>{needText220(m)}</small>{m.have<m.quantity&&<small className="recipe220-shortage">{missingText220(m)}</small>}
-    </span>)}</span>}
+    </span>)}</span>)}
     <small className="recipe-availability" data-ready={row.ready}>{row.ready?"Можно изготовить":row.reason??"Пока недоступно"}</small>
    </GameItemTile>)}</div>:<p>{empty}</p>}
  </section>;

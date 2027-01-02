@@ -100,6 +100,12 @@ const marks={
  mire:{title:"Гнилая Топь",mark:"II",art:"/assets/042/bg_rotting_marsh.webp",open:"Расследование на старой гати.",done:"История старой гати завершена."},
  ridge:{title:"Сухой Кряж",mark:"III",art:"/assets/travel081-private/travel_ridge_foot.webp",open:"Следы ведут по тропам Кряжа.",done:"История Сухого Кряжа завершена."},
 } as const;
+// Artwork is restricted to the already-projected chapter; never a coming boss or hidden room.
+const chapterArtwork702A:Record<string,string>={
+ mire:"/assets/042/bg_rotting_marsh.webp",ridge:"/assets/travel081-private/travel_ridge_foot.webp",
+ graveyard:"/assets/042/bg_burnt_graveyard.webp",
+ shrine:"/assets/042/bg_ancient_sanctum.webp",
+};
 const goals:Record<ChronicleProjection097["objective"],[string,string,string]> = {
  forest:["Разведать Чернолесье","Поручение Борислава. Выбери путь на карте избы.","hearth"],
  recover:["Набраться сил","Отдохни в избе перед следующим выходом.","hearth"],
@@ -205,7 +211,7 @@ export function ChronicleBookModal(){
     {facts?.intro224&&rescueReplay224&&<RescueReplay224 intro={facts.intro224} onClose={()=>setRescueReplay224(false)}/>}
     {chapter==="goal"?<>
       {token&&<Village299 key={me.id} token={token}/>}
-      {facts?.campaign171?<CampaignBook171 campaign={facts.campaign171} away={facts.campaignAway171??!!facts.place} follow={facts.followGoal?()=>{close();facts.followGoal?.();}:undefined}/>:<section className="chron097-front" aria-label="Текущая цель">
+      {facts?.campaign171?<CampaignBook171 campaign={facts.campaign171} bookArt={chapterArtwork702A[facts.campaign171.chapter.id]} away={facts.campaignAway171??!!facts.place} follow={facts.followGoal?()=>{close();facts.followGoal?.();}:undefined}/>:<section className="chron097-front" aria-label="Текущая цель">
        <img key={cover} src={cover} alt="" width={440} height={160} decoding="async"/>
        <div><small>Сейчас</small>{facts?.navigation&&facts.followGoal
         ?<><h3>{facts.navigation.action}</h3><p>{facts.navigation.where} · {facts.projection.detail??facts.navigation.why}</p>

@@ -50,8 +50,8 @@ def known_history(item):
     if isinstance(modern,dict):
         fields={"kind","at","location","result","role","source","before","after","breaks","used","prevented","saves","guard","damage","wear","contacts","shieldWear"}
         entries=[{k:v for k,v in row.items() if k in fields and isinstance(v,(str,int,float))}
-                 for row in modern.get("events",[]) if isinstance(row,dict) and isinstance(row.get("kind"),str)][-40:]
-        result=dict(itemId=str(item.id),origin=modern.get("origin") or "Происхождение не записано",history=entries,notes=[])
+                 for row in (modern.get("events") if isinstance(modern.get("events"),list) else []) if isinstance(row,dict) and isinstance(row.get("kind"),str)][-40:]
+        result=dict(itemId=str(item.id),origin=modern["origin"] if isinstance(modern.get("origin"),str) and modern["origin"] else "Происхождение не записано",history=entries,notes=[])
         for name in ("creator","createdAt","journeys","repairs","breaks"):
             if name in modern and isinstance(modern[name],(str,int)):result[name]=modern[name]
         return result
@@ -59,13 +59,13 @@ def known_history(item):
         return None
     visible={"kind","at","source","before","after","category","owner","opponent","outcome","location","result","role"}
     events=[{k:v for k,v in row.items() if k in visible and isinstance(v,(str,int,float))}
-            for row in old.get("history",[]) if isinstance(row,dict) and isinstance(row.get("kind"),str)][-40:]
-    out=dict(itemId=str(item.id),origin=old.get("origin") or "Происхождение не записано",
+            for row in (old.get("history") if isinstance(old.get("history"),list) else []) if isinstance(row,dict) and isinstance(row.get("kind"),str)][-40:]
+    out=dict(itemId=str(item.id),origin=old["origin"] if isinstance(old.get("origin"),str) and old["origin"] else "Происхождение не записано",
              history=events,notes=[],historySource="legacy266")
     for key,source in (("creator","author"),("createdAt","createdAt"),("repairs","repairs"),("breaks","breaks")):
         if source in old and isinstance(old[source],(str,int)):
             out[key]=old[source]
-    trait=cudgel266.trait_id(item)
+    trait=cudgel266.trait_id(item) if isinstance(old.get("trait"),str) else None
     if trait in cudgel266.TRAITS:
         name,description=cudgel266.TRAITS[trait]
         out["notes"]=[dict(id=trait,trait=trait,name=name,text=description,status="known",effective="recorded_legacy")]

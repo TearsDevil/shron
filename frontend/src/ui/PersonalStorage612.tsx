@@ -1,4 +1,4 @@
-import {Action681,Slot681,Meter681,Frame681} from "./gameKit681/GameKit681";
+import {Action681,Slot681,Frame681} from "./gameKit681/GameKit681";
 import "./storage682.css";
 import "./visual678.css";
 import {useEffect,useRef,useState,type CSSProperties} from "react";
@@ -6,8 +6,9 @@ import {createPortal} from "react-dom";
 import {ApiResponseError,request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
 import type {InventoryItem} from "../types/game";
-import {GameButton,GameHeading,GameMedallion,GameMeter,GameNotice,GameRarity,GameWindow} from "./GameUi096";
+import {GameHeading,GameMedallion,GameNotice,GameWindow} from "./GameUi096";
 import {Goods,itemName} from "./Artwork";
+import {ItemPassport702} from "./ItemIdentity689";
 import "./personalStorage612.css";
 import "./personalStorage702.css";
 
@@ -105,14 +106,13 @@ export default function PersonalStorage612({token,playerId,open,setOpen,disabled
        {tab==="display"&&<p className="storage612-note">Вещи остаются в сундуке.</p>}
        <div className="storage630-cells storage702-grid" aria-label={tab==="chest"?"Ячейки личного сундука":tab==="display"?"Пять мест витрины":"Вещи рюкзака"}>{Array.from({length:displayCount},(_,i)=>{const item=ownItems[i];return <Slot681 key={item?.id??"empty-"+i} rarity={item?.display_rarity??item?.rarity} count={item&&item.quantity>1?item.quantity:undefined} broken={!!item&&item.max_durability>0&&item.durability===0} data-occupied={!!item||undefined} data-showcase={!!item&&"showcased" in item&&item.showcased||undefined} aria-pressed={!!item&&inspect===item.id} aria-label={item?title612(item):"Свободная ячейка "+(i+1)} disabled={!item||busy} onClick={()=>{if(item){setInspect(item.id);requestAnimationFrame(()=>document.querySelector(".storage702-selection")?.scrollIntoView({block:"nearest",behavior:"auto"}))}}}>{item?<Goods code={item.template_code} name={title612(item)} rarity={item.display_rarity??item.rarity} category={item.category} artCode={item.art_code} variant={item.equipment160?.id??item.genetics.equipment160} cudgelAppearance267={item.cudgelAppearance267} relicPhase={item.equipment160?.relic252?.phase} defer/>:<span aria-hidden="true">·</span>}</Slot681>})}</div>
        {picked?<Frame681 tone="leather" className="storage702-selection" data-storage630-inspected="true">
-       <div className="storage612-item-detail storage702-picked"><Goods code={picked.template_code} name={title612(picked)} rarity={picked.display_rarity??picked.rarity} category={picked.category} artCode={picked.art_code} variant={picked.equipment160?.id??picked.genetics.equipment160} cudgelAppearance267={picked.cudgelAppearance267} relicPhase={picked.equipment160?.relic252?.phase} defer/><div><strong>{title612(picked)}{picked.quantity>1?" × "+picked.quantity:""}</strong><GameRarity code={picked.display_rarity??picked.rarity}/>{picked.quality_score>0&&<p>Качество {picked.quality_score}</p>}{picked.max_durability>0&&<Meter681 label="Прочность" current={picked.durability} max={picked.max_durability} kind="wear"/>}</div></div>
+       <ItemPassport702 key={picked.id} item={picked} scope="owner" history={"history" in picked?picked.history as StoredHistory630:undefined} loadHistory={tab==="bag"}/>
        <div className="storage612-actions">{tab==="bag"?<Action681 tone="primary" disabled={locked||!data.admissionOpen||data.own.used>=data.capacity} onClick={()=>action("deposit",picked.id)}>Положить</Action681>:<><Action681 tone="primary" disabled={locked} onClick={()=>action("withdraw",picked.id)}>Забрать в рюкзак</Action681><Action681 disabled={locked||(!("showcased" in picked&&picked.showcased)&&(!data.admissionOpen||ownDisplay.length>=data.displayCapacity))} onClick={()=>action("showcased" in picked&&picked.showcased?"hide":"show",picked.id)}>{"showcased" in picked&&picked.showcased?"Снять с витрины":"Выставить на витрину"}</Action681></>}</div>
-       {"history" in picked&&!!picked.history&&<StoredMemory630 history={picked.history as StoredHistory630}/>}
        </Frame681>:<p className="storage702-empty">{ownItems.length?"Выбери вещь для осмотра.":tab==="display"?"Витрина пуста. Выстави вещь из сундука.":tab==="chest"?"Сундук пуст. Вклад — из рюкзака.":"В рюкзаке нет доступных вещей."}</p>}
        {data.own.used===0&&(confirmRelease?<div className="storage612-confirm"><p>Освободить пустой сундук и убрать именную табличку?</p><Action681 tone="danger" disabled={locked} onClick={()=>action("release")}>Да, освободить</Action681><Action681 disabled={busy} onClick={()=>setConfirmRelease(false)}>Отмена</Action681></div>:<Action681 disabled={locked} onClick={()=>setConfirmRelease(true)}>Освободить пустое место</Action681>)}
        </>:<><p className="storage612-note">Чужая витрина · только осмотр.</p>
        <div className="storage630-cells storage702-grid" aria-label="Пять мест чужой витрины">{Array.from({length:data.displayCapacity},(_,i)=>{const item=selectedSlot.display.find(x=>x.position===i+1),key="public-"+selectedSlot.slot+"-"+(i+1);return <Slot681 key={key} rarity={item?.rarity} count={item&&item.quantity>1?item.quantity:undefined} data-occupied={!!item||undefined} disabled={!item||busy} aria-pressed={!!item&&inspect===key} aria-label={item?title612(item):"Свободное место "+(i+1)} onClick={()=>setInspect(key)}>{item?<Goods code={item.template_code} name={title612(item)} rarity={item.rarity} category={item.category} defer/>:"·"}</Slot681>})}</div>
-       {selectedSlot.display.map(item=>inspect==="public-"+selectedSlot.slot+"-"+item.position&&<Frame681 tone="leather" className="storage702-selection" key={item.position}><div className="storage612-item-detail storage702-picked"><Goods code={item.template_code} name={title612(item)} rarity={item.rarity} category={item.category} defer/><div><strong>{title612(item)}</strong><GameRarity code={item.rarity}/>{item.quality_score>0&&<p>Качество {item.quality_score}</p>}{item.max_durability>0&&<Meter681 label="Прочность" current={item.durability} max={item.max_durability} kind="wear"/>}</div></div></Frame681>)}
+       {selectedSlot.display.map(item=>inspect==="public-"+selectedSlot.slot+"-"+item.position&&<Frame681 tone="leather" className="storage702-selection" key={item.position}><ItemPassport702 item={item} scope="showcase"/></Frame681>)}
        {!selectedSlot.display.length&&<p>На витрине пока пусто.</p>}</>}
       </>}
     </section>
@@ -123,5 +123,3 @@ export default function PersonalStorage612({token,playerId,open,setOpen,disabled
   </>}</GameWindow>,document.body)}
  </>;
 }
-
-function StoredMemory630({history:h}:{history:StoredHistory630}){return <details className="storage630-history"><summary>Память вещи</summary><p>{h.origin||"Происхождение не установлено"}{h.creator?" · Мастер: "+h.creator:""}</p><p>{[typeof h.journeys==="number"?"Походы: "+h.journeys:"",typeof h.repairs==="number"?"Ремонты: "+h.repairs:"",typeof h.breaks==="number"?"Поломки: "+h.breaks:"",typeof h.transfers==="number"?"Передачи: "+h.transfers:""].filter(Boolean).join(" · ")||"Число прежних событий не установлено."}</p>{h.creation&&<p>{h.creation.site} · качество {h.creation.quality} · {h.creation.materials?.map(m=>m.name+(m.geneName?" ("+m.geneName+")":"")).join(", ")}</p>}{h.notes?.map((n,i)=><p key={i}><b>{n.name}</b> {n.text} {n.currentText}</p>)}{h.history?.length?<ol>{h.history.map((v,i)=><li key={i}>{v.kind} {[v.location,v.result].filter(Boolean).join(" · ")} {v.before!==undefined&&v.after!==undefined?`${v.before} → ${v.after}`:""}</li>)}</ol>:<p>Записей пока нет.</p>}</details>}

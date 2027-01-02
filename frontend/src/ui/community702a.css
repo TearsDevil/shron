@@ -1,0 +1,49 @@
+/* 702A sheet 10: a real lodge/stock-board and a physical quote, not a fake free market.
+   Assets already in the live runtime. No hidden conditions, prices, or new item art. */
+.community[data-community702a] .community702a-lodge{position:relative;isolation:isolate;min-height:clamp(200px,33dvh,280px);padding:9px 5px 6px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;overflow:hidden;border:1px solid #9a774c;box-shadow:inset 0 0 20px #000;background:#211810}
+.community[data-community702a] .community702a-room{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:-2}
+.community[data-community702a] .community702a-lodge:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#180e08dd,transparent 42%,#1b100955);z-index:-1}
+.community[data-community702a] .community702a-lodge-actions{display:grid;grid-template-columns:1fr;gap:6px;align-items:start;align-self:stretch}
+.community[data-community702a] .community702a-lodge-actions button[data-kit681=action]{width:max-content;max-width:100%;min-height:44px;justify-self:end;padding:5px 12px;box-shadow:0 4px 9px #080603dd}
+.community[data-community702a] .community702a-lodge-actions button[data-kit681=action]:nth-child(2){justify-self:start}
+.community[data-community702a] .community702a-lodge-actions button img{width:26px;height:26px;object-fit:contain}
+.community[data-community702a] .community702a-room-state{align-self:start;max-width:100%;white-space:normal}
+.community[data-community702a] .community702a-deeds{display:grid;gap:5px;margin:6px 0 10px}
+.community[data-community702a] :is(.needs170,.orders252){margin:0;border:0;background:none;padding:0;min-width:0}
+.community[data-community702a] :is(.needs170-summary,.orders252-summary)[data-kit681=action] .kit681-action-text{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;text-align:left;gap:7px;width:100%}
+.community[data-community702a] :is(.needs170-summary,.orders252-summary)[data-kit681=action] small{display:block;font-size:.76rem}
+.community[data-community702a] :is(.needs170-detail,.orders252-bodies){border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 26 fill / 10px stretch;padding:12px;gap:9px}
+.community[data-community702a] .orders252-cost[data-deficit=true] small{color:#ffc39a}
+.community[data-community702a] .needs170-material[data-kit681=action] .kit681-action-text{display:flex;gap:7px;align-items:center;width:100%;text-align:left;min-width:0}
+.community[data-community702a] .needs170-material[data-kit681=action] .goods{flex:0 0 46px}
+.community[data-community702a] .kin button.kin702-person{min-height:58px}
+.peddler168.market702a .market702a-stall{position:relative;isolation:isolate;display:grid;gap:6px;min-width:0;padding:6px;min-height:132px;align-content:end;background:linear-gradient(0deg,#1b100a,#27180cbb),url('/assets/shron219-private/ui/dialog-dark.webp') center/cover;border:1px solid #957047;overflow:hidden}
+.market702a .market702a-scene{position:absolute;z-index:-1;inset:0 0 10px;display:flex;align-items:center;justify-content:center;gap:9px;background:radial-gradient(ellipse at 50% 40%,#8c603856,#160d07bd 75%);pointer-events:none}
+.market702a .market702a-scene img{width:36%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 6px #000a);opacity:.88}
+.market702a .market702a-name{justify-self:center;max-width:100%;font:700 1.25rem/1.15 Georgia,serif;text-align:center;white-space:normal}
+.market702a .peddler168-time{background:#180e08e8;padding:6px;color:#f5d7a6}
+.market702a .market702a-shelf-heading{display:flex;justify-content:space-between;align-items:baseline;gap:5px;flex-wrap:wrap;margin:6px 0 0;font:700 1.13rem/1.2 Georgia,serif;color:#f1d7a8}
+.market702a .market702a-shelf-heading small{font: .78rem/1.2 system-ui,sans-serif;color:#bfab8f}
+.peddler168.market698.market702a .peddler168-list.market702a-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.market702a .market702a-offer[data-kit681=slot]{display:grid;grid-template-rows:auto 1fr;width:100%;min-width:0;max-width:100%;min-height:126px;text-align:center;padding:5px;gap:4px;background:#21180f;box-shadow:inset 0 0 12px #000b;outline-offset:-2px;border:1px solid #826142;border-radius:4px;font:inherit;color:#e8d6bb}
+.market702a .market702a-offer[data-kit681=slot] .kit681-slot-art{width:100%;height:clamp(63px,20vw,90px);min-height:0;background:#1b120bf0;display:flex;justify-content:center;align-items:center;position:relative}
+.market702a .market702a-offer .goods{min-width:0;display:block}
+.market702a .market702a-offer .goods .socket{width:clamp(53px,17vw,79px);height:clamp(53px,17vw,79px)}
+.market702a .market702a-offer .goods-label{display:none}
+.market702a .market702a-offer .kit681-slot-caption{display:grid;gap:4px;align-content:start;min-width:0;max-width:100%;white-space:normal;text-align:center;font: .86rem/1.25 Georgia,serif;overflow-wrap:anywhere}
+.market702a .market702a-offer .kit681-slot-caption strong{font:700 .91rem/1.2 Georgia,serif}
+.market702a .market702a-shelf-price{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;flex-wrap:wrap;color:#eace9a;font: .73rem/1.18 system-ui,sans-serif}
+.market702a .market702a-shelf-price .socket{width:22px!important;height:22px!important}
+.market702a .market702a-offer small{font:.72rem/1.25 system-ui,sans-serif;color:#f2c0a3}
+.market702a .market702a-offer[data-ready=true] small{color:#cee3b7}
+.market702a .market702a-offer:focus-visible,.market702a .market702a-offer:active{outline:2px solid #ffd384;box-shadow:0 0 10px #e6a94b55}
+.market702a .market702a-quote{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+.peddler168.market698.market702a .market702a-quote>.peddler168-detail-head,.market702a .market702a-give{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:5px;color:#f2dbb0;text-align:center;overflow-wrap:anywhere;padding:9px 6px;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 fill / 10px stretch}
+.market702a .market702a-quote h3{font:700 1.05rem/1.2 Georgia,serif;color:#f5d9a5;margin:0}
+.market702a .market702a-give .goods{display:grid;justify-items:center;gap:3px;min-width:0;white-space:normal}
+.market702a .market702a-give .goods .socket{width:65px;height:65px}
+.market702a .market702a-give .goods .goods-label{display:none}
+.market702a .market702a-give strong{font:700 .93rem/1.25 Georgia,serif}
+.market702a .market702a-lack{color:#ffbd9d}
+.market702a .market702a-quote-state{font-size:.77rem;line-height:1.25}
+@container(max-width:15rem){.peddler168.market698.market702a .peddler168-list.market702a-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.market702a .market702a-quote{grid-template-columns:repeat(2,minmax(0,1fr))}.market702a .market702a-quote h3{font-size:.91rem}.market702a .market702a-offer .kit681-slot-caption strong{font-size:.88rem}}

@@ -5,14 +5,15 @@ import {useForeground136} from "../lifecycle/foreground136";
 import {useGameStore} from "../store/useGameStore";
 import {Goods,itemName} from "./Artwork";
 import {Action681 as GameButton} from "./gameKit681/Action681";
-import {Frame681} from "./gameKit681/GameKit681";
-import {GameHeading,GameNotice,GameRarity} from "./GameUi096";
+import {Frame681,Slot681,Plate681} from "./gameKit681/GameKit681";
+import {GameNotice,GameRarity} from "./GameUi096";
 import {RecipeComparison160} from "./Workshop160";
 import {MapMaterialCard163} from "./MapMaterialCard163";
 import {RecipeTracking160,useTrackedRecipe160} from "./RecipeTracking160";
 import {finishTracked160} from "../workshop160/tracking";
 import "../styles/workshop160.css";
 import "../styles/peddler168.css";
+import "./community702a.css";
 
 const groups=[
  ["all","Все товары"],["basic","Основные"],["rotating","Сменные"],["regional","Местные"],["rare","Редкости"],["trust","Особый обмен"],
@@ -102,9 +103,12 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
    }
  },[feedback,lastPurchase,me.id]);
  const note=actualCategory==="RIDDLE"?"Береста поможет изучить рецепт на верстаке.":actualCategory==="CONSUMABLE"?"Расходуется в подходящей игровой ситуации.":actualCategory==="RESOURCE"?"Материал для ремесла.":undefined;
- return <section className="peddler168 market698" aria-label="Лавка коробейника" aria-busy={busy} ref={pane}>
-   <GameHeading title="Бродячий коробейник" eyebrow={`День ${hut.day_number} · ${offers.length} предложений`} art={<img alt="" src="/assets/042/basket.webp"/>}/>
-   <div className="peddler168-time"><span>{countdown}</span>{special>0&&<span className="peddler168-rare-mark">Редкое в продаже · {special}</span>}</div>
+ return <section className="peddler168 market698 market702a" aria-label="Лавка коробейника" aria-busy={busy} ref={pane}>
+   <header className="market702a-stall" aria-label="Прилавок коробейника">
+    <div className="market702a-scene" aria-hidden="true"><img src="/assets/042/basket.webp" alt=""/><img src="/assets/shron217-private/props/firewood.webp" alt=""/></div>
+    <Plate681 className="market702a-name">Бродячий коробейник</Plate681>
+    <div className="peddler168-time"><span>День {hut.day_number} · {offers.length} предложений</span><span>{countdown}</span>{special>0&&<span className="peddler168-rare-mark">Редкое в продаже · {special}</span>}</div>
+   </header>
    {feedback&&!offer&&<GameNotice className="peddler168-reaction">Коробейник: {feedback.startsWith("Получено:")?`«По рукам. ${feedback}»`:feedback}</GameNotice>}
    {!offer&&shortages.length>0&&<GameNotice>«Вижу, хвороста у тебя хватает. Не обязательно идти за каждым клочком снова». {shortages.map(code=><GameButton key={code} tone="quiet" disabled={busy} onClick={()=>{select(code);setLastPurchase(null);}}>Посмотреть обмен: {itemName(code)}</GameButton>)}</GameNotice>}
    {!offer||!selected?<><details className="peddler168-filter"><summary>Раздел · {groups.find(([id])=>id===group)?.[1]}</summary><div role="group" aria-label="Разделы лавки">{groups.map(([id,label])=><GameButton key={id} aria-pressed={id===group} onClick={e=>{chooseGroup(id);const d=e.currentTarget.closest("details");if(d)d.open=false;}}>{label} · {id==="all"?offers.length:offers.filter(([,row])=>fallbackKind(row)===id).length}</GameButton>)}</div></details>
@@ -112,27 +116,30 @@ export function Peddler168({busy,feedback,purchase}:{busy:boolean;feedback:strin
      {affordable?"Показать весь раздел":"По карману · "+inReach.length}
     </GameButton>
     {!visible.length&&<p role="status">{affordable&&grouped.length?"Сейчас обменять нечего. Открой весь раздел, чтобы узнать цену.":"В этом разделе сегодня ничего нет."}</p>}
-    <div className="peddler168-list">{visible.map(([code,row])=>{
+    <h3 className="market702a-shelf-heading">На прилавке <small>{visible.length} предложений</small></h3>
+    <div className="peddler168-list market702a-shelf">{visible.map(([code,row])=>{
       const known=knownRiddle(code,me);
       const lack=Math.max(0,row.price_qty-purse(row));
       const level=row.item?.rarity??row.rarity;
-      return <GameButton key={code} data-peddler168-offer={code} className="peddler168-offer" data-ready={!known&&!row.locked_reason&&row.stock>0&&!lack} onClick={()=>{select(code);setLastPurchase(null);}}>
+      const status=known?"Уже известно":row.locked_reason?"Особое условие":row.stock<1?"Раскупили":lack?"Не хватает "+lack:"В наличии · "+row.stock;
+      return <Slot681 key={code} rarity={level} count={row.quantity??1} data-peddler168-offer={code} className="market702a-offer" data-ready={!known&&!row.locked_reason&&row.stock>0&&!lack}
+       aria-label={row.name+" · "+row.price_qty+" × "+itemName(row.price_code)+" · "+status} onClick={()=>{select(code);setLastPurchase(null);}}
+       caption={<><strong>{row.name}</strong><span className="market702a-shelf-price"><Goods code={row.price_code}/><b>{row.price_qty} × {itemName(row.price_code)}</b></span><small>{status}</small></>}>
        <Goods code={code} artCode={row.item?.art_code} category={row.item?.category??row.reward_category} variant={code} name={row.name} rarity={level} defer/>
-       <span className="peddler168-offer-meta"><GameRarity code={level}/><b>{row.price_qty} × {itemName(row.price_code)}</b><small>{known?"Уже известно":row.locked_reason?"Особое условие":row.stock<1?"Раскупили":lack?"Не хватает "+lack:"В наличии · "+row.stock}</small></span>
-      </GameButton>;
+      </Slot681>;
     })}</div>
    </>:<article className="peddler168-detail" aria-label={offer.name} data-peddler168-detail={selected}>
     <GameButton className="peddler168-back" onClick={()=>{select(null);showSource(null);}}>‹ Все предложения</GameButton>
-    <div className="peddler168-detail-head">{actualCategory==="RESOURCE"?<GameButton className="peddler168-item-info" aria-label={"Применение и источники: "+offer.name} onClick={()=>showSource(selected)}><Goods code={selected} artCode={art} category={actualCategory} variant={selected} name={offer.name} rarity={rarity}/></GameButton>:<Goods code={selected} artCode={art} category={actualCategory} variant={selected} name={offer.name} rarity={rarity}/>}
-     <div><GameRarity code={rarity}/><small>{offer.region?regionNames[offer.region]:"Схрон"} · {groups.find(([id])=>id===fallbackKind(offer))?.[1]}</small><b>Осталось: {offer.stock}</b></div></div>
+    <div className="market702a-quote"><section className="peddler168-detail-head" aria-label="Получишь"><h3>Получишь</h3>{actualCategory==="RESOURCE"?<GameButton className="peddler168-item-info" aria-label={"Применение и источники: "+offer.name} onClick={()=>showSource(selected)}><Goods code={selected} artCode={art} category={actualCategory} variant={selected} name={offer.name} rarity={rarity}/></GameButton>:<Goods code={selected} artCode={art} category={actualCategory} variant={selected} name={offer.name} rarity={rarity}/>}
+     <div><GameRarity code={rarity}/><small>{offer.region?regionNames[offer.region]:"Схрон"} · {groups.find(([id])=>id===fallbackKind(offer))?.[1]}</small><b>Осталось: {offer.stock}</b><span>Количество: {offer.quantity??1}</span></div></section><section className="market702a-give" aria-label="Отдашь"><h3>Отдашь</h3><Goods code={offer.price_code}/><strong>×{required} · {payName}</strong><small>В сумке: <b data-peddler168-owned>{available}</b></small>{shortage>0&&<small className="market702a-lack">Не хватает: <b data-peddler168-shortage>{shortage}</b></small>}</section></div>
     {meta?.description||offer.description?<p>{meta?.description??offer.description}</p>:null}
     {(meta?.purpose??offer.purpose??(!meta?.description&&!offer.description?note:undefined))&&<p className="peddler168-purpose">{meta?.purpose??offer.purpose??note}</p>}
     {meta?.slot&&<RecipeComparison160 productLabel="В лавке" stats={meta.stats??{}} slot={meta.slot} items={me.inventory} wornStats={book?.worn_stats161}
       product={{name:offer.name,art,variant:selected,rarity,durability:meta.durability,trait169:meta.trait169}}/>}
     <Frame681 tone="leather" className="peddler168-price" aria-label="Цена обмена">
-     <h3>За товар нужно</h3>
+     <h3>Материал обмена</h3>
      <GameButton className="peddler168-material" data-peddler168-source={offer.price_code} onClick={()=>showSource(offer.price_code)}><Goods code={offer.price_code}/><span>×{required}<small>Где добыть?</small></span></GameButton>
-     <div className="peddler168-counts"><span>У тебя: <b data-peddler168-owned>{available}</b></span>{shortage>0&&<span>Не хватает: <b data-peddler168-shortage>{shortage}</b></span>}</div>
+
      {!shortage&&!already&&!offer.locked_reason&&offer.stock>0&&<p className="market698-left">После обмена останется {available-required} × {payName}</p>}
      {(shortage>0||pendingTitle)&&selectedId&&<RecipeTracking160 recipeId={selectedId} name={offer.name} needs={[{code:offer.price_code,quantity:required}]}/>}
     </Frame681>

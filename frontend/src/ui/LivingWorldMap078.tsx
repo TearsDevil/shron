@@ -266,6 +266,11 @@ export default function LivingWorldMap({preparation261Enabled=false,departureNot
    map.center(point.point.x*W,point.point.y*H,Math.max(1.28,map.view.zoom),.43);
   // Only selection and viewport resize refocus the camera, never a pan/pinch frame.
  },[visible,activeId,map.view.width,map.view.height]);
+ const zoomMap702A=(step:number)=>{
+  const v=map.view;
+  if(v.width<=1||v.scale<=0)return;
+  map.center((v.width*.5-v.x)/v.scale,(v.height*.49-v.y)/v.scale,Math.max(1,Math.min(2.4,v.zoom+step)),.49);
+ };
  const closeSheet=()=>{setMaterial(undefined);openProfile(undefined);setSelection(undefined);setSheetDrag(0);swipe.current=undefined;};
  const select=(point:ScreenPoint)=>setSelection(point.id);
  const onCancel=()=>{if(material)setMaterial(undefined);else if(current)closeSheet();else home();};
@@ -276,7 +281,7 @@ export default function LivingWorldMap({preparation261Enabled=false,departureNot
   performance.mark("shron-map:base-paint");
   setBaseReady(true);
  };
- return createPortal(<section hidden={!visible} className="world079" data-first-route142={firstRoute||undefined} data-world-readonly163={readOnly||undefined} aria-label={readOnly?"Карта текущего пути":"Живая карта долины"} role="dialog" aria-modal={visible||undefined} tabIndex={-1}
+ return createPortal(<section hidden={!visible} className="world079" data-world702a data-first-route142={firstRoute||undefined} data-world-readonly163={readOnly||undefined} aria-label={readOnly?"Карта текущего пути":"Живая карта долины"} role="dialog" aria-modal={visible||undefined} tabIndex={-1}
   onKeyDown={e=>{if(e.key==="Escape"&&!(e.target as HTMLElement).closest("dialog[open]")){e.stopPropagation();onCancel();}}}>
   <div ref={map.surface} className="world079__map" data-render={baseReady?"private-art":render} data-renderer={render} data-world-part={conditions?.part} data-world-weather={conditions?.weather} data-zoom={map.view.zoom.toFixed(3)}
    data-offset-x={map.view.x.toFixed(2)} data-offset-y={map.view.y.toFixed(2)} {...map.gestures}>
@@ -356,11 +361,15 @@ export default function LivingWorldMap({preparation261Enabled=false,departureNot
    })}
   </div>
   <div ref={topBar} className="world079__top">
-   <h2>Карта долины{readOnly&&<small>Текущий поход · просмотр</small>}</h2>
+   <h2><Plate681>Карта долины</Plate681>{readOnly&&<small>Текущий поход · просмотр</small>}</h2>
    {conditions&&<WorldBadge130 conditions={conditions} location="map"/>}
    <button ref={closeButton} type="button" aria-label={readOnly?"Закрыть карту пути":"Закрыть карту"} onClick={closeMap}>✕</button>
   </div>
   <div ref={controls} className="world079__controls">
+   {!current&&<>
+    <button type="button" data-world702-zoom="out" onClick={()=>zoomMap702A(-.3)} disabled={map.view.zoom<=1.001} aria-label="Отдалить карту">−</button>
+    <button type="button" data-world702-zoom="in" onClick={()=>zoomMap702A(.3)} disabled={map.view.zoom>=2.399} aria-label="Приблизить карту">+</button>
+   </>}
    {readOnly&&journey?<button type="button" onClick={()=>{
       const place=located.find(p=>p.id===journey.currentId);if(place){setSelection(place.id);map.center(place.point.x*W,place.point.y*H,Math.max(1.28,map.view.zoom),.43);}
     }} aria-label="Показать текущее место">◆ Здесь</button>:
@@ -388,17 +397,17 @@ export default function LivingWorldMap({preparation261Enabled=false,departureNot
     <button className="world079__sheet-close" aria-label="Свернуть сведения" type="button" onClick={closeSheet}>⌄</button>
    </header>
    {!!departureNotice&&!readOnly&&!browseRegion&&<p className="world065__notice" data-road-rejected065 role="status">{departureNotice}</p>}
-   <div ref={brief} className="world093__brief">
+   <div ref={brief} className="world093__brief" role="region" tabIndex={0} aria-label="Сведения о выбранной области">
+    {current.locked&&<p className="world093__lock">{current.locked}</p>}
     {durationOpen&&travelDurations.length>1&&<fieldset className="world065__durations" aria-label="Дальность похода">
       <legend>Дальность похода</legend>
       {travelDurations.map(d=><label key={d.mode} data-road-duration065={d.mode}><input type="radio" name="road-duration065" checked={selectedDuration?.mode===d.mode}
        disabled={busy} onChange={()=>{setDuration({stop:current.id,mode:d.mode});setDurationOpen(false);}}/><span>{d.label}</span></label>)}
     </fieldset>}
     {current.id===storyGoal&&storyObjective&&<p className="world093__intro" data-campaign171-map-objective data-expanded><b>{storyObjective.action}</b>{storyObjective.where.replace(/^Карта\s*·\s*/iu,"").trim()!==current.title&&<><br/>{storyObjective.where}</>}</p>}
-    {current.intro&&<p className="world093__intro" data-expanded>{current.intro}</p>}
+    {current.intro&&!(current.id===storyGoal&&storyObjective?.action.trim()===current.intro.trim())&&<p className="world093__intro" data-expanded>{current.intro}</p>}
     {!readOnly&&!!here?.length&&<MapResidents players={here} onPick={openProfile}/>}
     {journey&&<JourneyMapNotes163 journey={journey} selection={current.id}/>}
-    {current.locked&&<p className="world093__lock">{current.locked}</p>}
     {!current.locked&&!browseRegion&&trackedStops.includes(current.id)&&<p className="world160__gather" data-material-sheet160>Здесь можно искать сырьё для отслеживаемого рецепта.</p>}
     {!!requirements.length&&<section className="world141__requirements" aria-label="Условия маршрута" data-expanded={details||undefined}>
      <header><strong>{complete===requirements.length?"Все условия выполнены":"Условия маршрута"}</strong><small>{complete}/{requirements.length}{complete<requirements.length&&" · Осталось "+(requirements.length-complete)}</small></header>

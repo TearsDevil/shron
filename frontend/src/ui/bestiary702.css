@@ -1,0 +1,65 @@
+/* 702-A: existing native book, specimen and observation layers. No new art. */
+[data-art101=bestiary].b702-book{
+ background:radial-gradient(ellipse at 50% 20%,#504132,#241d16 70%);
+ gap:5px; min-width:0; overflow:auto; scrollbar-width:thin;
+}
+.b702-book .b084-cover{flex:none; border-radius:3px; min-width:0}
+.b702-book .b084-cover h2{overflow-wrap:anywhere; font-size:clamp(1.02rem,5vw,1.55rem)}
+[data-art101=bestiary].b702-book .b084-folio{
+ background:#231e18; padding:0; border:1px solid #85694b; border-radius:4px;
+ flex:1 1 auto; min-height:60px; max-height:none;
+}
+.b702-book .b084-leaf{max-width:none;text-align:left}
+.b702-book .b702-specimen{
+ min-width:0; min-height:clamp(210px,38dvh,340px); margin:0;
+ display:flex; flex-direction:column-reverse; justify-content:flex-end; align-items:center; padding:7px 5px;
+ background:radial-gradient(ellipse at 50% 54%,#66553c,#231d17 75%);
+ background-size:cover; background-position:center;
+ border-bottom:2px solid #8e7251;
+}
+.b702-book .b097-plate::before{display:none}
+.b702-book .b097-specimen{width:100%; text-align:center; min-width:0}
+.b702-book .b702-name{display:block; width:fit-content; max-width:100%; margin:auto; padding:7px 17px}
+.b702-book .b702-name h4{margin:0; max-width:none; font-size:clamp(1.08rem,5vw,1.6rem);text-wrap:balance; color:#f7e3bb; line-height:1.08}
+.b702-book .b097-specimen .b097-habitat{color:#e2d5b5; margin:4px 0 0; text-shadow:0 1px 3px #090b07}
+.b702-book .b097-habitat span{color:#e2c184}
+.b702-book .b097-plate .b084-seal{top:auto; bottom:9px;right:9px; transform:none;z-index:1}
+.b702-book .b084-portrait-frame{width:100%;height:clamp(155px,31dvh,290px); border:0; margin:2px auto;box-shadow:none}
+.b702-book .b084-portrait-frame .b084-border-art{display:none}
+[data-art101=bestiary].b702-book .b084-portrait-frame .b084-portrait{width:96%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 7px #0b0d09a3)}
+.b702-book .b097-plate .b084-shape{width:76%;height:clamp(155px,31dvh,290px);margin:0}
+.b702-book .b702-record{color:#35251c; background:#d7c09d var(--field-leaf) center/100% auto repeat-y; padding:9px 12px; min-width:0}
+.b702-book .b702-record .b084-progress{margin:0 0 .55rem}
+.b702-book .b702-record .b097-annotation{border-top:1px solid #986d47; margin:.4rem 0; padding-top:.4rem}
+.b702-book .b702-specimen-rail{display:flex; flex:none; gap:5px; min-width:0; scrollbar-width:thin}
+[data-art101=bestiary].b702-book .b702-specimen-rail button{
+ flex:0 0 clamp(48px,15vw,68px); height:clamp(54px,18vw,76px); min-width:44px; padding:2px;
+ display:grid; grid-template-rows:minmax(0,1fr) auto; gap:1px; justify-items:center; overflow:hidden; border-radius:3px;
+ background:radial-gradient(ellipse,#544534,#24211b);
+}
+.b702-specimen-rail button img,.b702-specimen-rail button .b084-shape{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;margin:0;filter:none}
+.b702-specimen-rail button span{font-size:.7rem;line-height:1;color:#f6deae}
+[data-art101=bestiary].b702-book .b702-specimen-rail button[aria-current=page]{outline:1px solid #e9b669;outline-offset:-2px;background:#694727}
+[data-art101=bestiary].b702-book .b702-specimen-rail button[aria-current=page]::before{display:none}
+.b702-book .b084-pages{flex:none; min-width:0}
+@media(max-height:520px){
+ .b702-book .b702-specimen{min-height:140px}
+ .b702-book .b084-portrait-frame,.b702-book .b097-plate .b084-shape{height:130px;min-height:100px}
+ [data-art101=bestiary].b702-book .b702-specimen-rail button{height:48px;flex-basis:48px}
+ .b702-book .b084-cover>img{display:none}
+ [data-art101=bestiary].b702-book .b084-cover{grid-template-columns:44px minmax(0,1fr) 44px}
+}
+.b702-book .b097-plate .b084-private-shape{width:76%;height:clamp(155px,31dvh,290px);margin:0;object-fit:contain}
+@media(max-height:520px){.b702-book .b097-plate .b084-private-shape{height:130px;min-height:100px}}
+.b702-book .b084-leaf{display:flex;flex-direction:column;min-height:100%}
+.b702-book .b702-record{flex:1}
+.b702-book .b702-specimen{overflow:hidden;flex:none;padding-bottom:11px}
+.b702-book .b084-portrait-frame{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;min-width:0;overflow:hidden}
+[data-art101=bestiary].b702-book .b084-portrait-frame .b084-portrait{min-width:0;min-height:0;max-height:100%;max-width:100%}
+.b702-book [data-known=false] .b702-specimen{background:radial-gradient(ellipse at 50% 53%,#746550,#2a251b 78%)}
+.b702-book .b084-shape{filter:drop-shadow(0 1px 2px #bba27b75)}
+/* Loading/error/empty states remain paper, rather than dark text on scenery. */
+[data-art101=bestiary].b702-book .b084-folio:not(.b084-entry){
+ background:#d7c09d var(--field-leaf) center/100% auto repeat-y;
+ color:#32261b;padding:12px;
+}

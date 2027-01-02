@@ -49,20 +49,23 @@ export function campaignChapterLabel217(chapter:Campaign171["chapter"]){
 }
 declare const __DV_REVIEW_309__: boolean;
 declare const __DV_REVIEW_298__: boolean;
-export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;follow?:()=>void;away?:boolean}){
+export function CampaignBook171({campaign,follow,away,bookArt}:{campaign:Campaign171;follow?:()=>void;away?:boolean;bookArt?:string}){
  const c=campaign;
  // Shared chapter numbers (II/IV/V) intentionally also contain room chapters.
  // Projected order, not a guessed chapter index, identifies the last fact.
  const last=c.steps.at(-1), previous=c.steps.at(-2);
+ // Compact reading mode does not invent or persist a new chapter state.
+ const questions=c.investigation227?.questions?.filter(q=>!bookArt||q.trim()!==c.goal?.why.trim())??[];
  const previousText=[previous,last].filter((step):step is NonNullable<typeof last>=>!!step)
   .map(step=>step.summary??step.title).filter((text,index,rows)=>rows.indexOf(text)===index);
- return <article className="campaign171-book" data-shron217-art={shron217PrivateArt||undefined} aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete}>
+ return <article className="campaign171-book" data-shron217-art={shron217PrivateArt||undefined} aria-label="Последний очаг" data-campaign171-chapter={c.chapter.id} data-complete171={c.complete} data-worldbook702a={!!bookArt||undefined}>
    <header className="campaign171-book-head">
      <NavigationArt217 name="quest" fallback={<HearthSigil171/>}/><div><h2>Последний очаг</h2></div>
    </header>
+   {bookArt&&<div className="campaign702a-cover"><img key={bookArt} src={bookArt} alt="" decoding="async" onError={e=>{e.currentTarget.hidden=true;}}/></div>}
    <h3 className="campaign217-chapter">{campaignChapterLabel217(c.chapter)}</h3>
    {typeof __DV_REVIEW_298__!=="undefined"&&__DV_REVIEW_298__&&<a href={typeof __DV_REVIEW_309__!=="undefined"&&__DV_REVIEW_309__?"/review/dv309.html":"/review/dv298.html"} target="_blank" rel="noopener noreferrer" style={{color:"#efce93"}}>Деревня, которой не было · Отдельная сюжетная проба</a>}
-   {c.purpose276&&<p className="purpose276">{c.purpose276}</p>}
+   {c.purpose276&&(bookArt?<details className="campaign179ux-notes campaign702a-purpose"><summary>О главе</summary><p className="purpose276">{c.purpose276}</p></details>:<p className="purpose276">{c.purpose276}</p>)}
    {roomChapterLabels[c.chapter.id]&&<p className="campaign217-branch">{c.chapter.id!=="herbalist"?c.chapter.title+" · ":""}Связь с главой {roman[c.chapter.number]??c.chapter.number}</p>}
    <div className="campaign217-progress"><small>Этапы задания</small><CampaignProgress171 campaign={c}/></div>
    <section className="campaign171-task" aria-labelledby="campaign171-task-title">
@@ -83,7 +86,7 @@ export function CampaignBook171({campaign,follow,away}:{campaign:Campaign171;fol
    {!!c.steps.length&&<details className="campaign179ux-notes"><summary>Записи всех пройденных этапов</summary><ol className="campaign171-steps">{c.steps.map(step=><li key={step.id}><span aria-hidden="true">✓</span><strong>{step.title}</strong>{step.summary&&<p>{step.summary}</p>}</li>)}</ol></details>}
    <section data-investigation227 aria-labelledby="investigation227-title">
     <h4 id="investigation227-title">Что мы знаем</h4>
-    {c.investigation227?.questions?.length?<details className="campaign179ux-notes" open><summary>Открытые вопросы</summary><ul>{c.investigation227.questions.map(q=><li key={q}>{q}</li>)}</ul></details>:null}
+    {questions.length?<details className="campaign179ux-notes" open><summary>Открытые вопросы</summary><ul>{questions.map(q=><li key={q}>{q}</li>)}</ul></details>:null}
     {!!(c.investigation227?.facts??c.clues).length&&<details className="campaign179ux-notes"><summary>Улики и известные связи</summary><dl>{(c.investigation227?.facts??c.clues).map((a,i)=><div key={a.title+":"+i}><dt>{a.title}<EvidenceBadge175 row={a}/></dt><dd>{a.text}</dd>{a.refutedBy&&<dd className="evidence175-refutation">Опровержение: {a.refutedBy}</dd>}</div>)}</dl></details>}
     {!!(c.investigation227?.characters??c.characters).length&&<details className="campaign179ux-notes"><summary>Известные персонажи</summary><dl>{(c.investigation227?.characters??c.characters).map((a,i)=><div key={a.name+":"+i}><dt>{a.name}</dt><dd>{a.text}</dd></div>)}</dl></details>}
     {!!c.investigation227?.recent.length&&<details className="campaign179ux-notes"><summary>Последние события</summary><dl>{c.investigation227.recent.map((a,i)=><div key={a.title+":"+i}><dt>{a.title}</dt><dd>{a.text}</dd></div>)}</dl></details>}

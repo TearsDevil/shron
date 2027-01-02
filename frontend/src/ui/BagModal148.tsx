@@ -1,4 +1,3 @@
-import {TraitCard169} from "./Trait169";
 import {displayRarity,raritySort160} from "./rarity160";
 import {pendingBagFocus160} from "./gearPrepIntent160";
 import {itemFlavor144} from "../narrative129/reading144";
@@ -9,14 +8,13 @@ import "../styles/treasures074.css";
 import {ItemInfo} from "./Practice";
 import { Goods, AtlasCell, itemName } from "./Artwork";
 import {Maintain} from "./Maintain";
-import {Cudgel266} from "./Cudgel266";
 import React, { memo, useEffect, useMemo, useState } from "react";
 import {GameButton,GameMedallion,GameHeading,GameMeter,GameItemTile,GameHint,GameRarity,GameWindow,GameConfirm} from "./GameUi096";
 import {TravelIcon} from "./TrailIcon095";
 import {Frame681,Action681,Slot681,Plate681,Nav681} from "./gameKit681/GameKit681";
 import "./inventory681.css";
 import "./workshop702Surfaces.css";
-import {ItemIdentity689} from "./ItemIdentity689";
+import {ItemPassport702} from "./ItemIdentity689";
 import {EquipmentHero097,savedPortrait097} from "./EquipmentHero097";
 import {approvedLooks} from "./approvedLooks211a";
 import {request} from "../api/client";
@@ -234,14 +232,9 @@ export const BagModal: React.FC = () => {
       {!visible.length&&<p className="ui096-inventory-empty">{gear?"Нет подходящих вещей":"В мешке пусто"}</p>}
       {item&&<div key={item.id} ref={inspection}><Frame681 as="div" tone="leather" className="inspect-item" role="region" aria-label="Карточка предмета">
         <div className="item-note-heading inv081-item-heading">
-          <div className="item-note-title">
-            <strong className={`rarity-${displayRarity(item)}`}><ItemArt096 item={item}/>{item.quantity>1&&<b> ×{item.quantity}</b>}</strong>
-            <div className="ui096-item-stamps"><GameRarity code={displayRarity(item)}/>{item.equipped_slot&&<small className="worn-mark">{item.expedition_item&&item.equipped_slot!==item.equip_slot?"Прежнее размещение":"Надето"}</small>}</div>
-          </div>
           <GameMedallion className="fold-item" aria-label="Свернуть описание" title="Свернуть описание" icon={<TravelIcon name="close"/>} onClick={fold}/>
         </div>
-        {equippable&&item.max_durability>0&&<ItemIdentity689 item={item}/>}
-        {(!material||item.category!=="RESOURCE")&&<ItemInfo item={item} items={items}/>}
+        <ItemPassport702 item={item} loadHistory actions={<>
         {(equippable||salvageable||!!(item.expedition_item&&item.equipped_slot))&&<div className="inv081-item-actions">
           {!specialRepair266&&!sleeping251&&equippable&&item.durability<item.max_durability&&<Maintain item_id={item.id} showCost/>}
           {!specialRepair266&&!sleeping251&&item.buffyNeedle245&&<Maintain item_id={item.id} buffyNeedle/>}
@@ -253,12 +246,13 @@ export const BagModal: React.FC = () => {
         </div>}
         {gear&&!preview&&trySlot(item)&&<GameButton disabled={busy} onClick={()=>{setPreviewId(item.id);kitPanel.current?.scrollIntoView({block:"start"});}}>Примерить</GameButton>}
         {part&&salvageable&&<GameButton tone="quiet" disabled={busy} onClick={()=>askConfirm("component")}>Снять деталь</GameButton>}
+        </>}>
+        {(!material||item.category!=="RESOURCE")&&<ItemInfo item={item} items={items}/>}
         {item.template_code==="ash_dust"?<p className="item-note-summary">Сырьё для починки некоторых вещей.</p>:
           item.category==="RESOURCE"&&<p className="item-note-summary">Ремесленный материал</p>}
         {item.template_code==="story_buffy_swallow"&&<p className="item-note-summary">Оберег на шею. На обычной переправе один раз за поход помогает сохранить до двух сил.</p>}
         {item.expedition_item&&item.equipped_slot&&item.equipped_slot!==item.equip_slot&&<GameHint label="Прежнее размещение">Освободи место в рюкзаке и перемести вещь в правильный слот.</GameHint>}
         {item.expedition_item&&<p className="item-note-summary">{item.equip_slot?"Защищает от ветра на Кряже, пока не сломана; не занимает руку, место брони или сумы.":"Используется из рюкзака в сюжетном событии."}</p>}
-        {item.equipment160?.history&&<details className="bench-extra"><summary>История и происхождение</summary><p>{item.equipment160.history}</p>{item.equipment160.source&&<p>{item.equipment160.source}</p>}</details>}
         {item.equipment160?.relic252&&<div className="item-note-summary" data-relic252-detail>
           <strong>{item.equipment160.relic252.phase}</strong>
           {item.equipment160.relic252.price&&<p>{item.equipment160.relic252.price}</p>}
@@ -275,11 +269,7 @@ export const BagModal: React.FC = () => {
           {material.repair&&<p>Подходит для починки снаряжения.</p>}
         </details>}
         {weaponDisabled&&item.category==="WEAPON"&&<small>Мёртвая кисть: оружие недоступно</small>}
-        <TraitCard169 item={item}/>
-        {managedCudgel266&&<Cudgel266 key={item.id} itemId={item.id} readOnly disabled={busy}/>}
-        {!!item.genetics.perks?.length&&<div className="ui096-perks">
-          <GameHint label="Особенности предмета">{item.genetics.perks.map(p=>p.name).join(" · ")}</GameHint>
-        </div>}
+        </ItemPassport702>
         {confirm&&salvageable&&<GameConfirm title={valuable?"Разобрать ценную вещь?":"Разобрать вещь?"}
           description={(valuable?"Редкий предмет восстановить нельзя. ":"")+itemCaption(item)+(confirm==="component"&&part?". Вернётся: "+part.name+" ×1. Остальное пропадёт.":". Предмет будет разобран.")}
           ok={valuable?"Разобрать редкую":"Разобрать"} busy={busy||(confirm==="component"&&!part)} onCancel={()=>askConfirm(null)} onConfirm={()=>void perform(async()=>{await salvageItem(item.id,confirm==="component",valuable);askConfirm(null)})}/>}

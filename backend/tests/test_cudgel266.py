@@ -79,6 +79,10 @@ async def test_native_lifecycle(test_client,monkeypatch):
     part1=a.json()["result"]["partId"]
     assert part1==b.json()["result"]["partId"]
     assert len((await get())["parts"])==1
+    endpoint=f"/crafting/item-passport/{ids[0]}"
+    before_notice=await client.get(endpoint,headers=h)
+    assert before_notice.status_code==200 and before_notice.json()["propertyNotice"] is None
+    assert (await client.get(endpoint,headers=h2)).status_code==404
     up=await request("upgrade",ids[0],[part1])
     monkeypatch.setattr(settings,"enable_cudgel266_new_naming",False)
     paused=await get();assert not next(i for i in paused["items"] if i["id"]==ids[0])["canUpgrade"]
@@ -90,6 +94,13 @@ async def test_native_lifecycle(test_client,monkeypatch):
     assert next(i for i in (await get())["items"] if i["id"]==ids[0])["trait"]==c.TRAIT
     assert next(i for i in u.json()["items"] if i["id"]==ids[0])["cudgelAppearance267"]=="donor"
     assert next(i for i in u.json()["snapshot"]["me"]["inventory"] if i["id"]==ids[0])["cudgelAppearance267"]=="donor"
+    confirmed=await client.get(endpoint,headers=h)
+    assert confirmed.status_code==200 and confirmed.json()["propertyNotice"]["name"]==c.TRAIT
+    uuid.UUID(confirmed.json()["propertyNotice"]["eventId"])
+    assert (await client.get(endpoint,headers=h)).json()==confirmed.json()
+    assert "donors" not in str(confirmed.json()) and "threshold" not in str(confirmed.json()) and "noticeOwner" not in str(confirmed.json())
+    named_history=next(i for i in (await get())["items"] if i["id"]==ids[0])["history"]
+    assert not any({"noticeOwner","eventId","propertyId"} & row.keys() for row in named_history)
     # Admission is closed; existing earned receipt, donor manufacture and repair still work.
     # Legendary piece does not enter generic salvage or bypass priced repair.
     assert (await client.post("/crafting/salvage",headers=h,json={"item_id":ids[0]})).status_code==409
@@ -120,6 +131,10 @@ async def test_native_lifecycle(test_client,monkeypatch):
         row=next(i for i in ch.items if str(i.id)==ids[0]);row.durability-=1
         await db.commit()
         assert sum(i.quantity for i in ch.items if i.template_code=="bog_amber")==2
+    repaired=await client.get(endpoint,headers=h)
+    assert repaired.status_code==200 and repaired.json()["history"]["repairs"]==1
+    assert repaired.json()["propertyNotice"]==confirmed.json()["propertyNotice"]
+    assert repaired.json()["itemId"]==ids[0]
     monkeypatch.setattr(settings,"enable_cudgel266",False)
     assert not (await get())["enabled"]
     assert (await send(rep)).status_code==404

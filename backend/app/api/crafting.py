@@ -3,7 +3,7 @@ from __future__ import annotations
 from app.domains.world import grave173
 import uuid
 from typing import Any, Literal
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +13,7 @@ from app.core.game_data import game_data_manager
 from app.domains.crafting import equipment160, workshop125, ridge_gear163, economy167, cudgel266
 from app.domains.crafting.service import CraftingService, _add_resource_stack
 from app.domains.hut.service import HutService, publish_resident, serialize_item
-from app.models.game import Character
+from app.models.game import Character, Item
 from app.ws.manager import ws_manager
 router = APIRouter(prefix="/crafting", tags=["crafting"])
 class CraftRequest(BaseModel):
@@ -65,6 +65,37 @@ async def get_crafting_book(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     return await CraftingService.get_crafting_book(db, user_id)
+@router.get("/item-passport/{item_id}")
+async def item_passport702(item_id: uuid.UUID, response: Response, user_id: uuid.UUID=Depends(get_current_user_id), db: AsyncSession=Depends(get_db)):
+    """A read-only projection for an exact, currently accessible owned inventory row.
+    Stored/custody rows are excluded by the existing ORM guards; public showcases
+    never route here. No rule counters or hidden unlock conditions are serialized.
+    """
+    from app.domains.hut.personal_storage612 import known_history
+    response.headers["Cache-Control"] = "private, no-store"
+    item = await db.scalar(select(Item).join(Character, Character.id == Item.owner_char_id).where(
+        Character.user_id == user_id, Item.id == item_id, Item.hut_id == Character.hut_id, Item.quantity > 0))
+    if item is None:
+        raise HTTPException(404, "Вещь не найдена")
+    history = known_history(item)
+    notice = None
+    raw = (item.genetics or {}).get(cudgel266.META)
+    if history and isinstance(raw, dict) and isinstance(raw.get("trait"),str) and cudgel266.exact(item):
+        known = cudgel266.trait_id(item)
+        events = raw.get("history")
+        event = next((r for r in reversed(events if isinstance(events,list) else [])
+                      if isinstance(r, dict) and r.get("kind") == "Именование" and
+                      r.get("propertyId") == known and r.get("noticeOwner") == str(item.owner_char_id) and isinstance(r.get("eventId"), str)), None)
+        if event and known in cudgel266.TRAITS:
+            try:
+                event_id = str(uuid.UUID(event["eventId"]))
+            except ValueError:
+                pass
+            else:
+                name, description = cudgel266.TRAITS[known]
+                notice = dict(eventId=event_id, name=name, text=description)
+    return dict(itemId=str(item.id), history=history, propertyNotice=notice)
+
 @router.get("/legacy266")
 async def legacy266_get(user_id: uuid.UUID=Depends(get_current_user_id), db: AsyncSession=Depends(get_db)):
     char, rooms = await CraftingService._load_char_with_rooms(db,user_id)

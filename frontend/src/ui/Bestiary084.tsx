@@ -16,6 +16,9 @@ import {Goods} from "./Artwork";
 import {GameButton,GameMedallion} from "./GameUi096";
 import "./bestiary084.css";
 import "./bestiary101.css";
+import "./bestiary702.css";
+import {Plate681} from "./gameKit681/GameKit681";
+import ridgeLandscape from "../ridge067/art/ridge_terrain_main.webp";
 
 type Hunt={encounters:number;wins:number;milestone:number|null;nextMilestone:number|null;milestones:number[];notes?:{at:number;kind:string;text:string}[]};
 type Entry={hunt?:Hunt;huntTrophy?:TrophyProgress;id:string;known:boolean;title?:string;lore?:string;guide?:string|readonly string[];encountered?:boolean;victory?:boolean;encounters?:number;wins?:number;studied?:boolean;trophy?:{code:string;name:string;owned:boolean}};
@@ -65,11 +68,17 @@ function Picture({entry}:{entry:Entry}){
  const portrait=entry.known&&Object.hasOwn(portraits,entry.id)?portraits[entry.id]:null;
  const decorated=privateArt&&portrait?root+portrait+".webp":null;
  const [failed,fail]=useState(false),[fallbackFailed,failFallback]=useState(false);
- if(!entry.known) return <><DetailArt asset="05_bestiary_unknown_silhouette" className="b084-private-shape"/><Shape/></>;
+ if(!entry.known) return <Shape/>;
  const fallback=Object.hasOwn(fallbackPortraits,entry.id)?fallbackPortraits[entry.id]:null;
  if(!decorated||failed)return fallback&&!fallbackFailed&&!(failed&&fallback===decorated)?
    <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" alt="" src={fallback} decoding="async" onError={()=>failFallback(true)}/></div>:<Shape/>;
  return <div className="b084-portrait-frame"><DetailArt asset="04_bestiary_enemy_frame" className="b084-border-art"/><img className="b084-portrait" src={decorated} alt="" decoding="async" onError={()=>fail(true)}/></div>;
+}
+
+function Thumbnail({entry}:{entry:Entry}){
+ const [failed,fail]=useState(false);
+ const src=!failed&&entry.known&&Object.hasOwn(fallbackPortraits,entry.id)?fallbackPortraits[entry.id]:null;
+ return src?<img src={src} alt="" loading="lazy" decoding="async" onError={()=>fail(true)}/>:<Shape/>;
 }
 
 const huntStages:Record<number,string>={
@@ -130,6 +139,7 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
  const page=state.entries[index];
  const known=page?.known===true;
  const habitat=known&&Object.hasOwn(habitats,page.id)?habitats[page.id]:undefined;
+ const landscape=habitat?.includes("Топи")||habitat==="Гнилая Топь"?"/assets/042/bg_rotting_marsh.webp":habitat?.includes("Кряже")||habitat==="Сухой Кряж"?ridgeLandscape:habitat==="Заросшая опушка"?"/assets/042/bg_forest_camp.webp":undefined;
  const lore=known?(page.lore??page.hunt?.notes?.find(note=>note.kind==="behavior"&&note.at<=(page.hunt?.milestone??0))?.text):undefined;
  const foundHuntTrophy=known&&page.huntTrophy&&page.huntTrophy.owned>0?page.huntTrophy:undefined;
  const turn=(i:number)=>{if(!state.entries.length)return;direction.current=i<index?"previous":"next";setIndex(Math.max(0,Math.min(state.entries.length-1,i)));};
@@ -139,7 +149,7 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)turn(index+(dx<0?1:-1));
  };
- return <div className="b084-book b085-full b097-book" data-art101="bestiary" data-art={privateArt?"private":"public"} aria-label="Бестиарий">
+ return <div className="b084-book b085-full b097-book b702-book" data-art101="bestiary" data-art={privateArt?"private":"public"} aria-label="Бестиарий">
   <header className="b084-cover">
    <GameMedallion ref={returnButton} className="b085-head-button" onClick={back} aria-label="Вернуться в летопись">‹</GameMedallion>
    <DetailArt key={state.pending?"cover":"open"} asset={state.pending?"01_bestiary_book_closed":"02_bestiary_book_open"} fallback="/assets/041/book.webp"/>
@@ -149,21 +159,20 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
   {state.pending?<p role="status" className="b084-folio">Открываем книгу…</p>:
    state.error?<div className="b084-folio"><p>Не удалось открыть книгу.</p><GameButton onClick={()=>retry(x=>x+1)}>Попробовать ещё раз</GameButton></div>:
    !page?<p className="b084-folio">Пока нет записей.</p>:<>
-   <nav ref={activeList} className="b084-bookmarks" aria-label="Закладки">{state.entries.map((e,i)=><button type="button" key={e.id} aria-current={i===index?"page":undefined}
-    aria-label={e.known?(e.title||"Запись "+(i+1)):"Закрытая страница "+(i+1)} data-known={e.known} onClick={()=>turn(i)}>{e.victory?"◆":e.known?"✧":"·"} {i+1}</button>)}</nav>
    <article ref={leaf} className="b084-folio b084-entry" data-known={page.known} aria-live="polite"
     onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={()=>{start.current=undefined;}}>
     <div key={page.id} className="b084-leaf" data-direction={direction.current}>
-     <figure className="b097-plate">
+     <figure className="b097-plate b702-specimen" data-landscape={!!landscape} style={landscape?{backgroundImage:"linear-gradient(180deg,#101a1666,#0f151041 50%,#18140ebf),url("+landscape+")"}:undefined}>
       <div className="b084-seal" data-victory={!!page.victory}>{(page.studied)&&<DetailArt className="b084-wax-art" asset="06_bestiary_studied_wax_seal"/>}{page.studied?"Изучен":page.victory?"Побеждён":page.encountered?"Встречен":known?"Открыт":"Запечатано"}</div>
       <Picture key={page.id} entry={page}/>
       <figcaption className="b097-specimen">
-       <h4>{known?(page.title||"Обитатель"):"Неизвестный обитатель"}</h4>
+       <Plate681 className="b702-name"><h4>{known?(page.title||"Обитатель"):"Неизвестный обитатель"}</h4></Plate681>
        {habitat&&<p className="b097-habitat"><span aria-hidden="true">⌖</span> <b>Места обитания:</b> {habitat}</p>}
       </figcaption>
      </figure>
+     <div className="b702-record">
      {known?<><p className="b084-progress">Сюжет · Встречи: {page.encounters??0} · Победы: {page.wins??0}</p>
-      {lore&&<section className="b097-annotation" aria-label="История и повадки"><h5>История и повадки</h5><p>{lore}</p></section>}
+      {lore&&<section className="b097-annotation" aria-label="История и повадки"><h5>Наблюдения</h5><p>{lore}</p></section>}
       {page.guide&&<section className="b087-guide b097-annotation" aria-label="Открытые сведения"><h5>Особенности</h5>
        {(typeof page.guide==="string"?[page.guide]:page.guide).map((note,i)=><p className="b084-guide" key={i}>{note}</p>)}
       </section>}
@@ -176,8 +185,11 @@ export default function Bestiary084({token,viewer,requested,back,close}:{token:s
       </section>}
       {page.hunt&&<HuntProgress hunt={page.hunt} guide={page.guide} lore={lore} foundTrophy={!!foundHuntTrophy}/>}</>:
       <p className="b097-unwritten">Лист пока пуст. Запись появится после знакомства с обитателем.</p>}
+     </div>
     </div>
    </article>
+   <nav ref={activeList} className="b084-bookmarks b702-specimen-rail" aria-label="Закладки">{state.entries.map((e,i)=><button type="button" key={e.id} aria-current={i===index?"page":undefined}
+    aria-label={e.known?(e.title||"Запись "+(i+1)):"Закрытая страница "+(i+1)} data-known={e.known} onClick={()=>turn(i)}><Thumbnail entry={e}/><span aria-hidden="true">{e.victory?"◆":e.known?"✧":"?"} {i+1}</span></button>)}</nav>
    <nav className="b084-pages" aria-label="Перелистнуть страницу">
     <GameMedallion aria-label="Предыдущая страница" onClick={()=>turn(index-1)} disabled={index===0}><DetailArt asset="09_bestiary_page_prev_button"/>‹</GameMedallion>
     <output>{index+1} / {state.entries.length}</output>

@@ -100,3 +100,65 @@
 .character201-oath211{min-width:0;padding:8px 10px;border-left:2px solid #b68b53;background:#74503026;color:#ead8ba;font:13px/1.35 system-ui,sans-serif;overflow-wrap:anywhere}
 .character201-oath211 strong{font:600 15px Georgia,serif;color:#f1ce95}.character201-oath211 p{margin:4px 0}.character201-oath211 .ui096-button{min-height:44px;width:100%;margin-top:5px}
 .character201-home-benefits{display:grid;gap:4px;padding:8px;margin:6px 0;background:#29251d;border:1px solid #aa895b66;border-radius:9px;color:#eddaae}.character201-home-benefits small{line-height:1.35;overflow-wrap:anywhere;font-size:12px;color:#e9d8bd}
+/* 702-A: native progression leaf with physical existing surfaces. Hero
+   portrait is the exact saved look; the same live rig opens on examination. */
+.tma-shell .oak-modal.character201[data-hero702]{border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 fill / 11px stretch;border-radius:0;background:linear-gradient(#261910cd,#19140fe0),url('/assets/041/oak.webp') center/cover;color:#f2e1c0;padding:7px}
+.character201[data-hero702] .character201-body{gap:6px;padding:4px}
+.character201[data-hero702] .ui096-heading{background:linear-gradient(#2d2119c9,#2d2119e8),url('/assets/041/oak.webp') center/cover;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 8px 14px stretch;border:1px solid transparent;padding:5px 11px;min-width:0}
+.character201[data-hero702] .ui096-heading-copy{min-width:0;overflow-wrap:anywhere;}
+.character201[data-hero702] .ui096-heading-copy h2{font-size:1.32rem;line-height:1.12;overflow-wrap:anywhere;text-align:left}
+.character201[data-hero702] .ui096-heading .wax-close{min-width:44px;min-height:44px}
+.character702-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:5px 8px;padding:8px 10px}
+.character702-vitals .kit681-meter-caption{font:650 .76rem/1.2 Georgia,serif}
+.character702-vitals .kit681-meter-track{min-height:14px}
+.character702-vitals [data-kit681=sparks]{grid-column:1/-1;justify-content:center}
+.character702-vitals .character702-sparks img{width:19px;height:19px}
+.character201[data-hero702] .character201-overview{grid-template-columns:minmax(100px,.9fr) minmax(0,1.15fr);padding:10px 9px;border:1px solid transparent;border-image:var(--kit681-frame) 32 30 fill / 9px stretch;background:#251c15 url('/assets/shron217-private/panels/journal_backplate.webp') center/cover;gap:9px}
+.character201[data-hero702] .character201-model.kit{height:clamp(112px,33vw,156px);max-height:none;min-height:0}
+.character201[data-hero702] .character201-model .wardrobe-stage179e:not(:modal *){min-height:0;background:transparent}
+.character201[data-hero702] .character201-model .wardrobe-stage179e .kit-hero097{width:100%;height:auto;aspect-ratio:1;max-width:148px;margin:0;position:relative;border:9px solid transparent;border-image:url('/assets/card681-frames/iron.webp') 34 / 7px stretch}
+.character201[data-hero702] .character201-model .wardrobe-stage179e .kit-hero097 img{width:100%;height:100%;object-fit:cover;aspect-ratio:1;border-radius:50%}
+.character201[data-hero702] .character201-model .wardrobe-view179e:not(:modal) .wardrobe-floor179e{display:none}
+.character201[data-hero702] .character201-level{justify-content:flex-start;align-items:baseline;flex-wrap:wrap}
+.character201[data-hero702] .character201-level span{font:700 1.05rem/1.2 Georgia,serif;color:#ebd2a5}
+.character201[data-hero702] .character201-level strong{font:700 2rem/1 Georgia,serif;}
+.character201[data-hero702] .character201-xp{font:650 .83rem/1.2 Georgia,serif;flex-wrap:wrap;overflow-wrap:anywhere}
+.character702-xp-meter .kit681-meter-caption{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.character702-xp-meter .kit681-meter-track{min-height:15px;}
+.character201[data-hero702] .character201-equipment[data-kit681=action]{min-height:44px;width:100%;font-size:.85rem}
+.character201[data-hero702] .character201-state summary{min-height:44px}
+.character201[data-hero702] .character201-stats>header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;padding:7px 10px;background:none;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 8px 12px stretch}
+.character201[data-hero702] .character201-stats h3{font-size:1.05rem}
+.character201[data-hero702] .character201-points{font-size:.75rem;overflow-wrap:anywhere}
+.character201[data-hero702] .character201-stat{display:grid;grid-template-columns:minmax(0,1fr) minmax(38px,.36fr);gap:4px;min-height:48px;padding:2px 4px;background:linear-gradient(90deg,#2d2016d9,#1e170fd9),url('/assets/041/oak.webp') center/cover;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 6px 8px stretch}
+.character201[data-hero702] .character201-stats[data-hero702-allocate] .character201-stat{grid-template-columns:minmax(0,1fr) minmax(38px,.3fr) 44px 44px}
+.tma-shell .character201[data-hero702] .character201-info{display:flex;align-items:center;gap:5px;min-width:0;min-height:44px;color:#e8d2ae;font:650 .92rem/1.15 Georgia,serif;white-space:normal;overflow-wrap:anywhere}
+.character201[data-hero702] .character201-info::after{content:none}
+.character201[data-hero702] .character201-info .character702-stat-name{display:block;min-width:0;overflow-wrap:anywhere}
+.character201[data-hero702] .character201-info .character702-stat-icon{display:grid;place-items:center;flex:none;width:29px;height:29px;background:#36291f;border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 / 6px stretch}
+.character702-stat-icon img,.character702-stat-icon svg{width:23px;height:23px;object-fit:contain;color:#debd84}
+.character201[data-hero702] .character201-stat output{min-width:0;text-align:center;font-size:1.15rem;white-space:normal;overflow-wrap:anywhere;color:#f9deaa}
+.character201[data-hero702] .character201-stat output small{font-size:.75rem;line-height:1.15;white-space:normal}
+.character201[data-hero702] .character201-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:.82rem}
+.character201[data-hero702] .character201-home-benefits{border-radius:0;border:0;background:#21190fa0;padding:4px 8px;margin:2px 0}
+@media(max-width:350px){.character201[data-hero702] .character201-body{padding:1px}.character201[data-hero702] .character201-info .character702-stat-icon{width:24px;height:24px}.character702-stat-icon img,.character702-stat-icon svg{width:18px;height:18px}}
+/* Very large font or narrow containers: labels get their own row rather than
+   compete with the confirmed allocation taps and the effective value. */
+.character201[data-hero702] .character201-body{container-type:inline-size}
+@container(max-width:17rem){
+ .character201[data-hero702] .character201-stats[data-hero702-allocate] .character201-stat{grid-template-columns:minmax(0,1fr) 44px 44px}
+ .character201[data-hero702] .character201-stats[data-hero702-allocate] .character201-stat .character201-info{grid-column:1/-1;min-height:32px}
+ .character201[data-hero702] .character201-overview{grid-template-columns:minmax(84px,.8fr) minmax(0,1fr);gap:5px;padding:7px}
+ .character201[data-hero702] .character201-model.kit{height:clamp(100px,32vw,140px)}
+}
+/* The wardrobe base has a 212px minimum built for the full paper-doll.
+   The compact portrait must not inherit it or protrude below the XP panel. */
+.character201[data-hero702] .character201-model .kit-live179e[data-portrait702]{min-height:0}
+.character201[data-hero702] .character201-model .wardrobe-view179e:not(:modal){overflow:hidden}
+.character201[data-hero702] .character201-model .wardrobe-stage179e .kit-hero097{max-width:100%;max-height:100%;width:min(100%,132px);height:auto;box-sizing:border-box}
+.character201[data-hero702] .character201-info .character702-stat-icon .art157a{display:grid;place-items:center;width:100%;height:100%}
+.character201[data-hero702] .ui096-heading{border:1px solid transparent;border-image:url('/assets/shron219-private/ui/nameplate.webp') 22 52 fill / 8px 14px stretch}
+@media(max-height:600px){
+ .character201[data-hero702] .ui096-heading-copy h2{font-size:.95rem;line-height:1.08}
+ .character201[data-hero702] .ui096-heading{padding:4px 7px}
+}

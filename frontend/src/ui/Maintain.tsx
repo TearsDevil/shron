@@ -23,10 +23,10 @@ export function Maintain({level,item_id,disabled=false,onSuccess,patch,onBusy,sh
       if(!s.token)return;
       const {snapshot}=await request<{snapshot:HutSnapshot}>("/crafting/maintain",s.token,{level,item_id,patch:!!patch,buffy_needle:buffyNeedle,version:s.craftingBook?.inventory_version});
       useGameStore.getState().publishSnapshot223(snapshot);
-      void s.loadCraftingBook(true);
+      await s.loadCraftingBook(true);
       s.showToast(level?"Верстак улучшен":patch?"Заплата поставлена":"Прочность восстановлена");
       onSuccess?.();
-    }catch(err){s.showToast((err as Error).message);void s.loadCraftingBook(true)}
+    }catch(err){s.showToast((err as Error).message);window.dispatchEvent(new Event("workshop-sync"));await s.loadCraftingBook(true)}
     finally{pending.current=false;lock(false);onBusy?.(false)}
   }
   return <GameButton type="button" disabled={busy||disabled||missing} className="iron-btn" icon={<Art220 name={level?"craft":"repair"} size={22} fallback={<TravelIcon name="hand"/>}/>} onClick={apply}>{buffyNeedle?"Починить иглой Пелагеи":level?"Улучшить · сук × "+2*level+" · гвозди × "+level :patch ? (patch.guided?"Заплата Борислава":"Поставить заплату") :price?"Починить · "+price:"Починить"}</GameButton>

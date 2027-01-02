@@ -3,7 +3,8 @@ import {request} from "../api/client";
 import {useGameStore} from "../store/useGameStore";
 import {useForeground136} from "../lifecycle/foreground136";
 import type {HutSnapshot} from "../types/game";
-import {GameButton,GameNotice} from "./GameUi096";
+import {GameNotice} from "./GameUi096";
+import {Action681 as GameButton} from "./gameKit681/Action681";
 import {Goods,itemName} from "./Artwork";
 import "./communityOrders252.css";
 
@@ -63,7 +64,7 @@ export function CommunityOrders252(){
     <strong>{offer.name}</strong><p>{offer.description}</p>
     {offer.id==="spare_wrap"&&state.weapon&&<small>Оружие: {state.weapon.name} · {state.weapon.durability}/{state.weapon.maxDurability}.
       {Object.keys(state.weapon.repairCost).length?" Полный ремонт сейчас: "+Object.entries(state.weapon.repairCost).map(([c,n])=>itemName(c)+" ×"+n).join(", ")+".":" Ремонт сейчас не требуется."}</small>}
-    {offer.cost.map(c=><div key={c.code} className="orders252-cost"><Goods code={c.code}/><span><b>{itemName(c.code)}</b><small>Есть {c.owned} / нужно {c.required}</small></span></div>)}
+    {offer.cost.map(c=><div key={c.code} className="orders252-cost" data-deficit={c.owned<c.required}><Goods code={c.code}/><span><b>{itemName(c.code)}</b><small>Есть {c.owned} / нужно {c.required}{c.owned<c.required?" · Не хватает "+(c.required-c.owned):""}</small></span></div>)}
     {confirm?.id===offer.id?<div className="orders252-confirm"><GameButton tone="primary" disabled={busy||!!retry} onClick={()=>choose("reserve",offer.id)}>Подтвердить</GameButton><GameButton disabled={busy} onClick={()=>setConfirm(null)}>Отказаться</GameButton></div>:
      <GameButton disabled={busy||!!retry||!state.canOrder||offer.cost.some(c=>c.owned<c.required)} onClick={()=>setConfirm(offer)}>Подготовить</GameButton>}
    </article>)}

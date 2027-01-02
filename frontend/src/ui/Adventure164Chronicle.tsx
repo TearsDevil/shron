@@ -35,11 +35,10 @@ export function Adventure164Chronicle({records,finished=false}:{records:Adventur
   {known.slice(index*size,(index+1)*size).map(row=>{
    const date=seenDate(row.firstSeenAt);
    return <details className="chron164-entry" key={row.id} data-adventure164-record={row.id} onToggle={e=>{const opened=e.currentTarget.open;setOpen(o=>o[row.id]===opened?o:{...o,[row.id]:opened})}}>
-    <summary><span><strong>{readable(row.title)}</strong><small>{date&&<>Встречено <time dateTime={date.iso}>{date.text}</time> · </>}{row.resume?"Есть продолжение":row.returnPossible227?"След ещё может встретиться":row.ending?"Есть развязка":"История продолжается"}</small></span>
+    <summary><span><strong>{readable(row.title)}</strong><small>{date&&<>Встречено <time dateTime={date.iso}>{date.text}</time> · </>}{row.resume?"Есть продолжение":row.returnPossible227?"След ещё может встретиться":row.ending?"Есть развязка":"История продолжается"}</small>{row.resume&&<small className="chron702a-resume"><b>Где продолжить:</b> {row.resume.place} · {row.resume.stage}</small>}</span>
       </summary>
     <p>{readable(row.description)}</p>
     {open[row.id]&&!!row.motifs233?.length&&<Motifs233 motifs={row.motifs233}/>}
-    {row.resume&&<p><b>Где продолжить:</b> {row.resume.place} · {row.resume.stage}</p>}
     {row.ending&&<div className="chron164-end"><h4>Последняя развязка · {readable(row.ending.title)}</h4><p>{readable(row.ending.text)}</p></div>}
     {!!row.endings?.some(ending=>ending.id!==row.ending?.id)&&<details className="chron164-endings"><summary><span><strong>Другие открытые развязки</strong></span></summary>{row.endings.filter(ending=>ending.id!==row.ending?.id).map(ending=><div key={ending.id} className="chron164-end"><h4>{readable(ending.title)}</h4><p>{readable(ending.text)}</p></div>)}</details>}
     {!!row.attempts227?.length&&<details className="chron164-endings"><summary>Предыдущие встречи</summary>{row.attempts227.map((attempt,i)=><div key={i}><h4>Встреча {i+1}</h4>{attempt.decisions.map((d,j)=><p key={j}><b>{readable(d.choice)}</b><br/>{readable(d.result)}</p>)}</div>)}</details>}

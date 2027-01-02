@@ -1,3 +1,5 @@
+import {ItemPassport702} from "./ItemIdentity689";
+import "./workbench702Recipe.css";
 import "./workshop702Surfaces.css";
 import {Action681,Meter681} from "./gameKit681/GameKit681";
 import "./storage682.css";
@@ -29,6 +31,18 @@ import "../styles/workshop160.css";
 import "../styles/repair254-ui.css";
 import type { InventoryItem } from "../types/game";
 const PersonalStorage612=lazy(()=>import("./PersonalStorage612"));
+function RepairPassport702({item}:{item:InventoryItem}){
+ const [open,setOpen]=useState(false);
+ return <details className="repair249-known bench-extra" onToggle={e=>setOpen(e.currentTarget.open)}>
+  <summary>Свойства этой вещи</summary>
+  {open&&<ItemPassport702 item={item} loadHistory>
+   {measures(item.genetics.stats)&&<p>{measures(item.genetics.stats)}</p>}
+   {item.genetics.active_skill&&<small>{item.genetics.active_skill.name??"Особый приём"}</small>}
+  </ItemPassport702>}
+  <p>Починка сохраняет качество, свойства и саму вещь.</p>
+ </details>;
+}
+
 export const WorkbenchModal: React.FC = () => {
   const cudgel266Enabled=useGameStore(s=>!!s.snapshot?.cudgel266Enabled);
   const viewer = useGameStore(s=>s.snapshot?.me.id);
@@ -117,7 +131,7 @@ export const WorkbenchModal: React.FC = () => {
   };
   const handleCraft=async (ids?:string[],recipe?:NonNullable<typeof craftingBook>["catalog"][number])=>{
     if(pending.current)return;
-    if(!isStep3Tutorial&&!(ids?.[0]||baseItem))return;
+    if(!isStep3Tutorial&&(bookStatus!=="ready"||!(ids?.[0]||baseItem)))return;
     pending.current=true;
     setBusy(true);
     setReceipt(null);
@@ -177,7 +191,7 @@ export const WorkbenchModal: React.FC = () => {
         </GameHeading>
         {!isStep3Tutorial&&<>
           {!expanded&&<>
-            <p className="room-object-purpose">Выбери рабочее место.</p>
+
             <WorkshopScene160 choose={selectFocus} busy={busy}/>
             {lesson&&<FirstWorkbenchLesson220 mode="repeat" busy={busy} materials={lessonMaterials} onCraft={()=>selectFocus({mode:"craft",area:"native",recipe:"knotted_cudgel"})} onExit={closeLesson}/>}
             {advice&&<details className="workshop161-recipe-filter"><summary>Совет мастера</summary><section className="workshop161-master-advice" aria-label="Совет мастера">
@@ -187,7 +201,11 @@ export const WorkbenchModal: React.FC = () => {
             {!lesson&&<Action681 disabled={busy} icon={<Art220 name="recipe" size={22}/>} onClick={()=>setLesson(true)}>Помощь по ремеслу</Action681>}
             {token&&<VoicePoint token={token} ids={["first_workbench"]}/>}
           </>}
-          {expanded&&<Action681 className="recipe220-to-stations" disabled={busy} onClick={()=>{setExpanded(false);setMore(false);setBooksOpen(false);setReceipt(null)}}>‹ Рабочие места</Action681>}
+          <div className="workbench702-main-actions" role="group" aria-label="Изготовление и починка">
+            <Action681 icon={<Art220 name="craft" size={24}/>} disabled={busy} aria-pressed={expanded&&mode==="craft"} onClick={()=>selectFocus({mode:"craft",area:"native"})}>Рецепты</Action681>
+            <Action681 icon={<Art220 name="repair" size={24}/>} disabled={busy} aria-pressed={expanded&&mode==="repair"} onClick={()=>selectFocus({mode:"repair"})}>Починка · {damaged.length}</Action681>
+          </div>
+          {expanded&&<Action681 className="recipe220-to-stations" disabled={busy} onClick={()=>{setExpanded(false);setMode("craft");setArea("native");setCategory("all");setFocusJob(undefined);setFocusRecipe(undefined);setFocusMaterial(undefined);setFocusEpoch(value=>value+1);setMore(false);setBooksOpen(false);setReceipt(null)}}>‹ Рабочие места</Action681>}
           <details className="workshop161-all-sections" open={more} onToggle={e=>setMore(e.currentTarget.open)}>
             <summary>{expanded?"Сменить раздел · "+sectionName:"Все разделы"}</summary>
             <div className="stations bench-modes workshop160-modes" role="group" aria-label="Разделы мастерской">
@@ -197,16 +215,6 @@ export const WorkbenchModal: React.FC = () => {
           </details>
           {!expanded&&!craftingBook&&<div className="bench-book-status"><p role="status">{bookStatus==="error"?"Не удалось загрузить книгу рецептов.":"Открываем книгу рецептов…"}</p>{bookStatus==="error"&&<Action681 onClick={()=>void reloadBook(true)}>Повторить загрузку</Action681>}</div>}
         </>}
-        {!isStep3Tutorial&&<details className="bench-extra workshop702-supplies"><summary>Запасы и хозяйство</summary>
-        {!isStep3Tutorial&&<details className="bench-extra">
-          <summary>Личные запасы · {personalStock.length} видов сырья</summary>
-          <p>Здесь показано сырьё в сумке. Общий ларь сам по себе не оплачивает ремесло; допустимые материалы и недостача указаны в карточке выбранного рецепта.</p>
-          <div className="bench-stock320">{personalStock.map(([code,qty])=><div key={code}><Goods code={code} defer/><b>×{qty}</b></div>)}</div>
-        </details>}
-        {!isStep3Tutorial&&token&&viewer&&actualWbLevel!==undefined&&<Suspense fallback={null}><PersonalStorage612 token={token} playerId={viewer} open={storage612Open} setOpen={setStorage612Open} disabled={busy} onWorkbench={()=>{void reloadBook(true)}} onExit={()=>setActiveModal("NONE")} onReconcile={()=>{void reloadBook(true)}}/></Suspense>}
-        {!isStep3Tutorial&&token&&roomLocation!=="storage_648"&&<Yard335 token={token}/>}
-        {!isStep3Tutorial&&cudgel266Enabled&&<Cudgel266 disabled={busy} onBusy={setBusy}/>}
-        </details>}
         {receipt&&!repair&&<div ref={receiptRef}><WorkshopReceipt160View receipt={receipt} busy={busy}
           closeBag={()=>setActiveModal("BAG")} back={()=>{setReceipt(null);requestAnimationFrame(()=>recipePanel.current?.scrollIntoView({block:"start"}));}}
           equip={()=>void pendingEquip()}/></div>}
@@ -217,16 +225,10 @@ export const WorkbenchModal: React.FC = () => {
           {repairItem?<div className="inv080-repair-body">
             <div className="inv080-repair-art repair254-summary"><Goods code={artCode160(repairItem)} variant={repairItem.equipment160?.id??repairItem.genetics.equipment160} name={repairItem.name} rarity={rarity160(repairItem)} relicPhase={repairItem.equipment160?.relic252?.phase} cudgelAppearance267={repairItem.cudgelAppearance267}/>
              <Meter681 label="Прочность" current={repairItem.durability} max={repairItem.max_durability} kind="wear"/>
-             <strong className="repair249-durability">После починки: {repairItem.max_durability} / {repairItem.max_durability}</strong>
+             {quote?.rows.length&&!(cudgel266Enabled&&repairItem.repair_cost?.cudgel_binding266)?<strong className="repair249-durability">Полная починка: {repairItem.max_durability} / {repairItem.max_durability}</strong>:null}
              {repairItem.equipped_slot&&<small>Надето на героя</small>}
             </div>
-            <div className="repair249-known">
-             <h3>Свойства этой вещи</h3>
-             {measures(repairItem.genetics.stats)&&<p>{measures(repairItem.genetics.stats)}</p>}
-             {repairItem.genetics.perks?.map(p=><small key={p.code}>{p.name}</small>)}
-             {repairItem.genetics.active_skill&&<small>{repairItem.genetics.active_skill.name??"Особый приём"}</small>}
-             <p>Починка сохраняет качество, свойства и саму вещь.</p>
-            </div>
+            <RepairPassport702 key={repairItem.id} item={repairItem}/>
             {cudgel266Enabled&&repairItem.repair_cost?.cudgel_binding266?<Cudgel266 key={repairItem.id} itemId={repairItem.id} disabled={busy} onBusy={setBusy}/>:<>
             <RecipeMaterialRows220 rows={quote?.rows??[]} label="Цена полной починки" renderSource={row=><MaterialSource160 code={row.code}/>}/>
             {!quote?.rows.length&&<p role="status">Полная починка недоступна.</p>}
@@ -253,7 +255,7 @@ export const WorkbenchModal: React.FC = () => {
             </section>}
           </div>:<p>Нет вещей для починки.</p>}
         </section>}
-        {expanded&&!repair&&!isStep3Tutorial&&(craftingBook?<>
+        {!repair&&!isStep3Tutorial&&(craftingBook?<>
           {mode==="salvage"?<WorkshopSalvage160 book={craftingBook} items={inventory} busy={busy||bookStatus!=="ready"} lock={setBusy}/>:
           recipeActive&&<div ref={recipePanel}>
             {mode==="upgrade"&&<section className="bench-plan workshop160-requirements">
@@ -262,18 +264,18 @@ export const WorkbenchModal: React.FC = () => {
                 <Maintain level={wbLevel} disabled={busy||bookStatus!=="ready"} onBusy={setBusy}/></>:<p>Верстак достиг третьего уровня.</p>}
             </section>}
             {mode==="favorite"&&<p className="workshop160-selection-hint">Избранные рецепты сохраняются для этого героя. Выбери книгу.</p>}
-            {mode!=="upgrade"&&<details className="workshop161-recipe-filter" open={booksOpen} onToggle={e=>setBooksOpen(e.currentTarget.open)}>
+            {expanded&&mode!=="upgrade"&&<details className="workshop161-recipe-filter" open={booksOpen} onToggle={e=>setBooksOpen(e.currentTarget.open)}>
               <summary>Книга · {bookName}</summary>
               <div className="workshop160-book-tabs" role="group" aria-label="Книги рецептов">
                <Action681 disabled={busy} aria-pressed={area==="native"} onClick={()=>{setArea("native");setCategory("all");setFocusRecipe(undefined);setFocusJob(undefined);setBooksOpen(false);}}>Обычные чертежи</Action681>
                {gearBook&&<Action681 disabled={busy} aria-pressed={area==="gear"} onClick={()=>{setArea("gear");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Трофейные изделия</Action681>}
                {craftingBook.workshop125&&<Action681 disabled={busy} aria-pressed={area==="supplies"} onClick={()=>{setArea("supplies");setCategory("all");setFocusRecipe(undefined);setBooksOpen(false);}}>Припасы</Action681>}
               </div></details>}
-            {mode!=="upgrade"&&area!=="supplies"&&<WorkshopCategories160 category={category} choose={setCategory} busy={busy}/>}
+            {expanded&&mode!=="upgrade"&&area!=="supplies"&&<WorkshopCategories160 category={category} choose={setCategory} busy={busy}/>}
             {area==="native"&&mode!=="upgrade"&&<Practice key={focusEpoch} book={craftingBook} resources={resources} items={inventory} bench={wbLevel}
               busy={busy||bookStatus!=="ready"} category={category}
               favorites={favorites} toggleFavorite={toggleFavorite} favoriteOnly={mode==="favorite"} focusJob={focusJob} focusRecipe={focusRecipe} focusMaterial={focusMaterial}
-              craft={(ids,recipe)=>void handleCraft(ids,recipe)}/>}
+              previewLimit={!expanded?4:undefined} openCatalog={()=>setExpanded(true)} onChooseRecipe={()=>{closeLesson();setExpanded(true)}} craft={(ids,recipe)=>void handleCraft(ids,recipe)}/>}
             {(area==="gear"||mode==="upgrade")&&gearBook&&<EquipmentRecipes160 key={focusEpoch} book={craftingBook} items={inventory}
               category={category} busy={busy||bookStatus!=="ready"} favorites={favorites} toggle={toggleFavorite}
               favoriteOnly={mode==="favorite"} upgradeOnly={mode==="upgrade"} bench={wbLevel} lock={setBusy} receipt={setReceipt}
@@ -288,6 +290,16 @@ export const WorkbenchModal: React.FC = () => {
             {bookStatus==="error"&&<button type="button" onClick={()=>void reloadBook(true)}>Повторить загрузку</button>}
           </div>)}
         </div>
+        {!isStep3Tutorial&&<details className="bench-extra workshop702-supplies"><summary>Запасы и хозяйство</summary>
+        {!isStep3Tutorial&&<details className="bench-extra">
+          <summary>Личные запасы · {personalStock.length} видов сырья</summary>
+          <p>Здесь показано сырьё в сумке. Общий ларь сам по себе не оплачивает ремесло; допустимые материалы и недостача указаны в карточке выбранного рецепта.</p>
+          <div className="bench-stock320">{personalStock.map(([code,qty])=><div key={code}><Goods code={code} defer/><b>×{qty}</b></div>)}</div>
+        </details>}
+        {!isStep3Tutorial&&token&&viewer&&actualWbLevel!==undefined&&<Suspense fallback={null}><PersonalStorage612 token={token} playerId={viewer} open={storage612Open} setOpen={setStorage612Open} disabled={busy} onWorkbench={()=>{void reloadBook(true)}} onExit={()=>setActiveModal("NONE")} onReconcile={()=>{void reloadBook(true)}}/></Suspense>}
+        {!isStep3Tutorial&&token&&roomLocation!=="storage_648"&&<Yard335 token={token}/>}
+        {!isStep3Tutorial&&cudgel266Enabled&&<Cudgel266 disabled={busy} onBusy={setBusy}/>}
+        </details>}
         <div className="bench-tools">
           {expanded&&mode==="craft"&&area==="native"&&riddles.length>0&&(
             <details className="bench-extra"><summary><img src="/assets/041/book.webp" alt="" decoding="async"/>Береста</summary>
@@ -354,7 +366,7 @@ export const WorkbenchModal: React.FC = () => {
               type="button"
               tone="primary"
               className="iron-btn"
-              disabled={busy||!baseItem||!craftingBook||blocked||!!(catalystItem && !["bog_amber","tikh_wax"].includes(catalystItem.template_code))}
+              disabled={busy||!baseItem||!craftingBook||bookStatus!=="ready"||blocked||!!(catalystItem && !["bog_amber","tikh_wax"].includes(catalystItem.template_code))}
               onClick={() => void handleCraft()}
             >
               Испытать сборку

@@ -6,13 +6,16 @@ import {EquipmentHero097} from "../ui/EquipmentHero097";
 import {wardrobeKit179e} from "../ui/wardrobe179e";
 import {inventoryArt} from "../ui/InventoryArt080";
 import {GameButton,GameHeading,GameMedallion,GameMeter,GameNotice,GameWindow} from "../ui/GameUi096";
-import {TravelIcon} from "../ui/TrailIcon095";
+import {TravelIcon,ArtTrailIcon,type TrailIconName} from "../ui/TrailIcon095";
+import {Frame681,Meter681,Sparks681,Plate681,Action681} from "../ui/gameKit681/GameKit681";
+import {ProfessionCard132} from "../ui/ProfessionCard132";
 import {openEquipment093,openFerryOath211} from "../ui/modalIntent128";
 import {cleanse201,lastFerry210,commit201,edit201,freePointForm201,getProfile201,countForm201,hourForm201,operation201,pointForm201,preview201,statDescriptions201,total201,
  type AllocationPreview201,type CharacterProfile201,type Delta201,type Stat201} from "./profile201";
 import "./character201.css";
 import {guideKnown230,rememberGuide230} from "./progress230Model";
 
+const statMarks702:Record<Stat201,TrailIconName>={strength:"blade",dexterity:"road",endurance:"bag",intellect:"note",will:"fire",charisma:"hand"};
 export default function Character201(){
  const token=useGameStore(s=>s.token),player=useGameStore(s=>s.snapshot?.me);
  const setModal=useGameStore(s=>s.setActiveModal),foreground=useForeground136();
@@ -142,29 +145,30 @@ export default function Character201(){
  const xpValue=profile?Math.max(0,profile.xp-profile.levelBaseXp):0;
  const xpMax=profile&&profile.nextXp!==null?profile.nextXp-profile.levelBaseXp:0;
  const remaining=profile?profile.unspent-spent:0;
- return <GameWindow label="Персонаж" onClose={()=>setModal("NONE")} canClose={status!=="posting"} className="character201 inv080" data-fate201-character>
+ return <GameWindow label="Персонаж" onClose={()=>setModal("NONE")} canClose={status!=="posting"} className="character201 inv080" data-fate201-character data-hero702>
   {close=><section className="character201-body">
     <GameHeading title={player.name||"Герой"} eyebrow="ПЕРСОНАЖ">
       <GameMedallion aria-label="Закрыть" className="wax-close" icon={<TravelIcon name="close"/>} onClick={close} disabled={status==="posting"}/>
     </GameHeading>
-    <div className="character201-overview">
+    <Frame681 tone="iron" as="div" className="character702-vitals" aria-label="Состояние героя">
+      <Meter681 label="Здоровье" current={player.hp} max={player.max_hp} kind="health"/>
+      <Meter681 label="Силы" current={player.stamina} max={player.max_stamina} kind="stamina"/>
+      {player.sparks153?.enabled&&<Sparks681 count={player.sparks153.sparks} className="character702-sparks"/>}
+    </Frame681>
+    <Frame681 tone="wood" as="div" className="character201-overview">
       <div className="character201-model kit" aria-label="Текущая экипировка героя">
        {foreground&&profile?<EquipmentHero097 preset={preset} gender={gender} key={preset+":"+gender}
-        silhouette={inventoryArt("equipment_body_silhouette")} kit={kit}/>:<div className="character201-paused" aria-hidden="true"/>}
+        silhouette={inventoryArt("equipment_body_silhouette")} kit={kit} portraitMode702/>:<div className="character201-paused" aria-hidden="true"/>}
       </div>
       <div className="character201-summary">
        {profile?<>
-        <p className="character201-level"><strong>{profile.level}</strong> <span>уровень</span></p>
-        <p className="character201-xp"><span>Опыт</span><b>{profile.xp}</b></p>
-        {profile.nextXp!==null?<><meter className="character201-xpbar" min={0} value={xpValue} max={Math.max(1,xpMax)} aria-label="Опыт до следующего уровня"/><p className="character201-next">До {profile.level+1}-го: <b>{profile.nextXp-profile.xp}</b></p></>:<p className="character201-next">{statusText}</p>}
-        <div className="character201-vitals" aria-label="Состояние героя">
-          <GameMeter label="Здоровье" value={player.hp} max={player.max_hp} kind="health"/>
-          <GameMeter label="Силы" value={player.stamina} max={player.max_stamina} kind="energy"/>
-        </div>
-        <GameButton className="character201-equipment" tone="quiet" onClick={openEquipment093} disabled={busy||!!quoted||!!cure||!!ferryConfirm}>Снаряжение</GameButton>
+        <p className="character201-level"><span>Уровень</span> <strong>{profile.level}</strong></p>
+        <p className="character201-xp"><span>Опыт</span><b>{profile.xp}{profile.nextXp!==null?"/"+profile.nextXp:""}</b></p>
+        {profile.nextXp!==null?<><span className="character702-xp-meter" aria-label="Прогресс уровня"><Meter681 label="До следующего уровня" current={xpValue} max={Math.max(1,xpMax)} kind="wear"/></span><p className="character201-next">До {profile.level+1}-го: <b>{profile.nextXp-profile.xp}</b></p></>:<p className="character201-next">{statusText}</p>}
+        <Action681 className="character201-equipment" onClick={openEquipment093} disabled={busy||!!quoted||!!cure||!!ferryConfirm}>Снаряжение</Action681>
        </>:<p role="status">{status==="loading"?"Вспоминаем путь героя…":"Сведения героя недоступны"}</p>}
       </div>
-    </div>
+    </Frame681>
     {profile?.curses.some(c=>c.recoveryPath==="ferry_oath211")&&<div className="character201-oath211" data-ferry-oath211>
       <strong>Обет у переправы</strong><p>{profile.curses.find(c=>c.recoveryPath==="ferry_oath211")?.description}</p>
       {player.fate201_tale_active?<small>Сначала закончи текущее предание.</small>:<GameButton tone="quiet" disabled={sleeping251||busy||!!quoted||!!cure||!!ferryConfirm||!!spent} onClick={openFerryOath211}>Открыть «Обратный перевоз»</GameButton>}
@@ -213,17 +217,17 @@ export default function Character201(){
         <GameButton onClick={()=>void acknowledgeGuide()} disabled={guideSending} data-guide230-ack>{guideSending?"Записываем…":"Понятно"}</GameButton>
         {guideError&&<small role="status">Памятка пока не отмечена. Можно повторить позже.</small>}
      </aside>}
-     <section className="character201-stats" aria-label="Характеристики">
+     <section className="character201-stats" data-hero702-allocate={profile.unspent>0||!!quoted||!!spent||undefined} aria-label="Характеристики">
       <header><h3>Характеристики</h3><span className="character201-points"><strong data-character201-free>{remaining}</strong> {freePointForm201(remaining)}</span></header>
       {profile.homeBenefits266&&<div className="character201-home-benefits" data-home-benefits266><strong>У очага сейчас</strong><small>Разум: качество ремесла +{profile.homeBenefits266.craftQuality} · Выносливость: +1 сила за {profile.homeBenefits266.staminaRestSeconds} с пассивного отдыха.</small><small>Это действующий вклад, до пробного распределения и без случайных бонусов изделия.</small></div>}
       {profile.stats.map(s=>{
        const n=delta[s.id]??0,des=statDescriptions201[s.id];
        const benefit=trialBenefit683(s.id,s.allocated,n,s.effective===s.value);
        return <React.Fragment key={s.id}><div className="character201-stat" data-character201-stat={s.id}>
-        <button className="character201-info" aria-expanded={detail===s.id} onClick={()=>setDetail(detail===s.id?undefined:s.id)}>{des.title}<span aria-hidden="true"> ·</span></button>
+        <button className="character201-info" aria-expanded={detail===s.id} onClick={()=>setDetail(detail===s.id?undefined:s.id)}><span className="character702-stat-icon" aria-hidden="true"><ArtTrailIcon name={statMarks702[s.id]}/></span><span className="character702-stat-name">{des.title}</span></button>
         <output aria-label={des.title+" значение"}>{s.value+n}{n>0&&<small>+{n}</small>}{s.effective!==undefined&&s.effective!==s.value&&<small className="character201-effective" title="Действующее значение без предварительного распределения">сейчас {s.effective}</small>}</output>
-        <GameButton aria-label={des.title+": убрать очко"} onClick={()=>edit(s.id,-1)} disabled={!n||busy||!!quoted||!!cure||!!ferryConfirm}>−</GameButton>
-        <GameButton aria-label={des.title+": добавить очко"} onClick={()=>edit(s.id,1)} disabled={remaining<=0||s.value+n>=profile.maxStat||busy||!!quoted||!!cure||!!ferryConfirm}>+</GameButton>
+        {(profile.unspent>0||!!quoted||!!spent)&&<><GameButton aria-label={des.title+": убрать очко"} onClick={()=>edit(s.id,-1)} disabled={!n||busy||!!quoted||!!cure||!!ferryConfirm}>−</GameButton>
+        <GameButton aria-label={des.title+": добавить очко"} onClick={()=>edit(s.id,1)} disabled={remaining<=0||s.value+n>=profile.maxStat||busy||!!quoted||!!cure||!!ferryConfirm}>+</GameButton></>}
        </div>{detail===s.id&&<p className="character201-description">{des.short}</p>}
        {benefit&&<p className="character201-description" role="status">{benefit}</p>}</React.Fragment>;
       })}
@@ -231,10 +235,11 @@ export default function Character201(){
      <div className="character201-footer">
       {quoted?<><p className="character201-preview" role="status">Распределяем {spent} {pointForm201(spent)}. Свободно после подтверждения: {quoted.unspent}.</p>
        <div className="character201-actions"><GameButton onClick={cancel} disabled={busy||committed.current}>Отмена</GameButton><GameButton tone="primary" data-character201-confirm disabled={busy} onClick={()=>void commit()}>{committed.current?"Повторить подтверждение":"Подтвердить"}</GameButton></div></>:
-       <div className="character201-actions"><GameButton disabled={!spent||busy||!!cure||!!ferryConfirm} onClick={cancel}>Сбросить выбор</GameButton><GameButton tone="primary" data-character201-preview disabled={!spent||busy||!!cure||!!ferryConfirm} onClick={()=>void inspect()}>Проверить очки</GameButton></div>}
+       profile.unspent>0?<div className="character201-actions"><GameButton disabled={!spent||busy||!!cure||!!ferryConfirm} onClick={cancel}>Сбросить выбор</GameButton><GameButton tone="primary" data-character201-preview disabled={!spent||busy||!!cure||!!ferryConfirm} onClick={()=>void inspect()}>Проверить очки</GameButton></div>:null}
       {notice&&<GameNotice>{notice}</GameNotice>}
      </div>
     </>}
+    <ProfessionCard132 rows={player.professions132} expanded702/>
     <GameButton data-fate201-open-tale icon={<TravelIcon name="note"/>} onClick={()=>setModal("TALE201")} disabled={sleeping251||busy||!!quoted||!!cure||!!ferryConfirm}>{player.fate201_tale_active?"Продолжить предание":player.fate215_discovery?"Предания":(player.fate209_enabled||player.fate212_enabled)?"Большие предания":player.fate201_tale_saved?"Запись предания":"Люди в волчьих шкурах"}</GameButton>
     {failure&&<div className="character201-feedback"><GameNotice tone="danger">{failure}</GameNotice><GameButton disabled={busy} onClick={()=>void refresh()}>Обновить сведения</GameButton></div>}
   </section>}

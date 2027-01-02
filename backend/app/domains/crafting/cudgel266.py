@@ -185,6 +185,12 @@ def has_voids(char):
 def _name(item, value, which="voids"):
     value["trait"] = TRAITS[which][0]
     value["traitId"] = which
+    # This is reached only after the authoritative craft/upgrade admission.
+    # Persist an event identity in that same transaction for a deduplicable
+    # owner-only notice. Old naming history remains history, not a new unlock.
+    events = value.get("history", [])
+    if events and events[-1].get("kind") == "Именование" and not events[-1].get("eventId"):
+        events[-1] = {**events[-1], "eventId": str(uuid4()), "propertyId": which, "noticeOwner": str(item.owner_char_id)}
     _save(item, value)
     item.genetics = {**item.genetics, "custom_name": "Суковатая дубина · "+value["trait"]}
 
@@ -381,7 +387,7 @@ def projection(char, rooms):
                                  experience=g["experienceUnits"]/4, lifetimeRank=lifetime_rank(g["experienceUnits"]),
                                  counts=g["counts"], visited=g["visited"], opponents=g["opponents"],
                                  results=g["results"], victories=g["victories"],
-                                 breaks=g["breaks"], history=g["history"], milestones=g["milestones"],
+                                 breaks=g["breaks"], history=[{k:v for k,v in entry.items() if k not in {"noticeOwner","eventId","propertyId"}} for entry in g["history"] if isinstance(entry,dict)], milestones=g["milestones"],
                                  traitOrigin=g.get("traitOrigin"),
                                  trait=g.get("trait"), propertyOptions=properties(i) if naming_enabled() else [], traitId=trait_id(i),
                                  cudgelAppearance267=appearance267(g), canDonate=home and reason is None,
