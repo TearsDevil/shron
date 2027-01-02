@@ -24,7 +24,9 @@ import {readGuide142,writeGuide142} from "./firstSteps142";
 import "../styles/first-steps142.css";
 import {Goal141} from "./Goal141";
 import {NavigationArt217} from "./NavigationArt217";
-import {ActionRail702,RailEntry702} from "./gameKit681/GameKit681";
+import {Action681,ActionRail702,Frame681,Plate681,RailEntry702} from "./gameKit681/GameKit681";
+import {TutorialKit702} from "./TutorialKit702";
+import "./earlyJourney702.css";
 import {requestCampaign171} from "./campaignIntent171";
 import {RecipeGoal160} from "./RecipeTracking160";
 import {publishAdmission160,useTrackingProgress160} from "../workshop160/tracking";
@@ -36,7 +38,7 @@ import {useWorld130} from "../world130/useWorld130";
 import {residentWeather130,partLabel130,type Conditions130} from "../world130/conditions";
 import {remark} from "../narrative129/engine";
 import {excursionMoment} from "../narrative129/context";
-import {TravelIcon} from "./TrailIcon095";
+import {ArtTrailIcon,TravelIcon,travelVerb} from "./TrailIcon095";
 import {Skirmish098} from "./Skirmish098";
 import {GameButton} from "./GameUi096";
 import {publishChronicle097,requestRecords141,type ChronicleProjection097} from "./chronicle097Data";
@@ -1553,22 +1555,11 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
         {state.journal.map((e,i)=><p key={i}>{e.title || e.label}</p>)}
         {state.voicesRead217?.map(note=><details key={note.id}><summary>{note.title}</summary><p>{note.choice}</p><p>{note.response}</p></details>)}
         <button onClick={()=>read(false)}>Вернуться</button></section>
-    : kitView && firstSteps ? <section className="story-panel first142-kit" aria-label="Сборы в избе">
-        <h2>{kitView==="bag"?"Рюкзак":"Снаряжение"}</h2>
-        <div><button type="button" aria-pressed={kitView==="bag"} onClick={()=>{store().clearToast();setKitView("bag");}}>Рюкзак</button>
-          <button type="button" aria-pressed={kitView==="gear"} onClick={()=>{store().clearToast();setKitView("gear");}}>Снаряжение</button></div>
-        {kitView==="bag"?<div className="first142-goods">{Object.entries(state.items).filter(([,n])=>n>0).map(([name,n])=>
-          <span key={name}><Goods code={name==="Суковатая дубина"?"knotted_cudgel":name} name={name}/> × {n}</span>)}
-          {!Object.values(state.items).some(n=>n>0)&&<p>Пока пусто.</p>}</div>:
-          <div className="first224-equipped">
-            <p>Правая рука · {state.craft224?.craftedItem?.equipped_slot?state.craft224.craftedItem.name:state.flags.includes("first_weapon_equipped")?"Суковатая дубина":"Пусто"}</p>
-            {state.craft224?.craftedItem&&<><Goods code={state.craft224.craftedItem.template_code} name={state.craft224.craftedItem.name}/><p>Прочность {state.craft224.craftedItem.durability}/{state.craft224.craftedItem.max_durability}
-              {typeof state.craft224.craftedItem.genetics.stats?.dmg_min==="number"&&typeof state.craft224.craftedItem.genetics.stats?.dmg_max==="number"?` · Урон ${state.craft224.craftedItem.genetics.stats.dmg_min}–${state.craft224.craftedItem.genetics.stats.dmg_max}`:""}</p></>}
-          </div>}
-        {state.action==="first_weapon_equipped"&&kitView==="gear"&&
-          <button type="button" disabled={busy} onClick={()=>{setKitView(undefined);void command("first_weapon_equipped");}}>Взять дубину в руку</button>}
-        <button type="button" onClick={()=>{store().clearToast();setKitView(undefined);}}>К делу</button>
-      </section>
+    : kitView && firstSteps ? <TutorialKit702 view={kitView} items={state.items} crafted={state.craft224?.craftedItem}
+        equipped={state.flags.includes("first_weapon_equipped")} mayEquip={state.action==="first_weapon_equipped"}
+        busy={busy} onView={view=>{store().clearToast();setKitView(view);}}
+        onEquip={()=>{setKitView(undefined);void command("first_weapon_equipped");}}
+        onClose={()=>{store().clearToast();setKitView(undefined);}}/>
     : state.done&&sleeping251 ? <ActionRail702 as="footer" className="home bed-home251" aria-label="Герой спит">
       <RailEntry702 className="map nav217-entry" type="button" onClick={()=>showBed(true)} icon={<img src="/assets/052/bed.png" alt=""/>}>Лежанка</RailEntry702>
       <RailEntry702 className="bag nav217-entry" type="button" onPointerDown={warmBag148} onClick={()=>openEquipment093()} icon={<NavigationArt217 name="backpack" fallback={<img src="/assets/041/bag.webp" alt=""/>}/>}>Снаряжение</RailEntry702>
@@ -1637,6 +1628,7 @@ function TravelNotes({roads,tracks,locked,send}:{roads:Roads;tracks?:string[];lo
 }
 function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;busy:boolean;guidance?:boolean}){
  const art=mireEncounterArt(e.event?.id);
+ const currentMark=e.event?.id==="boundary_stone_carvings"?"/assets/102-private/map/04_stone_boundary.webp":e.event?.id==="overturned_cart_shishiga"?"/assets/shron217-private/props/broken_cart.webp":undefined;
  const haulCount=Object.values(e.bag).reduce((n,row)=>n+row.qty,0)+Number(!!e.key);
  const places=["starosta_cart","fallen_birch","abandoned_well","boundary_stone","return_trail"];
  const labels=["Телега старосты","Упавшая берёза","Колодец","Межевой камень","Обратная тропа"];
@@ -1645,11 +1637,11 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
    const fixedShortFee=scenario&&!e.road&&e.event?.id?.startsWith("PROP_042_EVT_")&&cost>0;
    const reason=unavailable||(cost>e.energy?"Не хватает сил":missing?"Нет припасов":"");
    const battleMark=e.enemy>0?(id==="strike"?"blade":id==="retreat"?"back":id==="home"||id==="mire:return"?"home":undefined):undefined;
-   return <button key={id} className={"journey-choice"+(battleMark?" skirmish098-action":"")} data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":(id==="home"||id==="mire:return")?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
-     disabled={busy||!!reason} onClick={()=>send(id)}>{battleMark?<><TravelIcon name={battleMark}/><span>{label}{cost>0?" · "+cost+" сил":""}</span></>:<>{label}{!scenario&&cost>0?" · "+cost:""}</>}
+   return <Action681 key={id} className={"journey-choice"+(battleMark?" skirmish098-action":"")} data-early-action={id} icon={<ArtTrailIcon name={battleMark??travelVerb(id,label)}/>} data-journey-action={(id.startsWith("path:")||id==="mire:approach")?"path":(id==="home"||id==="mire:return")?"home":id==="retreat"?"retreat":id==="strike"?"strike":undefined}
+     disabled={busy||!!reason} onClick={()=>send(id)}><span>{label}{battleMark&&cost>0?" · "+cost+" сил":!scenario&&cost>0?" · "+cost:""}</span>
      {fixedShortFee&&<small className="forest-choice-cost230" aria-label={cost+" сил"}><EnergyIcon220 size={15}/> {cost}</small>}
      {!scenario&&!e.road && Object.entries(supplies).map(([k,n])=><small key={k}>{k==="bast"?"Лыко":"Сухой сук"} ×{n}</small>)}
-     {reason && <small>{scenario?"Недоступно":reason}</small>}</button>
+     {reason && <small>{scenario?"Недоступно":reason}</small>}</Action681>
  }
  const gearFold=<ExpeditionFold title="Снаряжение и припасы" preview={`Снаряжение: ${e.gear?.length??0} · Расходники: ${e.supplies?.length??0}`}>
        {e.gear?.map((i,n)=><p key={n}>{i.name} <Gauge value={i.now} max={i.maximum} type="wear"/></p>)}
@@ -1657,10 +1649,11 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
        {e.supplies?.map(i=>btn("use:"+i.id,i.name))}
        {!e.gear?.length&&!e.supplies?.length&&<p>Снаряжения и расходников нет.</p>}
      </ExpeditionFold>;
- return <section className={"story-panel forest expedition-panel"+(e.road||e.area?" journey-scene":"")} data-route-scene={e.scene} data-skirmish098={e.enemy>0?"legacy":undefined} key={e.event?.title||e.visited.length}>
+ return <Frame681 tone="leather" as="section" className={"story-panel forest expedition-panel early702-forest"+(e.road||e.area?" journey-scene":"")} data-early702-forest={e.enemy>0?"battle":e.event?"event":"path"} data-route-scene={e.scene} data-skirmish098={e.enemy>0?"legacy":undefined} key={e.event?.title||e.visited.length}>
    {(e.road||e.area)&&<div className={"journey-landscape"+(art?" mire-pile":"")} aria-hidden="true">
      {art&&<img src={art} width={768} height={1024} alt=""/>}
    </div>}
+   <div className="early702-forest-scroll" role="region" aria-label="Событие и действия" tabIndex={0}>
    {e.road && !e.mire && <div className="road-hud">
      <div className="route-heading"><strong>{e.title}</strong><span>{e.mire?"Старая гать":`${e.solved||0} из ${e.limit}`}</span></div>
      {!e.mire&&!!e.limit&&<progress className="trip-progress" aria-label="Пройдено решений" max={e.limit} value={e.solved||0}/>}
@@ -1669,14 +1662,14 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
      {gearFold}
    </div>}
    {e.sick && <small>Отравление · +1 к расходу сил</small>}
-   {e.decisionResult163?<div className="edge-result230" role="status" aria-label="Последнее завершённое действие"><DecisionResult163 result={e.decisionResult163}/></div>:e.notice && <div className="road-notice" role="status">
+   {e.decisionResult163?<div className="edge-result230" role="status" aria-label="Последнее завершённое действие"><DecisionResult163 result={e.decisionResult163} compact702 hideRepeatedTitle702={e.event?.title===e.decisionResult163.title}/></div>:e.notice && <div className="road-notice" role="status">
     {e.visited.length>0&&!e.event&&!e.enemy&&<small className="road218-result-label">Последнее действие</small>}
-    <JourneyReading153 key={e.notice} result title="Итог события" text={e.notice}/>
+    <JourneyReading153 key={e.notice} result title="Итог события" text={e.notice} compact702/>
    </div>}
    {e.enemy>0?<><Skirmish098 name={e.enemyName} hp={e.enemy}/>
      {guidance&&<p className="first142-hint">Удар тратит 2 силы. Если Шишига устоит, она ударит в ответ. Можно отступить.</p>}
-     {btn("strike","Ударить",e.strikeCost??2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<h2>{e.event.title}</h2>
-     <JourneyReading153 key={e.event.id} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign}/>
+     {btn("strike","Ударить",e.strikeCost??2)}</>:e.event?<>{e.chapter && <small>{e.chapter}</small>}<div className="early702-event-heading">{currentMark&&<img src={currentMark} alt="" decoding="async" onError={ev=>{ev.currentTarget.hidden=true;}}/>}<Plate681><h2>{e.event.title}</h2></Plate681></div>
+     <JourneyReading153 key={e.event.id} title={e.event.title||"Событие в пути"} text={e.event.description} sign={e.event.sign} compact702/>
      {e.event.clueId&&<div className="mire-clue mire-clue-preview"><MireClueIcon id={e.event.clueId}/>Ремень на свае</div>}
      <div className="trail-choices">{e.event.choices.map(c=>btn(c.id,c.label,c.stamina_cost,"",c.supplies,c.unavailable,true))}</div></>:
      e.road ? <>
@@ -1685,8 +1678,8 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
        {e.camp && !e.complete && btn("camp","Привал · сухой сук",0,"",{dry_branch:1})}
      </> : e.area ? <>{e.exhausted?<p>Мест больше нет. Пора вернуться в избу с находками.</p>:btn("explore","Идти по следу",3)}</>
      : e.exhausted?<p className="edge-complete230" data-journey220-complete>{e.visited.length>=places.length?"Все места осмотрены.":"Сил на дальнейший путь не осталось."} Возвращайся с находками в избу.</p>
-     : <div className="trails">{places.map((p,i)=><button key={p} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
-       <span className="forest-choice-label230">{labels[i]}</span><span className="forest-choice-cost230">{e.visited.includes(p)?"✓":e.energy<3?"Мало сил":<><EnergyIcon220 size={15}/>&nbsp;3</>}</span></button>)}</div>}
+     : <div className="trails" role="group" aria-label="Осмотреть места">{places.map((p,i)=><Action681 key={p} data-early-action={p} icon={<ArtTrailIcon name={p==="return_trail"?"road":"eye"}/>} disabled={busy||e.visited.includes(p)||e.energy<3} onClick={()=>send(p)}>
+       <span className="forest-choice-label230">{labels[i]}</span><span className="forest-choice-cost230">{e.visited.includes(p)?"Осмотрено ✓":e.energy<3?"Мало сил":<><EnergyIcon220 size={15}/>&nbsp;3</>}</span></Action681>)}</div>}
    {e.mire && <div className="mire-gear">{gearFold}</div>}
    {!e.mire && (e.event || (e.road && e.enemy>0)) && btn("retreat","Отступить")}
    {haulCount>0&&<details className="edge-haul230" key={e.decisionResult163?.id??`haul:${e.visited.length}`}>
@@ -1694,6 +1687,7 @@ function Forest({edge:e,send,busy,guidance}:{edge:Edge;send:(a:string)=>void;bus
      <div className="loot">{e.key && <span><Goods code="starosta_key" name="Ключ старосты ·"/> 1</span>}
        {Object.entries(e.bag).map(([key,b])=><span key={key}><Goods code={key} name={b.name}/> ×{b.qty}</span>)}</div>
    </details>}
-   {btn(e.mire?"mire:return":"home","Вернуться в избу")}
- </section>
+   </div>
+   <div className="early702-exit">{e.event&&e.event.choices.length>1&&<span className="early702-scroll-hint" aria-label="Список решений прокручивается"><b aria-hidden="true">↕</b><small>Решений: {e.event.choices.length}</small></span>}{btn(e.mire?"mire:return":"home","Вернуться в избу")}</div>
+ </Frame681>
 }

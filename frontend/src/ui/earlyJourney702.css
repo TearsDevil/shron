@@ -1,0 +1,113 @@
+/* Native first journey is a live scene with one material dock, not an
+   alternate adult inventory or a second set of gameplay controls. */
+.hearth.woodland:not(.active-travel081)>.early702-forest[data-kit681=frame]{
+ display:flex;flex-direction:column;min-height:0;max-height:min(51dvh,100%);width:calc(100% - 14px);
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 12px stretch;
+ background:linear-gradient(#1c150ff0,#1c140ded);border-radius:0;box-shadow:0 6px 26px #0806048c;padding:7px 11px 5px;
+ overflow:hidden;gap:4px;margin:0 auto;
+}
+.hearth .early702-forest .early702-forest-scroll{overflow:auto;overflow-x:hidden;min-height:0;flex:1 1 auto;overscroll-behavior:contain;padding:0 1px;scrollbar-width:thin}
+.hearth .early702-forest .early702-scroll-hint{display:none}
+.hearth .early702-forest .early702-exit{display:block;flex:0 0 auto;padding:3px 0 0;border-top:1px solid #b395674e}
+.hearth .early702-forest .early702-event-heading{display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;margin:0 0 4px}
+.hearth .early702-forest .early702-event-heading img{width:44px;height:44px;object-fit:contain;flex:0 0 44px;filter:drop-shadow(0 2px 2px #100b06)}
+.hearth .early702-forest .early702-event-heading [data-kit681=plate]{min-width:0;max-width:100%;padding:6px 12px}
+.hearth .early702-forest .early702-event-heading h2{font:700 clamp(18px,1.1rem,25px)/1.12 Georgia,serif;color:#ffe9bc;margin:0;overflow-wrap:anywhere}
+.hearth .early702-forest button[data-kit681=action]{min-width:0;width:100%;min-height:44px;padding:5px 11px!important;display:flex;gap:6px;align-items:center;justify-content:flex-start;
+ border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 14px stretch;background:none;box-shadow:none;border-radius:0;
+ font:700 .92rem/1.18 Georgia,serif;color:#f4dfbe;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.hearth .early702-forest button[data-kit681=action]:active{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp')}
+.hearth .early702-forest button[data-kit681=action]:disabled{border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');opacity:.82;color:#d1c6b2}
+.hearth .early702-forest button[data-kit681=action] .kit681-action-icon{flex:0 0 25px;width:25px;height:25px}
+.hearth .early702-forest button[data-kit681=action] .kit681-action-icon>*{width:25px;height:25px;object-fit:contain}
+.hearth .early702-forest button[data-kit681=action] .kit681-action-text{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px}
+.hearth .early702-forest .trail-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:4px}
+.hearth .early702-forest .trails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:3px 0;padding:0;background:none}
+.hearth .early702-forest .trails button[data-kit681=action]{min-height:48px;padding:5px 7px!important}
+/* Older trail rules position decorative SVGs absolutely. Here each action
+   reserves a real icon column; the label and price own their own column. */
+.hearth .early702-forest .trails button[data-kit681=action]{display:grid!important;grid-template-columns:25px minmax(0,1fr)!important;grid-template-rows:auto;column-gap:5px;align-items:center;justify-items:stretch}
+.hearth .early702-forest .trails button[data-kit681=action]>.kit681-action-icon{display:grid!important;position:relative;grid-column:1;grid-row:1;align-self:center;justify-self:center}
+.hearth .early702-forest .trails button[data-kit681=action]>.kit681-action-text{position:static;grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);justify-self:stretch;text-align:left;gap:2px}
+.hearth .early702-forest .trails button[data-kit681=action]>.kit681-action-icon svg{position:static;width:100%;height:100%}
+.hearth .early702-forest .trails button[data-kit681=action]:last-child{grid-column:1/-1;width:100%;margin:0}
+.hearth .early702-forest .forest-choice-label230{font:700 .86rem/1.16 Georgia,serif;white-space:normal;text-align:start;overflow-wrap:anywhere}
+.hearth .early702-forest .forest-choice-cost230{justify-self:start;font:600 .71rem/1.1 system-ui,sans-serif;white-space:normal}
+.hearth .early702-forest .road-notice,.hearth .early702-forest .edge-result230{margin:0 0 5px;padding:2px 4px;background:none;border:0}
+.hearth .early702-forest .decision163{padding:4px 3px;border-left:1px solid #a38250;background:none}
+.hearth .early702-forest .decision163-effects{gap:3px}
+.hearth .early702-forest .decision163-effects button{padding:3px 5px;font-size:.75rem}
+.hearth .early702-forest .story220-scroll{max-height:none;overflow:visible;padding-inline-end:0}
+.hearth .early702-forest .story220-scroll-track{display:none}
+.hearth .early702-forest .story702-read{min-height:44px}
+.hearth .early702-forest .story220-observation{display:block;overflow:visible;max-height:none;-webkit-line-clamp:unset}
+.hearth .early702-forest .early702-exit button[data-kit681=action]{justify-content:center;min-height:44px;margin:0}
+.hearth .early702-forest .edge-haul230{margin:3px 0}
+.hearth .early702-kit[data-kit681=frame]{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 fill / 12px stretch;
+ background:linear-gradient(#21170fec,#18130fe8);width:calc(100% - 18px);max-height:min(49dvh,70%);padding:8px 12px;display:flex;flex-direction:column;gap:5px;
+ border-radius:0;min-height:0;overflow:hidden;
+}
+.hearth .early702-kit .early702-kit-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;min-width:0;position:static;min-height:0;background:none;padding:0}
+.hearth .early702-kit .early702-kit-heading h2{margin:0;font:700 1.1rem/1.12 Georgia,serif;color:#f3dcb4}
+.hearth .early702-kit .early702-kit-heading [data-kit681=plate]{padding:5px 12px}
+.hearth .early702-kit .early702-kit-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:0 0 auto}
+.hearth .early702-kit button[data-kit681=action]{min-height:44px;min-width:0;width:100%;margin:0;padding:6px 10px;white-space:normal;overflow-wrap:anywhere;font:700 .9rem/1.15 Georgia,serif;color:#f3dcad;
+ border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-normal.webp') 30 36 fill / 10px 13px stretch;background:none;border-radius:0;box-shadow:none;text-decoration:none}
+.hearth .early702-kit button[data-kit681=action][aria-pressed=true]{border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');color:#fff1c8}
+.hearth .early702-kit .early702-kit-body{display:block;overflow:auto;overflow-x:hidden;min-height:0;flex:1 1 auto;overscroll-behavior:contain;scrollbar-width:thin}
+.hearth .early702-kit .early702-kit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;align-items:start}
+.hearth .early702-kit .early702-kit-grid button[data-kit681=slot]{min-width:0;width:100%;min-height:70px;margin:0;padding:4px;font:.76rem/1.12 Georgia,serif}
+.hearth .early702-kit .early702-kit-grid button[data-kit681=slot] .kit681-slot-art{min-height:44px}
+.hearth .early702-kit .early702-kit-grid button[data-kit681=slot] .kit681-slot-caption{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.hearth .early702-kit .goods-label{display:none}
+.hearth .early702-kit .early702-kit-item{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid #a8875859;padding-top:4px;margin:6px 0 0;font:700 .85rem/1.18 Georgia,serif;overflow-wrap:anywhere}
+.hearth .early702-kit .early702-kit-empty{padding:7px 0}
+.hearth .early702-kit .early702-gear{display:grid;gap:4px;min-width:0}
+.hearth .early702-kit .early702-hand,.hearth .early702-kit .early702-weapon{display:grid;grid-template-columns:68px minmax(0,1fr);gap:7px;align-items:center;min-width:0}
+.hearth .early702-kit .early702-hand-slot{display:grid;place-items:center;width:64px;height:60px;background:url('/assets/inventory080-private/inventory_slot_empty.webp') center/100% 100%;font:700 1.4rem Georgia,serif;color:#b7a17a}
+.hearth .early702-kit .early702-gear .goods .socket{width:60px;height:60px}
+.hearth .early702-kit .early702-gear .goods .socket img{width:100%;height:100%;object-fit:contain}
+.hearth .early702-kit .early702-gear small{display:block;line-height:1.2;color:#d6bd95;overflow-wrap:anywhere}
+.hearth .early702-kit .early702-weapon-facts{display:grid;gap:4px;min-width:0}
+.hearth .early702-kit .early702-weapon-facts p{font:.85rem/1.2 Georgia,serif;margin:0}
+.hearth .early702-kit .early702-kit-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;flex:0 0 auto;padding-top:4px;border-top:1px solid #a7865859}
+@media(max-height:650px){
+ .hearth.woodland:not(.active-travel081)>.early702-forest[data-kit681=frame]{max-height:100%;padding:5px 8px 4px}
+ .hearth .early702-kit[data-kit681=frame]{max-height:calc(100% - var(--headroom,0px) - 16px);padding:5px 8px}
+ .hearth .early702-kit .early702-kit-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+}
+@media(max-width:350px){
+ .hearth .early702-forest .trails{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hearth .early702-forest .trails button[data-kit681=action]{gap:3px;padding-inline:5px!important;grid-template-columns:19px minmax(0,1fr)!important}
+ .hearth .early702-forest .trails button[data-kit681=action] .kit681-action-icon{width:19px;height:19px;flex-basis:19px}
+ .hearth .early702-forest .trails button[data-kit681=action] .kit681-action-icon>*{width:19px;height:19px}
+}
+/* The original intro stage reserved 58% for scenery even on 420px screens.
+   Short displays need a readable goal plus a real choice before decoration.
+   The room/hero scene stays visible above a taller dock when space permits. */
+@media(max-height:660px){
+ main.hearth.woodland:not(.active-travel081):has(>header.hud218-header):has(>.travel081-stage[data-intro230])>.early702-forest[data-kit681=frame]{max-height:100%!important}
+}
+@media(max-height:500px){
+ main.hearth.woodland:not(.active-travel081):has(>.early702-forest[data-early702-forest=event])>header.hud218-header{padding-top:var(--headroom,24px);padding-bottom:0;row-gap:0}
+ main.hearth.woodland:not(.active-travel081):has(>.early702-forest[data-early702-forest=event])>header.hud218-header .hud218-vitals{gap:0;margin-top:0}
+ main.hearth.woodland:not(.active-travel081):has(>.early702-forest[data-early702-forest=event])>header.hud218-header .hud218-meter-row{padding-block:0}
+ main.hearth.woodland:not(.active-travel081):has(>.early702-forest[data-early702-forest=event])>header.hud218-header .campaign217-rail{margin:0}
+ main.hearth.woodland:not(.active-travel081):has(>.early702-forest[data-early702-forest=event])>header.hud218-header>div h2{display:inline;margin-inline-end:4px}
+ .hearth .early702-forest[data-early702-forest=event] .early702-event-heading{margin:0;gap:3px}
+ .hearth .early702-forest[data-early702-forest=event] .early702-event-heading img{width:24px;height:24px;flex-basis:24px}
+ .hearth .early702-forest[data-early702-forest=event] .early702-event-heading [data-kit681=plate]{padding:3px 8px}
+ .hearth .early702-forest[data-early702-forest=event] .early702-event-heading h2{font-size:1rem!important;line-height:1.06}
+ .hearth .early702-forest[data-early702-forest=event] .story220-reader[data-compact702]:not([data-unfold702]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px}
+ .hearth .early702-forest[data-early702-forest=event] .story220-reader[data-compact702]:not([data-unfold702]) .story702-prose-source{-webkit-line-clamp:1}
+ .hearth .early702-forest[data-early702-forest=event] .story702-read{font-size:.76rem;padding:2px 5px;max-width:126px;line-height:1.05;margin:0}
+ .hearth .early702-forest[data-early702-forest=event] .trail-choices{margin:2px 0;gap:3px}
+ .hearth .early702-forest[data-early702-forest=event] .trail-choices button[data-kit681=action]{padding-block:3px!important}
+ .hearth .early702-forest .early702-exit{padding-top:2px}
+ .hearth .early702-forest .early702-exit:has(.early702-scroll-hint){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px}
+ .hearth .early702-forest .early702-scroll-hint{display:flex;align-items:center;gap:3px;color:#f5d8a4;font:600 11px/1.15 system-ui,sans-serif;pointer-events:none}
+ .hearth .early702-forest .early702-scroll-hint b{font:700 1.15rem/1 Georgia,serif;color:#e3bc7c}
+ .hearth .early702-forest .early702-scroll-hint small{max-width:64px;white-space:normal;overflow-wrap:normal;font:inherit}
+ .hearth .early702-forest .early702-exit:has(.early702-scroll-hint) button[data-kit681=action]{padding-inline:5px!important}
+}
