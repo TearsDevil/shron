@@ -1,0 +1,65 @@
+{
+  "approval": "exact 6 accepted ART707 candidates only",
+  "items": [
+    {
+      "id": "tikh_alder",
+      "path": "frontend/public/assets/art707-approved/tikh_alder.webp",
+      "sha256": "96b566f8386f4e2bb77415c2e079bdefb1374977d3144ee784e3677ff0cf4317",
+      "bytes": 44790,
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "tikh_iron",
+      "path": "frontend/public/assets/art707-approved/tikh_iron.webp",
+      "sha256": "da4b5d1488b2eb9cae78f28293d7e0c26d73104f8b06b05bfa5c2a4f8dc0f34f",
+      "bytes": 29474,
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "tikh_wax",
+      "path": "frontend/public/assets/art707-approved/tikh_wax.webp",
+      "sha256": "58a30af94580fbf85f4c9263239c19340561d07f0cbe714a3626467cb51284bd",
+      "bytes": 30714,
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "wire",
+      "path": "frontend/public/assets/art707-approved/wire.webp",
+      "sha256": "698f3c9ac70f75ba0ee0f7515d1c3d35c03c7996eeddd362ce2af213fb741549",
+      "bytes": 50004,
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "cudgel_binding266",
+      "path": "frontend/public/assets/art707-approved/cudgel_binding266.webp",
+      "sha256": "582f9a616da8aa0a916d76de2cc92d91b6454f41c2f71566f5d4afe53648005b",
+      "bytes": 32826,
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "riddle_night_ward",
+      "path": "frontend/public/assets/art707-approved/riddle_night_ward.webp",
+      "sha256": "079f9376af0907744639521de7e40f15b64174edea5360191d5e1a2e1a239faa",
+      "bytes": 40952,
+      "dimensions": [
+        512,
+        512
+      ]
+    }
+  ]
+}

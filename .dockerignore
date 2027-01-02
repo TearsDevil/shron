@@ -285,3 +285,15 @@ frontend/public/assets/village315-private/*
 !frontend/build/art703Guard.mjs
 
 !qa/art703-reserve/runtime-assets.json
+
+# SHR-ART-707 six reviewed cells only; no original atlases or HOLD.
+!/frontend/public/assets/art707-approved/
+/frontend/public/assets/art707-approved/*
+!/frontend/public/assets/art707-approved/tikh_alder.webp
+!/frontend/public/assets/art707-approved/tikh_iron.webp
+!/frontend/public/assets/art707-approved/tikh_wax.webp
+!/frontend/public/assets/art707-approved/wire.webp
+!/frontend/public/assets/art707-approved/cudgel_binding266.webp
+!/frontend/public/assets/art707-approved/riddle_night_ward.webp
+!frontend/build/art707Guard.mjs
+!qa/art707/runtime-assets.json
