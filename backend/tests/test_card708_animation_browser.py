@@ -39,7 +39,7 @@ async def test_card708_authoritative_motion(test_client,fresh_hut_per_test,monke
     v=await ok(client,headers,v,"path:0")
     c=v["edge"]["card431"];assert c["handLimit"]==5 and c["slotsRemaining"]==3
     mark=f"{width}x{height}-{scale}";proof={"initial":c,"steps":[]}
-    monkeypatch.setattr(settings,"app_env","production");port=18813;origin=f"http://127.0.0.1:{port}"
+    monkeypatch.setattr(settings,"app_env","production");port=int(os.getenv("SHRON708_TEST_PORT","18813"));origin=f"http://127.0.0.1:{port}"
     server,run=await start_server(port)
     try:
       async with async_playwright() as pw:
@@ -61,6 +61,21 @@ async def test_card708_authoritative_motion(test_client,fresh_hut_per_test,monke
             for button in (shell.get_by_role("button",name="Конец хода"),shell.get_by_role("button",name="Отступить"),shell.get_by_role("button",name="Сверить бой")):
                 r=await button.bounding_box();assert r and r["x"]>=-1 and r["x"]+r["width"]<=width+1 and r["y"]>=0 and r["y"]+r["height"]<=height+1,r
         await geometry();await page.screenshot(path=str(out/f"{mark}-initial.png"))
+        if not baseline:
+            badges=shell.locator(".card405-hand [data-category711] img")
+            assert await badges.count()==5
+            for badge in await badges.all():
+                assert await badge.evaluate("async e=>{await e.decode();return e.naturalWidth===96&&e.naturalHeight===96}")
+                r=await badge.bounding_box();assert r and 0<r["width"]<=26 and r["x"]>=0 and r["x"]+r["width"]<=width+1,r
+        async def sprite(kind,side="hero"):
+            cue=page.locator(f'[data-art711-cue="{kind}"][data-side711="{side}"][data-loaded711=true]')
+            await cue.wait_for(state="attached")
+            assert await cue.locator("img").evaluate("e=>e.naturalWidth===1024&&e.naturalHeight===256")
+            assert await cue.evaluate("e=>getComputedStyle(e).pointerEvents")=="none"
+            if width==430:
+                r=await cue.bounding_box();assert r and r["x"]>=0 and r["x"]+r["width"]<=width+1,r
+            await page.wait_for_timeout(145)
+
         assert not await page.locator("[data-card-feedback708],[data-card-defeat708]").count()
         def rows(key):return c["hand"]
         def effect(row,label):return next((r.get("value",0) for r in row.get("preview",[]) if r["label"]==label),0)
@@ -99,6 +114,7 @@ async def test_card708_authoritative_motion(test_client,fresh_hut_per_test,monke
         supply=next((x for x in c["hand"] if x["sourceRole"]=="supply" and x["enabled"]),None)
         if supply:
             old=await play(supply);assert c["health"]==old["health"]+9
+            if not baseline:await sprite("heal")
             await page.screenshot(path=str(out/f"{mark}-heal.png"))
             async with sessions() as db:assert await db.get(Item,wrap_id) is None
         if baseline:
@@ -109,7 +125,7 @@ async def test_card708_authoritative_motion(test_client,fresh_hut_per_test,monke
         old=v; v=await ok(client,headers,v,"card431:end");c=v["edge"]["card431"]
         await shell.get_by_role("button",name="Сверить бой").click()
         await page.wait_for_timeout(500)
-        assert not await page.locator("[data-card-feedback708],[data-card-play708],[data-card-turn708],[data-card-defeat708],[data-heal687],[data-exchange667]").count()
+        assert not await page.locator("[data-card-feedback708],[data-card-play708],[data-card-turn708],[data-card-defeat708],[data-heal687],[data-exchange667],[data-art711-cue]").count()
         assert await page.evaluate("window.__fx708")==[]
         assert (await game_view(client,headers))["revision"]==v["revision"]
         # Keep regular local acknowledged turn and a actual guard/hit and victory.
@@ -120,11 +136,11 @@ async def test_card708_authoritative_motion(test_client,fresh_hut_per_test,monke
             await shell.get_by_role("button",name="Конец хода").click()
             await page.wait_for_timeout(850)
             new=await game_view(client,headers);assert new["revision"]==v["revision"]+1
-            assert not await page.locator("[data-card-feedback708],[data-card-turn708]").count()
+            assert not await page.locator("[data-card-feedback708],[data-card-turn708],[data-art711-cue]").count()
             await page.unroute("**/v030/command")
             await page.reload(wait_until="domcontentloaded");await shell.wait_for();await geometry()
             await page.wait_for_timeout(250)
-            assert not await page.locator("[data-card-feedback708],[data-card-turn708]").count()
+            assert not await page.locator("[data-card-feedback708],[data-card-turn708],[data-art711-cue]").count()
             await page.screenshot(path=str(out/f"{mark}-reconnected.png"))
             v=new;c=v["edge"]["card431"]
             await page.emulate_media(reduced_motion="reduce")
@@ -144,9 +160,11 @@ async def test_card708_authoritative_motion(test_client,fresh_hut_per_test,monke
                 old=await play(row)
                 if c and c["block"]>old["block"] and not gotguard:
                     await page.locator("[data-card-guard708]").wait_for();gotguard=True
+                    await sprite("guard")
                     await page.screenshot(path=str(out/f"{mark}-guard.png"))
                 if c and c["enemyHealth"]<old["enemyHealth"] and not gothit:
                     await page.locator('[data-exchange667="hit"]').wait_for();gothit=True
+                    await sprite("hit","enemy")
                     await page.screenshot(path=str(out/f"{mark}-hit.png"))
                 if c and not row and not gotturn:
                     gotturn=True;await page.screenshot(path=str(out/f"{mark}-turn.png"))

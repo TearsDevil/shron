@@ -1,0 +1,93 @@
+{
+  "schema": "art711-approved-v1",
+  "items": [
+    {
+      "path": "frontend/public/assets/combat-vfx711/hit.webp",
+      "id": "hit",
+      "width": 1024,
+      "height": 256,
+      "bytes": 67602,
+      "sha256": "67a368ebcddc911205a5e408462c34611677f20df6ef1c63889168573103e91a"
+    },
+    {
+      "path": "frontend/public/assets/combat-vfx711/guard.webp",
+      "id": "guard",
+      "width": 1024,
+      "height": 256,
+      "bytes": 114828,
+      "sha256": "47f430a8a47ed719ba88ad2e29f26ac468f0efbb33905c966cc12cba5e4ff532"
+    },
+    {
+      "path": "frontend/public/assets/combat-vfx711/heal.webp",
+      "id": "heal",
+      "width": 1024,
+      "height": 256,
+      "bytes": 68246,
+      "sha256": "d64315e533734a33daaef53b8c06b27e3895ed17b05e1cb38707aa55c023dab5"
+    },
+    {
+      "path": "frontend/public/assets/category711/attack.webp",
+      "id": "attack",
+      "width": 96,
+      "height": 96,
+      "bytes": 4492,
+      "sha256": "bff16a8d1e967e5087594b4caa3d9d2cae6a60aac3ac48cd8f0766c357cb1a27"
+    },
+    {
+      "path": "frontend/public/assets/category711/defense.webp",
+      "id": "defense",
+      "width": 96,
+      "height": 96,
+      "bytes": 4400,
+      "sha256": "85eff832fbaa5b87df127c7c33de8586a8a685f957db940ede6370cdb48180e6"
+    },
+    {
+      "path": "frontend/public/assets/category711/dodge.webp",
+      "id": "dodge",
+      "width": 96,
+      "height": 96,
+      "bytes": 6510,
+      "sha256": "9ea700733c6faa509d20415b37a6cc6b0bf92aa09711712dd71c614d152c06b0"
+    },
+    {
+      "path": "frontend/public/assets/category711/counter.webp",
+      "id": "counter",
+      "width": 96,
+      "height": 96,
+      "bytes": 6250,
+      "sha256": "13c179ddb3576040410998b6c6931a863110820d37bed1c205a640ddbcb5553a"
+    },
+    {
+      "path": "frontend/public/assets/category711/tactical.webp",
+      "id": "tactical",
+      "width": 96,
+      "height": 96,
+      "bytes": 6296,
+      "sha256": "ed1799a3da520ed1a8e16c8d700fa9c0a8ed45f6e3c1656507872be63bfbaadf"
+    },
+    {
+      "path": "frontend/public/assets/category711/spell.webp",
+      "id": "spell",
+      "width": 96,
+      "height": 96,
+      "bytes": 3580,
+      "sha256": "49c67b93254ca1cdcbf62256dba47d73c367843a5e7ca77257a2fb318c5ebfb5"
+    },
+    {
+      "path": "frontend/public/assets/category711/curse.webp",
+      "id": "curse",
+      "width": 96,
+      "height": 96,
+      "bytes": 5800,
+      "sha256": "cc3266380f8fcd15dcdf9961f9883ea96dadaa533116b75367ac7927c57bedc3"
+    },
+    {
+      "path": "frontend/public/assets/category711/consumable.webp",
+      "id": "consumable",
+      "width": 96,
+      "height": 96,
+      "bytes": 3092,
+      "sha256": "3596fa65acd86518beda28931c1c201bf268dbd10ee6bdf0ef624c325ed37dc8"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+/* Dynamic category decoration and actual local committed effects only. No
+   layout area, hit targets, numerical labels or game controls are changed. */
+.card523-shell .card497-picture .card711-category{
+ position:absolute;z-index:2;bottom:1px;left:1px;width:min(24px,45%);aspect-ratio:1;
+ pointer-events:none;display:block;background:radial-gradient(#d7b988,#80613c);
+ border:1px solid #97845e;border-radius:4px;box-shadow:0 1px 3px #000a;
+}
+.card523-shell .card497-picture .card711-category>img{
+ position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);
+ object-fit:contain;object-position:center;filter:none;border:0;box-shadow:none;
+}
+/* Old six-card/other card views retain their textual category tag; put the
+   ornament opposite it. In retained-hand 5x3 use the lower left of the art. */
+.card523-shell:not([data-card702=retained]) .card497-picture .card711-category{left:auto;right:1px}
+.card523-shell .card523-arena .card711-vfx{
+ position:absolute;z-index:3;pointer-events:none;overflow:hidden;
+ width:min(34%,140px);aspect-ratio:1;left:20%;bottom:18%;
+ transform:translateX(-50%);visibility:hidden;
+}
+.card523-shell .card523-arena .card711-vfx[data-loaded711=true]{visibility:visible}
+.card523-shell .card523-arena .card711-vfx[data-art711-cue=heal]{bottom:6%;width:min(33%,126px)}
+.card523-shell .card523-arena .card711-vfx[data-side711=enemy]{left:66%;bottom:20%}
+.card523-shell .card523-arena .card711-vfx>img{display:block;width:400%;height:100%;max-width:none;transform:none}
+@media(prefers-reduced-motion:no-preference){
+ .card523-shell .card523-arena .card711-vfx[data-loaded711=true]{animation:card711-fade .6s linear both}
+ .card523-shell .card523-arena .card711-vfx[data-loaded711=true]>img{animation:card711-frames .6s steps(4,jump-none) both}
+ /* Legacy cues remain visible if the new sheet fails. Keep their marker
+    geometry but suppress duplicate artwork only when its new sheet loaded. */
+ .card523-arena:has(.card711-vfx[data-art711-cue=guard][data-loaded711=true]) .card708-guardflash,
+ .card523-arena:has(.card711-vfx[data-art711-cue=heal][data-loaded711=true]) .card687-heal-wisp{background:none!important;border-color:transparent!important;box-shadow:none!important}
+}
+@keyframes card711-frames{from{transform:translateX(0)}to{transform:translateX(-75%)}}
+@keyframes card711-fade{0%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@media(max-height:500px){
+ .card523-shell .card523-arena .card711-vfx{width:min(28%,78px);bottom:12%}
+ .card523-shell .card523-arena .card711-vfx[data-art711-cue=heal]{width:min(27%,72px);bottom:4%}
+}
+@media(prefers-reduced-motion:reduce){.card523-shell .card523-arena .card711-vfx{display:none!important;animation:none}.card523-shell .card523-arena .card711-vfx>img{animation:none}}

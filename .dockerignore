@@ -342,3 +342,32 @@ frontend/public/assets/village315-private/*
 !/frontend/public/assets/card097/c454_103.webp
 !frontend/build/art708Guard.mjs
 !frontend/build/art708-manifest.json
+
+# SHR-711: exact derivatives only; never ship source atlases.
+!/frontend/public/assets/combat-vfx711/
+/frontend/public/assets/combat-vfx711/*
+!/frontend/public/assets/combat-vfx711/hit.webp
+!/frontend/public/assets/combat-vfx711/guard.webp
+!/frontend/public/assets/combat-vfx711/heal.webp
+!/frontend/public/assets/category711/
+/frontend/public/assets/category711/*
+!/frontend/public/assets/category711/attack.webp
+!/frontend/public/assets/category711/defense.webp
+!/frontend/public/assets/category711/dodge.webp
+!/frontend/public/assets/category711/counter.webp
+!/frontend/public/assets/category711/tactical.webp
+!/frontend/public/assets/category711/spell.webp
+!/frontend/public/assets/category711/curse.webp
+!/frontend/public/assets/category711/consumable.webp
+!frontend/build/art711-manifest.json
+!frontend/build/art711Guard.mjs
+
+# SHR-ART-710: four reviewed derivatives only; reject HOLD/master files.
+!/frontend/public/assets/art710-approved/
+/frontend/public/assets/art710-approved/*
+!/frontend/public/assets/art710-approved/tikh_dry_boots.webp
+!/frontend/public/assets/art710-approved/c454_021.webp
+!/frontend/public/assets/art710-approved/c454_026.webp
+!/frontend/public/assets/art710-approved/parry.webp
+!frontend/build/art710Guard.mjs
+!frontend/build/art710-manifest.json

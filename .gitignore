@@ -245,3 +245,28 @@ frontend/public/assets/069-adventures/*
 !/frontend/public/assets/card097/c454_022.webp
 !/frontend/public/assets/card097/c454_031.webp
 !/frontend/public/assets/card097/c454_103.webp
+
+# SHR-ART-710 exact four reviewed derivatives only.
+!/frontend/public/assets/art710-approved/
+/frontend/public/assets/art710-approved/*
+!/frontend/public/assets/art710-approved/tikh_dry_boots.webp
+!/frontend/public/assets/art710-approved/c454_021.webp
+!/frontend/public/assets/art710-approved/c454_026.webp
+!/frontend/public/assets/art710-approved/parry.webp
+
+# SHR-711 exact approved effect and category derivatives only.
+!/frontend/public/assets/combat-vfx711/
+/frontend/public/assets/combat-vfx711/*
+!/frontend/public/assets/combat-vfx711/hit.webp
+!/frontend/public/assets/combat-vfx711/guard.webp
+!/frontend/public/assets/combat-vfx711/heal.webp
+!/frontend/public/assets/category711/
+/frontend/public/assets/category711/*
+!/frontend/public/assets/category711/attack.webp
+!/frontend/public/assets/category711/defense.webp
+!/frontend/public/assets/category711/dodge.webp
+!/frontend/public/assets/category711/counter.webp
+!/frontend/public/assets/category711/tactical.webp
+!/frontend/public/assets/category711/spell.webp
+!/frontend/public/assets/category711/curse.webp
+!/frontend/public/assets/category711/consumable.webp

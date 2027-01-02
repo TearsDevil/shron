@@ -9,6 +9,8 @@ import {Meter497} from "./CardFace497";
 import type {CardFeedback708} from "./feedback708";
 import {cardArtwork708} from "./art";
 import {ambientArt708,ambientFrame708,ambientFit708} from "./ambientArt708";
+import {combatCues711} from "./art711";
+import {CombatArt711} from "./CombatArt711";
 
 export type Intent523="strike"|"heavy"|"brace";
 type V={enemyName:string;enemyKind?:string;enemyHealth:number;enemyMaxHealth:number;health:number;maxHealth:number;block?:number;turn:number;phase:string;phaseNumber?:number;intent:string;intentCode?:Intent523;hero?:{model?:"male"|"female"|"neutral";preset?:string};heroKit186?:Hero179dKit;weaponCondition?:number;shieldCondition?:number;sources?:{weapon?:{template:string};shield?:{template:string}}};
@@ -40,7 +42,7 @@ export function CardArena523({view:v,revision,active,native,retained=false,feedb
  // One local acknowledgement owns all cues. A GET or reconnect never creates
  // one, even if it happens to advance the projection by exactly one revision.
  const effect=feedback?.revision===revision&&!feedback.victory?feedback:undefined;
- const played=effect?.played,playedArt=played?cardArtwork708(played.code,{weapon:played.weapon,weaponUsable:played.weaponUsable===true,shieldUsable:played.shieldUsable}):undefined;
+ const played=effect?.played,playedArt=played?cardArtwork708(played.code,{weapon:played.weapon,weaponUsable:played.weaponUsable===true,shieldUsable:played.shieldUsable,sourceRole:played.sourceRole,sourceTemplate:played.sourceTemplate,armorUsable:played.armorUsable}):undefined;
  const exchange=effect&&(effect.enemy!==0||effect.health!==0||effect.block>0)?effect:undefined;
  const rig=native&&rigModel179d(v.hero?.model,v.hero?.preset);
  const actorHeight=retained?Math.min(size.h*.57,size.w*.46,200):Math.min(size.h*.47,size.w*.34,156),ground=size.h*(native ? .94 : .79);
@@ -60,6 +62,10 @@ export function CardArena523({view:v,revision,active,native,retained=false,feedb
  useEffect(()=>{if(!ambient)return;for(const pose of ["idle","warning","attack"] as const){
   const next=ambientFrame708(v.enemyName,true,pose);if(next){const img=new Image();img.fetchPriority="low";img.src=next.url;}
  }},[ambient,v.enemyName]);
+ useEffect(()=>{
+  if(!native||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  for(const kind of ["hit","guard","heal"]){const img=new Image();img.fetchPriority="low";img.src=import.meta.env.BASE_URL+"assets/combat-vfx711/"+kind+".webp";}
+ },[native]);
  const portrait=v.hero?.preset&&rig?import.meta.env.BASE_URL+"assets/0.3.0/characters/"+v.hero.preset+".png":heroFrame({model:"neutral",weapon:null,shield:null},"right","idle").url;
  const neutralFallback=<img className="card681-hero-fallback" style={{left:size.w*.20,bottom:size.h-ground,height:actorHeight}} src={portrait} alt="" />;
  const intent=<p className="card523-intent" data-intent523={vis.code}><span aria-hidden="true">{vis.code==="heavy"?"⚠":vis.code==="brace"?"◇":vis.code==="strike"?"›":"·"}</span> <strong>{v.intent}</strong></p>;
@@ -76,6 +82,7 @@ export function CardArena523({view:v,revision,active,native,retained=false,feedb
    {effect?.turn&&<span key={"turn-"+effect.revision} className="card708-turncue" data-card-turn708={effect.turn} aria-hidden="true">Ход {effect.turn}</span>}
    {/* Purely visual: only a positive server-committed health delta can show the wisp. */}
    {native&&exchange&&exchange.health>0&&<span key={`heal-${exchange.revision}`} className="card687-heal-wisp" data-heal687="committed" aria-hidden="true"/>}
+   {combatCues711(effect,revision,native).map(cue=><CombatArt711 key={effect!.revision+"-"+cue.kind+"-"+cue.side} cue={cue}/>)}
    {exchange&&<span key={exchange.revision} className="card523-exchange" aria-hidden="true">{exchange.block>0&&<b data-side="block">⬡ +{exchange.block}</b>}{exchange.health!==0&&<b data-side="hero">{exchange.health>0?"+":""}{exchange.health}</b>}{exchange.enemy!==0&&<b data-side="enemy">{exchange.enemy>0?"+":""}{exchange.enemy}</b>}</span>}
   <div className="card523-enemy-head">{native?<><Meter681 label={v.enemyName} current={v.enemyHealth} max={v.enemyMaxHealth} kind="health"/><Plate681>Ход {v.turn}{v.phase?" · "+v.phase:""}</Plate681></>:<><Meter497 label={v.enemyName} current={v.enemyHealth} max={v.enemyMaxHealth} kind="enemy"/><span>Ход {v.turn}{v.phase?" · "+v.phase:""}</span></>}</div>
   {!native&&intent}

@@ -2,7 +2,7 @@ import type {RoadView431} from "./RoadCard431";
 
 export type CardFeedback708=Readonly<{
  revision:number;
- played?:{name:string;id:string;code:string;shieldUsable:boolean;weapon?:string;weaponUsable?:boolean};
+ played?:{name:string;id:string;code:string;shieldUsable:boolean;weapon?:string;weaponUsable?:boolean;sourceRole?:string;sourceTemplate?:string;armorUsable?:boolean};
  enemy:number;health:number;block:number;
  turn?:number;resolvedAttack?:boolean;
  drawn:readonly string[];
@@ -27,12 +27,12 @@ export function acceptedCardFeedback708(before:Projection708,after:Projection708
  if(!b){
   const receipt=after.edge?.battleOutcome153;
   if(selected&&a.enemyHealth>0&&(after.edge?.enemy??0)===0&&receipt?.kind==="victory"&&receipt.enemyName===a.enemyName)
-   return {revision:after.revision,played:{name:selected.name,id:selected.id,code:selected.code,shieldUsable:(a.shieldCondition??0)>0,...(a.sources?.weapon?.template?{weapon:a.sources.weapon.template,weaponUsable:(a.weaponCondition??0)>0}:{})},enemy:-a.enemyHealth,health:0,block:0,drawn:[],victory:{enemyName:a.enemyName}};
+   return {revision:after.revision,played:{name:selected.name,id:selected.id,code:selected.code,...(selected.sourceRole?{sourceRole:selected.sourceRole}:{}),...(selected.sourceTemplate?{sourceTemplate:selected.sourceTemplate}:{}),...(selected.code==="parry"?{armorUsable:(a.armorCondition??0)>0&&!!a.sources?.armor?.template&&a.sources.armor.template===selected.sourceTemplate}:{}),shieldUsable:(a.shieldCondition??0)>0,...(a.sources?.weapon?.template?{weapon:a.sources.weapon.template,weaponUsable:(a.weaponCondition??0)>0}:{})},enemy:-a.enemyHealth,health:0,block:0,drawn:[],victory:{enemyName:a.enemyName}};
   return;
  }
  if(b.blocked||a.rulesVersion!==b.rulesVersion||a.enemyName!==b.enemyName)return;
  const played=selected&&!b.hand.some(c=>c.id===selected.id)&&a.turn===b.turn?
-    {name:selected.name,id:selected.id,code:selected.code,shieldUsable:(a.shieldCondition??0)>0,...(a.sources?.weapon?.template?{weapon:a.sources.weapon.template,weaponUsable:(a.weaponCondition??0)>0}:{})}:undefined;
+    {name:selected.name,id:selected.id,code:selected.code,...(selected.sourceRole?{sourceRole:selected.sourceRole}:{}),...(selected.sourceTemplate?{sourceTemplate:selected.sourceTemplate}:{}),...(selected.code==="parry"?{armorUsable:(a.armorCondition??0)>0&&!!a.sources?.armor?.template&&a.sources.armor.template===selected.sourceTemplate}:{}),shieldUsable:(a.shieldCondition??0)>0,...(a.sources?.weapon?.template?{weapon:a.sources.weapon.template,weaponUsable:(a.weaponCondition??0)>0}:{})}:undefined;
  const turn=end&&b.turn===a.turn+1?b.turn:undefined;
  if(!played&&!turn)return;
  return {

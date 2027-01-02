@@ -52,7 +52,17 @@ export const cardArt405 = {
 
 // Exact approved 705 artwork uses the actual native source. Old pinned decks
 // and broken/unknown equipment keep the existing category glyph if unmatched.
-export function cardArtwork708(code:string,source:{weapon?:string;weaponUsable:boolean;shieldUsable:boolean}):string|undefined{
+export function cardArtwork708(code:string,source:{weapon?:string;weaponUsable:boolean;shieldUsable:boolean;sourceRole?:string;sourceTemplate?:string;armorUsable?:boolean}):string|undefined{
+ // 710 explicitly requires both the authoritative card source and a usable
+ // corresponding item. Old projections lacking these fields keep glyphs.
+ if(code==="c454_021"||code==="c454_026"){
+  if(source.sourceRole!=="weapon"||source.sourceTemplate!=="iron_cleaver"||source.weapon!=="iron_cleaver"||!source.weaponUsable)return undefined;
+  return code==="c454_021"?"assets/art710-approved/c454_021.webp":"assets/art710-approved/c454_026.webp";
+ }
+ if(code==="parry"){
+  if(source.sourceRole!=="armor"||!source.sourceTemplate||!source.armorUsable)return undefined;
+  return "assets/art710-approved/parry.webp";
+ }
  if(!Object.hasOwn(cardArt405.cards,code))return undefined;
  if(Object.hasOwn(cardArt405.conditionalCards,code)&&!source.shieldUsable)return undefined;
  if(code==="c454_022"&&(!source.weaponUsable||source.weapon!=="iron_cleaver"))return undefined;

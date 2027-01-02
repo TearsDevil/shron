@@ -1,0 +1,113 @@
+{
+  "schema": "art710-reviewed-v1",
+  "sources": {
+    "tikh_dry_boots.png": {
+      "sha256": "112ed9b8063fed01b8b16f75fcda11cf04e5b0fbd3948c204dc863e55d0f43a2",
+      "md5": "adc6b232d69d636b8fff3a6ba1e96056",
+      "bytes": 1783458,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    "ember_brand.png": {
+      "sha256": "b823cdf6e5e3ab8f963ae5687ba05a0e515a91a1205b5e634425a3bddfe09c0c",
+      "md5": "62f77173388ca0fd6839ddfde8e7a6dd",
+      "bytes": 1362217,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA"
+    },
+    "SHR_CARD_710_CORRECTIONS.jpg": {
+      "sha256": "40fc6cd4c95cc26683fc368093e6bcfc8be1a4eeece8636604e42de4c9e741de",
+      "md5": "c1b4f2989231a9954db7f51d9d1f65db",
+      "bytes": 746122,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB"
+    }
+  },
+  "items": [
+    {
+      "id": "tikh_dry_boots",
+      "path": "frontend/public/assets/art710-approved/tikh_dry_boots.webp",
+      "source": "tikh_dry_boots.png",
+      "cell": null,
+      "sha256": "31ba8673babbf2f376375026eaf045f297e206c8e818e44e09cbeb334f7afaac",
+      "bytes": 41996,
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "id": "c454_021",
+      "path": "frontend/public/assets/art710-approved/c454_021.webp",
+      "source": "SHR_CARD_710_CORRECTIONS.jpg",
+      "cell": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "sha256": "58c34f79e12ae151e28c128bd218a7798f4db6301af15468bb6ce3c30b85ec10",
+      "bytes": 66614,
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "c454_026",
+      "path": "frontend/public/assets/art710-approved/c454_026.webp",
+      "source": "SHR_CARD_710_CORRECTIONS.jpg",
+      "cell": [
+        512,
+        0,
+        1024,
+        512
+      ],
+      "sha256": "5504913dc9d28d570b252343ed88ed617d945907458ace3217ed0dfce5a0bbaf",
+      "bytes": 64756,
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB"
+    },
+    {
+      "id": "parry",
+      "path": "frontend/public/assets/art710-approved/parry.webp",
+      "source": "SHR_CARD_710_CORRECTIONS.jpg",
+      "cell": [
+        0,
+        512,
+        512,
+        1024
+      ],
+      "sha256": "c4083cfe43a2fe53403cc39b5619b2a4540712e5c9d0749ee850269af13dacf7",
+      "bytes": 65048,
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB"
+    }
+  ],
+  "hold": [
+    {
+      "id": "ember_brand",
+      "reason": "Blunt cylindrical metal cap does not match canonical pointed forged spike in hero183/ember_brand.webp; wrong silhouette remains."
+    }
+  ],
+  "excluded": [
+    "SHR_CARD_710_CORRECTIONS.jpg:BR empty"
+  ]
+}
