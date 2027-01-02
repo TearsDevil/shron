@@ -1,3 +1,4 @@
+import {startGameplayWrite702} from "../lifecycle/gameWrites702";
 import {beginRequest223,stampResponse223} from "../store/snapshot223";
 import {cue} from "../audio/mixer";
 import type { CraftingBook, HutSnapshot, InventoryItem, NightDuty, TraitCode, TunnelAction } from "../types/game";
@@ -29,6 +30,8 @@ export async function request<T>(path: string, token?: string, body?: object, si
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (body) headers.set("Content-Type", "application/json");
+  const done=body?startGameplayWrite702():undefined;
+  try{
   const response = await fetch(base + path, {
     signal,
     ...(token&&!body?{cache:"no-store" as const}:{}),
@@ -49,6 +52,7 @@ export async function request<T>(path: string, token?: string, body?: object, si
     "/hut/peddler/trade":"coins-receive"};
   if(body && effects[path])cue(effects[path]);
   return result;
+  }finally{done?.();}
 }
 
 function onboarding<T>(action: string, token: string, body = {}) {

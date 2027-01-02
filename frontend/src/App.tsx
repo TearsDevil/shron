@@ -1,3 +1,4 @@
+import {startVersionMonitor702,VERSION_NOTICE702} from "./lifecycle/versionHealth702";
 import "./ui/visual677.css";
 import {Wisdom266Host} from "./ui/Wisdom266";
 import {DuoHost157} from "./coop157/DuoHost157";
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
   const disposeGame = useGameStore((s) => s.disposeGame);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const closeChroniclePopup = useGameStore((s) => s.closeChroniclePopup);
+  useEffect(()=>startVersionMonitor702(),[]);
   useEffect(() => {
     void initGame();
     return () => disposeGame();
@@ -128,7 +130,7 @@ export const App: React.FC = () => {
       )}
       {wisdom266Enabled&&!scouting&&<Wisdom266Host key={fate201Viewer} paused={quietBuffy245||sleeping251}/>}
       {!scouting&&<ProgressNotices230 paused={quietBuffy245||sleeping251}/>}
-      {toast && <GameNotice className="tactile-toast">{readable(toast)}</GameNotice>}
+      {toast && <GameNotice className={"tactile-toast"+(toast===VERSION_NOTICE702?" version702-toast":"")}>{readable(toast)}</GameNotice>}
     </div>
   );
 };

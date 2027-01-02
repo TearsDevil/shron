@@ -1,0 +1,5 @@
+/* The one-time stale-client toast is never a gameplay overlay. CSS is also a
+ * last fence for asynchronously mounted dialogs between React effects. */
+body:has(dialog[open],.modal-backdrop,.ui096-backdrop,[role="dialog"],.wisdom266-toast,.progress230-notice,[aria-busy="true"]) .version702-toast{display:none!important}
+[data-versions702] button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+[data-versions702] small{display:block;line-height:1.3}

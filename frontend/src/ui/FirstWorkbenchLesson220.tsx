@@ -1,9 +1,11 @@
 import {useState} from "react";
 import {Goods} from "./Artwork";
-import {GameButton,GameItemTile,GameMedallion,GameWindow} from "./GameUi096";
+import {GameMedallion,GameWindow} from "./GameUi096";
+import {Action681,Frame681,Plate681} from "./gameKit681/GameKit681";
 import type {InventoryItem} from "../types/game";
 import {needText220,type RecipeMaterial220} from "../workshop160/presentation220";
 import "../styles/workshop220.css";
+import "../styles/workbenchLesson702r1.css";
 
 /** The actual canonical starter recipe (dry_branch + bast). The personal
  * prologue's existing grant is separate from the inventory crafting endpoint. */
@@ -13,24 +15,27 @@ export function FirstWorkbenchLesson220({mode,busy,initialDetails=false,material
  mode:"prologue"|"legacy"|"repeat";busy:boolean;initialDetails?:boolean;materials?:readonly RecipeMaterial220[];onCraft:()=>void;onExit:()=>void;recipe?:CraftProjection224;
 }){
  const [selected,select]=useState(initialDetails);
- const real=mode==="legacy"||mode==="repeat";
  const blocked=mode==="legacy"&&(recipe?.ready===false||materials.some(m=>m.have<m.quantity));
- return <section className="recipe220-lesson" data-first-bench-lesson220={mode} aria-label="Первый верстак">
-  {!selected?<><h3>Выбери рецепт</h3><p>На верстаке сначала выбирают, что изготовить. Начнём с самого простого оружия.</p>
-    <GameItemTile art={<Goods code="knotted_cudgel"/>} data-lesson220-select className="recipe220-lesson-card" disabled={busy} onClick={()=>select(true)}><small>{recipe?.name??"Сук и лыко"}</small></GameItemTile>
-    <div className="recipe220-lesson-nav"><GameButton disabled={busy} onClick={()=>select(true)}>Пропустить объяснение</GameButton>{mode==="repeat"&&<GameButton disabled={busy} onClick={onExit}>Закрыть помощь</GameButton>}</div>
-  </>:<><div className="recipe220-lesson-product"><Goods code="knotted_cudgel"/><p>Сухой сук — основа. Лыко плотно связывает рукоять.</p></div>
-    {recipe&&<p className="recipe224-base" aria-label="Базовые свойства">
+ const instruction=mode==="prologue"?"Материалы уже на верстаке. Дубина останется после первой ночи.":mode==="legacy"?"Материалы спишутся при изготовлении.":"Это справка. Откроется настоящий рецепт с текущими требованиями.";
+ return <section className="recipe220-lesson recipe702-lesson" data-first-bench-lesson220={mode} aria-label="Первый верстак">
+  <Frame681 tone="wood" as="header" className="recipe702-lesson-heading"><h3>{selected?"Материалы":"Первый рецепт"}</h3><Plate681>{selected?"2/2":"1/2"}</Plate681></Frame681>
+  {!selected?<>
+    <p className="recipe702-hint">Выбери дубину, чтобы увидеть материалы.</p>
+    <button type="button" data-lesson220-select className="recipe220-lesson-card recipe702-lesson-select" disabled={busy} onClick={()=>select(true)}>
+      <Goods code="knotted_cudgel" name={recipe?.name??"Суковатая дубина"}/><span>Открыть рецепт <b aria-hidden="true">›</b></span>
+    </button>
+    <div className="recipe220-lesson-nav"><Action681 disabled={busy} onClick={()=>select(true)}>Пропустить объяснение</Action681>{mode==="repeat"&&<Action681 disabled={busy} onClick={onExit}>Закрыть помощь</Action681>}</div>
+  </>:<>
+    <div className="recipe220-lesson-product recipe702-product"><Goods code="knotted_cudgel" name={recipe?.name??"Суковатая дубина"}/><p>{instruction}</p></div>
+    {recipe&&(typeof recipe.baseStats?.dmg_min==="number"||typeof recipe.baseDurability==="number")&&<p className="recipe224-base" aria-label="Базовые свойства">
       {typeof recipe.baseStats?.dmg_min==="number"&&typeof recipe.baseStats?.dmg_max==="number"&&<>Урон основы: {recipe.baseStats.dmg_min}–{recipe.baseStats.dmg_max}. </>}
       {typeof recipe.baseDurability==="number"&&<>Прочность основы: {recipe.baseDurability}. </>}
-      Свойства готовой вещи зависят от настоящего изготовления.
+      Итог зависит от изготовления.
     </p>}
-    <ul className="recipe220-lesson-materials" aria-label="Материалы для дубины">{materials.map(row=><li key={row.code} data-missing={row.have<row.quantity}><Goods code={row.code}/><small>{needText220(row)} {real?"":"на учебном верстаке"}</small></li>)}</ul>
-    {mode==="prologue"&&<p>Для первого упражнения материалы уже приготовлены. Твою сумку не опустошат. Дубина останется у тебя после обучения.</p>}
-    {mode==="legacy"&&<p>Материалы для этого рецепта будут взяты из твоей сумки только после подтверждения.</p>}
-    {mode==="repeat"&&<p>Это повтор урока. Ни один материал и ни одна награда не используются. По переходу откроется настоящий чертёж с актуальными требованиями.</p>}
-    <div className="recipe220-lesson-nav"><GameButton tone="primary" disabled={busy||blocked} data-lesson220-craft onClick={onCraft}>{mode==="repeat"?"К настоящему рецепту":"Смастерить суковатую дубину"}</GameButton>
-      <GameButton disabled={busy} onClick={()=>select(false)}>‹ К выбору рецепта</GameButton>{mode==="repeat"&&<GameButton disabled={busy} onClick={onExit}>Закрыть помощь</GameButton>}</div>
+    <ul className="recipe220-lesson-materials" aria-label="Материалы для дубины">{materials.map(row=><li key={row.code} data-missing={row.have<row.quantity}><Goods code={row.code} name={row.name}/><small>{needText220(row)}</small></li>)}</ul>
+    {blocked&&<p role="status" className="recipe702-missing">Не хватает материалов для изготовления.</p>}
+    <div className="recipe220-lesson-nav"><Action681 tone="primary" disabled={busy||blocked} data-lesson220-craft onClick={onCraft}>{mode==="repeat"?"К настоящему рецепту":"Смастерить суковатую дубину"}</Action681>
+      <div className="recipe702-minor-actions"><Action681 disabled={busy} onClick={()=>select(false)}>‹ К выбору рецепта</Action681>{mode==="repeat"&&<Action681 disabled={busy} onClick={onExit}>Закрыть помощь</Action681>}</div></div>
   </>}
  </section>;
 }

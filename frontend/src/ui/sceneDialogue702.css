@@ -1,0 +1,38 @@
+/* Native first-night events have no NPC portrait: use the actual room as the
+   scene, one framed reading surface and a single reachable, neutral action rail. */
+.hearth .story-panel[data-npc681=true].scene702-dialogue[data-scene-dialogue702]{
+ left:3%;width:94%;bottom:calc(5px + var(--safe-bottom,0px));
+ padding:0;background:none;border:0;box-shadow:none;
+ max-height:min(63dvh,calc(100% - max(100px,var(--headroom,0px)) - var(--safe-bottom,0px) - 9px));
+ min-width:0;overflow-y:auto;overflow-x:hidden;scroll-padding-block:8px;
+}
+.hearth .scene702-dialogue[data-scene-dialogue702] .npc702-copy[data-kit681=frame]{
+ padding:9px 13px 13px;min-width:0;background:none;
+}
+.hearth .scene702-dialogue .scene702-title{
+ margin:0 0 6px;text-align:center;min-width:0;font:700 1.04rem/1.15 Georgia,serif;
+}
+.hearth .scene702-title [data-kit681=plate]{
+ display:inline-block;max-width:100%;width:max-content;padding:7px 20px;text-align:center;
+ color:#f7e1ae;font:700 clamp(1rem,4.4vw,1.14rem)/1.15 Georgia,serif;white-space:normal;overflow-wrap:anywhere;
+}
+.hearth .scene702-dialogue[data-scene-dialogue702] .npc681-utterance{
+ border:0;margin:3px 0 7px;padding:4px 1px;min-width:0;background:none;
+}
+.hearth .scene702-dialogue .story702-prose-source{font:1rem/1.35 Georgia,serif;color:#f1dfbd;white-space:pre-line;overflow-wrap:anywhere}
+.hearth .scene702-dialogue[data-scene-dialogue702] .npc681-choices{
+ display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:5px;margin:4px 0 0;
+}
+.hearth .scene702-dialogue[data-scene-dialogue702] .npc681-choices>button[data-kit681=action]{
+ min-width:0;text-align:left;justify-content:flex-start;font:700 1rem/1.23 Georgia,serif;padding:8px 14px;overflow-wrap:anywhere;
+}
+.hearth .scene702-dialogue .npc681-choices>button[data-kit681=action] svg{flex:none;width:23px;height:23px}
+@media(max-height:420px){
+ /* A 200% enlarged label can exceed the old fixed lower dock. At emergency
+    heights scroll the actual scene+header+event instead of clipping controls. */
+ .hearth:has(.scene702-dialogue){display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+ .hearth:has(.scene702-dialogue)>header{position:relative;flex:none;min-width:0}
+ .hearth .story-panel[data-npc681=true].scene702-dialogue[data-scene-dialogue702]{
+  position:relative;left:auto;bottom:auto;width:94%;max-height:none;flex:none;margin:auto auto calc(5px + var(--safe-bottom,0px));overflow:visible;
+ }
+}

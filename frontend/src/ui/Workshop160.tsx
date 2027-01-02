@@ -6,9 +6,10 @@ import {createPortal} from "react-dom";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {request} from "../api/client";
 import {contentAsset147} from "../art/contentAssets147";
+import "../styles/workshopScene702r1.css";
 import {useGameStore} from "../store/useGameStore";
 import type {CraftingBook,HutSnapshot,InventoryItem,Trait169} from "../types/game";
-import {Goods} from "./Artwork";
+import {Goods,itemName} from "./Artwork";
 import {GameButton,GameConfirm,GameItemTile,GameNotice,GameRarity} from "./GameUi096";
 import {MaterialSource160,RecipeTracking160} from "./RecipeTracking160";
 import {finishTracked160} from "../workshop160/tracking";
@@ -82,29 +83,40 @@ export function FavoriteButton160({id,favorites,toggle,busy=false}:{id:string;fa
  </GameButton>;
 }
 
-const stations:readonly {id:string;name:string;label:string;focus:WorkshopFocus160;x:number;y:number;icon:Parameters<typeof Art220>[0]["name"]}[]=[
- {id:"anvil",icon:"weapon",name:"Наковальня",label:"Ковка",focus:{mode:"craft",area:"native",job:"smith"},x:74.87,y:41.99},
- {id:"grindstone",icon:"repair",name:"Точильный камень",label:"Починка",focus:{mode:"repair"},x:46.69,y:51.13},
- {id:"tools",icon:"wood",name:"Инструменты",label:"Разбор",focus:{mode:"salvage"},x:40.08,y:15.45},
- {id:"leather",icon:"tailor",name:"Кожевенное место",label:"Кожа",focus:{mode:"craft",area:"native",job:"tanner"},x:23.28,y:68.53},
- {id:"materials",icon:"cook",name:"Ящик материалов",label:"Припасы",focus:{mode:"craft",area:"supplies"},x:77.12,y:70.73},
- {id:"book",icon:"recipe",name:"Стол чертежей",label:"Рецепты",focus:{mode:"craft",area:"native"},x:51.06,y:78.59},
+const stations:readonly {id:string;name:string;label:string;focus:WorkshopFocus160;icon:string;fallback:string}[]=[
+ {id:"anvil",icon:"/assets/shron220-private/ui/craft.webp",fallback:"/assets/043/smith_hammer.webp",name:"Наковальня",label:"Ковка",focus:{mode:"craft",area:"native",job:"smith"}},
+ {id:"grindstone",icon:"/assets/shron220-private/ui/repair.webp",fallback:"/assets/041/iron_strip.webp",name:"Точильный камень",label:"Починка",focus:{mode:"repair"}},
+ {id:"tools",icon:"/assets/041/tools.webp",fallback:"/assets/043/adze.webp",name:"Инструменты",label:"Разбор",focus:{mode:"salvage"}},
+ {id:"leather",icon:"/assets/shron220-private/ui/tailor.webp",fallback:"/assets/041/rawhide_strap.webp",name:"Кожевенное место",label:"Кожа",focus:{mode:"craft",area:"native",job:"tanner"}},
+ {id:"materials",icon:"/assets/shron220-private/ui/cook.webp",fallback:"/assets/043/herbs.webp",name:"Ящик материалов",label:"Припасы",focus:{mode:"craft",area:"supplies"}},
+ {id:"book",icon:"/assets/shron220-private/ui/recipe.webp",fallback:"/assets/041/book.webp",name:"Стол чертежей",label:"Рецепты",focus:{mode:"craft",area:"native"}},
 ];
 
-export function WorkshopScene160({choose,busy}:{choose:(focus:WorkshopFocus160)=>void;busy:boolean}){
- const [fallback,setFallback]=useState(false);
+// This is the actual contemporary room art and same physical bench fixture as
+// LivingWorldStage / StorageRoom648. The close-up is a composition, not the
+// old 160-room illustration or a claim that every crafting section occupies
+// a physical point in this room. The separate shelf exposes existing modes.
+export function WorkshopScene160({choose,busy,variant="full"}:{choose:(focus:WorkshopFocus160)=>void;busy:boolean;variant?:"full"|"hero"}){
+ const roomLocation=useGameStore(s=>s.snapshot?.me.room_location);
+ const storage=roomLocation==="storage_648";
+ const room=storage?"/assets/workshop097/workshop_clean.webp":"/assets/shron217-private/backgrounds/01_cellar.webp";
+ const bench=storage?"/assets/workshop097/workbench.webp":"/assets/shron217-private/stations/workbench.webp";
  const [active,setActive]=useState<string|null>(null);
- return <figure className="workshop160-scene" data-fallback={fallback||undefined} aria-label="Мастерская выжившего">
-  <img className="workshop160-room" src={contentAsset147(fallback?"/assets/043/forge.webp":"/assets/160-workshop/room.webp")}
-   alt="Старинная мастерская" decoding="async" onError={()=>setFallback(true)}/>
-  <div className="workshop160-stations" role="group" aria-label="Рабочие места">
-   {stations.map(station=><button type="button" key={station.id} className="workshop160-hotspot" disabled={busy}
-     style={{left:station.x+"%",top:station.y+"%"}} aria-label={station.name+": "+station.label}
-     data-station={station.id} data-selected={active===station.id||undefined} onClick={()=>{setActive(station.id);choose(station.focus)}}>
-      <span className="workshop160-pin" aria-hidden="true"><Art220 name={station.icon} size={22} fallback={<>✦</>}/></span><span>{station.label}</span>
-    </button>)}
+ return <figure className="workshop160-scene workshop702-scene" data-workshop702-scene={variant} data-workshop702-room={storage?"storage_648":"cellar_1"} aria-label="Мастерская выжившего">
+  <div className="workshop702-tableau" aria-label="Верстак вблизи">
+   <img key={room} className="workshop160-room" src={contentAsset147(room)} alt="" decoding="async" onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback="1";e.currentTarget.src=storage?"/assets/workshop097/workshop_clean.webp":"/assets/056/vault.jpg"}else e.currentTarget.hidden=true}}/>
+   <span className="workshop702-contact" aria-hidden="true"/>
+   <img key={bench} className="workshop702-table" data-workshop702-table src={contentAsset147(bench)} alt="Действующий верстак" decoding="async"
+      onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback="1";e.currentTarget.src="/assets/056/workbench.png";}else e.currentTarget.hidden=true}}/>
   </div>
-  <figcaption>Коснись рабочего места</figcaption>
+  {variant==="full"&&<div className="workshop160-stations" role="group" aria-label="Рабочие места">
+    {stations.map(station=><button type="button" key={station.id} className="workshop160-hotspot" disabled={busy} aria-label={station.name+": "+station.label}
+      data-station={station.id} data-selected={active===station.id||undefined} onClick={()=>{setActive(station.id);choose(station.focus)}}>
+       <img className="workshop702-station-art" src={contentAsset147(station.icon)} alt="" decoding="async"
+         onError={e=>{if(!e.currentTarget.dataset.fallback){e.currentTarget.dataset.fallback="1";e.currentTarget.src=station.fallback}else e.currentTarget.hidden=true}}/>
+       <span>{station.label}</span>
+     </button>)}
+   </div>}
  </figure>;
 }
 
@@ -209,9 +221,9 @@ export function WorkshopReceipt160View({receipt,busy,back,closeBag,equip}:{recei
  </div>;
 }
 
-export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,favoriteOnly=false,upgradeOnly=false,actionDock,lock,receipt,focusRecipe,focusMaterial,bench}:{
+export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,favoriteOnly=false,upgradeOnly=false,actionDock,lock,receipt,focusRecipe,focusMaterial,bench,onChooseRecipe,onBackRecipe}:{
  book:CraftingBook;items:InventoryItem[];category:WorkshopCategory160;busy:boolean;favorites:ReadonlySet<string>;toggle:(id:string)=>void;
- favoriteOnly?:boolean;upgradeOnly?:boolean;actionDock?:HTMLElement|null;lock:(busy:boolean)=>void;receipt:(value:WorkshopReceipt160)=>void;focusRecipe?:string;focusMaterial?:string;bench?:number;
+ favoriteOnly?:boolean;upgradeOnly?:boolean;actionDock?:HTMLElement|null;lock:(busy:boolean)=>void;receipt:(value:WorkshopReceipt160)=>void;focusRecipe?:string;focusMaterial?:string;bench?:number;onChooseRecipe?:(key:string)=>void;onBackRecipe?:()=>void;
 }){
  const recipes=equipmentBook160(book);
  const [id,select]=useState(focusRecipe??"");
@@ -221,8 +233,11 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
  const keyFor=(r:EquipmentRecipe160)=>r.id+(r.upgrade_item_id?":"+r.upgrade_item_id:"");
  const rows=useMemo(()=>[...(upgradeOnly?recipes?.upgrades??[]:[...(recipes?.recipes??[]),...(recipes?.loot??[])])].filter(r=>(category==="all"||workshopCategory160(r.art_code,r.slot,r.category)===category)&&(!favoriteOnly||favorites.has("gear:"+r.id)))
   .sort((a,b)=>Number(b.ready)-Number(a.ready)||(a.workbench_level??99)-(b.workbench_level??99)),[recipes,category,favoriteOnly,favorites,upgradeOnly]);
- const chosen=rows.find(r=>keyFor(r)===id||r.id===id);
+ const selectedId=onChooseRecipe?focusRecipe??"":id;
+ const chosen=rows.find(r=>keyFor(r)===selectedId||r.id===selectedId);
  const locked=busy||!chosen?.ready;
+ const deficits=chosen?.cost.filter(m=>m.have<m.quantity)??[];
+ const dockReason=deficits.length===1?"Не хватает: "+itemName(deficits[0].code,deficits[0].name)+" ×"+(deficits[0].quantity-deficits[0].have):deficits.length>1?"Не хватает сырья ("+deficits.length+")":chosen?.lock??(chosen?.workbench_level===null?"Редкая добыча, не изготовление":undefined);
  async function make(){
   const state=useGameStore.getState();
   if(pending.current||!chosen?.ready||busy||!state.token)return;
@@ -241,12 +256,13 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
  if(!recipes)return <p>Пока нет доступных трофейных чертежей.</p>;
  const button=chosen&&chosen.workbench_level!==null&&<GameButton type="button" tone="primary" className="iron-btn bench-submit art220-craft-button" disabled={locked}
    icon={<Art220 name="craft" fallback={<img src="/assets/059/anvil.png" alt="" decoding="async"/>}/>}
-   aria-label={chosen.reforge250a?"Перековать изделие":chosen.upgrade_item_id?"Улучшить изделие":"Смастерить изделие"} onClick={()=>chosen.upgrade_item_id||chosen.cost.some(m=>m.code.startsWith("hunt_trophy_"))?setConfirm(true):void make()}>{busy?"Собираем…":<span>{chosen.reforge250a?"Перековать":chosen.upgrade_item_id?"Улучшить":"Смастерить"} · {chosen.name}</span>}</GameButton>;
+   aria-label={chosen.reforge250a?"Перековать изделие":chosen.upgrade_item_id?"Улучшить изделие":"Смастерить изделие"} onClick={()=>chosen.upgrade_item_id||chosen.cost.some(m=>m.code.startsWith("hunt_trophy_"))?setConfirm(true):void make()}>{busy?"Собираем…":<span>{chosen.reforge250a?"Перековать":chosen.upgrade_item_id?"Улучшить":onChooseRecipe?"Создать":"Смастерить"}{!onChooseRecipe&&" · "+chosen.name}</span>}</GameButton>;
  return <div className="practice workshop160-gear">
-  {!chosen&&<RecipeCards220 label={upgradeOnly?"Улучшения":"Трофейные чертежи"} cards={rows.map(r=>({id:keyFor(r),name:r.name,art:r.art_code,variant:r.id,rarity:r.rarity,ready:r.ready,reason:r.lock,materials:r.cost,variantLabel:r.upgrade_item_name?"Из: "+r.upgrade_item_name:undefined}))}
-    busy={busy} onChoose={key=>{select(key);setConfirm(false);revealRecipe220();}} empty={favoriteOnly?"Здесь будут избранные трофейные чертежи.":upgradeOnly?"Нет подходящих ненадетых обычных изделий для улучшения.":"Нет рецептов этой категории."}/>}
+  {!chosen&&!(onBackRecipe&&focusRecipe)&&<RecipeCards220 label={upgradeOnly?"Улучшения":"Трофейные чертежи"} cards={rows.map(r=>({id:keyFor(r),name:r.name,art:r.art_code,variant:r.id,rarity:r.rarity,ready:r.ready,reason:r.lock,materials:r.cost,variantLabel:r.upgrade_item_name?"Из: "+r.upgrade_item_name:undefined}))}
+    busy={busy} compact={!!onChooseRecipe} onChoose={key=>{select(key);setConfirm(false);if(onChooseRecipe)onChooseRecipe(key);else revealRecipe220();}} empty={favoriteOnly?"Здесь будут избранные трофейные чертежи.":upgradeOnly?"Нет подходящих ненадетых обычных изделий для улучшения.":"Нет рецептов этой категории."}/>}
+  {!chosen&&onBackRecipe&&focusRecipe&&<p role="status">Этот чертёж больше не доступен. Вернись к рецептам.</p>}
   {chosen&&<section className="bench-plan workshop160-recipe-detail recipe220-detail" aria-label="Выбранное изделие">
-   <RecipeDetailBack220 busy={busy} back={()=>{select("");setConfirm(false);revealRecipe220();}}/>
+   {!onBackRecipe&&<RecipeDetailBack220 busy={busy} back={()=>{select("");setConfirm(false);revealRecipe220();}}/>}
    <header className="bench-product">
     <Goods code={chosen.art_code} variant={chosen.id} name={chosen.name} rarity={chosen.rarity}/>
     <GameRarity code={chosen.rarity}/><small>{workshopCategory160(chosen.art_code,chosen.slot,chosen.category)==="armor"?"Защитное снаряжение":"Снаряжение для походов"}</small>
@@ -269,7 +285,7 @@ export function EquipmentRecipes160({book,items,category,busy,favorites,toggle,f
    <div className="workshop160-recipe-tools"><FavoriteButton160 id={"gear:"+chosen.id} favorites={favorites} toggle={toggle} busy={busy}/>
     {chosen.cost.length>0&&<RecipeTracking160 recipeId={chosen.upgrade_item_id?"upgrade:"+keyFor(chosen):"gear:"+chosen.id} name={chosen.name} needs={chosen.cost.map(m=>({code:m.code,quantity:m.quantity}))}/>}
    </div>
-   {actionDock?createPortal(button,actionDock):button}
+   {actionDock?createPortal(<div className="wb-r1-confirm">{dockReason&&<small className="wb-r1-dock-reason" role="status">{dockReason}</small>}{button}</div>,actionDock):button}
   </section>}
   {confirm&&chosen&&<GameConfirm title={chosen.reforge250a?"Перековать вещь?":chosen.upgrade_item_id?"Улучшить вещь?":"Израсходовать редкий трофей?"} description={(chosen.reforge250a?"Сейчас: "+measures160(chosen.upgrade_base_stats250a)+" · прочность до "+chosen.upgrade_base_durability250a+". После: "+measures160(chosen.stats)+" · прочность до "+chosen.durability+". ":chosen.upgrade_item_name?"Изделие "+chosen.upgrade_item_name+" изменится. ":"")+chosen.cost.filter(m=>m.code.startsWith("hunt_trophy_")).map(m=>m.name+" ×"+m.quantity).join(", ")} ok={chosen.reforge250a?"Перековать":chosen.upgrade_item_id?"Улучшить":"Изготовить"} busy={busy} onConfirm={()=>void make()} onCancel={()=>setConfirm(false)}/>}
  </div>;

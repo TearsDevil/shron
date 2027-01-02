@@ -20,8 +20,9 @@ async def test_recipe_contract_and_resource_sinks():
     results = set()
     used_trophies = Counter()
     assert len(w.RECIPES) >= 15
-    normal = 0
-    for row in w.RECIPES.values():
+    normal = set()
+    story = {}
+    for key, row in w.RECIPES.items():
         out = cfg.recipes_riddles.recipes[row["out"]]
         assert out.category == ItemCategory.CONSUMABLE and not out.repair_cost
         assert row["out"] not in row["cost"]
@@ -39,9 +40,17 @@ async def test_recipe_contract_and_resource_sinks():
             used_trophies.update(special)
         else:
             assert "resident" not in row
-            normal += 1
+            if row.get("story251"):
+                story[key] = row["story251"]
+            else:
+                normal.add(key)
     assert used_trophies == Counter(w.TROPHIES.keys())
-    assert normal == 6
+    # Six ordinary preparations plus the two existing story-gated recipes.
+    # Preserve the exact authored catalogue instead of silently counting the
+    # latter as ordinary recipes (the old hard-coded count failed on 0.9.16).
+    assert normal == {"washed_rag_wrap", "sinew_wrap", "charcoal_filter",
+                      "bone_filter", "hearth_game", "fish_on_chips"}
+    assert story == {"seam251": "ADV_232_EGG", "stove251": "ADV_232_STOVE"}
     # Salvage always destroys one actual crafted item and recovers less than paid.
     # No recipe can disassemble a prepared consumable or turn it back into resources.
     for code, recipe, slots in mastery.patterns(cfg):

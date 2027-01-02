@@ -1,0 +1,257 @@
+/* 702-UX-R1: one physical page at a time, not the old modal's narrative stack.
+   Only native workbench. Actual approved material textures and silhouettes. */
+.tma-shell .oak-modal.workbench-modal.inv080[data-workbench-r1]{
+ width:min(100%,480px);height:100%;max-height:100%;min-height:0;display:flex;flex-direction:column;
+ gap:0;padding:8px;overflow:hidden;background:linear-gradient(90deg,#17100c95,#3928173d,#110c0799),url('/assets/041/oak.webp') center/cover;
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/panel.webp') 32 30 32 30 / 10px stretch;
+}
+.tma-shell .workbench-modal[data-workbench-r1]>.workbench702-heading{
+ flex:none;min-height:50px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ padding:5px 48px 7px 14px;margin:0 0 3px;background:linear-gradient(90deg,#241609b0,#39271966,#241609b0);
+ border-bottom:1px solid #c5a57988;box-shadow:0 2px 6px #130c06a6;color:#f5dfb2;text-align:center;
+}
+.workbench-modal[data-workbench-r1] .workbench702-heading>span{font:600 .68rem/1.2 system-ui,sans-serif;color:#d6bd93}
+.workbench-modal[data-workbench-r1] .workbench702-heading>h2{
+ font:700 clamp(1.35rem,6vw,1.85rem)/1.07 Georgia,serif;color:#f8e6bf;margin:2px 0 0;text-shadow:0 2px 2px #120b05;
+ overflow-wrap:anywhere;
+}
+.tma-shell .workbench-modal[data-workbench-r1]>.inv081-bench-scroll{
+ flex:1 1 auto;min-height:0;min-width:0;width:100%;max-width:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+ padding:0 2px 10px;scroll-padding-block:6px 12px;scrollbar-width:thin;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-main-actions{
+ margin:4px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-main-actions button{
+ padding:6px 5px;min-height:44px;font:700 1rem/1.1 Georgia,serif;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-main-actions button[aria-pressed=true]{
+ color:#ffe0a0;background:#77420c55;border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-small-nav{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:4px 0;align-items:start;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-small-nav button{
+ min-height:44px;font-size:.78rem;white-space:normal;overflow-wrap:anywhere;padding:4px;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-filter{
+ min-width:0;border:0;padding:0;margin:0;background:#1c150e90;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-filter[open]{grid-column:1/-1}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-filter>summary{
+ display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px;color:#e8cf9b;
+ font:600 .78rem/1.2 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-filter>summary:after{content:" ▾";padding-inline-start:4px}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-filter[open]>summary:after{content:" ▴"}
+.tma-shell .workbench-modal[data-workbench-r1] .workshop220-catalog{margin:2px 0;min-width:0}
+.tma-shell .workbench-modal[data-workbench-r1] .workshop220-catalog>h3{
+ font:700 1rem/1.15 Georgia,serif;margin:3px 0 5px;text-align:center;color:#eed4a0;
+ display:flex;justify-content:center;gap:5px;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .recipe220-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0;margin:0;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card{
+ border:1px solid transparent;border-image:url('/assets/shron219-private/ui/dialog-dark.webp') 24 24 fill / 8px stretch;
+ background:radial-gradient(ellipse at 50% 25%,#b1883f34,transparent 62%),linear-gradient(160deg,#30291b,#19140f);
+ display:grid;grid-template-rows:auto auto auto auto;gap:3px;align-content:start;justify-items:stretch;padding:7px 4px;min-width:0;
+ text-align:center;isolation:isolate;min-height:unset;box-shadow:none;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-grid>.recipe220-card:focus-visible{
+ outline:2px solid #ffcd78;outline-offset:-3px;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-grid>.recipe220-card:active{
+ border-image-source:url('/assets/shron220-private/ui/wood-pressed.webp');filter:brightness(1.08);
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card>.ui096-item-art{
+ width:100%;min-width:0;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card>.ui096-item-art .goods{
+ display:grid;justify-items:center;min-width:0;width:100%;gap:3px;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card>.ui096-item-art .socket{
+ width:clamp(88px,28vw,136px);height:clamp(78px,25vw,128px);
+ background:none;outline:0;clip-path:none;box-shadow:none;border:0;overflow:visible;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card>.ui096-item-art .socket>img{
+ width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 4px #090603cc);
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card>.ui096-item-art .goods-label{
+ min-height:0;color:#fff0c9;font:700 .96rem/1.12 Georgia,serif;white-space:normal;overflow-wrap:anywhere;text-align:center;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-card .recipe-base{
+ color:#d9bb89;font-size:.66rem;line-height:1.12;margin:0;overflow-wrap:anywhere;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-card .recipe220-compact-materials{
+ border-top:1px solid #aa854958;padding:4px 0 0;gap:3px;display:flex;flex-wrap:wrap;justify-content:center;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card .recipe220-compact-materials .goods{
+ flex:none;width:25px;min-width:25px;height:25px;display:inline-flex;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .workshop220-catalog .recipe220-grid>.recipe220-card .recipe220-compact-materials .socket{
+ width:25px;height:25px;min-width:25px;min-height:25px;background:none;outline:0;clip-path:none;border:0;box-shadow:none;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-card .recipe220-compact-materials>span{
+ gap:1px;font-size:.75rem;color:#dbde9e;white-space:nowrap;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-card .recipe220-compact-materials>span[data-missing=true]{
+ color:#ffb09d;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-card .recipe220-compact-materials small{color:inherit;font-size:inherit}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-card>.recipe-availability{
+ color:#f0c0a7;font:.67rem/1.18 system-ui,sans-serif;margin:0;overflow-wrap:anywhere;min-width:0;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-card>.recipe-availability[data-ready=true]{color:#dbe4a2}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail{
+ padding:0;min-width:0;max-width:100%;background:none;border:0;box-shadow:none;margin:0;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail .bench-product,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art{
+ isolation:isolate;position:relative;display:grid;justify-items:center;gap:4px;padding:8px 5px 12px;min-width:0;overflow:hidden;--wb-r1-object-height:clamp(120px,42vw,192px);
+ border:0;border-image:none;border-bottom:1px solid #b28b57;
+ background:radial-gradient(ellipse at 50% 32%,#a16a3b50,transparent 67%),linear-gradient(150deg,#22140bcc,#100d08ba),url('/assets/041/oak.webp') center/cover;
+ box-shadow:inset 0 -11px 16px #170d0666;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail .bench-product::before,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art::before{
+ content:"";display:block;pointer-events:none;position:absolute;z-index:-1;inset:calc(var(--wb-r1-object-height) - 4px) 3% 0;
+ background:url('/assets/workshop097/workbench.webp') center top/100% auto no-repeat;opacity:.93;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail .bench-product>.goods .socket,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art>.goods .socket{
+ width:clamp(135px,46vw,205px);height:clamp(120px,42vw,192px);background:none;outline:0;clip-path:none;box-shadow:none;border:0;overflow:visible;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail .bench-product>.goods .socket>img,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art>.goods .socket>img{
+ width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 4px #080402d9);
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .bench-product>.goods .goods-label,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art>.goods .goods-label{
+ font:700 1.25rem/1.13 Georgia,serif;color:#ffe8b8;white-space:normal;overflow-wrap:anywhere;text-shadow:0 2px 3px #0a0503;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .bench-product small{
+ color:#f2d19c;font:.79rem/1.22 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-material-title{
+ margin:8px 0 5px;text-align:center;font:700 1.06rem/1.2 Georgia,serif;color:#f4d59b;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:100%;min-width:0;padding:0;margin:0;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients>li{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,.55fr);gap:5px;align-items:center;
+ min-width:0;padding:6px;border:1px solid #947752;background:linear-gradient(120deg,#30291b,#1b1a11);border-image:none;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients>li[data-missing=true]{
+ background:#34201c;border-color:#b77260;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients>li>.goods{
+ display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients>li>.goods .socket,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients>li>.goods .socket>img{
+ width:clamp(42px,13vw,56px);height:clamp(42px,13vw,56px);flex:none;object-fit:contain;background:none;border:0;outline:0;clip-path:none;box-shadow:none;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients>li>.goods .goods-label{
+ font:700 .92rem/1.14 Georgia,serif;color:#f6dec0;white-space:normal;overflow-wrap:anywhere;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-quantity small{
+ color:#e4e4a9;font:600 .81rem/1.16 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;
+}
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-quantity strong,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-ingredients>li[data-missing=true] .recipe220-quantity small{
+ color:#ffb19f;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workshop160-requirements{
+ background:#1e150dc2;border-block:1px solid #91734788;margin:7px 0 3px;padding:6px;gap:3px;font-size:.8rem;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workshop160-requirements small,
+.tma-shell .workbench-modal[data-workbench-r1] .workshop160-requirements strong{
+ font-size:.78rem;line-height:1.18;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock,
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-back-dock{
+ flex:none;min-width:0;display:grid;gap:5px;background:linear-gradient(#322013,#1b100a);
+ padding:6px 2px max(6px,env(safe-area-inset-bottom));border-top:1px solid #ac8758;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock{grid-template-columns:minmax(64px,.38fr) minmax(0,1fr);align-items:stretch}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock>div{display:flex;min-width:0}
+.tma-shell .workbench-modal[data-workbench-r1] :is(.workbench702-action-dock,.workbench702-back-dock) button{
+ min-width:0;width:100%;min-height:46px;height:auto;margin:0;white-space:normal;overflow-wrap:anywhere;
+ font:700 .9rem/1.13 Georgia,serif;padding:6px;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock .bench-submit{
+ border:1px solid transparent;border-image:url('/assets/shron220-private/ui/wood-pressed.webp') 30 36 fill / 10px 13px stretch;color:#ffe6ad;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock .bench-submit:disabled{
+ border-image-source:url('/assets/shron220-private/ui/wood-disabled.webp');filter:grayscale(.65);opacity:.82;color:#d4c2a0;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-stations-more{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:7px 0;
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-stations-more button{min-height:44px;min-width:0;padding:7px;overflow-wrap:anywhere}
+@media(max-height:500px){
+ .tma-shell .oak-modal.workbench-modal.inv080[data-workbench-r1]{padding:5px}
+ .tma-shell .workbench-modal[data-workbench-r1]>.workbench702-heading{min-height:37px;padding:2px 42px 3px 7px}
+ .tma-shell .workbench-modal[data-workbench-r1]>.workbench702-heading h2{font-size:1.1rem}
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock{padding:3px 1px max(3px,env(safe-area-inset-bottom))}
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock button{font-size:.85rem;min-height:44px;padding:4px}
+}
+
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail .bench-product::after,
+.tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art::after{
+ content:"";pointer-events:none;position:absolute;z-index:-1;inset:auto 0 0;height:38%;
+ background:linear-gradient(transparent,#21140bd9 65%,#1a100b);
+}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-small-nav>button{
+ border-image:none;border:0;background:transparent;color:#d5c29c;text-shadow:0 1px #1b120a;
+ box-shadow:none;text-align:left;
+}
+
+/* Short/accessible composition: resize art, not essential type. */
+.workbench-modal[data-workbench-r1] .wb-r1-compact{display:none}
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-main-actions button,
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-small-nav button,
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock button{
+ overflow-wrap:normal;word-break:normal;white-space:normal
+}
+.tma-shell .workbench-modal[data-workbench-r1] .wb-r1-confirm{display:grid;min-width:0;width:100%;gap:3px}
+.tma-shell .workbench-modal[data-workbench-r1] .wb-r1-dock-reason{
+ color:#ffc3ae;font:600 .75rem/1.15 system-ui,sans-serif;text-align:center;
+ overflow-wrap:anywhere;min-width:0;
+}
+@media(max-height:500px),(max-width:350px){
+ .workbench-modal[data-workbench-r1] .wb-r1-wide{display:none}
+ .workbench-modal[data-workbench-r1] .wb-r1-compact{display:inline}
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-main-actions button{font-size:.89rem;padding:3px 4px}
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-small-nav button,
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-filter>summary{font-size:.78rem;min-height:44px;padding:3px}
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock{grid-template-columns: minmax(46px,.22fr) minmax(0,1fr)}
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-action-dock>button .wb-r1-compact{font-size:1.55rem;line-height:1}
+}
+@media(max-height:500px){
+ .tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail .bench-product,
+ .tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art{
+  --wb-r1-object-height:clamp(72px,22vh,96px);padding:3px 5px 6px;gap:2px
+ }
+ .tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-detail .bench-product>.goods .socket,
+ .tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art>.goods .socket{
+  width:clamp(80px,28vw,112px);height:var(--wb-r1-object-height);
+ }
+ .tma-shell .workbench-modal.inv080[data-workbench-r1] .bench-product>.goods .goods-label,
+ .tma-shell .workbench-modal.inv080[data-workbench-r1] .inv080-repair-art>.goods .goods-label{
+  font-size:1.03rem;line-height:1.12;overflow-wrap:normal;text-wrap:balance;
+ }
+ .tma-shell .workbench-modal.inv080[data-workbench-r1] .recipe220-material-title{margin:4px 0}
+}
+
+.tma-shell .oak-modal.workbench-modal.inv080[data-workbench-r1][data-kit682][data-visual678] .workbench702-small-nav>button[data-kit681]{
+ border-image:none;border:1px solid #806b4233;background:#1b130d5c;color:#d6c49f;
+ box-shadow:none;text-align:left;
+}
+
+.tma-shell .workbench-modal[data-workbench-r1] .workbench702-stations-more button{overflow-wrap:normal;word-break:normal}
+@container(max-width:12rem){
+ .tma-shell .workbench-modal[data-workbench-r1] .workbench702-stations-more{grid-template-columns:minmax(0,1fr)}
+}
