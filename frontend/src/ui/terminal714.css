@@ -1,0 +1,72 @@
+.out714-dialog{box-sizing:border-box;position:fixed;inset:0;width:min(100%,520px);height:100%;height:100dvh;max-width:100%;max-height:100dvh;margin:auto;padding:0;border:0;background:#101516;color:#ecdeba;overflow:auto;overscroll-behavior:contain}
+.out714-dialog::backdrop{background:#070b0de8}
+.out714-shell{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;height:100%;background:#162221;box-shadow:0 0 42px #000;overflow:hidden}
+.out714-header{z-index:2;text-align:center;padding:clamp(.35rem,1.3vh,.7rem) .65rem!important;min-width:0}
+.out714-header h2{color:#f3ce83;font-family:Georgia,serif;font-weight:800;letter-spacing:.035em;text-transform:uppercase;font-size:clamp(1.05rem,5.7vw,2rem);line-height:1.04;margin:.1em 0;overflow-wrap:anywhere;text-shadow:0 2px 2px #170e08}
+.out714-header p{margin:.23em 0 0;line-height:1.15;font-size:.81rem;color:#ddd2b0}
+.out714-dialog[data-outcome714=hard] .out714-header h2{color:#efb28a}
+.out714-dialog[data-outcome714=defeat] .out714-header h2{color:#d2c4ae}
+.out714-scroll{overflow:auto;min-width:0;min-height:0;overscroll-behavior:contain;padding:0 .32rem .35rem;display:flex;flex-direction:column;align-items:stretch}
+.out714-vitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .4rem;z-index:1;padding:.35rem .5rem!important;margin:.2rem 0 0;min-width:0}
+.out714-vitals [data-kit681=meter]{min-width:0;font-size:.76rem}
+.out714-vitals .kit681-meter-caption{white-space:normal;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.12rem}
+.out714-sparks{grid-column:1/-1;justify-self:center;max-width:100%}
+.out714-spark-loss{grid-column:1/-1;text-align:center;font-size:.8rem;margin:0;color:#ffb373}
+.out714-scene{position:relative;flex:0 0 auto;min-height:135px;height:clamp(135px,34dvh,350px);margin:-.2rem -.32rem -.25rem;background-size:cover;background-position:center 55%;overflow:hidden;isolation:isolate;border-bottom:1px solid #5e543b}
+.out714-scene::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,#0c13161f 25%,transparent 55%,#0b1115c2 100%);pointer-events:none;z-index:1}
+.out714-scene::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 45px #06101170;pointer-events:none;z-index:2}
+.out714-enemy{position:absolute;object-fit:contain;filter:drop-shadow(0 6px 6px #0008)}
+.out714-hero-fallback{position:absolute;transform:translateX(-50%);object-fit:contain;max-width:46%}
+.out714-scene-caption{position:absolute;z-index:5;bottom:.6rem;left:.45rem;right:.45rem;text-align:center;font-size:.82rem;color:#e8d8ba;text-shadow:0 1px 3px #000,0 1px 3px #000}
+.out714-dialog[data-outcome714=defeat] .out714-scene{filter:saturate(.6)}
+.out714-dialog[data-outcome714=retreat] .out714-scene{background-position:center 65%}
+.out714-facts{position:relative;z-index:3;min-width:0;padding:.45rem .45rem .65rem!important;margin-bottom:.3rem}
+.out714-facts-title{padding:.32rem!important;margin:-.35rem -.2rem .4rem;text-align:center}
+.out714-facts-title h3,.out714-facts h3{margin:0;color:#f1d8a7;font-family:Georgia,serif;font-size:.95rem;line-height:1.12}
+.out714-facts-title h3{text-transform:uppercase}
+.out714-note,.out714-facts p{margin:.25rem 0;font-size:.82rem;line-height:1.25;color:#e3d6b7;overflow-wrap:anywhere}
+.out714-pile h3,.out714-costs h3{margin:.4rem 0 .25rem}
+.out714-pile ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,70px),1fr));gap:.3rem;list-style:none;padding:0;margin:0}
+.out714-pile li{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;border:1px solid #8e76583b;border-radius:.2rem;background:#111b18ad;padding:.2rem}
+.out714-pile li div{position:relative;width:min(100%,53px);height:53px;display:grid;place-items:center}
+.out714-pile .goods,.out714-gear .goods{max-width:100%;max-height:100%}
+.out714-pile li b{position:absolute;bottom:0;right:0;font-size:.9rem;color:#f2dbab;text-shadow:0 1px 2px #000}
+.out714-pile li small{font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}
+.out714-costs{border-top:1px solid #b19d6b50;margin-top:.35rem;padding-top:.12rem}
+.out714-gear{display:grid;grid-template-columns:2.1rem minmax(0,1fr) auto;align-items:center;gap:.4rem;padding:.2rem 0;min-width:0;border-bottom:1px solid #88755438;font-size:.76rem}
+.out714-gear span{min-width:0;overflow-wrap:anywhere}
+.out714-gear [data-kit681=meter]{font-size:.63rem}
+.out714-gear strong{color:#ffb29c;text-align:right}
+.out714-xp{display:block;text-align:center;color:#ffcf80;font-size:1.03rem;font-weight:bold;margin:.4rem 0 0;padding:.3rem}
+.out714-detail{margin:.35rem 0;color:#c9b991;font-size:.8rem}
+.out714-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;padding:.4rem .45rem max(.4rem,env(safe-area-inset-bottom))!important;min-width:0;z-index:5}
+.out714-actions button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.16;font-size:.85rem;min-height:44px;padding:.45rem .3rem}
+.out714-actions button:only-child{grid-column:1/-1}
+@media(max-height:500px){.out714-scene{height:clamp(110px,29dvh,145px)}.out714-header{padding:.15rem .3rem!important}.out714-header h2{font-size:clamp(1rem,5vw,1.4rem)}.out714-header p{font-size:.72rem}.out714-actions{padding:.22rem!important}.out714-actions button{min-height:40px}}
+@media(max-height:270px){.out714-dialog{overflow:auto}.out714-shell{height:auto;min-height:100%;grid-template-rows:auto minmax(100px,1fr) auto;overflow:visible}.out714-scroll{overflow:visible}.out714-actions{position:sticky;bottom:0}}
+@media(prefers-reduced-motion:reduce){.out714-dialog *, .out714-dialog *::before,.out714-dialog *::after{scroll-behavior:auto!important;animation-duration:0s!important}}
+
+.out714-header{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.out714-vitals .kit681-meter-caption>span{display:inline!important;visibility:visible!important;font-size:.7em;color:#e5d4ad}
+.out714-vitals .kit681-meter-caption>strong{display:inline!important;font-size:.83em;white-space:nowrap}
+.out714-pile .goods-label,.out714-gear .goods-label{display:none!important}
+.out714-pile .goods,.out714-gear .goods{display:grid!important;place-items:center;min-width:0!important;width:100%!important;padding:0!important;margin:0!important}
+.out714-gear .goods .socket,.out714-gear .goods .atlas-cell{width:clamp(28px,2rem,48px)!important;height:clamp(28px,2rem,48px)!important;max-width:100%;margin:0}
+.out714-pile .goods .socket,.out714-pile .goods .atlas-cell{width:45px!important;height:45px!important;max-width:100%;margin:0}
+.out714-facts-title h3{font-size:clamp(16px,4.7vw,22px)}
+/* Vital block is its own nonshrinking row. The battle scene/facts are the
+ * only scrollable content at normal and short mobile heights. */
+.out714-shell{grid-template-rows:auto auto minmax(0,1fr) auto}
+.out714-vitals{margin:.16rem .35rem;align-self:stretch;min-height:max-content}
+.out714-scroll>*,.out714-facts-title{flex-shrink:0}
+.out714-facts-title{margin:.08rem .02rem .4rem;padding:.32rem!important;display:block!important;position:relative}
+.out714-facts h3{font-size:clamp(16px,4.7vw,22px)}
+.out714-vitals .kit681-meter-caption>span{display:inline!important;visibility:visible!important;font-size:clamp(12px,.72rem,20px)}
+.out714-vitals .kit681-meter-caption>strong{display:inline!important;font-size:clamp(13px,.8rem,24px)}
+@media(max-height:270px){.out714-shell{grid-template-rows:auto auto minmax(100px,1fr) auto}.out714-vitals{min-height:max-content}}
+/* A top-layer dialog is still a descendant of .hearth. Legacy room rules
+ * absolutely position every header/footer, so explicitly undo them here. */
+.out714-dialog .out714-header,.out714-dialog .out714-actions{position:relative!important;inset:auto!important;width:100%!important;pointer-events:auto!important;margin:0}
+.out714-dialog .out714-header h2{flex:none}
+.out714-dialog .out714-header p{margin:.18em 0;flex:none}
+@media(max-height:270px){.out714-dialog .out714-actions{position:sticky!important;bottom:0!important}}

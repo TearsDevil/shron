@@ -8,6 +8,7 @@ export type LifeOutcome153={
 };
 export type BattleReceipt153={
  kind:"victory"|"defeat"|"retreat"; enemyId?:string; enemyName?:string;
+ presentation714?:import("../ui/TerminalBattle714").Presentation714;
  loot?:{code:string;name:string;quantity:number;rarity?:string;display_rarity?:string;art_code?:string;variant?:string;trait169?:Trait169}[]; experience?:number;
 };
 const opponents:Readonly<Record<string,string>>={

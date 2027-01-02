@@ -5,7 +5,7 @@ import {useGameStore} from "../store/useGameStore";
 import type {Trait169} from "../types/game";
 import {TraitCard169} from "./Trait169";
 import {contentAsset147} from "../art/contentAssets147";
-import {DecisionEffectIcon,DecisionResult163,type DecisionDelta163,type DecisionResult163Data} from "./DecisionResult163";
+import {DecisionEffectIcon,DecisionResult163,markedReturn163,markReturn163,type DecisionDelta163,type DecisionResult163Data} from "./DecisionResult163";
 import {relicArt257,AdventureArt165,validAdventureArt165,roadScene165,tikhovodieArt273,type AdventureArt165Data} from "./AdventureArt165";
 import {SparksHud} from "../sparks153/SparksHud";
 import {eventFlavor144,readEvent144} from "../narrative129/reading144";
@@ -24,6 +24,7 @@ import {EventPanel081,event081Art} from "./Travel081";
 import {JourneyReading153} from "./JourneyReading153";
 import {Skirmish098} from "./Skirmish098";
 import {BattleReceipt153} from "../sparks153/BattleReceipt153";
+import {TerminalBattle714,presentation714} from "./TerminalBattle714";
 import type {BattleReceipt153 as FightReceipt,LifeOutcome153} from "../sparks153/battleReceipt";
 import {JourneyRemains155,remainsTerrain157a,type JourneyRemains155Data} from "./JourneyRemains155";
 import {JourneyMapNotes163} from "./JourneyMapNotes163";
@@ -94,6 +95,10 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
  const [foldedRemains,foldRemains]=useState<number>();
  const showRemains=!!remains155&&foldedRemains!==revision;
  const terminalFight=mode!=="enemy"?e.battleOutcome153:undefined;
+ const result714=presentation714(terminalFight);
+ const [dismissed714,setDismissed714]=useState<number>();
+ const show714=!!result714&&result714.revision===revision&&dismissed714!==revision&&!(viewerId&&markedReturn163(viewerId,"battle714:"+revision));
+ function close714(){setDismissed714(revision);if(viewerId)markReturn163(viewerId,"battle714:"+revision);}
  const adventure=e.event&&mode==="event"?e.adventure164:undefined;
  const eventArt165=adventure?.art165??(mode==="event"?e.event?.art165:undefined);
  const activeArt165=validAdventureArt165(eventArt165)?eventArt165:undefined;
@@ -257,6 +262,9 @@ export function Journey094({edge:e,send,busy,revision,maxHP,maxEnergy,quip,condi
        {!adventure?.battle268&&action(home,homeLabel,"home",0,{},undefined,undefined,readyHome,!readyHome&&!hutStory)}
      </div>
    </div></div>
+   {show714&&terminalFight&&result714&&<TerminalBattle714 key={result714.revision} receipt={terminalFight} p={result714}
+      close={close714} primary={close714} primaryLabel="Продолжить вылазку"
+      secondary={adventure?.battle268?undefined:()=>send(home)} secondaryLabel="В Схрон" busy={busy}/>}
    {!hutStory&&<dialog className="travel094-kit" ref={sheet} onCancel={event=>{event.preventDefault();setDrawer(null)}} aria-label={drawer==="map"?mapTitle:kitTitle}>
      <div className="travel094-kit-head"><h3>{drawer==="map"?mapTitle:kitTitle}</h3><button type="button" className="travel094-bag" autoFocus onClick={()=>setDrawer(null)} aria-label={drawer==="map"?"Закрыть карту пути":"Закрыть снаряжение"}><TravelIcon name="close"/></button></div>
      {drawer==="map"?<div className="travel094-kit-scroll travel095-map">

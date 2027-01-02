@@ -6,6 +6,7 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Goods} from "./Artwork";
 import {EnergyIcon220} from "./Art220";
 import {ArtTrailIcon} from "./TrailIcon095";
+import {TerminalBattle714,presentation714} from "./TerminalBattle714";
 import {BattleConsequences153} from "../sparks153/BattleReceipt153";
 import {opponent153,positiveAmount153,type BattleReceipt153,type LifeOutcome153} from "../sparks153/battleReceipt";
 import {isStoryTrophy} from "./InventoryArt080";
@@ -85,6 +86,11 @@ export function ExpeditionReturnModal({summary,onClose,onOpenBackpack,quip,postB
     busy.current=true;setLoading(true);setFailed(false);
     try{await onOpenBackpack()}catch{setFailed(true)}finally{busy.current=false;setLoading(false)}
   }
+  const result714=presentation714(battle);
+  if(result714&&battle)return <TerminalBattle714 receipt={battle} p={result714} life={life} summary={summary}
+   close={onClose} primary={onClose} primaryLabel={summary.defeated?"Очнуться в Схроне":"Закрыть итог"}
+   secondary={()=>void openBag()} secondaryLabel="Открыть рюкзак" busy={loading}
+   extra={<>{postBattleAdvice}{quip&&<p>«{quip}»</p>}{failed&&<p role="status">Не удалось обновить рюкзак. Попробуй ещё раз.</p>}</>}/>;
   return <dialog ref={dialog} className="return-dialog return094" data-return-outcome={kind} aria-labelledby="return-title"
     onCancel={event=>{event.preventDefault();if(!busy.current)onClose()}}>
     <div className="return-card">

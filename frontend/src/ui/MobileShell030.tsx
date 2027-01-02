@@ -378,8 +378,10 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
     if(summary?.custody286){showReturned(undefined);return;}
     if(previous?.done && previous.edge && !state?.edge && summary && summary.revision>previous.revision)
       showReturned(summary);
-    else if(!previous&&state?.done&&!state.edge&&summary?.decisionResult163&&summary.revision===state.revision&&
-      !markedReturn163(player.id,summary.decisionResult163.id))showReturned(summary);
+    else if(!previous&&state?.done&&!state.edge&&summary&&summary.revision===state.revision){
+      const seen=summary.decisionResult163?.id??(summary.battleOutcome153?.presentation714?"battle714:"+summary.revision:undefined);
+      if(seen&&!markedReturn163(player.id,seen))showReturned(summary);
+    }
   },[state]);
   const [error,fail] = useState("");
   const phase=useGameStore(s=>s.snapshot!.hut.phase);
@@ -1007,7 +1009,7 @@ export function MobileShell030({onQuietBuffy245}:{onQuietBuffy245?:(active:boole
   },[postBattle161?.key,postBattle161?.homeReady,adviceAtHome161,foreground,busy,token,player.id]);
   const homeTip161=postBattle161?.homeReady&&adviceAtHome161&&player.in_home===true&&!player.on_road?homeAdvice161(player.inventory):undefined;
   const showHomeTip161=homeTip161&&postBattle161;
-  function closeReturn163(){store().clearToast();markReturn163(player.id,returned?.decisionResult163?.id);showReturned(undefined);}
+  function closeReturn163(){store().clearToast();markReturn163(player.id,returned?.decisionResult163?.id??(returned?.battleOutcome153?.presentation714?"battle714:"+returned.revision:undefined));showReturned(undefined);}
   function followHomeTip161(){
     if(!postBattle161||!homeTip161||!adviceAtHome161||busy||walking||player.status!=="IDLE")return;
     const live=store().snapshot?.me;

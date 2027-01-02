@@ -4,7 +4,7 @@ separate reward/inventory service. Active unrecognized pins fail closed.
 """
 from fastapi import HTTPException
 from app.domains.world import fate200,pack261,curse202,injuries261
-from . import cards389 as engine,cards439 as six,road431,release560,gear586,gear603,gear631,gear663
+from . import cards389 as engine,cards439 as six,road431,release560,gear586,gear603,gear631,gear663,outcome714
 
 def token(value):
  if not value.isdecimal() or len(value)>3 or str(int(value))!=value:raise engine.RuleError('Карта недоступна')
@@ -40,7 +40,14 @@ async def advance(db,char,raw,edge,items,action,region):
  pin=edge[road431.KEY];b=pin['battle'];a=b['six439']
  if not release560.drain(db,pin) or pin['encounter']!=edge.get('encounter') or pin['region']!=region['id']:raise HTTPException(409,'Закреплённая встреча недоступна')
  if action in ('retreat','home','card431:retreat'):
-  edge.pop(road431.KEY);await expedition.advance(db,char,raw,edge,'home' if action=='home' else 'retreat',items=items);return
+  view=outcome714.snapshot(char,raw,edge,pin,items,'retreat')
+  edge.pop(road431.KEY);await expedition.advance(db,char,raw,edge,'home' if action=='home' else 'retreat',items=items)
+  if life153.enabled():
+   outcome714.settled_retreat(view,edge)
+   outcome={'kind':'retreat','enemyName':pin['enemyName'],'loot':[],'presentation714':view}
+   if raw.get('edge') is None:raw['return_summary']['battleOutcome153']=outcome
+   else:edge['battleOutcome153']=outcome
+  return
  if b['result'] or pin['hp']!=char.hp or pin['stamina']!=char.stamina or b['enemy']!=edge['foe'] or pin['gearPin']!=road431.gear_pin(items):raise HTTPException(409,'Состояние изменилось. Сверь бой или отступи.')
  for key,slot,expected in (('weapon','MAIN_HAND',b.get('weaponWear',0)),('shield','OFF_HAND',a.get('shieldWear',0))):
   if source:=b['sources'].get(key):
@@ -116,11 +123,22 @@ async def advance(db,char,raw,edge,items,action,region):
   edge.pop(road431.KEY)
   if pin.get('contribution') and (row:=next((x for x in items if str(x.id)==pin['contribution']),None)) is not None:cudgel266.record_result(char,row,voids266.encounter_context(edge,edge['encounter']),'victory',opponent=region['enemy'])
   receipt['xp']=await xp203.award(db,char,'enemy','road:'+region['id']);edge['notice']='Путь свободен. '+message;edge[PROSE]='Путь снова открыт.'
-  if life153.enabled():edge['battleOutcome153']={'kind':'victory','enemyName':pin['enemyName'],'loot':[]}
+  if life153.enabled():edge['battleOutcome153']={'kind':'victory','enemyName':pin['enemyName'],'loot':[],'experience':receipt['xp'],'presentation714':outcome714.snapshot(char,raw,edge,pin,items,'victory')}
  elif b['result']=='loss':
   edge.pop(road431.KEY)
-  if life153.enabled():edge['defeatContext153']={'kind':'normal','cause':pin['enemyName'],'event':edge.get('encounter')};edge['battleOutcome153']={'kind':'defeat','enemyName':pin['enemyName'],'loot':[]}
-  await core.finish(db,char,raw,edge,True);return
- elif b['result']=='draw':edge.pop(road431.KEY);await expedition.advance(db,char,raw,edge,'retreat',items=items);return
+  if life153.enabled():
+   view=outcome714.snapshot(char,raw,edge,pin,items,'defeat')
+   edge['defeatContext153']={'kind':'normal','cause':pin['enemyName'],'event':edge.get('encounter')}
+   edge['battleOutcome153']={'kind':'defeat','enemyName':pin['enemyName'],'loot':[],'presentation714':view}
+  await core.finish(db,char,raw,edge,True)
+  if life153.enabled():outcome714.settled_defeat(view,raw)
+  return
+ elif b['result']=='draw':
+  view=outcome714.snapshot(char,raw,edge,pin,items,'retreat')
+  edge.pop(road431.KEY);await expedition.advance(db,char,raw,edge,'retreat',items=items)
+  if life153.enabled():
+   outcome714.settled_retreat(view,edge)
+   edge['battleOutcome153']={'kind':'retreat','enemyName':pin['enemyName'],'loot':[],'presentation714':view}
+  return
  else:edge['notice']=message
  expedition.refresh(items,edge,char)
